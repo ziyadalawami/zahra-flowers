@@ -1,0 +1,117 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { CloseIcon } from "@/components/icons/close-icon";
+import { MenuIcon } from "@/components/icons/menu-icon";
+import { usePathname } from "@/i18n/navigation";
+import { NAV_ITEMS } from "@/lib/nav-items";
+import { NavLink } from "./nav-link";
+
+const PANEL_ID = "mobile-menu-panel";
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
+type MobileMenuProps = {
+  /** Extra controls shown in the panel (language switch, login link). */
+  children: ReactNode;
+  className?: string;
+};
+
+/**
+ * Disclosure menu for screens narrower than 1024px (FR-018, contracts/ui-shell.md).
+ * The panel opens from the inline-end side, so it mirrors automatically in RTL.
+ */
+export function MobileMenu({ children, className }: MobileMenuProps) {
+  const t = useTranslations("nav");
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Close on route change (adjusting state during render, not in an effect).
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
+    setIsOpen(false);
+  }
+
+  // Move focus into the panel when it opens.
+  useEffect(() => {
+    if (isOpen) {
+      panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    }
+  }, [isOpen]);
+
+  // Escape closes and returns focus; reaching desktop width closes.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    function handleViewportChange(event: MediaQueryListEvent) {
+      if (event.matches) setIsOpen(false);
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    desktop.addEventListener("change", handleViewportChange);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      desktop.removeEventListener("change", handleViewportChange);
+    };
+  }, [isOpen]);
+
+  function close() {
+    setIsOpen(false);
+  }
+
+  return (
+    <div className={className}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={PANEL_ID}
+        aria-label={isOpen ? t("closeMenu") : t("openMenu")}
+        onClick={() => setIsOpen((open) => !open)}
+        className="inline-flex size-11 items-center justify-center rounded text-ink hover:text-brand"
+      >
+        {isOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
+      </button>
+
+      {isOpen ? (
+        <div
+          aria-hidden="true"
+          onClick={close}
+          className="fixed inset-x-0 top-16 bottom-0 z-30 bg-ink/40"
+        />
+      ) : null}
+
+      <div
+        ref={panelRef}
+        id={PANEL_ID}
+        hidden={!isOpen}
+        className="fixed end-0 top-16 bottom-0 z-40 w-72 max-w-[85vw] overflow-y-auto border-s border-line bg-surface p-4 shadow-xl"
+      >
+        <nav aria-label={t("mainNavigation")}>
+          <ul className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.href}>
+                <NavLink href={item.href} onClick={close} className="w-full">
+                  {t(item.labelKey)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mt-4 flex flex-col gap-1 border-t border-line pt-4" onClick={close}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -50,6 +50,12 @@ this feature. The Technical Context had no open NEEDS CLARIFICATION items.
 - **Verification**: The e2e test "remembered language" checks this behaviour. If a next-intl
   version stops writing the cookie on `Link` click, the language switch writes it itself (the
   fallback is listed in tasks).
+- **Implementation finding (next-intl 4.15)**: next-intl's proxy also writes `NEXT_LOCALE` on
+  every document request to a prefixed URL whose locale differs from the cookie (and on a first
+  visit to `/ar`). That would let a shared link overwrite the visitor's choice. `src/proxy.ts`
+  therefore removes any `NEXT_LOCALE` `Set-Cookie` header from the proxy response. The cookie is
+  written only by the language switch on the client (next-intl `Link` with `locale`, confirmed
+  in source), and the proxy still reads it for redirects.
 
 ## R4. Unsupported language codes and unknown paths
 
