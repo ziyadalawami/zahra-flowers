@@ -1,50 +1,177 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+==================
+Version change: (unversioned template) → 1.0.0
+Bump rationale: Initial ratification; all placeholders replaced with project-specific governance.
+
+Modified principles (template placeholder → new title):
+  - [PRINCIPLE_1_NAME] → I. Bilingual by Default (English + Arabic, Full RTL)
+  - [PRINCIPLE_2_NAME] → II. Type Safety & Server-Side Validation
+  - [PRINCIPLE_3_NAME] → III. Mobile-First, Clear User Experience
+  - [PRINCIPLE_4_NAME] → IV. Tested Commerce Logic
+  - [PRINCIPLE_5_NAME] → V. Extensible Scope, Built Only When Needed
+Added principles:
+  - VI. Secure by Default
+Added sections:
+  - Technology Stack & Constraints (was [SECTION_2_NAME])
+  - Naming Conventions & Development Workflow (was [SECTION_3_NAME])
+  - Governance (filled)
+Removed sections: none
+
+Templates requiring updates:
+  - .specify/templates/plan-template.md      ✅ no change (reads constitution at runtime)
+  - .specify/templates/spec-template.md      ✅ no change (reads constitution at runtime)
+  - .specify/templates/tasks-template.md     ✅ no change (reads constitution at runtime)
+
+Deferred TODOs: none. Auth library choice is intentionally left to the first plan that needs it
+(constraint: an established library, no custom auth).
+-->
+
+# Flower Store Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Bilingual by Default (English + Arabic, Full RTL)
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+- Every user-facing string MUST come from next-intl translation files; hardcoded UI text in
+  components, pages, emails, metadata, or error messages is prohibited.
+- Every translation key MUST exist in both `en` and `ar` message files. A missing key in either
+  locale is a defect.
+- Product-facing data (product names, descriptions, flower info such as scent, meaning, and care
+  tips, categories, and occasions) MUST be stored in both English and Arabic in the database.
+- Layouts MUST render correctly in RTL: use logical CSS properties / Tailwind logical utilities
+  (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`) instead of `left`/`right`
+  variants, set `dir` and `lang` on the root element per locale, and mirror directional icons.
+- Dates, numbers, and currency MUST be formatted through locale-aware formatters, never by
+  string concatenation.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+**Rationale**: Arabic is a first-class market, not a translation afterthought. Retrofitting RTL
+and bilingual data is far more expensive than building them in from the start.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### II. Type Safety & Server-Side Validation
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+- TypeScript `strict` mode MUST be enabled. The `any` type is prohibited (explicit or implicit);
+  use `unknown` with narrowing when a type is genuinely unknown.
+- All user input (forms, Server Actions, route handlers, query/search params) MUST be validated
+  on the server with Zod before use. Client-side validation is allowed for UX but never replaces
+  server validation.
+- Zod schemas SHOULD be the single source of truth for input shapes, with TypeScript types
+  derived via `z.infer`.
+- Prices and order totals MUST be computed on the server from database values; client-submitted
+  prices or totals MUST NOT be trusted. Monetary amounts MUST NOT use floating-point arithmetic
+  (store as integer minor units or Prisma `Decimal`).
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Rationale**: Strict typing catches defects at compile time; server validation is the only
+reliable defense against malformed or malicious input, especially for orders and money.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. Mobile-First, Clear User Experience
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- UI MUST be designed for small screens first and progressively enhanced for larger
+  breakpoints.
+- Every async user action and data-loading view MUST show a loading state (e.g. `loading.tsx`,
+  Suspense fallbacks, pending button states).
+- Every failure the user can encounter MUST show a clear, translated, actionable error message
+  (e.g. `error.tsx`, `not-found.tsx`, field-level form errors). Raw stack traces or technical
+  errors MUST NOT be shown to users.
+- Interactive elements MUST be keyboard-accessible and have accessible labels in both locales.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Rationale**: Most flower orders are placed on phones, often under time pressure for a gift;
+users must always know what is happening and how to recover.
+
+### IV. Tested Commerce Logic
+
+- Important business logic MUST have automated tests, at minimum: checkout and order
+  creation, price and total calculation, stock/availability checks, and delivery date
+  validation.
+- Such logic MUST live in plain, framework-independent functions (e.g. under `src/lib/`) so it
+  can be unit-tested without rendering UI or calling the network.
+- Tests for the above MUST pass before a change is merged. Broad UI test coverage is not
+  required.
+
+**Rationale**: Bugs in prices, stock, or checkout cost money and customer trust directly;
+focusing tests there gives the most protection for the least effort.
+
+### V. Extensible Scope, Built Only When Needed
+
+- The current scope is: browsing flowers and bouquets, viewing flower information, and ordering
+  delivery for a specific date with a gift message.
+- Planned future phases (online payments, delivery time slots, reviews, coupons, bouquet
+  builder) MUST NOT be implemented until they are specified in their own feature spec.
+- Designs MUST NOT block these phases: e.g. order status and payment fields kept extensible,
+  delivery modelled so a time slot can be added later, price calculation isolated in one place
+  so discounts can plug in, products modelled so composition can be added.
+- Speculative abstractions, unused tables, or placeholder UI for future phases are prohibited.
+
+**Rationale**: Keeping seams open avoids costly rewrites later, while YAGNI keeps the current
+codebase small and shippable.
+
+### VI. Secure by Default
+
+- Secrets (database URLs, auth secrets, API keys) MUST live only in environment variables /
+  `.env*` files, which MUST be git-ignored. A committed `.env.example` with placeholder values
+  is allowed.
+- Authentication MUST use an established, maintained auth library; custom password hashing or
+  session handling is prohibited.
+- Authorization MUST be enforced on the server for every protected action and route (e.g. admin
+  operations, a customer's own orders); hiding UI is not access control.
+- Database access MUST go through Prisma; raw SQL is allowed only with parameterized queries.
+
+**Rationale**: The store handles customer personal data and delivery addresses; leaked secrets
+or broken access control are the most likely and most damaging failures.
+
+## Technology Stack & Constraints
+
+- **Framework**: Next.js (App Router) with TypeScript. Prefer Server Components; use Client
+  Components only where interactivity requires them.
+- **Styling**: Tailwind CSS, using logical (RTL-safe) utilities.
+- **Database**: PostgreSQL (hosted) accessed via Prisma. Schema changes MUST go through Prisma
+  migrations committed to the repository.
+- **Internationalization**: next-intl with locale-prefixed routes for `en` and `ar`.
+- **Validation**: Zod.
+- **Authentication**: an established auth library (selected in the first plan that requires
+  authentication).
+- **Deployment**: Vercel. The app MUST build and run with configuration supplied solely via
+  environment variables.
+- New runtime dependencies MUST be justified in the relevant plan; prefer the stack above over
+  adding overlapping libraries.
+
+## Naming Conventions & Development Workflow
+
+**Naming conventions** (MUST be followed):
+
+| Item | Convention | Example |
+|------|------------|---------|
+| Variables and functions | camelCase | `calculateOrderTotal` |
+| React components, types, interfaces | PascalCase | `ProductCard`, `OrderInput` |
+| Constants | UPPER_SNAKE_CASE | `MAX_GIFT_MESSAGE_LENGTH` |
+| Files and folders | kebab-case | `product-card.tsx`, `gift-message/` |
+| Prisma models | PascalCase | `Product`, `OrderItem` |
+| Prisma fields | camelCase | `deliveryDate` |
+| Database tables and columns | snake_case via `@@map` / `@map` | `order_items`, `delivery_date` |
+| Environment variables | UPPER_SNAKE_CASE | `DATABASE_URL` |
+| Translation keys | camelCase, grouped by feature | `cart.emptyMessage` |
+
+**Workflow**:
+
+- Commits MUST follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`,
+  `chore:`).
+- Before merging, a change MUST pass type-checking, linting, and the tests required by
+  Principle IV.
+- Each feature follows the Spec Kit flow (specify → plan → tasks → implement); plans MUST
+  include a Constitution Check against the principles above.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution supersedes conflicting practices, conventions, or ad-hoc decisions in this
+  repository.
+- Amendments are made by updating this file (via `/speckit-constitution`), with the change
+  described in the commit message and the version bumped per the policy below.
+- **Versioning policy** (semantic versioning):
+  - MAJOR: removal or backward-incompatible redefinition of a principle or governance rule.
+  - MINOR: a new principle or section, or materially expanded guidance.
+  - PATCH: clarifications, wording, or typo fixes with no change in meaning.
+- **Compliance**: every plan MUST pass a Constitution Check before implementation, and every
+  code review MUST verify compliance. Any deviation MUST be documented with justification in the
+  plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-13

@@ -1,0 +1,41 @@
+import createMiddleware from "next-intl/middleware";
+import { NextRequest, type NextResponse } from "next/server";
+import { LOCALE_COOKIE_NAME } from "./i18n/locale-cookie";
+import { routing } from "./i18n/routing";
+
+const handleI18nRouting = createMiddleware(routing);
+
+/**
+ * Locale routing (research R3, contracts/routes.md):
+ * - The browser's Accept-Language header is ignored, so first-time visitors get
+ *   English (FR-011). Detection is: URL prefix → remembered cookie → English.
+ * - The remembered-language cookie is only written by the language switch on the
+ *   client. next-intl's proxy would otherwise also write it whenever a prefixed URL
+ *   is opened (e.g. a shared /en/... link), overwriting the visitor's choice (FR-012).
+ */
+export default function proxy(request: NextRequest): NextResponse {
+  const headers = new Headers(request.headers);
+  headers.delete("accept-language");
+
+  const response = handleI18nRouting(new NextRequest(request.url, { headers }));
+  return withoutLocaleCookie(response);
+}
+
+function withoutLocaleCookie(response: NextResponse): NextResponse {
+  const setCookies = response.headers.getSetCookie();
+  const kept = setCookies.filter(
+    (cookie) => !cookie.startsWith(`${LOCALE_COOKIE_NAME}=`),
+  );
+  if (kept.length !== setCookies.length) {
+    response.headers.delete("set-cookie");
+    for (const cookie of kept) {
+      response.headers.append("set-cookie", cookie);
+    }
+  }
+  return response;
+}
+
+export const config = {
+  // Skip API routes, Next.js/Vercel internals and any path with a file extension.
+  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+};

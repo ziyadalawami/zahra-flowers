@@ -1,0 +1,65 @@
+{
+  "common": {
+    "storeName": "Flower Store",
+    "skipToContent": "Skip to main content"
+  },
+  "metadata": {
+    "titleTemplate": "%s | Flower Store",
+    "defaultDescription": "Fresh flowers and bouquets, delivered on the date you choose."
+  },
+  "nav": {
+    "home": "Home",
+    "shop": "Shop",
+    "about": "About",
+    "contact": "Contact",
+    "cart": "Cart",
+    "login": "Log in",
+    "mainNavigation": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "languageSwitch": {
+    "label": "العربية",
+    "switchTo": "Switch to Arabic"
+  },
+  "footer": {
+    "copyright": "© {year} Flower Store. All rights reserved.",
+    "footerNavigation": "Footer navigation"
+  },
+  "home": {
+    "title": "Welcome to Flower Store",
+    "description": "Fresh flowers and bouquets for every occasion.",
+    "body": "Our flowers and bouquets are on their way. Check back soon to explore the collection."
+  },
+  "shop": {
+    "title": "Shop",
+    "description": "Browse our flowers and bouquets.",
+    "body": "Our collection of flowers and bouquets is coming soon."
+  },
+  "about": {
+    "title": "About us",
+    "description": "Learn about Flower Store.",
+    "body": "More about our story and our florists is coming soon."
+  },
+  "contact": {
+    "title": "Contact us",
+    "description": "Get in touch with Flower Store.",
+    "body": "Our contact details are coming soon."
+  },
+  "cart": {
+    "title": "Your cart",
+    "description": "Your shopping cart.",
+    "body": "The shopping cart is coming soon."
+  },
+  "login": {
+    "title": "Log in",
+    "description": "Log in to your account.",
+    "body": "Customer accounts are coming soon."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "Sorry, we could not find the page you were looking for.",
+    "backHome": "Back to home",
+    "goToShop": "Go to the shop"
+  }
+}
