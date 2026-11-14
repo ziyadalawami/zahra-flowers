@@ -51,15 +51,152 @@
     "description": "Your shopping cart.",
     "body": "The shopping cart is coming soon."
   },
-  "login": {
-    "title": "Log in",
-    "description": "Log in to your account.",
-    "body": "Customer accounts are coming soon."
-  },
   "notFound": {
     "title": "Page not found",
     "description": "Sorry, we could not find the page you were looking for.",
     "backHome": "Back to home",
     "goToShop": "Go to the shop"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "body": "We couldn't load this page. Please try again.",
+    "retry": "Try again",
+    "backHome": "Back to home"
+  },
+  "auth": {
+    "loading": "Loading…",
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "passwordRules": "At least 8 characters"
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "emailTaken": "An account with this email already exists.",
+      "emailNotVerified": "Please verify your email address before logging in.",
+      "linkInvalid": "This link has expired or is no longer valid.",
+      "linkExpired": "This link has expired.",
+      "passwordsDoNotMatch": "The passwords do not match.",
+      "passwordTooShort": "Use at least 8 characters.",
+      "passwordTooLong": "Use at most 128 characters.",
+      "passwordRequired": "Enter your password.",
+      "emailInvalid": "Enter a valid email address.",
+      "emailRequired": "Enter your email address.",
+      "nameRequired": "Enter your name.",
+      "nameTooLong": "Use at most 100 characters.",
+      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "resendTooSoon": "Please wait {seconds, plural, one {# second} other {# seconds}} before requesting another email.",
+      "emailSendFailed": "We couldn't send the email. Please try again.",
+      "unexpected": "Something went wrong. Please try again."
+    },
+    "signUp": {
+      "title": "Create an account",
+      "description": "Create your Flower Store account.",
+      "heading": "Create an account",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "logIn": "Log in",
+      "resetPassword": "Reset your password"
+    },
+    "checkEmail": {
+      "heading": "Check your email",
+      "sentTo": "We sent a link to {email}. Open it to verify your email address.",
+      "backToLogin": "Back to log in"
+    },
+    "verifyEmail": {
+      "title": "Verify your email",
+      "description": "Confirm your email address.",
+      "verifiedHeading": "Your email is verified",
+      "verifiedBody": "Your account is ready. You can now log in.",
+      "alreadyVerifiedHeading": "Already verified",
+      "alreadyVerifiedBody": "This email address is already verified. You can log in.",
+      "expiredHeading": "Link expired",
+      "expiredBody": "This link has expired. We can send you a new one.",
+      "invalidHeading": "Link not valid",
+      "invalidBody": "This link has expired or is no longer valid. Enter your email address and we'll send you a new one.",
+      "logIn": "Log in",
+      "backToLogin": "Back to log in"
+    },
+    "resendVerification": {
+      "submit": "Resend email",
+      "submitNewLink": "Send a new link",
+      "resendLink": "Resend verification email",
+      "pending": "Sending…",
+      "sentBody": "If this address needs verifying, we've sent a new link."
+    },
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your account.",
+      "heading": "Log in",
+      "submit": "Log in",
+      "pending": "Logging in…",
+      "forgotPassword": "Forgot your password?",
+      "newHere": "New here?",
+      "createAccount": "Create an account"
+    },
+    "forgotPassword": {
+      "title": "Forgot your password",
+      "description": "Get a link to choose a new password.",
+      "heading": "Forgot your password?",
+      "intro": "Enter your email address and we'll send you a link to choose a new password.",
+      "submit": "Send reset link",
+      "pending": "Sending…",
+      "sentHeading": "Check your email",
+      "sentBody": "If an account exists for {email}, we've sent a link to reset the password.",
+      "backToLogin": "Back to log in"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "description": "Choose a new password for your account.",
+      "heading": "Choose a new password",
+      "submit": "Change password",
+      "pending": "Changing password…",
+      "changedHeading": "Password changed",
+      "changedBody": "Your password has been changed. You can now log in with your new password.",
+      "logIn": "Log in",
+      "invalidHeading": "Link not valid",
+      "requestNew": "Request a new link"
+    }
+  },
+  "accountMenu": {
+    "label": "Account menu for {name}",
+    "signedInAs": "Signed in as",
+    "logOut": "Log out",
+    "loggingOut": "Logging out…"
+  },
+  "emails": {
+    "common": {
+      "greeting": "Hi {name},",
+      "signOff": "The Flower Store team",
+      "footer": "You're receiving this because someone used this address at {storeName}.",
+      "storeName": "Flower Store",
+      "linkFallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "verification": {
+      "subject": "Confirm your email address",
+      "intro": "Thanks for creating an account. Select the button below to confirm your email address.",
+      "button": "Confirm email address",
+      "expiry": "This link expires in {hours, plural, one {# hour} other {# hours}}.",
+      "ignore": "If you didn't create an account, you can ignore this email."
+    },
+    "passwordReset": {
+      "subject": "Reset your password",
+      "intro": "We received a request to reset your password. Select the button below to choose a new password.",
+      "button": "Choose a new password",
+      "expiry": "This link expires in {hours, plural, one {# hour} other {# hours}}.",
+      "ignore": "If you didn't ask to reset your password, you can ignore this email; your password won't change."
+    },
+    "passwordChanged": {
+      "subject": "Your password was changed",
+      "intro": "Your password was just changed.",
+      "notYou": "If this wasn't you, reset your password now using the link below.",
+      "button": "Reset password"
+    }
   }
 }

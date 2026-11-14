@@ -7,6 +7,10 @@ type PageMetadataInput = {
   description: string;
   /** Path without the locale prefix, e.g. "/shop". */
   href: string;
+  /** Keep the page out of search results (auth pages, 002 contracts/routes.md). */
+  noIndex?: boolean;
+  /** Send no referrer, so a token in the URL never leaks to other sites (002 research R7). */
+  noReferrer?: boolean;
 };
 
 /**
@@ -17,9 +21,17 @@ export function buildPageMetadata({
   title,
   description,
   href,
+  noIndex = false,
+  noReferrer = false,
 }: PageMetadataInput): Metadata {
   const languages = Object.fromEntries(
     routing.locales.map((locale) => [locale, getPathname({ locale, href })]),
   );
-  return { title, description, alternates: { languages } };
+  return {
+    title,
+    description,
+    alternates: { languages },
+    ...(noIndex ? { robots: { index: false, follow: false } } : {}),
+    ...(noReferrer ? { referrer: "no-referrer" } : {}),
+  };
 }

@@ -52,7 +52,11 @@ project's first database and email features.
   - `better-auth`: auth, sessions and password hashing.
   - `@prisma/client` and `@prisma/adapter-pg`: database access, as the constitution requires.
   - `zod`: server validation, as the constitution requires.
-- **New dev dependency:** `prisma` (the CLI and migrations).
+  - `server-only`: a build-time guard (no runtime code) that stops server modules holding
+    secrets or database access from being bundled into client code.
+- **New dev dependencies:** `prisma` (the CLI and migrations); `pg` and `@types/pg`, used only by
+  the e2e helpers to arrange and check database state with parameterized SQL (the app itself
+  reaches `pg` only through `@prisma/adapter-pg`).
 - Research R1, R4, R10 and R13 justify each one. No email SDK and no template library are added.
 
 **Storage**: PostgreSQL. Neon on Vercel in production; Postgres 17 in Docker locally and for

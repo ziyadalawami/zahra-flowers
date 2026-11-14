@@ -6,13 +6,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Only the site foundation exists so far (spec `specs/001-site-foundation/`). It has locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact, cart and login. There is no database, authentication or product data yet.
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Two features exist:
+
+- **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
+- **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
+
+There is no product data, cart logic or payment yet.
 
 ## Architecture
 
 - **Locale routing.** Every URL starts with `/en` (default, LTR) or `/ar` (RTL), set by `localePrefix: "always"` in `src/i18n/routing.ts`. `src/proxy.ts` (Next 16's replacement for `middleware.ts`) wraps next-intl's middleware and changes two things:
   - It removes `Accept-Language`, so a URL without a prefix redirects to the remembered `NEXT_LOCALE` cookie, or to English if there is none. The browser language is never used.
   - It removes any `NEXT_LOCALE` Set-Cookie header, so opening a shared `/en/...` or `/ar/...` link doesn't change the saved choice. Only `LanguageSwitch` (a next-intl `Link` with `locale`) writes that cookie.
+- **Auth** (`src/lib/auth/`, research and contracts in `specs/002-user-auth/`):
+  - Better Auth is configured in `auth.ts` (Prisma adapter, 30-day sessions that are never extended, required email verification). Its email callbacks send the emails and record throttle events.
+  - Forms submit to **Server Actions** next to their pages, not to Better Auth's HTTP API. Each action validates with Zod (`schemas.ts`, errors are translation keys), checks throttling (`throttle-store.ts`), calls `auth.api.*` inside `runWithEmailLocale` so emails use the page's language, and returns an `ActionState` stamped by `withNonce`.
+  - `src/app/api/auth/[...all]/route.ts` is an allowlist: only `GET get-session` (trimmed to public fields) and `POST sign-out` are served; everything else is 404.
+  - The header reads the session in the browser (`useSession` in `header-account.tsx`), so pages stay static. Auth pages are dynamic and live in the `src/app/[locale]/(auth)/` route group.
+  - Never reveal whether an email has an account (FR-035): same answers, and the same 60-second email wait, for every address. Logs (`log.ts`) carry user ids or HMAC email keys, never emails, passwords or tokens.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -24,11 +35,15 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 - **Folders:**
   - `messages/`: `en.json` and `ar.json`
   - `src/i18n/`: routing, navigation helpers, request config, direction helpers
-  - `src/components/layout/`: header, footer, navigation, mobile menu, language switch
+  - `src/components/layout/`: header, footer, navigation, mobile menu, language switch, account menu
+  - `src/components/auth/`: auth forms and their building blocks
   - `src/components/icons/`
-  - `src/lib/`: shared constants and helpers
-  - `tests/unit/` and `tests/e2e/`
-- Code comments cite spec IDs such as `FR-012`, `research R3` or `contracts/routes.md`. Look them up in `specs/001-site-foundation/`.
+  - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
+  - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
+  - `src/lib/email/`: email rendering, templates and transports
+  - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
+  - `tests/unit/` and `tests/e2e/` (`tests/e2e/helpers/` has the outbox reader and user/database helpers)
+- Code comments cite spec IDs such as `FR-012`, `research R3` or `contracts/routes.md`. Look them up in the matching `specs/NNN-*/` folder.
 
 ## Tech Stack
 
@@ -36,11 +51,23 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 - **Text and styling:** next-intl ^4.15.1 and Tailwind CSS 4.3.3
   - Tailwind is set up through `@tailwindcss/turbopack` in `next.config.ts`.
   - Theme colors (`brand`, `ink`, `muted`, `line`, `surface`) are defined with `@theme` in `src/app/globals.css`. There is no `tailwind.config`.
+- **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
 - **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e), ESLint 9 with `eslint-config-next`
+
+## Environment
+
+Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, and `RESEND_API_KEY` when the transport is `resend`. Production must use `resend`.
+
+- `log` prints emails (with their links) to the server console, for local development.
+- `file` writes each email as JSON to `.outbox/`; the e2e tests read it.
+- With `log` or `file`, any address at the domain `send-fail.test` fails to send on purpose, to test send errors.
 
 ## Commands
 
 ```bash
+docker compose up -d db   # start PostgreSQL (needed by the app and the e2e tests)
+npm run db:migrate        # apply Prisma migrations and regenerate the client
+
 npm run dev          # dev server at http://localhost:3000
 npm run build        # production build (npm run start serves it)
 npm run typecheck    # tsc --noEmit
@@ -54,7 +81,7 @@ npx playwright test tests/e2e/routing.spec.ts       # one e2e file
 npx playwright install chromium                     # one-time e2e setup
 ```
 
-Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build.
+Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build. A reused server must have been started with `EMAIL_TRANSPORT=file`, or the email tests can't read the outbox. The e2e global setup applies migrations and clears `.outbox/`; each test uses fresh accounts and its own `X-Forwarded-For` IP, so tests never throttle each other.
 
 ## Conventions
 
@@ -68,7 +95,9 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
   - Translation keys: camelCase, grouped by feature (`cart.emptyMessage`)
 - **Text:** every user-facing string goes in **both** `messages/en.json` and `messages/ar.json`. `src/types/next-intl.d.ts` types the keys from `en.json`.
 - **Navigation:** use `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next/link` or `next/navigation`.
-- **Components:** write Server Components by default. Mark a component `"use client"` only when it needs interactivity (the language switch and mobile menu do).
+- **Components:** write Server Components by default. Mark a component `"use client"` only when it needs interactivity (the language switch, mobile menu, account menu and auth forms do).
+- **Forms:** pass the bound Server Action straight to `useActionState` (see `use-auth-action.ts`) so forms work before hydration. Validate every input on the server with Zod, and never send passwords back to the form.
+- **Database:** go through Prisma only. Raw SQL is allowed only with parameters.
 - **Next 16 params:** `params` is a Promise and has to be awaited.
 - **Commits:** use Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
 - **Feature workflow:** each feature follows the Spec Kit steps `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`. The artifacts go in `specs/NNN-name/`, and `.specify/feature.json` points to the active feature.

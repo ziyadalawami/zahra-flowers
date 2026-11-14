@@ -1,0 +1,114 @@
+import "server-only";
+import { createHmac } from "node:crypto";
+import { AuthThrottleKind } from "../../../generated/prisma/client";
+import { prisma } from "@/lib/db";
+import { env } from "@/lib/env";
+import {
+  LOGIN_DEVICE_WINDOW_MS,
+  LOGIN_EMAIL_WINDOW_MS,
+  decideEmailSend,
+  decideLogin,
+  type FailureCount,
+  type ThrottleDecision,
+} from "./throttle";
+
+const RETENTION_MS = 24 * 60 * 60 * 1000;
+
+export type EmailThrottleKind = "VERIFICATION_EMAIL" | "RESET_EMAIL";
+
+/**
+ * Keyed hashes, so the table holds no readable personal data (research R6, data-model.md).
+ * The prefix keeps email and IP hashes from ever colliding.
+ */
+function keyedHash(prefix: string, value: string): string {
+  return createHmac("sha256", env.BETTER_AUTH_SECRET).update(`${prefix}:${value}`).digest("hex");
+}
+
+export function emailKey(email: string): string {
+  return keyedHash("email", email.trim().toLowerCase());
+}
+
+export function deviceKey(ip: string): string {
+  return keyedHash("ip", ip);
+}
+
+/** The client IP: the first `x-forwarded-for` entry, which Vercel sets and overwrites (R6). */
+export function getClientIp(headers: Headers): string {
+  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+}
+
+async function countFailures(where: {
+  deviceKey?: string;
+  emailKey?: string;
+  since: Date;
+}): Promise<FailureCount> {
+  const filter = {
+    kind: AuthThrottleKind.LOGIN_FAILURE,
+    createdAt: { gt: where.since },
+    ...(where.deviceKey ? { deviceKey: where.deviceKey } : { emailKey: where.emailKey }),
+  };
+  const [count, newest] = await Promise.all([
+    prisma.authThrottleEvent.count({ where: filter }),
+    prisma.authThrottleEvent.findFirst({
+      where: filter,
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    }),
+  ]);
+  return { count, newestAt: newest?.createdAt ?? null };
+}
+
+/** Runs before the password check, so refused attempts are never recorded (data-model.md). */
+export async function checkLogin(email: string, ip: string): Promise<ThrottleDecision> {
+  const now = new Date();
+  const [deviceFailures, emailFailures] = await Promise.all([
+    countFailures({
+      deviceKey: deviceKey(ip),
+      since: new Date(now.getTime() - LOGIN_DEVICE_WINDOW_MS),
+    }),
+    countFailures({
+      emailKey: emailKey(email),
+      since: new Date(now.getTime() - LOGIN_EMAIL_WINDOW_MS),
+    }),
+  ]);
+  return decideLogin({ deviceFailures, emailFailures, now });
+}
+
+async function deleteExpiredEvents(): Promise<void> {
+  await prisma.authThrottleEvent.deleteMany({
+    where: { createdAt: { lt: new Date(Date.now() - RETENTION_MS) } },
+  });
+}
+
+export async function recordLoginFailure(email: string, ip: string): Promise<void> {
+  await prisma.authThrottleEvent.create({
+    data: {
+      kind: AuthThrottleKind.LOGIN_FAILURE,
+      emailKey: emailKey(email),
+      deviceKey: deviceKey(ip),
+    },
+  });
+  await deleteExpiredEvents();
+}
+
+/** Checked for every address, whether or not it has an account (FR-035). */
+export async function checkEmailSend(
+  kind: EmailThrottleKind,
+  email: string,
+): Promise<ThrottleDecision> {
+  const newest = await prisma.authThrottleEvent.findFirst({
+    where: { kind: AuthThrottleKind[kind], emailKey: emailKey(email) },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  return decideEmailSend({ lastSentAt: newest?.createdAt ?? null, now: new Date() });
+}
+
+/** Recorded only after a successful send, so a failed send doesn't start the wait. */
+export async function recordEmailSent(kind: EmailThrottleKind, email: string): Promise<void> {
+  await prisma.authThrottleEvent.create({
+    data: { kind: AuthThrottleKind[kind], emailKey: emailKey(email) },
+  });
+  await deleteExpiredEvents();
+}

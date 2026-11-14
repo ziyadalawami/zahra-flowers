@@ -1,0 +1,115 @@
+// Feature 002-user-auth (data-model.md). Models are PascalCase, fields camelCase, and tables and
+// columns snake_case through @@map/@map (constitution naming table).
+//
+// User, Session, Account and Verification follow Better Auth 1.7's core schema
+// (@better-auth/core/dist/db/get-tables.mjs, the source its CLI generates from). Fields marked
+// "added" are our own Better Auth additionalFields.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A registered customer (spec Key Entity "User Account").
+model User {
+  id                      String    @id
+  /// Trimmed, 1–100 characters, any script (FR-002).
+  name                    String
+  /// Trimmed and lowercased before storage, so uniqueness is case-insensitive (FR-003).
+  email                   String    @unique
+  emailVerified           Boolean   @default(false) @map("email_verified")
+  /// Part of Better Auth's schema; unused.
+  image                   String?
+  /// added: language used at sign-up (`en` | `ar`), the fallback language for emails (R5).
+  locale                  String
+  /// added: when the newest verification email was sent; older links are rejected (R7).
+  emailVerificationSentAt DateTime? @map("email_verification_sent_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @updatedAt @map("updated_at")
+
+  sessions Session[]
+  accounts Account[]
+
+  @@map("users")
+}
+
+/// A logged-in browser (spec Key Entity "Session").
+model Session {
+  id        String   @id
+  /// Value carried by the HttpOnly session cookie.
+  token     String   @unique
+  userId    String   @map("user_id")
+  /// Login time + 30 days, never extended (FR-017, R8).
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Better Auth's credential store. Never read or written by our code (FR-034).
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+/// Better Auth's one-time values. Reset links are stored as `reset-password:{token}` (R7).
+model Verification {
+  id         String   @id
+  identifier String
+  /// The user's id.
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+enum AuthThrottleKind {
+  LOGIN_FAILURE
+  VERIFICATION_EMAIL
+  RESET_EMAIL
+}
+
+/// Events counted by the rate limits (FR-010, FR-015, FR-024; R6). Emails and IPs are stored
+/// only as keyed hashes, and there is deliberately no relation to User (FR-035).
+model AuthThrottleEvent {
+  id        String           @id @default(cuid())
+  kind      AuthThrottleKind
+  /// HMAC-SHA-256 of the normalized email, keyed with BETTER_AUTH_SECRET.
+  emailKey  String           @map("email_key")
+  /// HMAC-SHA-256 of the client IP; set for LOGIN_FAILURE.
+  deviceKey String?          @map("device_key")
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([kind, emailKey, createdAt])
+  @@index([kind, deviceKey, createdAt])
+  @@map("auth_throttle_events")
+}

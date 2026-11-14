@@ -1,0 +1,21 @@
+# Local and e2e PostgreSQL (research R13). Start with: docker compose up -d db
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: flower
+      POSTGRES_PASSWORD: flower
+      POSTGRES_DB: flower_store
+    volumes:
+      - flower-store-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flower -d flower_store"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  flower-store-db:
