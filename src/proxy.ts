@@ -12,6 +12,9 @@ const handleI18nRouting = createMiddleware(routing);
  * - The remembered-language cookie is only written by the language switch on the
  *   client. next-intl's proxy would otherwise also write it whenever a prefixed URL
  *   is opened (e.g. a shared /en/... link), overwriting the visitor's choice (FR-012).
+ * - Auth cookies are untouched: the filter drops only Set-Cookie headers named exactly
+ *   `NEXT_LOCALE`, so Better Auth's session cookie always passes through. The matcher also
+ *   skips `/api`, so `/api/auth/*` never runs through this proxy (contracts/routes.md "Cookies").
  */
 export default function proxy(request: NextRequest): NextResponse {
   const headers = new Headers(request.headers);

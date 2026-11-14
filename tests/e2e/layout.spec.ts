@@ -32,7 +32,7 @@ test.describe("shared layout (US1)", () => {
       );
       await expect(banner.getByRole("link", { name: "Log in" })).toHaveAttribute(
         "href",
-        "/en/login",
+        path === "/en/login" ? "/en/login" : `/en/login?next=${encodeURIComponent(path)}`,
       );
 
       const mainNav = page.getByRole("navigation", { name: "Main navigation" });
@@ -50,19 +50,21 @@ test.describe("shared layout (US1)", () => {
     });
   }
 
-  test("cart and login open their coming-soon pages", async ({ page }) => {
+  test("cart opens its coming-soon page and login opens the login page", async ({ page }) => {
     await page.goto("/en");
     await page.getByRole("banner").getByRole("link", { name: "Cart" }).click();
     await expect(page).toHaveURL(/\/en\/cart$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your cart");
 
     await page.getByRole("banner").getByRole("link", { name: "Log in" }).click();
-    await expect(page).toHaveURL(/\/en\/login$/);
+    await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fcart$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Log in");
   });
 
   test("header is fully keyboard operable (SC-008, FR-019)", async ({ page }) => {
     await page.goto("/en");
+    // The account area appears once the session check finishes.
+    await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
     const focused = page.locator(":focus");
     const expectedOrder = [
       "Skip to main content",

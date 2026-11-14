@@ -34,6 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
+# e2e email outbox
+/.outbox/
+
+# generated Prisma client
+/generated/
+
 # playwright
 /test-results/
 /playwright-report/

@@ -1,0 +1,60 @@
+import "server-only";
+import { z } from "zod";
+
+const EMAIL_TRANSPORTS = ["resend", "log", "file"] as const;
+
+export type EmailTransport = (typeof EMAIL_TRANSPORTS)[number];
+
+const envSchema = z
+  .object({
+    DATABASE_URL: z.url({ message: "must be a PostgreSQL connection URL" }),
+    BETTER_AUTH_SECRET: z
+      .string({ message: "is required" })
+      .min(32, { message: "must be at least 32 characters (32 random bytes, base64)" }),
+    BETTER_AUTH_URL: z
+      .url({ message: "must be the public site origin, e.g. https://example.com" })
+      .refine((value) => !value.endsWith("/"), { message: "must not end with a slash" }),
+    EMAIL_TRANSPORT: z.enum(EMAIL_TRANSPORTS, {
+      message: `must be one of ${EMAIL_TRANSPORTS.join(", ")}`,
+    }),
+    EMAIL_FROM: z.string({ message: "is required" }).trim().min(1, { message: "is required" }),
+    RESEND_API_KEY: z.string().optional(),
+    VERCEL_ENV: z.string().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["RESEND_API_KEY"],
+        message: "is required when EMAIL_TRANSPORT=resend",
+      });
+    }
+    if (value.VERCEL_ENV === "production" && value.EMAIL_TRANSPORT !== "resend") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["EMAIL_TRANSPORT"],
+        message: "must be resend in production",
+      });
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+function parseEnv(): Env {
+  const result = envSchema.safeParse(process.env);
+  if (!result.success) {
+    const problems = result.error.issues
+      .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
+      .join("\n");
+    throw new Error(
+      `Invalid environment configuration (see .env.example and research R11):\n${problems}`,
+    );
+  }
+  return result.data;
+}
+
+/**
+ * Validated configuration (research R11, constitution VI). Parsed once when first imported,
+ * so a missing or invalid value fails at server start, not at the first email.
+ */
+export const env = parseEnv();

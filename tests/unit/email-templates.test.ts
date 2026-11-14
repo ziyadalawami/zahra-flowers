@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import type { AppLocale } from "@/i18n/routing";
+import { buildEmailLink, escapeHtml } from "@/lib/email/render";
+import { buildPasswordChangedEmail } from "@/lib/email/templates/password-changed";
+import { buildPasswordResetEmail } from "@/lib/email/templates/password-reset";
+import { buildVerificationEmail } from "@/lib/email/templates/verification";
+
+const BASE = "https://flowers.example";
+const LOCALES: AppLocale[] = ["en", "ar"];
+const DIRECTIONS = { en: "ltr", ar: "rtl" } as const;
+const NASTY_NAME = "<script>alert('x')</script> & co";
+
+function pathOf(url: string): string {
+  return new URL(url).pathname;
+}
+
+/** Fails if a translation was missing: next-intl prints the key path instead of text. */
+function expectNoRawKeys(text: string) {
+  expect(text).not.toMatch(/\bemails\.[a-zA-Z]+\.[a-zA-Z]+\b/);
+  expect(text).not.toMatch(/\{[a-zA-Z]+\}/);
+}
+
+function commonChecks(email: { subject: string; html: string; text: string }, locale: AppLocale) {
+  expect(email.subject.trim()).not.toBe("");
+  expect(email.html).toContain(`<html lang="${locale}" dir="${DIRECTIONS[locale]}">`);
+  expect(email.html).toContain("text-align: start");
+  expect(email.html).not.toContain("<script>");
+  expect(email.html).toContain("&lt;script&gt;");
+  expect(email.text).toContain(NASTY_NAME);
+  expectNoRawKeys(email.html);
+  expectNoRawKeys(email.text);
+}
+
+describe("buildEmailLink (FR-033)", () => {
+  it("builds absolute links with the locale prefix", () => {
+    expect(buildEmailLink(BASE, "ar", "/forgot-password")).toBe(
+      "https://flowers.example/ar/forgot-password",
+    );
+    expect(buildEmailLink(`${BASE}/`, "en", "/verify-email/abc")).toBe(
+      "https://flowers.example/en/verify-email/abc",
+    );
+  });
+});
+
+describe("escapeHtml", () => {
+  it("escapes markup characters", () => {
+    expect(escapeHtml(`<a href="x">'&'</a>`)).toBe(
+      "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;",
+    );
+  });
+});
+
+describe.each(LOCALES)("verification email (%s)", (locale) => {
+  const url = buildEmailLink(BASE, locale, "/verify-email/token123");
+  const email = buildVerificationEmail({ locale, name: NASTY_NAME, url });
+
+  it("has the right direction, a subject and an escaped name", () => {
+    commonChecks(email, locale);
+  });
+
+  it("links to the verify page in its own language", () => {
+    expect(email.links).toEqual([url]);
+    expect(pathOf(email.links[0])).toMatch(new RegExp(`^/${locale}/verify-email/`));
+    expect(email.html).toContain(url);
+    expect(email.text).toContain(url);
+  });
+
+  it("states the 24-hour expiry", () => {
+    const expiry = locale === "en" ? "24 hours" : "24 ساعة";
+    expect(email.text).toContain(expiry);
+  });
+});
+
+describe.each(LOCALES)("password reset email (%s)", (locale) => {
+  const url = buildEmailLink(BASE, locale, "/reset-password/token123");
+  const email = buildPasswordResetEmail({ locale, name: NASTY_NAME, url });
+
+  it("has the right direction, a subject and an escaped name", () => {
+    commonChecks(email, locale);
+  });
+
+  it("links to the reset page in its own language", () => {
+    expect(pathOf(email.links[0])).toMatch(new RegExp(`^/${locale}/reset-password/`));
+  });
+
+  it("states the 1-hour expiry", () => {
+    const expiry = locale === "en" ? "1 hour" : "ساعة واحدة";
+    expect(email.text).toContain(expiry);
+  });
+});
+
+describe.each(LOCALES)("password changed email (%s)", (locale) => {
+  const forgotPasswordUrl = buildEmailLink(BASE, locale, "/forgot-password");
+  const email = buildPasswordChangedEmail({ locale, name: NASTY_NAME, forgotPasswordUrl });
+
+  it("has the right direction, a subject and an escaped name", () => {
+    commonChecks(email, locale);
+  });
+
+  it("links to the forgot-password page and carries no token", () => {
+    expect(email.links).toEqual([forgotPasswordUrl]);
+    expect(pathOf(email.links[0])).toBe(`/${locale}/forgot-password`);
+    expect(email.html).not.toMatch(/reset-password\/|verify-email\//);
+  });
+});
