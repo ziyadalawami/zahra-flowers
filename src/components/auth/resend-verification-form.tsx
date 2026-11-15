@@ -40,7 +40,7 @@ export function ResendVerificationForm({
   return (
     <div className="flex flex-col gap-3">
       {state.status === "success" ? (
-        <p role="status" className="rounded border border-line bg-brand-soft p-3 text-ink">
+        <p role="status" className="rounded-md border border-success/30 bg-accent p-3 text-accent-foreground">
           {t("resendVerification.sentBody")}
         </p>
       ) : null}

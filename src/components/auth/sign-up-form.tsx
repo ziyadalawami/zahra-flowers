@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { signUpAction } from "@/app/[locale]/(auth)/signup/actions";
 import { Link } from "@/i18n/navigation";
 import { NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth/schemas";
-import { AUTH_LINK_CLASSES, AuthPanel } from "./auth-panel";
+import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES, AuthPanel } from "./auth-panel";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
 import { PasswordField } from "./password-field";
@@ -47,7 +47,7 @@ export function SignUpForm() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink break-words sm:text-3xl">
+      <h1 className={AUTH_HEADING_CLASSES}>
         {t("signUp.heading")}
       </h1>
 
@@ -104,7 +104,7 @@ export function SignUpForm() {
         <SubmitButton label={t("signUp.submit")} pendingLabel={t("signUp.pending")} />
       </form>
 
-      <p className="flex flex-wrap items-center gap-x-2 text-muted">
+      <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
         <span>{t("signUp.haveAccount")}</span>
         <Link href="/login" className={AUTH_LINK_CLASSES}>
           {t("signUp.logIn")}

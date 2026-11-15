@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { FormField } from "./form-field";
 
 type PasswordFieldProps = {
@@ -34,16 +36,17 @@ export function PasswordField({ id, label, error, hint, ...inputProps }: Passwor
       {...inputProps}
       renderInput={(props) => (
         <div className="flex items-stretch gap-2">
-          <input {...props} type={visible ? "text" : "password"} />
-          <button
+          <Input {...props} type={visible ? "text" : "password"} />
+          <Button
             type="button"
+            variant="outline"
             aria-pressed={visible}
             aria-controls={id}
             onClick={() => setVisible((value) => !value)}
-            className="inline-flex min-h-11 shrink-0 items-center rounded border border-line px-3 text-sm font-medium text-ink hover:border-brand hover:text-brand"
+            className="min-h-11 shrink-0 px-4"
           >
             {visible ? t("hidePassword") : t("showPassword")}
-          </button>
+          </Button>
         </div>
       )}
     />

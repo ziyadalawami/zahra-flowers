@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { HeroSlider } from "@/components/home/hero-slider";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -19,7 +19,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function HomePage({ params }: PageProps) {
-  const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "home" });
-  return <PlaceholderPage title={t("title")} body={t("body")} />;
+  await resolveLocale(params);
+  return <HeroSlider />;
 }

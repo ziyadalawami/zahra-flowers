@@ -1,28 +1,158 @@
 @import "tailwindcss";
 
-@theme {
-  --color-brand: #9d174d;
-  --color-brand-soft: #fdf2f8;
-  --color-ink: #1f2937;
-  --color-muted: #4b5563;
-  --color-line: #e5e7eb;
-  --color-surface: #ffffff;
+/*
+ * Garden theme (specs/003-design-system research R7–R10). Colors are hex so
+ * tests/unit/theme-contrast.test.ts can check them; src/lib/design-tokens.ts lists the same
+ * values for the style guide and MUST stay in sync (the test enforces it).
+ */
+:root {
+  --background: #fbf7f2;
+  --foreground: #24302a;
+  --card: #ffffff;
+  --card-foreground: #24302a;
+  --popover: #ffffff;
+  --popover-foreground: #24302a;
+  --primary: #9b3b60;
+  --primary-foreground: #ffffff;
+  --secondary: #f7e6ea;
+  --secondary-foreground: #6b2443;
+  --accent: #e4eee3;
+  --accent-foreground: #2f4a37;
+  --leaf: #4d6b50;
+  --muted: #f3ede6;
+  --muted-foreground: #5f5a55;
+  --border: #e7ddd2;
+  --input: #8e8279;
+  --ring: #9b3b60;
+  --destructive: #b42318;
+  --success: #2e6b3b;
+  --warning: #8a5300;
 
-  --font-sans: var(--font-latin), ui-sans-serif, system-ui, sans-serif;
+  /* Small, crisp corners read as more elegant than pills (design review 2026-11-15). */
+  --radius: 0.5rem;
 }
 
-html:lang(ar) {
-  font-family: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui,
-    sans-serif;
+/*
+ * Typefaces come from next/font variables set on <html> in [locale]/layout.tsx. They follow
+ * the language of each element, so a `lang="ar"` sample on an English page (style guide) uses
+ * the Arabic faces, and the other way round.
+ */
+:root,
+:lang(en) {
+  --font-body: var(--font-latin), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display-latin), ui-serif, Georgia, serif;
+  --font-engraved: var(--font-caps-latin), var(--font-display-latin), ui-serif, Georgia, serif;
 }
 
-body {
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+:lang(ar) {
+  --font-body: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-display-arabic), var(--font-arabic), ui-serif, serif;
+  --font-engraved: var(--font-display-arabic), var(--font-arabic), ui-serif, serif;
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
-  border-radius: 0.25rem;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-leaf: var(--leaf);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+  --radius-2xl: calc(var(--radius) * 1.5);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-caps: var(--font-engraved);
+
+  --shadow-soft: 0 1px 2px rgb(107 36 67 / 0.04), 0 8px 24px -6px rgb(107 36 67 / 0.12);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  /* Amiri is already rich at regular weight; bold would feel heavy, not delicate. */
+  :lang(ar) :is(h1, h2, h3) {
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * Small tracked capitals for navigation, buttons, and labels: the quiet, engraved voice of the
+ * design. Arabic has no capitals and must not be letter-spaced, so there it becomes plain text
+ * one step larger.
+ */
+@utility label-caps {
+  font-size: 0.78rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+
+  &:lang(ar) {
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+    letter-spacing: normal;
+  }
+}
+
+/*
+ * Letter spacing breaks Arabic letter joining, so it is turned off for Arabic text whatever
+ * utility a component uses. Unlayered on purpose: it must win over the utilities layer.
+ */
+:lang(ar) [class*="tracking-"] {
+  letter-spacing: normal;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

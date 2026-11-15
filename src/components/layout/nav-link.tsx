@@ -2,6 +2,7 @@
 
 import type { MouseEventHandler, ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import type { NavHref } from "@/lib/nav-items";
 
 type NavLinkProps = {
@@ -9,12 +10,14 @@ type NavLinkProps = {
   children: ReactNode;
   className?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** `caps`: small tracked capitals (header, footer). `plain`: the caller sets the type. */
+  tone?: "caps" | "plain";
 };
 
 const BASE_CLASSES =
-  "inline-flex min-h-11 items-center rounded px-2 text-ink underline-offset-8 transition-colors hover:text-brand aria-[current=page]:font-semibold aria-[current=page]:text-brand aria-[current=page]:underline";
+  "inline-flex min-h-11 items-center rounded-sm px-3 text-foreground decoration-primary/50 decoration-1 underline-offset-[9px] transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline";
 
-export function NavLink({ href, children, className, onClick }: NavLinkProps) {
+export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();
   const isActive =
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -23,7 +26,7 @@ export function NavLink({ href, children, className, onClick }: NavLinkProps) {
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className={className ? `${BASE_CLASSES} ${className}` : BASE_CLASSES}
+      className={cn(BASE_CLASSES, tone === "caps" && "label-caps", className)}
       onClick={onClick}
     >
       {children}

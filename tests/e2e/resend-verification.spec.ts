@@ -75,13 +75,15 @@ test.describe("resend verification (US5)", () => {
     await expireEmailThrottle(verified);
     const unknown = uniqueEmail("nobody");
     const before = Date.now() - 1000;
+    // Count, not time window: the sign-up email can land inside the 1-second margin above.
+    const verifiedSentBefore = (await listEmails(verified, "verification")).length;
 
     for (const address of [unknown, verified]) {
       await resendFromInvalidPage(page, address);
       await expect(main(page).getByRole("status")).toHaveText(NEUTRAL);
     }
     await expectNoEmail(unknown, "verification", { after: before });
-    await expectNoEmail(verified, "verification", { after: before });
+    expect(await listEmails(verified, "verification")).toHaveLength(verifiedSentBefore);
 
     // The wait applies to every address alike.
     for (const address of [unknown, verified]) {

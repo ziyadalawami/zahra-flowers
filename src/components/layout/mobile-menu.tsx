@@ -78,7 +78,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         aria-controls={PANEL_ID}
         aria-label={isOpen ? t("closeMenu") : t("openMenu")}
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex size-11 items-center justify-center rounded text-ink hover:text-brand"
+        className="inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
       >
         {isOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
       </button>
@@ -87,7 +87,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         <div
           aria-hidden="true"
           onClick={close}
-          className="fixed inset-x-0 top-16 bottom-0 z-30 bg-ink/40"
+          className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
         />
       ) : null}
 
@@ -95,20 +95,20 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         ref={panelRef}
         id={PANEL_ID}
         hidden={!isOpen}
-        className="fixed end-0 top-16 bottom-0 z-40 w-72 max-w-[85vw] overflow-y-auto border-s border-line bg-surface p-4 shadow-xl"
+        className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
         <nav aria-label={t("mainNavigation")}>
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
-                <NavLink href={item.href} onClick={close} className="w-full">
+                <NavLink href={item.href} onClick={close} tone="plain" className="w-full font-display text-2xl">
                   {t(item.labelKey)}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="mt-4 flex flex-col gap-1 border-t border-line pt-4" onClick={close}>
+        <div className="mt-4 flex flex-col gap-1 border-t border-border pt-4" onClick={close}>
           {children}
         </div>
       </div>

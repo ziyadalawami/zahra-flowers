@@ -1,7 +1,6 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
-
-export const INPUT_CLASSES =
-  "block min-h-11 w-full min-w-0 rounded border border-line bg-surface px-3 py-2 text-ink placeholder:text-muted focus-visible:border-brand aria-[invalid=true]:border-red-700";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type FormFieldProps = {
   id: string;
@@ -28,22 +27,21 @@ export function FormField({ id, label, error, hint, renderInput, ...inputProps }
     id,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": describedBy,
-    className: INPUT_CLASSES,
   };
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="font-medium text-ink">
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id} className="text-base">
         {label}
-      </label>
-      {renderInput ? renderInput(props) : <input {...props} />}
+      </Label>
+      {renderInput ? renderInput(props) : <Input {...props} />}
       {hint ? (
-        <p id={hintId} className="text-sm text-muted">
+        <p id={hintId} className="text-sm text-muted-foreground">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-sm font-medium text-red-700">
+        <p id={errorId} className="text-sm font-medium text-destructive">
           {error}
         </p>
       ) : null}

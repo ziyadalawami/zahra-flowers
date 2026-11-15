@@ -1,0 +1,314 @@
+import { ChevronRightIcon, InfoIcon, CircleAlertIcon, CircleCheckIcon } from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import { getTranslations } from "next-intl/server";
+import { Spinner } from "@/components/auth/spinner";
+import { GardenBorder } from "@/components/decor/garden-border";
+import { ColorSwatch } from "@/components/style-guide/color-swatch";
+import {
+  StyleGuideSection,
+  StyleGuideSubheading,
+} from "@/components/style-guide/style-guide-section";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Link } from "@/i18n/navigation";
+import { resolveLocale } from "@/i18n/resolve-locale";
+import {
+  COLOR_TOKEN_GROUPS,
+  COLOR_TOKENS,
+  RADIUS_SCALE,
+  SPACING_SCALE,
+  TYPE_SCALE,
+} from "@/lib/design-tokens";
+import { HERO_SLIDES } from "@/lib/hero-slides";
+import { buildPageMetadata } from "@/lib/page-metadata";
+
+type PageProps = { params: Promise<{ locale: string }> };
+
+const BUTTON_VARIANTS = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
+const BUTTON_SIZES = ["sm", "default", "lg"] as const;
+const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
+/** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
+const FOCUS_DEMO_CLASSES =
+  "border-primary shadow-[0_0_0_4px_rgb(155_59_96/0.15)] outline-2 outline-offset-2 outline-ring";
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const t = await getTranslations({ locale, namespace: "styleGuide" });
+  // Reference page for the team: reachable by link, kept out of search and navigation (FR-022).
+  return buildPageMetadata({
+    title: t("title"),
+    description: t("description"),
+    href: "/style-guide",
+    noIndex: true,
+  });
+}
+
+/**
+ * The design system on one page (specs/003-design-system US3, FR-021): colors, typefaces and
+ * type scale in both scripts, spacing and radius, buttons, fields, alerts, cards, and the
+ * illustration.
+ */
+export default async function StyleGuidePage({ params }: PageProps) {
+  const locale = await resolveLocale(params);
+  const t = await getTranslations({ locale, namespace: "styleGuide" });
+  const tHero = await getTranslations({ locale, namespace: "home.hero" });
+  const photo = HERO_SLIDES.find((slide) => slide.id === "peoniesGreen") ?? HERO_SLIDES[0];
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <header className="py-14 sm:py-20">
+        <h1 className="text-5xl leading-tight text-foreground sm:text-6xl">{t("title")}</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("intro")}</p>
+      </header>
+
+      <StyleGuideSection id="colors" title={t("sections.colors")}>
+        {COLOR_TOKEN_GROUPS.map((group) => (
+          <div key={group}>
+            <StyleGuideSubheading>{t(`colorGroups.${group}`)}</StyleGuideSubheading>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              {COLOR_TOKENS.filter((token) => token.group === group).map((token) => (
+                <ColorSwatch
+                  key={token.name}
+                  label={t(`colors.${token.labelKey}`)}
+                  token={token.name}
+                  hex={token.hex}
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </StyleGuideSection>
+
+      <StyleGuideSection id="typography" title={t("sections.typography")}>
+        <div>
+          <StyleGuideSubheading>{t("typefaces")}</StyleGuideSubheading>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(["latin", "arabic"] as const).map((script) => {
+              const lang = script === "latin" ? "en" : "ar";
+              const display = script === "latin" ? "displayLatin" : "displayArabic";
+              const body = script === "latin" ? "bodyLatin" : "bodyArabic";
+              return (
+                <Card key={script} className="gap-4 px-6">
+                  <p className="text-sm font-medium text-muted-foreground">{t(`scripts.${script}`)}</p>
+                  <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-4 text-start">
+                    <div>
+                      <p dir="ltr" className="text-start text-xs text-muted-foreground">
+                        {t("fontLabel", { role: t("fontRoles.display"), font: t(`fonts.${display}`) })}
+                      </p>
+                      <p className="mt-1 font-display text-4xl leading-snug">{t(`samples.${script}`)}</p>
+                    </div>
+                    {script === "latin" ? (
+                      <div>
+                        <p dir="ltr" className="text-start text-xs text-muted-foreground">
+                          {t("fontLabel", { role: t("fontRoles.caps"), font: t("fonts.capsLatin") })}
+                        </p>
+                        <p className="mt-1 font-caps text-xl leading-snug tracking-[0.14em] uppercase">
+                          {t(`samples.${script}`)}
+                        </p>
+                      </div>
+                    ) : null}
+                    <div>
+                      <p dir="ltr" className="text-start text-xs text-muted-foreground">
+                        {t("fontLabel", { role: t("fontRoles.body"), font: t(`fonts.${body}`) })}
+                      </p>
+                      <p className="mt-1 font-sans text-lg leading-relaxed">{t(`samples.${script}`)}</p>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("typeScale")}</StyleGuideSubheading>
+          <ul className="flex flex-col divide-y divide-border">
+            {TYPE_SCALE.map((step) => (
+              <li key={step.key} className="grid gap-2 py-4 md:grid-cols-[10rem_1fr_1fr] md:items-baseline">
+                <span className="text-sm text-muted-foreground">{t(`type.${step.key}`)}</span>
+                <span lang="en" dir="ltr" className={`text-start break-words ${step.className}`}>
+                  {t("samples.latin")}
+                </span>
+                <span lang="ar" dir="rtl" className={`text-start break-words ${step.className}`}>
+                  {t("samples.arabic")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="spacing" title={t("sections.spacing")}>
+        <div>
+          <StyleGuideSubheading>{t("spacingScale")}</StyleGuideSubheading>
+          <ul className="flex flex-col gap-3">
+            {SPACING_SCALE.map((step) => (
+              <li key={step.step} className="flex items-center gap-4">
+                <span className={`h-4 shrink-0 rounded-sm bg-primary/70 ${step.className}`} />
+                <span dir="ltr" className="text-sm text-muted-foreground">
+                  {t("spacingValue", { step: String(step.step), px: String(step.px) })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("radiusScale")}</StyleGuideSubheading>
+          <ul className="flex flex-wrap gap-4">
+            {RADIUS_SCALE.map((step) => (
+              <li key={step.key} className="flex flex-col items-center gap-2">
+                <span className={`size-20 border border-primary/40 bg-secondary ${step.className}`} />
+                <span className="text-sm text-muted-foreground">{t(`radius.${step.key}`)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="buttons" title={t("sections.buttons")}>
+        <div>
+          <StyleGuideSubheading>{t("variantsHeading")}</StyleGuideSubheading>
+          <div className="flex flex-wrap items-center gap-3">
+            {BUTTON_VARIANTS.map((variant) => (
+              <Button key={variant} variant={variant}>
+                {t(`buttonVariants.${variant}`)}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("sizesHeading")}</StyleGuideSubheading>
+          <div className="flex flex-wrap items-center gap-3">
+            {BUTTON_SIZES.map((size) => (
+              <Button key={size} size={size}>
+                {t(`buttonSizes.${size}`)}
+              </Button>
+            ))}
+            <Button size="icon" variant="outline" aria-label={t("iconButton")}>
+              <ChevronRightIcon aria-hidden="true" className="rtl:-scale-x-100" />
+            </Button>
+          </div>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("statesHeading")}</StyleGuideSubheading>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button disabled>{t("buttonStates.disabled")}</Button>
+            <Button disabled aria-busy="true">
+              <Spinner />
+              <span>{t("buttonStates.loading")}</span>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href="/shop">{t("sampleButton")}</Link>
+            </Button>
+          </div>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="fields" title={t("sections.fields")}>
+        <div className="grid gap-6 sm:grid-cols-2">
+          {FIELD_STATES.map((state) => {
+            const id = `style-guide-field-${state}`;
+            const isError = state === "error";
+            return (
+              <div key={state} className="flex flex-col gap-2">
+                <p className="text-xs font-semibold text-muted-foreground">{t(`fieldStates.${state}`)}</p>
+                <Label htmlFor={id} className="text-base">
+                  {t("fieldLabel")}
+                </Label>
+                <Input
+                  id={id}
+                  type="email"
+                  dir="ltr"
+                  placeholder={t("fieldPlaceholder")}
+                  disabled={state === "disabled"}
+                  aria-invalid={isError ? true : undefined}
+                  aria-describedby={`${id}-help`}
+                  className={state === "focused" ? FOCUS_DEMO_CLASSES : undefined}
+                />
+                <p
+                  id={`${id}-help`}
+                  className={isError ? "text-sm font-medium text-destructive" : "text-sm text-muted-foreground"}
+                >
+                  {isError ? t("fieldError") : t("fieldHint")}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="alerts" title={t("sections.alerts")}>
+        <div className="grid gap-4 md:grid-cols-3">
+          <Alert>
+            <InfoIcon aria-hidden="true" />
+            <AlertTitle>{t("alertSamples.defaultTitle")}</AlertTitle>
+            <AlertDescription className="text-muted-foreground">{t("alertSamples.defaultBody")}</AlertDescription>
+          </Alert>
+          <Alert variant="destructive">
+            <CircleAlertIcon aria-hidden="true" />
+            <AlertTitle>{t("alertSamples.destructiveTitle")}</AlertTitle>
+            <AlertDescription>{t("alertSamples.destructiveBody")}</AlertDescription>
+          </Alert>
+          <Alert variant="success">
+            <CircleCheckIcon aria-hidden="true" />
+            <AlertTitle>{t("alertSamples.successTitle")}</AlertTitle>
+            <AlertDescription>{t("alertSamples.successBody")}</AlertDescription>
+          </Alert>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="cards" title={t("sections.cards")}>
+        <div className="grid gap-6 md:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("cardSamples.title")}</CardTitle>
+              <CardDescription>{t("cardSamples.description")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="leading-relaxed">{t("cardSamples.body")}</p>
+            </CardContent>
+            <CardFooter>
+              <Button asChild>
+                <Link href="/shop">{t("sampleButton")}</Link>
+              </Button>
+            </CardFooter>
+          </Card>
+          <Card className="pt-0 sm:pt-0">
+            <div className="relative aspect-[16/9] overflow-hidden">
+              <Image
+                src={photo.image}
+                alt={tHero(`slides.${photo.id}.alt`)}
+                fill
+                sizes="(min-width: 768px) 36rem, 100vw"
+                className="object-cover"
+              />
+            </div>
+            <CardHeader>
+              <CardTitle>{t("cardSamples.photoTitle")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="leading-relaxed text-muted-foreground">{t("cardSamples.photoBody")}</p>
+            </CardContent>
+          </Card>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="illustration" title={t("sections.illustration")}>
+        <div className="overflow-hidden rounded-lg border border-border bg-secondary/60">
+          <GardenBorder className="bg-background" />
+          <p className="px-6 py-4 text-muted-foreground">{t("illustrationNote")}</p>
+        </div>
+      </StyleGuideSection>
+    </div>
+  );
+}

@@ -6,10 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Two features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Three features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
+- **Design system** (`specs/003-design-system/`): the "garden" theme, shadcn/ui components, a home hero photo slider (each slide carries its own text; slides not showing are `inert`), a garden illustration in the footer, and a `/style-guide` page (not indexed, not in the navigation).
 
 There is no product data, cart logic or payment yet.
 
@@ -37,7 +38,10 @@ There is no product data, cart logic or payment yet.
   - `src/i18n/`: routing, navigation helpers, request config, direction helpers
   - `src/components/layout/`: header, footer, navigation, mobile menu, language switch, account menu
   - `src/components/auth/`: auth forms and their building blocks
+  - `src/components/ui/`: shadcn/ui components (`components.json`: RTL mode, lucide icons). They are edited copies, so change them in place; labels come in as props because literal text is a lint error.
+  - `src/components/home/` (hero slider), `src/components/decor/` (SVG illustrations), `src/components/style-guide/`, `src/components/page-section.tsx` (the heading block used by placeholder, 404 and error pages)
   - `src/components/icons/`
+  - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (no people, hands or faces).
   - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
   - `src/lib/email/`: email rendering, templates and transports
@@ -50,7 +54,11 @@ There is no product data, cart logic or payment yet.
 - **Core:** Next.js 16.4.6 (App Router, Turbopack), React 19.3.0, TypeScript 5 (strict), Node >= 24
 - **Text and styling:** next-intl ^4.15.1 and Tailwind CSS 4.3.3
   - Tailwind is set up through `@tailwindcss/turbopack` in `next.config.ts`.
-  - Theme colors (`brand`, `ink`, `muted`, `line`, `surface`) are defined with `@theme` in `src/app/globals.css`. There is no `tailwind.config`.
+  - Theme colors are hex variables in `:root` of `src/app/globals.css`, mapped to Tailwind by `@theme inline`: `background`, `foreground`, `card`, `primary`, `secondary`, `accent`, `leaf`, `muted`, `muted-foreground`, `border`, `input`, `ring`, `destructive`, `success`, `warning` (plus `*-foreground` pairs). There is no `tailwind.config`. When you change a color, also update `src/lib/design-tokens.ts`; `theme-contrast.test.ts` checks that they match and that each pair meets WCAG AA.
+  - Fonts: Cormorant Garamond (Latin headings, `font-display`), Cinzel (engraved capitals for the logo and hero titles, `font-caps`) and Mulish (Latin body); Amiri (Arabic headings, regular weight) and Tajawal (Arabic body). They switch through `:lang(ar)` in `globals.css`. Arabic text never gets letter-spacing, because it would break letter joining.
+  - `label-caps` (a custom utility in `globals.css`) is the small tracked-capitals style for navigation, buttons and labels; in Arabic it becomes plain text one step larger. Buttons are rectangular (`rounded-sm`) and already use it.
+  - Icons are Lucide line icons at `strokeWidth={1.25}`. Keep motion brisk: 150–200 ms transitions.
+  - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`).
 - **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
 - **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e), ESLint 9 with `eslint-config-next`
 
@@ -105,6 +113,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 ## Do
 
 - Use logical Tailwind utilities that work in both directions: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `border-s`, `rounded-e`. Flip directional icons with `rtl:-scale-x-100`.
+- Build UI from `src/components/ui/` (`Button`, `Input`, `Card`, `Alert`, …) and the theme tokens; don't hard-code hex colors in components. Check new pieces on `/en/style-guide` and `/ar/style-guide`.
 - Format numbers, dates and currency with next-intl's `getFormatter` or `useFormatter`.
 - Give every async action or view a loading state, and make every error the user can see translated and actionable. Make interactive elements keyboard-accessible, with translated labels.
 - Design for small screens first.

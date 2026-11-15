@@ -19,13 +19,13 @@ export default async function RootNotFound() {
 
   return (
     <html lang={FALLBACK_LOCALE} dir="ltr">
-      <body className="antialiased">
-        <main className="mx-auto w-full max-w-3xl px-4 py-16">
-          <h1 className="text-3xl font-semibold text-ink">{t("title")}</h1>
-          <p className="mt-4 text-lg text-muted">{t("description")}</p>
+      <body className="min-h-dvh antialiased">
+        <main className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6">
+          <h1 className="text-4xl text-foreground sm:text-5xl">{t("title")}</h1>
+          <p className="mt-4 text-lg text-muted-foreground">{t("description")}</p>
           <a
             href={`/${FALLBACK_LOCALE}`}
-            className="mt-8 inline-flex min-h-11 items-center rounded bg-brand px-5 font-medium text-white"
+            className="mt-8 inline-flex min-h-11 items-center rounded-sm bg-primary px-6 font-medium text-primary-foreground hover:bg-secondary-foreground"
           >
             {t("backHome")}
           </a>
