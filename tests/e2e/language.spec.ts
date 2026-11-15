@@ -20,7 +20,7 @@ test.describe("switching language (US2)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("تواصل معنا");
     await expect(
       page.getByRole("banner").getByRole("link", { name: "التبديل إلى الإنجليزية" }),
-    ).toHaveText("English");
+    ).toHaveText(/EN/);
 
     await page
       .getByRole("banner")
@@ -46,10 +46,15 @@ test.describe("switching language (US2)", () => {
   test("switches in under one second (SC-002)", async ({ page }) => {
     await page.goto("/en");
     const switchLink = page.getByRole("banner").getByRole("link", { name: "Switch to Arabic" });
+    // Time the switch itself, on a page that has settled. Right after load the browser is still
+    // painting the hero, and Playwright waits for the link to hold still before it clicks;
+    // that wait is page-load time, not switch time.
+    await expect(page.getByRole("banner").getByRole("link", { name: "Log in" })).toBeVisible();
+    await (await switchLink.elementHandle())?.waitForElementState("stable");
 
     const started = Date.now();
     await switchLink.click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("أهلاً بك في متجر الزهور");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ادخل إلى حديقتنا");
     expect(Date.now() - started).toBeLessThan(1000);
   });
 });

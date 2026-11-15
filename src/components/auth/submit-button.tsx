@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { Button } from "@/components/ui/button";
 import { Spinner } from "./spinner";
 
 type SubmitButtonProps = {
@@ -12,8 +13,8 @@ type SubmitButtonProps = {
 };
 
 const VARIANTS = {
-  primary: "bg-brand text-white hover:opacity-90",
-  secondary: "border border-brand text-brand hover:bg-brand-soft",
+  primary: "default",
+  secondary: "outline",
 } as const;
 
 /**
@@ -23,14 +24,16 @@ const VARIANTS = {
 export function SubmitButton({ label, pendingLabel, disabled = false, variant = "primary" }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (
-    <button
+    <Button
       type="submit"
+      size="lg"
+      variant={VARIANTS[variant]}
       disabled={pending || disabled}
       aria-busy={pending}
-      className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded px-5 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]}`}
+      className="w-full whitespace-normal disabled:cursor-not-allowed"
     >
       {pending ? <Spinner /> : null}
       <span>{pending ? pendingLabel : label}</span>
-    </button>
+    </Button>
   );
 }

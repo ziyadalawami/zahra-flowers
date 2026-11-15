@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import { COLOR_TOKENS } from "../../src/lib/design-tokens";
+
+// specs/003-design-system US3, FR-021, FR-022, SC-005.
+
+const SECTIONS = {
+  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Illustration"],
+  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "الرسوم"],
+} as const;
+
+for (const locale of ["en", "ar"] as const) {
+  test(`style guide shows every section and color (${locale})`, async ({ page }) => {
+    const response = await page.goto(`/${locale}/style-guide`);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar" ? "rtl" : "ltr");
+
+    const main = page.getByRole("main");
+    for (const name of SECTIONS[locale]) {
+      await expect(main.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+    for (const token of COLOR_TOKENS) {
+      const swatch = main.locator(`figure[data-token="${token.name}"]`);
+      await expect(swatch).toHaveCount(1);
+      await expect(swatch).toContainText(token.hex, { ignoreCase: true });
+    }
+  });
+}
+
+test("style guide is kept out of search engines and navigation (FR-022)", async ({ page }) => {
+  await page.goto("/en/style-guide");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // The language switch links to the Arabic style guide; the menus never do.
+  await expect(page.locator('nav a[href*="/style-guide"]')).toHaveCount(0);
+  await page.goto("/en");
+  await expect(page.locator('a[href*="/style-guide"]')).toHaveCount(0);
+});
+
+test("style guide shows Arabic samples in Arabic faces on the English page", async ({ page }) => {
+  await page.goto("/en/style-guide");
+  const arabicSample = page.locator('[lang="ar"] .font-display').first();
+  const fontFamily = await arabicSample.evaluate((element) => getComputedStyle(element).fontFamily);
+  // next/font gives each face a generated family name that contains the font's name.
+  expect(fontFamily).toMatch(/Amiri/i);
+});
+
+test("style guide has no sideways scrolling at 360 px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const locale of ["en", "ar"] as const) {
+    await page.goto(`/${locale}/style-guide`);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  }
+});

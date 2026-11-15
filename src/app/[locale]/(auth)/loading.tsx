@@ -7,8 +7,8 @@ import { Spinner } from "@/components/auth/spinner";
 export default function AuthLoading() {
   const t = useTranslations("auth");
   return (
-    <div role="status" className="flex min-h-64 items-center justify-center gap-3 text-muted">
-      <Spinner className="size-5 text-brand" />
+    <div role="status" className="flex min-h-64 items-center justify-center gap-3 text-muted-foreground">
+      <Spinner className="size-5 text-primary" />
       <span>{t("loading")}</span>
     </div>
   );

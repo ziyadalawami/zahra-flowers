@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { Alert } from "@/components/ui/alert";
 
 type FormAlertProps = {
   /** Changes on every failed submission, so focus moves here each time. */
@@ -29,14 +30,9 @@ export function FormAlert({
   }, [focusKey]);
 
   return (
-    <div
-      ref={ref}
-      role="alert"
-      tabIndex={-1}
-      className="flex flex-col gap-3 rounded border border-red-200 bg-red-50 p-4 text-red-900"
-    >
+    <Alert ref={ref} role="alert" tabIndex={-1} variant="destructive" className="gap-3 p-4">
       <p className={messageForScreenReadersOnly ? "sr-only" : "font-medium"}>{message}</p>
-      {children ? <div className="flex flex-col gap-2 text-sm">{children}</div> : null}
-    </div>
+      {children ? <div className="flex flex-col gap-2 text-sm text-foreground">{children}</div> : null}
+    </Alert>
   );
 }

@@ -194,7 +194,8 @@ test.describe("log in (US2)", () => {
 
     await page.keyboard.press("ArrowDown");
     await expect(logOut).toBeFocused();
-    await page.getByRole("heading", { level: 1 }).click();
+    // Any click outside the menu; the top corner of the page content is always plain space.
+    await page.getByRole("main").click({ position: { x: 8, y: 8 } });
     await expect(menu).toBeHidden();
     await expect(button).toHaveAttribute("aria-expanded", "false");
   });

@@ -83,9 +83,9 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
         aria-label={t("label", { name })}
         onClick={() => setIsOpen((open) => !open)}
         onKeyDown={handleButtonKeyDown}
-        className="inline-flex min-h-11 items-center gap-2 rounded px-2 text-ink transition-colors hover:text-brand"
+        className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary aria-expanded:text-primary"
       >
-        <UserIcon className="size-5 shrink-0" />
+        <UserIcon className="size-6 shrink-0" />
         <span className="max-w-40 truncate">{name}</span>
       </button>
 
@@ -94,12 +94,12 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
         role="menu"
         aria-labelledby={buttonId}
         hidden={!isOpen}
-        className="absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded border border-line bg-surface p-2 shadow-xl"
+        className="absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-soft"
       >
-        <div role="none" className="flex flex-col gap-0.5 border-b border-line px-3 pt-2 pb-3">
-          <span className="text-sm text-muted">{t("signedInAs")}</span>
-          <span className="font-medium text-ink break-words">{name}</span>
-          <span dir="ltr" className="text-start text-sm text-muted break-all">
+        <div role="none" className="flex flex-col gap-0.5 border-b border-border px-3 pt-2 pb-3">
+          <span className="text-sm text-muted-foreground">{t("signedInAs")}</span>
+          <span className="font-medium text-foreground break-words">{name}</span>
+          <span dir="ltr" className="text-start text-sm text-muted-foreground break-all">
             {email}
           </span>
         </div>
@@ -110,12 +110,12 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
           disabled={status === "pending"}
           aria-busy={status === "pending"}
           onClick={() => void logOut()}
-          className="mt-1 flex min-h-11 w-full items-center rounded px-3 text-start font-medium text-ink hover:bg-brand-soft hover:text-brand disabled:opacity-60"
+          className="mt-1 flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground disabled:opacity-60"
         >
           {status === "pending" ? t("loggingOut") : t("logOut")}
         </button>
         {status === "error" ? (
-          <p role="alert" className="px-3 pt-2 text-sm font-medium text-red-700">
+          <p role="alert" className="px-3 pt-2 text-sm font-medium text-destructive">
             {tErrors("unexpected")}
           </p>
         ) : null}

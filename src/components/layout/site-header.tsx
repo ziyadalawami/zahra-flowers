@@ -14,11 +14,13 @@ export async function SiteHeader() {
   const t = await getTranslations();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface">
+    // The frosted background lives on a pseudo-element: a backdrop-filter on the header itself
+    // would become the containing block of the mobile menu's fixed panel and squash it.
+    <header className="sticky top-0 z-40 border-b border-border/70 before:absolute before:inset-0 before:-z-10 before:bg-background/90 before:backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 lg:gap-6">
         <Link
           href="/"
-          className="me-auto inline-flex min-h-11 min-w-0 items-center truncate rounded text-lg font-semibold text-brand lg:me-0"
+          className="me-auto inline-flex min-h-11 min-w-0 items-center truncate rounded-sm font-caps text-lg tracking-[0.2em] text-primary uppercase lg:me-0 [&:lang(ar)]:text-2xl"
         >
           {t("common.storeName")}
         </Link>
@@ -33,7 +35,7 @@ export async function SiteHeader() {
         <Link
           href="/cart"
           aria-label={t("nav.cart")}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded text-ink transition-colors hover:text-brand"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
         >
           <CartIcon className="size-6" />
         </Link>

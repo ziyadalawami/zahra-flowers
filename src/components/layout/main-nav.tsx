@@ -10,7 +10,7 @@ export async function MainNav({ className }: MainNavProps) {
 
   return (
     <nav aria-label={t("mainNavigation")} className={className}>
-      <ul className="flex items-center gap-1 lg:gap-4">
+      <ul className="flex items-center gap-1 lg:gap-2">
         {NAV_ITEMS.map((item) => (
           <li key={item.href}>
             <NavLink href={item.href}>{t(item.labelKey)}</NavLink>

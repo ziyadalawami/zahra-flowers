@@ -6,7 +6,7 @@ import { loginAction } from "@/app/[locale]/(auth)/login/actions";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/auth-client";
 import { PASSWORD_MAX_LENGTH } from "@/lib/auth/schemas";
-import { AUTH_LINK_CLASSES } from "./auth-panel";
+import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES } from "./auth-panel";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
 import { PasswordField } from "./password-field";
@@ -54,7 +54,7 @@ export function LoginForm({ next }: LoginFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-ink break-words sm:text-3xl">
+      <h1 className={AUTH_HEADING_CLASSES}>
         {t("login.heading")}
       </h1>
 
@@ -95,7 +95,7 @@ export function LoginForm({ next }: LoginFormProps) {
 
       <div className="flex flex-col gap-1">
         {forgotPasswordLink}
-        <p className="flex flex-wrap items-center gap-x-2 text-muted">
+        <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
           <span>{t("login.newHere")}</span>
           <Link href="/signup" className={AUTH_LINK_CLASSES}>
             {t("login.createAccount")}

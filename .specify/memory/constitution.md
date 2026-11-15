@@ -1,32 +1,3 @@
-<!--
-Sync Impact Report
-==================
-Version change: (unversioned template) → 1.0.0
-Bump rationale: Initial ratification; all placeholders replaced with project-specific governance.
-
-Modified principles (template placeholder → new title):
-  - [PRINCIPLE_1_NAME] → I. Bilingual by Default (English + Arabic, Full RTL)
-  - [PRINCIPLE_2_NAME] → II. Type Safety & Server-Side Validation
-  - [PRINCIPLE_3_NAME] → III. Mobile-First, Clear User Experience
-  - [PRINCIPLE_4_NAME] → IV. Tested Commerce Logic
-  - [PRINCIPLE_5_NAME] → V. Extensible Scope, Built Only When Needed
-Added principles:
-  - VI. Secure by Default
-Added sections:
-  - Technology Stack & Constraints (was [SECTION_2_NAME])
-  - Naming Conventions & Development Workflow (was [SECTION_3_NAME])
-  - Governance (filled)
-Removed sections: none
-
-Templates requiring updates:
-  - .specify/templates/plan-template.md      ✅ no change (reads constitution at runtime)
-  - .specify/templates/spec-template.md      ✅ no change (reads constitution at runtime)
-  - .specify/templates/tasks-template.md     ✅ no change (reads constitution at runtime)
-
-Deferred TODOs: none. Auth library choice is intentionally left to the first plan that needs it
-(constraint: an established library, no custom auth).
--->
-
 # Flower Store Constitution
 
 ## Core Principles
@@ -95,11 +66,19 @@ focusing tests there gives the most protection for the least effort.
 
 - The current scope is: browsing flowers and bouquets, viewing flower information, and ordering
   delivery for a specific date with a gift message.
-- Planned future phases (online payments, delivery time slots, reviews, coupons, bouquet
-  builder) MUST NOT be implemented until they are specified in their own feature spec.
+- Planned future phases MUST NOT be implemented until they are specified in their own feature
+  spec. They are:
+  - online payments, delivery time slots, reviews, coupons, and a bouquet builder;
+  - customer reviews with customer photos of their bouquets;
+  - a 360° product view;
+  - short unboxing videos on product pages;
+  - an "our journey" section showing how flowers are prepared and delivered.
 - Designs MUST NOT block these phases: e.g. order status and payment fields kept extensible,
   delivery modelled so a time slot can be added later, price calculation isolated in one place
-  so discounts can plug in, products modelled so composition can be added.
+  so discounts can plug in, products modelled so composition can be added, product media
+  modelled so more than one image (and later 360° sets and videos) can be attached, product
+  page layouts leaving room for a reviews area and a media gallery, and the content and
+  navigation structure able to take an editorial section such as "our journey".
 - Speculative abstractions, unused tables, or placeholder UI for future phases are prohibited.
 
 **Rationale**: Keeping seams open avoids costly rewrites later, while YAGNI keeps the current
@@ -119,11 +98,43 @@ codebase small and shippable.
 **Rationale**: The store handles customer personal data and delivery addresses; leaked secrets
 or broken access control are the most likely and most damaging failures.
 
+### VII. Garden-Inspired Visual Design & Content Rules
+
+**Content rules** (non-negotiable):
+
+- Religious occasions (for example Christmas, Halloween, Easter, Eid, Ramadan) MUST NOT appear
+  in occasions, categories, copy, imagery, or promotions. Occasions are general only: birthday,
+  anniversary, graduation, new baby, get well soon, thank you, congratulations, sympathy, and
+  just because.
+- Images and illustrations MUST NOT show people. No faces anywhere, including in icons,
+  avatars, placeholders, and stock photos.
+- Illustrations MUST be delicate and colorful, built from simple shapes, with no detailed
+  features.
+
+**Visual design**:
+
+- The mood is soft, elegant, fresh, and delicate; the site MUST feel like entering a garden.
+- Large, professional, real-life flower photos MUST be the main visual element. Illustrations
+  support photos; they do not replace them.
+- Product photos MUST share one consistent style, and bouquets MUST be shown in flat-lay
+  (top-down) photos.
+- UI components MUST use shadcn/ui, styled to match the theme (the `@theme` colors and fonts),
+  not left in their default look.
+- Every page MUST look equally good in English and in Arabic (RTL): spacing, alignment, image
+  cropping, and typography are reviewed in both locales, not only translated.
+
+**Rationale**: The store sells beauty and feeling; a consistent, garden-like look built on real
+flower photos is what earns trust. The content rules keep the brand welcoming to every customer
+and consistent in both markets.
+
 ## Technology Stack & Constraints
 
 - **Framework**: Next.js (App Router) with TypeScript. Prefer Server Components; use Client
   Components only where interactivity requires them.
 - **Styling**: Tailwind CSS, using logical (RTL-safe) utilities.
+- **UI components**: shadcn/ui, themed to the project's `@theme` tokens and checked for RTL
+  (Principle VII). Components are added as each feature needs them; the plan that first adds
+  shadcn/ui records its runtime dependencies.
 - **Database**: PostgreSQL (hosted) accessed via Prisma. Schema changes MUST go through Prisma
   migrations committed to the repository.
 - **Internationalization**: next-intl with locale-prefixed routes for `en` and `ar`.
@@ -174,4 +185,4 @@ or broken access control are the most likely and most damaging failures.
   code review MUST verify compliance. Any deviation MUST be documented with justification in the
   plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-13
+**Version**: 1.1.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-15

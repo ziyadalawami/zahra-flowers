@@ -19,17 +19,67 @@
     "closeMenu": "Close menu"
   },
   "languageSwitch": {
-    "label": "العربية",
-    "switchTo": "Switch to Arabic"
+    "switchTo": "Switch to Arabic",
+    "short": {
+      "en": "EN",
+      "ar": "عربي"
+    }
   },
   "footer": {
+    "tagline": "Fresh flowers from our garden to your door.",
     "copyright": "© {year} Flower Store. All rights reserved.",
     "footerNavigation": "Footer navigation"
   },
   "home": {
-    "title": "Welcome to Flower Store",
     "description": "Fresh flowers and bouquets for every occasion.",
-    "body": "Our flowers and bouquets are on their way. Check back soon to explore the collection."
+    "hero": {
+      "label": "Flower garden photos",
+      "roleCarousel": "carousel",
+      "roleSlide": "slide",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "goToSlide": "Show photo {number}",
+      "slidePosition": "{current} of {total}",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow",
+      "slides": {
+        "darkBouquet": {
+          "eyebrow": "Fresh from our garden",
+          "heading": "Step into our garden",
+          "body": "Seasonal flowers arranged with care and delivered on the day you choose.",
+          "cta": "Shop flowers",
+          "alt": "A dark, moody bouquet of white chrysanthemums, crimson dahlias and red roses on deep blue fabric"
+        },
+        "flowerMarket": {
+          "eyebrow": "Picked this morning",
+          "heading": "Flowers in every colour",
+          "body": "From tulips to hyacinths, chosen fresh each day for you.",
+          "cta": "Browse the shop",
+          "alt": "Buckets of fresh tulips, hellebores, hyacinths and daisies at a flower market"
+        },
+        "hydrangeaGarden": {
+          "eyebrow": "Grown with patience",
+          "heading": "Where every bloom begins",
+          "body": "Our story starts in the garden, long before a bouquet is tied.",
+          "cta": "Our story",
+          "alt": "Pink, blue and violet hydrangeas among deep green leaves"
+        },
+        "peoniesGreen": {
+          "eyebrow": "For every occasion",
+          "heading": "Say it with flowers",
+          "body": "Birthdays, thank-yous, new beginnings, or just because.",
+          "cta": "Find a bouquet",
+          "alt": "Two soft pink peonies covered in raindrops on dark green leaves"
+        },
+        "dahliaBouquet": {
+          "eyebrow": "Made just for you",
+          "heading": "Arranged with love",
+          "body": "Tell us about the occasion and we will help you choose the right bouquet.",
+          "cta": "Contact us",
+          "alt": "A rich bouquet of an orange dahlia, pink roses, rowan berries and dark leaves"
+        }
+      }
+    }
   },
   "shop": {
     "title": "Shop",
@@ -198,5 +248,139 @@
       "notYou": "If this wasn't you, reset your password now using the link below.",
       "button": "Reset password"
     }
+  },
+  "styleGuide": {
+    "title": "Style guide",
+    "description": "Colors, typefaces, and components of the Flower Store design system.",
+    "intro": "Everything the store is built from, in one place. Switch the language to check every piece right to left.",
+    "sections": {
+      "colors": "Colors",
+      "typography": "Typography",
+      "spacing": "Spacing and corners",
+      "buttons": "Buttons",
+      "fields": "Form fields",
+      "alerts": "Alerts",
+      "cards": "Cards",
+      "illustration": "Illustration"
+    },
+    "colorGroups": {
+      "surface": "Surfaces",
+      "text": "Text",
+      "brand": "Brand and controls",
+      "state": "States"
+    },
+    "colors": {
+      "background": "Cream",
+      "card": "Petal white",
+      "muted": "Linen",
+      "secondary": "Blush",
+      "accent": "Sage mist",
+      "border": "Soft edge",
+      "foreground": "Moss ink",
+      "mutedForeground": "Bark",
+      "secondaryForeground": "Deep rose",
+      "accentForeground": "Fern",
+      "primary": "Rose",
+      "primaryForeground": "On rose",
+      "leaf": "Leaf",
+      "input": "Field edge",
+      "ring": "Focus ring",
+      "destructive": "Error",
+      "success": "Success",
+      "warning": "Warning"
+    },
+    "typefaces": "Typefaces",
+    "typeScale": "Type scale",
+    "fontRoles": {
+      "display": "Headings",
+      "body": "Body text",
+      "caps": "Titles and labels"
+    },
+    "scripts": {
+      "latin": "English",
+      "arabic": "Arabic"
+    },
+    "type": {
+      "displayXl": "Display XL",
+      "displayLg": "Display L",
+      "heading": "Heading",
+      "subheading": "Subheading",
+      "bodyLg": "Body L",
+      "body": "Body",
+      "small": "Small",
+      "caption": "Caption"
+    },
+    "spacingScale": "Spacing scale",
+    "spacingValue": "{step} · {px} px",
+    "radiusScale": "Corner radius",
+    "radius": {
+      "sm": "Small · buttons, fields",
+      "md": "Medium · alerts",
+      "lg": "Large · cards, menus",
+      "xl": "Extra large",
+      "xxl": "Largest",
+      "full": "Round · dots"
+    },
+    "buttonVariants": {
+      "default": "Primary",
+      "secondary": "Secondary",
+      "outline": "Outline",
+      "ghost": "Ghost",
+      "link": "Link",
+      "destructive": "Destructive"
+    },
+    "buttonSizes": {
+      "sm": "Small",
+      "default": "Default",
+      "lg": "Large",
+      "icon": "Icon"
+    },
+    "buttonStates": {
+      "disabled": "Disabled",
+      "loading": "Loading…"
+    },
+    "variantsHeading": "Variants",
+    "sizesHeading": "Sizes",
+    "statesHeading": "States",
+    "sampleButton": "Shop flowers",
+    "iconButton": "Next",
+    "fieldStates": {
+      "default": "Default",
+      "focused": "Focused",
+      "error": "With an error",
+      "disabled": "Disabled"
+    },
+    "fieldLabel": "Email",
+    "fieldPlaceholder": "you@example.com",
+    "fieldHint": "We never share your email.",
+    "fieldError": "Enter a valid email address.",
+    "alertSamples": {
+      "defaultTitle": "Information",
+      "defaultBody": "Neutral messages, such as tips, use this style.",
+      "destructiveTitle": "Something went wrong",
+      "destructiveBody": "Errors say what happened and what to do next.",
+      "successTitle": "All done",
+      "successBody": "Confirmations use a calm green."
+    },
+    "cardSamples": {
+      "title": "A simple card",
+      "description": "Related content on a white petal surface.",
+      "body": "Cards have a large soft radius, a hairline edge, and a rose-tinted shadow.",
+      "photoTitle": "A card with a photo",
+      "photoBody": "Photos fill the top of the card edge to edge."
+    },
+    "illustrationNote": "Delicate flowers made of simple shapes. No people or faces, ever.",
+    "samples": {
+      "latin": "A garden of fresh flowers, gathered with care",
+      "arabic": "حديقة من الزهور الطازجة، نجمعها بعناية"
+    },
+    "fonts": {
+      "displayLatin": "Cormorant Garamond",
+      "bodyLatin": "Mulish",
+      "displayArabic": "Amiri",
+      "bodyArabic": "Tajawal",
+      "capsLatin": "Cinzel"
+    },
+    "fontLabel": "{role} · {font}"
   }
 }

@@ -10,7 +10,7 @@ import { AccountMenu } from "./account-menu";
 import { useLogOut } from "./use-log-out";
 
 const CONTROL_CLASSES =
-  "inline-flex min-h-11 items-center gap-2 rounded px-2 text-ink transition-colors hover:text-brand";
+  "label-caps inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary";
 
 type HeaderAccountProps = {
   /** `inline`: desktop header; `panel`: inside the mobile menu. */
@@ -40,7 +40,7 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
   if (isPending) {
     return (
       <span aria-hidden="true" className={`${CONTROL_CLASSES} invisible`}>
-        <UserIcon className="size-5 shrink-0" />
+        <UserIcon className="size-6 shrink-0" />
         <span>{t("login")}</span>
       </span>
     );
@@ -53,7 +53,7 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
       : { pathname: "/login", query: { next: `/${locale}${pathname === "/" ? "" : pathname}` } };
     return (
       <Link href={href} className={CONTROL_CLASSES}>
-        <UserIcon className="size-5 shrink-0" />
+        <UserIcon className="size-6 shrink-0" />
         <span>{t("login")}</span>
       </Link>
     );
@@ -72,10 +72,10 @@ function AccountPanel({ name, email }: { name: string; email: string }) {
   const { status, logOut } = useLogOut();
 
   return (
-    <section className="flex flex-col gap-1 px-2">
-      <span className="text-sm text-muted">{t("signedInAs")}</span>
-      <span className="font-medium text-ink break-words">{name}</span>
-      <span dir="ltr" className="text-start text-sm text-muted break-all">
+    <section className="flex flex-col gap-1 rounded-lg bg-secondary/60 p-4">
+      <span className="text-sm text-muted-foreground">{t("signedInAs")}</span>
+      <span className="font-medium text-foreground break-words">{name}</span>
+      <span dir="ltr" className="text-start text-sm text-muted-foreground break-all">
         {email}
       </span>
       <button
@@ -83,12 +83,12 @@ function AccountPanel({ name, email }: { name: string; email: string }) {
         disabled={status === "pending"}
         aria-busy={status === "pending"}
         onClick={() => void logOut()}
-        className="mt-1 inline-flex min-h-11 items-center rounded px-2 -mx-2 text-start font-medium text-ink hover:text-brand disabled:opacity-60"
+        className="mt-2 inline-flex min-h-11 items-center justify-center rounded-sm border border-primary/40 px-5 font-medium text-primary transition-colors hover:border-primary hover:bg-secondary disabled:opacity-60"
       >
         {status === "pending" ? t("loggingOut") : t("logOut")}
       </button>
       {status === "error" ? (
-        <p role="alert" className="text-sm font-medium text-red-700">
+        <p role="alert" className="text-sm font-medium text-destructive">
           {tErrors("unexpected")}
         </p>
       ) : null}
