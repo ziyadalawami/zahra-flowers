@@ -1,3 +1,14 @@
+<!--
+Sync Impact Report (temporary; remove before committing)
+- Version change: 1.1.0 → 1.2.0 (MINOR: new principle added)
+- Modified principles: none
+- Added sections: Principle VIII. Single Currency & Integer Prices
+- Removed sections: none
+- Note: Principle II still mentions Prisma `Decimal` as an option for monetary amounts. It was
+  left unchanged as requested; Principle VIII states that it takes precedence for money.
+- Follow-up TODOs: none
+-->
+
 # Flower Store Constitution
 
 ## Core Principles
@@ -127,6 +138,21 @@ or broken access control are the most likely and most damaging failures.
 flower photos is what earns trust. The content rules keep the brand welcoming to every customer
 and consistent in both markets.
 
+### VIII. Single Currency & Integer Prices
+
+- The store sells in one currency. That currency MUST be set by a single configuration value,
+  which defaults to USD; currency codes or symbols MUST NOT be hard-coded anywhere else.
+- Prices and every other monetary amount MUST be stored and calculated as integers in the
+  currency's smallest unit (cents for USD), never as decimal or floating-point values. Where
+  Principle II allows Prisma `Decimal` for money, this principle takes precedence.
+- Prices MUST be shown through the locale-aware currency formatter, so each amount follows the
+  conventions of the current language (English or Arabic). Building a price string by hand is
+  prohibited.
+
+**Rationale**: One configured currency keeps every price consistent and lets the store change
+market with one edit; integer amounts make rounding errors impossible; locale-aware formatting
+makes prices read naturally in both languages.
+
 ## Technology Stack & Constraints
 
 - **Framework**: Next.js (App Router) with TypeScript. Prefer Server Components; use Client
@@ -185,4 +211,4 @@ and consistent in both markets.
   code review MUST verify compliance. Any deviation MUST be documented with justification in the
   plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-15
+**Version**: 1.2.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-15
