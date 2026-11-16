@@ -125,6 +125,18 @@ enum ScentLevel {
   STRONG
 }
 
+/// Fixed color list, in display order (specs/005-shop-discovery FR-020, research R12).
+enum ProductColor {
+  WHITE
+  PINK
+  RED
+  ORANGE
+  YELLOW
+  PURPLE
+  BLUE
+  GREEN
+}
+
 enum LifespanUnit {
   DAY
   WEEK
@@ -178,10 +190,17 @@ model Product {
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @updatedAt @map("updated_at")
 
-  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images   ProductImage[]
+  /// One or more colors (CHECK in the 005 migration); used by the shop color filter.
+  colors   ProductColor[]
+  /// Home page "featured" candidate (specs/005-shop-discovery FR-031).
+  featured Boolean        @default(false)
+
+  category  Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images    ProductImage[]
+  occasions ProductOccasion[]
 
   @@index([categoryId, position])
+  @@index([featured, position])
   @@map("products")
 }
 
@@ -201,4 +220,37 @@ model ProductImage {
 
   @@unique([productId, position])
   @@map("product_images")
+}
+
+/// A reason to buy flowers; exactly the eight in constitution Principle VII
+/// (specs/005-shop-discovery data-model.md). Its illustration is code, looked up by slug.
+model Occasion {
+  id            String   @id @default(cuid())
+  /// Lowercase kebab-case; used in `/occasions/{slug}` in both languages.
+  slug          String   @unique
+  /// Fixed display order, 1–8 (FR-001).
+  position      Int      @unique
+  nameEn        String   @map("name_en")
+  nameAr        String   @map("name_ar")
+  descriptionEn String   @map("description_en")
+  descriptionAr String   @map("description_ar")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  products ProductOccasion[]
+
+  @@map("occasions")
+}
+
+/// Says that a product suits an occasion; each pair at most once (FR-004).
+model ProductOccasion {
+  productId  String @map("product_id")
+  occasionId String @map("occasion_id")
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  occasion Occasion @relation(fields: [occasionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, occasionId])
+  @@index([occasionId])
+  @@map("product_occasions")
 }

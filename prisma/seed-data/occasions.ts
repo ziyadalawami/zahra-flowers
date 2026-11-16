@@ -1,0 +1,73 @@
+import type { OccasionSeed } from "../../src/lib/catalog/product-schema";
+
+/**
+ * The eight occasions allowed by constitution Principle VII, in display order
+ * (specs/005-shop-discovery FR-001, FR-002, data-model.md "Seed data"). General, non-religious
+ * celebrations only; `content-rules.test.ts` guards the wording in both languages.
+ */
+export const OCCASION_SEEDS: readonly OccasionSeed[] = [
+  {
+    position: 1,
+    slug: "anniversary",
+    nameEn: "Anniversary",
+    nameAr: "ذكرى سنوية",
+    descriptionEn: "Roses and soft blooms to mark another year together.",
+    descriptionAr: "ورود وأزهار ناعمة للاحتفال بعام جديد معًا.",
+  },
+  {
+    position: 2,
+    slug: "graduation",
+    nameEn: "Graduation",
+    nameAr: "تخرّج",
+    descriptionEn: "Bright flowers and lasting plants for a hard-earned milestone.",
+    descriptionAr: "أزهار مشرقة ونباتات تدوم طويلًا لإنجاز يستحق الاحتفاء.",
+  },
+  {
+    position: 3,
+    slug: "new-baby",
+    nameEn: "New baby",
+    nameAr: "مولود جديد",
+    descriptionEn: "Gentle colours and light scents to welcome someone new.",
+    descriptionAr: "ألوان هادئة وروائح خفيفة للترحيب بالقادم الجديد.",
+  },
+  {
+    position: 4,
+    slug: "get-well-soon",
+    nameEn: "Get well soon",
+    nameAr: "تمنيات بالشفاء",
+    descriptionEn: "Cheerful flowers and easy plants to brighten a slow recovery.",
+    descriptionAr: "أزهار مبهجة ونباتات سهلة العناية تضيء أيام التعافي.",
+  },
+  {
+    position: 5,
+    slug: "thank-you",
+    nameEn: "Thank you",
+    nameAr: "شكراً",
+    descriptionEn: "A warm way to say thank you, from a single stem to a full basket.",
+    descriptionAr: "طريقة دافئة لقول شكرًا، من زهرة واحدة إلى سلة كاملة.",
+  },
+  {
+    position: 6,
+    slug: "congratulations",
+    nameEn: "Congratulations",
+    nameAr: "تهانينا",
+    descriptionEn: "Bold, joyful bouquets for good news of every kind.",
+    descriptionAr: "باقات جريئة ومبهجة لكل خبر سعيد.",
+  },
+  {
+    position: 7,
+    slug: "sympathy",
+    nameEn: "Sympathy",
+    nameAr: "مواساة",
+    descriptionEn: "Quiet, gentle flowers to show you are thinking of them.",
+    descriptionAr: "أزهار هادئة ورقيقة تعبّر عن مشاعرك وقربك منهم.",
+  },
+  {
+    position: 8,
+    slug: "just-because",
+    nameEn: "Just because",
+    nameAr: "بلا مناسبة",
+    descriptionEn: "No reason needed: flowers for the simple joy of giving.",
+    descriptionAr: "لا حاجة إلى سبب: أزهار لمتعة الإهداء فحسب.",
+  },
+];

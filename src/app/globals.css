@@ -156,3 +156,44 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Indeterminate progress for pending navigations (specs/005-shop-discovery research R6, R18).
+ * It moves along the logical inline axis, so it runs right to left in Arabic.
+ */
+@keyframes shop-progress {
+  from {
+    margin-inline-start: -35%;
+  }
+  to {
+    margin-inline-start: 100%;
+  }
+}
+
+/* The filter sheet slides in from the inline end (specs/005-shop-discovery research R7). */
+[data-slot="sheet-content"] {
+  --sheet-offset: 100%;
+}
+[dir="rtl"] [data-slot="sheet-content"] {
+  --sheet-offset: -100%;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(var(--sheet-offset));
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateX(var(--sheet-offset));
+  }
+}
+@keyframes sheet-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheet-fade-out {
+  to {
+    opacity: 0;
+  }
+}

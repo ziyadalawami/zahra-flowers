@@ -2,17 +2,23 @@ import { existsSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { z } from "zod";
 import { PrismaClient } from "../generated/prisma/client";
+import { toColorEnum } from "../src/lib/catalog/colors";
 import {
   categorySeedSchema,
+  occasionSeedSchema,
   productSeedSchema,
   type CategorySeed,
+  type OccasionSeed,
   type ProductSeed,
 } from "../src/lib/catalog/product-schema";
 import { CATEGORY_SEEDS } from "./seed-data/categories";
+import { OCCASION_SEEDS } from "./seed-data/occasions";
 import { PRODUCT_SEEDS } from "./seed-data/products";
 
 /**
- * Loads the four categories and the sample products (specs/004-product-catalog research R10).
+ * Loads the four categories, the eight occasions and the sample products with their colors,
+ * occasions and featured marks (specs/004-product-catalog research R10,
+ * specs/005-shop-discovery data-model.md).
  * Run with `npm run db:seed`. Safe to run any number of times: rows are matched by `slug` and
  * updated in place, so nothing is duplicated (FR-040). Products that are not in the seed data
  * are left alone.
@@ -60,9 +66,12 @@ function assertUnique(label: string, values: readonly (string | number)[]): void
 async function main(): Promise<void> {
   // Validate everything first, so a bad item can never leave the catalog half-written.
   const categories: CategorySeed[] = parseAll("categories", categorySeedSchema, CATEGORY_SEEDS);
+  const occasions: OccasionSeed[] = parseAll("occasions", occasionSeedSchema, OCCASION_SEEDS);
   const products: ProductSeed[] = parseAll("products", productSeedSchema, PRODUCT_SEEDS);
   assertUnique("category slug", categories.map((category) => category.slug));
   assertUnique("category position", categories.map((category) => category.position));
+  assertUnique("occasion slug", occasions.map((occasion) => occasion.slug));
+  assertUnique("occasion position", occasions.map((occasion) => occasion.position));
   assertUnique("product slug", products.map((product) => product.slug));
   assertUnique("product position", products.map((product) => product.position));
   const categorySlugs = new Set(categories.map((category) => category.slug));
@@ -71,6 +80,16 @@ async function main(): Promise<void> {
       throw new Error(
         `Seed data is invalid; nothing was written: ${product.slug} uses unknown category "${product.categorySlug}"`,
       );
+    }
+  }
+  const occasionSlugs = new Set<string>(occasions.map((occasion) => occasion.slug));
+  for (const product of products) {
+    for (const occasionSlug of product.occasionSlugs) {
+      if (!occasionSlugs.has(occasionSlug)) {
+        throw new Error(
+          `Seed data is invalid; nothing was written: ${product.slug} uses unknown occasion "${occasionSlug}"`,
+        );
+      }
     }
   }
 
@@ -87,6 +106,12 @@ async function main(): Promise<void> {
       ...categories.map((category, index) =>
         prisma.category.updateMany({
           where: { slug: category.slug },
+          data: { position: -(index + 1) },
+        }),
+      ),
+      ...occasions.map((occasion, index) =>
+        prisma.occasion.updateMany({
+          where: { slug: occasion.slug },
           data: { position: -(index + 1) },
         }),
       ),
@@ -108,13 +133,30 @@ async function main(): Promise<void> {
       categoryIds.set(slug, row.id);
     }
 
-    for (const { slug, categorySlug, images, ...fields } of products) {
+    const occasionIds = new Map<string, string>();
+    for (const { slug, ...data } of occasions) {
+      const row = await prisma.occasion.upsert({
+        where: { slug },
+        create: { slug, ...data },
+        update: data,
+      });
+      occasionIds.set(slug, row.id);
+    }
+
+    for (const { slug, categorySlug, images, colors, occasionSlugs, ...fields } of products) {
       const categoryId = categoryIds.get(categorySlug);
       if (!categoryId) {
         throw new Error(`Category ${categorySlug} was not written`);
       }
-      const data = { ...fields, categoryId };
-      // One transaction per product: its row and its photos change together.
+      const occasionIdsForProduct = occasionSlugs.map((occasionSlug) => {
+        const occasionId = occasionIds.get(occasionSlug);
+        if (!occasionId) {
+          throw new Error(`Occasion ${occasionSlug} was not written`);
+        }
+        return occasionId;
+      });
+      const data = { ...fields, categoryId, colors: colors.map(toColorEnum) };
+      // One transaction per product: its row, photos and occasion links change together.
       await prisma.$transaction(async (tx) => {
         const row = await tx.product.upsert({
           where: { slug },
@@ -125,10 +167,16 @@ async function main(): Promise<void> {
         await tx.productImage.createMany({
           data: images.map((image) => ({ ...image, productId: row.id })),
         });
+        await tx.productOccasion.deleteMany({ where: { productId: row.id } });
+        await tx.productOccasion.createMany({
+          data: occasionIdsForProduct.map((occasionId) => ({ productId: row.id, occasionId })),
+        });
       });
     }
 
-    console.log(`Seeded ${categories.length} categories and ${products.length} products.`);
+    console.log(
+      `Seeded ${categories.length} categories, ${occasions.length} occasions and ${products.length} products.`,
+    );
   } finally {
     await prisma.$disconnect();
   }

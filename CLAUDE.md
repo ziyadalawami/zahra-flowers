@@ -6,14 +6,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Four features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Five features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
 - **Design system** (`specs/003-design-system/`): the "garden" theme, shadcn/ui components, a home hero photo slider (each slide carries its own text; slides not showing are `inert`), a garden illustration in the footer, and a `/style-guide` page (not indexed, not in the navigation).
 - **Product catalog** (`specs/004-product-catalog/`): four categories, a shop page with category pages, product pages with a photo gallery and "flower info" (scent, meaning, care tips, how long it lasts), all in both languages, plus seeded sample products. "Add to cart" only shows a notice.
 
-There is no cart logic or payment yet, and no search, filters, sorting, stock or admin screens.
+- **Shop discovery** (`specs/005-shop-discovery/`): eight general, non-religious occasions (many-to-many with products) with an overview page and one page each, each with its own garden illustration; name search in both languages from the header; shop filters for occasion, color and price range (instant on desktop, a "Show N products" sheet on phones, a plain GET form without JavaScript); and a home page with the hero slider, featured bouquets and shop by occasion.
+
+There is no cart logic or payment yet, and no sorting, pagination, stock or admin screens.
 
 ## Architecture
 
@@ -33,6 +35,12 @@ There is no cart logic or payment yet, and no search, filters, sorting, stock or
   - Sample data is in `prisma/seed-data/`, validated by `product-schema.ts` and loaded by `prisma/seed.ts` (safe to run again; it updates by slug). Deployments do not seed: after the first production deploy, run `npm run db:seed` once with `DATABASE_URL` pointing at the production database, and again whenever the sample data changes. The shop updates within five minutes.
   - Product photos are files in `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000), because database rows point at them by path. The card's second photo appears on hover or focus with CSS only and is `display: none` on devices that cannot hover.
   - `AddToCartButton` is visual only; the cart feature replaces it.
+- **Discovery** (contracts in `specs/005-shop-discovery/`):
+  - Routes: `/occasions`, `/occasions/{occasionSlug}` (prerendered, `revalidate = 300`), and the shop's query string: `q`, repeated `occasion` and `color`, `min`, `max` (whole amounts in the store currency).
+  - The shop pages read `searchParams`, so they are dynamic; their database reads go through `unstable_cache` (tag `catalog`, 300 s) in `queries.ts`, and `shop-page.ts` loads one page. A filtered or searched view is `noindex, follow` with a canonical link to the plain path.
+  - `shop-query.ts` is the single parser and matcher (`parseShopQuery`, `matchesShopQuery`), used by the server and by the phone sheet's live count. Search matches product names only, through `normalizeSearchText` (case, Arabic diacritics and letter forms). Invalid values are ignored; an invalid price is shown back with an error.
+  - `ShopResultsShell` shares one pending state between the filters and the results; links show `PendingLinkIndicator` while the next page loads. `LanguageSwitch` and the category links keep the query.
+  - Occasion slugs (`occasions.ts`) and colors (`colors.ts`, the only place with swatch hex values) are fixed lists; each occasion has an illustration in `src/components/decor/occasions/`, and `catalog-seed.test.ts` checks the registry is complete. Occasion rules (no religious occasions, no birthdays) are checked by `content-rules.test.ts`.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -47,13 +55,14 @@ There is no cart logic or payment yet, and no search, filters, sorting, stock or
   - `src/components/layout/`: header, footer, navigation, mobile menu, language switch, account menu
   - `src/components/auth/`: auth forms and their building blocks
   - `src/components/ui/`: shadcn/ui components (`components.json`: RTL mode, lucide icons). They are edited copies, so change them in place; labels come in as props because literal text is a lint error.
-  - `src/components/catalog/`: product card and grid, category links, gallery, price, flower info
-  - `src/components/home/` (hero slider), `src/components/decor/` (SVG illustrations), `src/components/style-guide/`, `src/components/page-section.tsx` (the heading block used by placeholder, 404 and error pages)
+  - `src/components/catalog/`: product card and grid, category links, gallery, price, flower info, shop filters (desktop form, phone sheet, chips, color swatch, results shell)
+  - `src/components/occasions/`: occasion tile, grid and photo banner; `src/components/layout/` also has the search box and phone search toggle
+  - `src/components/home/` (hero slider, featured products, shop by occasion), `src/components/decor/` (SVG illustrations), `src/components/style-guide/`, `src/components/page-section.tsx` (the heading block used by placeholder, 404 and error pages)
   - `src/components/icons/`
   - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (no people, hands or faces).
   - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
-  - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording; `src/lib/money.ts` (minor-unit helpers)
+  - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, search normalization, price input; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/email/`: email rendering, templates and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
   - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
@@ -71,7 +80,7 @@ There is no cart logic or payment yet, and no search, filters, sorting, stock or
   - Icons are Lucide line icons at `strokeWidth={1.25}`. Keep motion brisk: 150–200 ms transitions.
   - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`).
 - **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
-- **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e), ESLint 9 with `eslint-config-next`
+- **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e) plus `@axe-core/playwright` for accessibility checks (`tests/e2e/helpers/axe.ts`), ESLint 9 with `eslint-config-next`
 
 ## Environment
 

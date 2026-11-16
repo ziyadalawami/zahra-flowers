@@ -10,6 +10,7 @@
   "nav": {
     "home": "Home",
     "shop": "Shop",
+    "occasions": "Occasions",
     "about": "About",
     "contact": "Contact",
     "cart": "Cart",
@@ -67,7 +68,7 @@
         "peoniesGreen": {
           "eyebrow": "For every occasion",
           "heading": "Say it with flowers",
-          "body": "Birthdays, thank-yous, new beginnings, or just because.",
+          "body": "Thank-yous, new beginnings, good news, or just because.",
           "cta": "Find a bouquet",
           "alt": "Two soft pink peonies covered in raindrops on dark green leaves"
         },
@@ -79,6 +80,14 @@
           "alt": "A rich bouquet of an orange dahlia, pink roses, rowan berries and dark leaves"
         }
       }
+    },
+    "featured": {
+      "title": "Featured bouquets",
+      "viewAll": "See all products"
+    },
+    "occasions": {
+      "title": "Shop by occasion",
+      "viewAll": "See all occasions"
     }
   },
   "shop": {
@@ -90,6 +99,57 @@
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products"
+  },
+  "occasions": {
+    "title": "Occasions",
+    "description": "Flowers and plants for anniversaries, graduations, new babies and every other good reason.",
+    "intro": "Whatever the reason, there is a flower for it. Choose an occasion to see what suits it.",
+    "bannerAlt": "Chrysanthemums, dahlias and roses arranged on dark fabric",
+    "pageDescription": "Flowers for {occasion} from Flower Store, fresh and ready to send.",
+    "empty": "Nothing is available for this occasion yet. Please check back soon.",
+    "backToShop": "Browse the shop",
+    "listLabel": "All occasions"
+  },
+  "search": {
+    "label": "Search products",
+    "placeholder": "Search flowers",
+    "submit": "Search",
+    "open": "Search",
+    "chip": "Search: {query}",
+    "noResults": "No products match “{query}”. Try another word or clear the search."
+  },
+  "filters": {
+    "open": "Filters",
+    "title": "Filters",
+    "close": "Close filters",
+    "apply": "Apply filters",
+    "showCount": "{count, plural, =0 {No products to show} one {Show # product} other {Show # products}}",
+    "occasion": "Occasion",
+    "color": "Color",
+    "price": "Price",
+    "priceMin": "Lowest",
+    "priceMax": "Highest",
+    "priceHint": "Whole amounts in {currency}; leave either side empty.",
+    "priceInvalid": "Use whole amounts only, such as 40. That value was ignored.",
+    "priceFrom": "From {min}",
+    "priceUpTo": "Up to {max}",
+    "priceBetween": "{min} – {max}",
+    "resultCount": "{count, plural, =0 {No products match} one {# product matches} other {# products match}}",
+    "remove": "Remove {label}",
+    "clearAll": "Clear all",
+    "noResults": "No products match these filters. Try removing one, or clear them all."
+  },
+  "catalog": {
+    "colors": {
+      "white": "White",
+      "pink": "Pink",
+      "red": "Red",
+      "orange": "Orange",
+      "yellow": "Yellow",
+      "purple": "Purple",
+      "blue": "Blue",
+      "green": "Green"
+    }
   },
   "product": {
     "addToCart": "Add to cart",
@@ -306,7 +366,9 @@
       "cards": "Cards",
       "productCard": "Product card",
       "flowerInfo": "Flower facts panel",
-      "illustration": "Illustration"
+      "illustration": "Illustration",
+      "productColors": "Product colors",
+      "sheet": "Side panel"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -415,6 +477,14 @@
       "photoBody": "Photos fill the top of the card edge to edge."
     },
     "illustrationNote": "Delicate flowers made of simple shapes. No people or faces, ever.",
+    "occasionIllustrations": "Occasion illustrations",
+    "sheetSample": {
+      "open": "Open the side panel",
+      "close": "Close the side panel",
+      "title": "Side panel",
+      "body": "Slides in from the end of the line: from the right in English, from the left in Arabic.",
+      "action": "Done"
+    },
     "samples": {
       "latin": "A garden of fresh flowers, gathered with care",
       "arabic": "حديقة من الزهور الطازجة، نجمعها بعناية"

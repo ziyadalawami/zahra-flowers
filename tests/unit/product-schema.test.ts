@@ -26,6 +26,9 @@ function validProduct(): ProductSeed {
       { position: 1, path: "/images/products/peony-cloud-1.jpg", altEn: "Pink peonies", altAr: "فاونيا وردية" },
       { position: 2, path: "/images/products/peony-cloud-2.jpg", altEn: "Peony close-up", altAr: "فاونيا عن قرب" },
     ],
+    colors: ["pink"],
+    occasionSlugs: ["anniversary"],
+    featured: false,
   };
 }
 
@@ -138,4 +141,23 @@ describe("isValidSlug", () => {
       expect(isValidSlug(slug)).toBe(false);
     },
   );
+
+  // specs/005-shop-discovery FR-020, FR-034.
+  it("needs at least one known color and occasion, with no repeats", () => {
+    expectInvalid((product) => {
+      product.colors = [];
+    });
+    expectInvalid((product) => {
+      product.occasionSlugs = [];
+    });
+    expectInvalid((product) => {
+      product.colors = ["pink", "pink"];
+    });
+    expectInvalid((product) => {
+      (product.colors as string[]).push("teal");
+    });
+    expectInvalid((product) => {
+      (product.occasionSlugs as string[]).push("birthday");
+    });
+  });
 });

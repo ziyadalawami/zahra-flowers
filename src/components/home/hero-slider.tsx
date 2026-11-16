@@ -147,6 +147,7 @@ export function HeroSlider() {
 
   return (
     <section
+      data-slot="hero-slider"
       aria-labelledby="hero-heading"
       data-ready={api ? "true" : undefined}
       className="relative isolate h-[min(64svh,34rem)] min-h-[25rem] overflow-hidden bg-foreground sm:h-[min(78svh,46rem)] sm:min-h-[30rem] lg:h-[min(86svh,56rem)]"

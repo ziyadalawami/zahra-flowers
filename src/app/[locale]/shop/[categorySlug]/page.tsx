@@ -3,29 +3,29 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ShopView } from "@/components/catalog/shop-view";
 import { resolveLocale } from "@/i18n/resolve-locale";
-import { localizeCategory, localizeProductCard } from "@/lib/catalog/localize";
-import { getCategories, getCategorySlugs, getProducts } from "@/lib/catalog/queries";
+import { localizeCategory, localizeOccasion } from "@/lib/catalog/localize";
+import { getShopCategories, getShopOccasions } from "@/lib/catalog/queries";
+import { loadShopPage } from "@/lib/catalog/shop-page";
+import { isActive, parseShopQuery } from "@/lib/catalog/shop-query";
 import { isValidSlug } from "@/lib/catalog/slug";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
-type PageProps = { params: Promise<{ locale: string; categorySlug: string }> };
+type PageProps = {
+  params: Promise<{ locale: string; categorySlug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
-// Prerendered per category and refreshed every five minutes (004 research R6).
-export const revalidate = 300;
+// Rendered per request, like `/shop`, so the other filters work from the address
+// (specs/005-shop-discovery R1). The category itself stays in the path (FR-017).
 
-export async function generateStaticParams() {
-  const slugs = await getCategorySlugs();
-  return slugs.map((categorySlug) => ({ categorySlug }));
-}
-
-/** The category for this address, or a 404 for a malformed or unknown slug (FR-020). */
+/** The category for this address, or a 404 for a malformed or unknown slug (004 FR-020). */
 async function loadCategory(params: PageProps["params"]) {
   const locale = await resolveLocale(params);
   const { categorySlug } = await params;
   if (!isValidSlug(categorySlug)) {
     notFound();
   }
-  const categories = await getCategories();
+  const categories = await getShopCategories();
   const current = categories.find((category) => category.slug === categorySlug);
   if (!current) {
     notFound();
@@ -33,29 +33,36 @@ async function loadCategory(params: PageProps["params"]) {
   return { locale, categories, current };
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { locale, current } = await loadCategory(params);
   const t = await getTranslations({ locale, namespace: "shop" });
   const category = localizeCategory(current, locale);
+  const href = `/shop/${category.slug}`;
+  const filtered = isActive(parseShopQuery(await searchParams));
   return buildPageMetadata({
     title: category.name,
     description: t("categoryDescription", { category: category.name }),
-    href: `/shop/${category.slug}`,
+    href,
+    ...(filtered ? { noIndexFollow: true, canonical: { locale, href } } : {}),
   });
 }
 
-/** One category's products, at its own shareable address (specs/004-product-catalog FR-006). */
-export default async function CategoryPage({ params }: PageProps) {
+/** One category's products, narrowed by the filters in the address (004 FR-006, 005 US3). */
+export default async function CategoryPage({ params, searchParams }: PageProps) {
   const { locale, categories, current } = await loadCategory(params);
-  const products = await getProducts(current.slug);
+  const [occasions, shop] = await Promise.all([
+    getShopOccasions(),
+    loadShopPage(locale, current.slug, await searchParams),
+  ]);
   const category = localizeCategory(current, locale);
 
   return (
     <ShopView
       title={category.name}
       categories={categories.map((item) => localizeCategory(item, locale))}
-      products={products.map((product) => localizeProductCard(product, locale))}
+      occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))}
       currentCategorySlug={category.slug}
+      {...shop}
     />
   );
 }

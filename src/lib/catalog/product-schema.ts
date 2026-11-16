@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { COLOR_KEYS } from "./colors";
+import { OCCASION_SLUGS } from "./occasions";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "./slug";
 
 /**
@@ -26,6 +28,26 @@ export const categorySeedSchema = z.object({
   nameAr: text(60),
   position: z.int().min(1).max(4),
 });
+
+/** One of the eight occasions (specs/005-shop-discovery data-model.md "Seed data"). */
+export const occasionSeedSchema = z.object({
+  slug: slug.pipe(z.enum(OCCASION_SLUGS)),
+  /** Fixed display order, 1–8 (FR-001). */
+  position: z.int().min(1).max(8),
+  nameEn: text(60),
+  nameAr: text(60),
+  /** One or two sentences (FR-002). */
+  descriptionEn: text(240),
+  descriptionAr: text(240),
+});
+
+/** A non-empty list of distinct values from `values` (005 FR-020, FR-034). */
+function distinctList<const T extends readonly [string, ...string[]]>(values: T) {
+  return z
+    .array(z.enum(values))
+    .min(1)
+    .refine((items) => new Set(items).size === items.length, { message: "must not repeat a value" });
+}
 
 export const productImageSeedSchema = z.object({
   /** 1 is the main photo, 2 the hover photo (FR-034). */
@@ -58,6 +80,12 @@ export const productSeedSchema = z
     lifespanMax: z.int().min(1),
     lifespanUnit: z.enum(LIFESPAN_UNITS),
     images: z.array(productImageSeedSchema).min(MIN_PRODUCT_IMAGES),
+    /** One or more colors for the shop color filter (005 FR-020). */
+    colors: distinctList(COLOR_KEYS),
+    /** One or more occasions this product suits (005 FR-004, FR-034). */
+    occasionSlugs: distinctList(OCCASION_SLUGS),
+    /** Shown on the home page when true (005 FR-031). */
+    featured: z.boolean(),
   })
   .superRefine((product, ctx) => {
     if (product.careTipsEn.length !== product.careTipsAr.length) {
@@ -86,6 +114,7 @@ export const productSeedSchema = z
   });
 
 export type CategorySeed = z.infer<typeof categorySeedSchema>;
+export type OccasionSeed = z.infer<typeof occasionSeedSchema>;
 export type ProductImageSeed = z.infer<typeof productImageSeedSchema>;
 export type ProductSeed = z.infer<typeof productSeedSchema>;
 export type ScentLevelValue = (typeof SCENT_LEVELS)[number];

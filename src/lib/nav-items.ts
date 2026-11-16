@@ -2,6 +2,8 @@ export const NAV_ITEMS = [
   { href: "/", labelKey: "home" },
   // Product pages live at /products/{slug} but belong to the shop (004 contracts/routes.md).
   { href: "/shop", labelKey: "shop", alsoActiveUnder: ["/products"] },
+  // Occasion pages live under /occasions (specs/005-shop-discovery FR-007).
+  { href: "/occasions", labelKey: "occasions" },
   { href: "/about", labelKey: "about" },
   { href: "/contact", labelKey: "contact" },
 ] as const;

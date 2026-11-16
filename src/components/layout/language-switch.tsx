@@ -2,7 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useLinkStatus } from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { getOtherLocale } from "@/i18n/locale-config";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -20,6 +21,28 @@ type LanguageSwitchProps = { className?: string };
  * the page turns right to left.
  */
 export function LanguageSwitch({ className }: LanguageSwitchProps) {
+  // The query (search and filters) is read in a child inside Suspense, so pages stay static;
+  // the fallback is the same switch without it (specs/005-shop-discovery research R10).
+  return (
+    <Suspense fallback={<SwitchLink className={className} query={undefined} />}>
+      <SwitchLinkWithQuery className={className} />
+    </Suspense>
+  );
+}
+
+function SwitchLinkWithQuery({ className }: LanguageSwitchProps) {
+  const searchParams = useSearchParams();
+  const query: Record<string, string[]> = {};
+  for (const key of new Set(searchParams.keys())) {
+    query[key] = searchParams.getAll(key);
+  }
+  return <SwitchLink className={className} query={Object.keys(query).length > 0 ? query : undefined} />;
+}
+
+function SwitchLink({
+  className,
+  query,
+}: LanguageSwitchProps & { query: Record<string, string[]> | undefined }) {
   const locale = useLocale();
   const pathname = usePathname();
   const t = useTranslations("languageSwitch");
@@ -30,11 +53,10 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
 
   return (
     <Link
-      href={pathname}
+      href={query ? { pathname, query } : pathname}
       locale={otherLocale}
       lang={otherLocale}
       hrefLang={otherLocale}
-      aria-label={t("switchTo")}
       onClick={() => setIsSwitching(true)}
       className={cn(
         "group relative inline-flex min-h-11 w-fit items-center rounded-md border border-border bg-card/70 p-1 text-sm font-medium transition-colors hover:border-primary/40",
@@ -43,6 +65,9 @@ export function LanguageSwitch({ className }: LanguageSwitchProps) {
       // Physical order on purpose: the same switch in both languages.
       dir="ltr"
     >
+      {/* The name is hidden text, not aria-label: the visible "EN | عربي" is a picture of the two
+          languages, and an aria-label that differs from visible text fails WCAG 2.5.3. */}
+      <span className="sr-only">{t("switchTo")}</span>
       <Thumb index={thumbIndex} />
       {routing.locales.map((code) => (
         <span

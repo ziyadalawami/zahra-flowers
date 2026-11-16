@@ -96,8 +96,9 @@ test.describe("shop page (US1)", () => {
     await page.getByRole("heading", { level: 1 }).hover();
     await expect(photo).toHaveCSS("opacity", "0");
 
-    // Tab from the last category link lands on the first card.
-    await categoryNav(page).getByRole("link").last().focus();
+    // Tab from the last filter field (the filter column comes before the results) lands on the
+    // first card.
+    await page.getByRole("complementary", { name: "Filters" }).getByLabel("Highest").focus();
     await page.keyboard.press("Tab");
     await expect(card).toBeFocused();
     await expect(photo).toHaveCSS("opacity", "1");

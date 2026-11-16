@@ -5,6 +5,9 @@ import type { ProductSeed } from "../../src/lib/catalog/product-schema";
  * three per category, every text in English and Arabic, prices in US cents (the default
  * STORE_CURRENCY). `position` is the store's display order across the whole catalog.
  *
+ * Each product also has its colors (read from its photos), its occasions and a featured mark
+ * (specs/005-shop-discovery data-model.md "Seed data"); the four bouquets are featured.
+ *
  * Photos are freely licensed placeholders in public/images/products/; photo 2 of each product
  * is a closer view cut from the same original. Sources, licenses and known shortfalls are in
  * src/assets/images/CREDITS.md (FR-041, FR-046).
@@ -25,13 +28,16 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "tulip-carnival",
     categorySlug: "bouquets",
+    colors: ["white", "pink", "red", "yellow", "purple"],
+    occasionSlugs: ["graduation", "thank-you", "congratulations", "just-because"],
+    featured: true,
     position: 1,
     nameEn: "Tulip Carnival",
     nameAr: "كرنفال التوليب",
     descriptionEn:
-      "A generous armful of tulips in every colour we grow: hot pink, cherry red, cream, butter yellow and violet, gathered while the buds are still tight so they open at home.\n\nIt is our happiest bouquet, made for birthdays, congratulations, or no reason at all.",
+      "A generous armful of tulips in every colour we grow: hot pink, cherry red, cream, butter yellow and violet, gathered while the buds are still tight so they open at home.\n\nIt is our happiest bouquet, made for good news, a thank-you, or no reason at all.",
     descriptionAr:
-      "حزمة سخية من زهور التوليب بكل الألوان التي نزرعها: الوردي الزاهي والأحمر الكرزي والكريمي والأصفر الزبدي والبنفسجي، نقطفها وبراعمها ما زالت مغلقة لتتفتح في بيتك.\n\nإنها أبهج باقاتنا، تناسب أعياد الميلاد والتهاني، أو بلا مناسبة على الإطلاق.",
+      "حزمة سخية من زهور التوليب بكل الألوان التي نزرعها: الوردي الزاهي والأحمر الكرزي والكريمي والأصفر الزبدي والبنفسجي، نقطفها وبراعمها ما زالت مغلقة لتتفتح في بيتك.\n\nإنها أبهج باقاتنا، تناسب الأخبار السعيدة وكلمات الشكر، أو بلا مناسبة على الإطلاق.",
     priceMinor: 5800,
     scentLevel: "LIGHT",
     meaningEn: "Tulips stand for cheerful thoughts and a fresh start; a mix of colours says simply that you wish someone joy.",
@@ -66,6 +72,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "coral-garden-rose",
     categorySlug: "single-flowers",
+    colors: ["pink", "orange"],
+    occasionSlugs: ["anniversary", "just-because"],
+    featured: false,
     position: 2,
     nameEn: "Coral Garden Rose",
     nameAr: "وردة الحديقة المرجانية",
@@ -105,6 +114,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "keepsake-flower-box",
     categorySlug: "gift-boxes",
+    colors: ["white"],
+    occasionSlugs: ["anniversary", "thank-you"],
+    featured: false,
     position: 3,
     nameEn: "Keepsake Flower Box",
     nameAr: "صندوق الزهور التذكاري",
@@ -146,6 +158,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "vintage-rose-garden",
     categorySlug: "bouquets",
+    colors: ["white", "pink", "purple"],
+    occasionSlugs: ["anniversary", "get-well-soon"],
+    featured: true,
     position: 4,
     nameEn: "Vintage Rose Garden",
     nameAr: "حديقة الورد العتيقة",
@@ -187,6 +202,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "zebra-haworthia-pot",
     categorySlug: "plants",
+    colors: ["green"],
+    occasionSlugs: ["get-well-soon", "thank-you"],
+    featured: false,
     position: 5,
     nameEn: "Zebra Haworthia in Terracotta",
     nameAr: "هاورثيا مخططة في أصيص فخاري",
@@ -226,6 +244,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "blush-rose-posy",
     categorySlug: "bouquets",
+    colors: ["pink"],
+    occasionSlugs: ["anniversary", "new-baby", "sympathy"],
+    featured: true,
     position: 6,
     nameEn: "Blush Rose Posy",
     nameAr: "باقة الورد الوردي الناعم",
@@ -265,6 +286,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "flame-tulip",
     categorySlug: "single-flowers",
+    colors: ["orange", "yellow"],
+    occasionSlugs: ["congratulations"],
+    featured: false,
     position: 7,
     nameEn: "Flame Tulip",
     nameAr: "توليب اللهب",
@@ -304,6 +328,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "ranunculus-harvest-basket",
     categorySlug: "gift-boxes",
+    colors: ["white", "pink"],
+    occasionSlugs: ["get-well-soon", "thank-you"],
+    featured: false,
     position: 8,
     nameEn: "Ranunculus Harvest Basket",
     nameAr: "سلة حصاد الرانونكيلس",
@@ -345,6 +372,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "evergreen-desk-plant",
     categorySlug: "plants",
+    colors: ["green"],
+    occasionSlugs: ["graduation", "congratulations"],
+    featured: false,
     position: 9,
     nameEn: "Evergreen Desk Plant",
     nameAr: "نبتة المكتب دائمة الخضرة",
@@ -386,6 +416,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "sunset-tulips",
     categorySlug: "bouquets",
+    colors: ["orange", "purple"],
+    occasionSlugs: ["get-well-soon", "just-because"],
+    featured: true,
     position: 10,
     nameEn: "Sunset Tulips",
     nameAr: "توليب الغروب",
@@ -425,6 +458,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "ranunculus-stems",
     categorySlug: "single-flowers",
+    colors: ["white", "purple"],
+    occasionSlugs: ["new-baby", "just-because"],
+    featured: false,
     position: 11,
     nameEn: "Ranunculus Stems",
     nameAr: "سيقان الرانونكيلس",
@@ -464,6 +500,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "crimson-bloom-basket",
     categorySlug: "gift-boxes",
+    colors: ["red"],
+    occasionSlugs: ["anniversary", "congratulations"],
+    featured: false,
     position: 12,
     nameEn: "Crimson Bloom Basket",
     nameAr: "سلة الأزهار القرمزية",
@@ -503,6 +542,9 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
   {
     slug: "blooming-pincushion-cactus",
     categorySlug: "plants",
+    colors: ["pink", "green"],
+    occasionSlugs: ["graduation", "new-baby"],
+    featured: false,
     position: 13,
     nameEn: "Blooming Pincushion Cactus",
     nameAr: "صبار الوسادة المزهر",
