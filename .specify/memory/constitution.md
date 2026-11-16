@@ -1,11 +1,13 @@
 <!--
 Sync Impact Report (temporary; remove before committing)
-- Version change: 1.1.0 → 1.2.0 (MINOR: new principle added)
-- Modified principles: none
-- Added sections: Principle VIII. Single Currency & Integer Prices
+- Version change: 1.2.0 → 1.3.0 (MINOR: occasions content rule changed)
+- Modified principles: VII. Garden-Inspired Visual Design & Content Rules (occasions rule
+  rewritten as its own bullet; "birthday" removed from the allowed occasions)
+- Added sections: none
 - Removed sections: none
-- Note: Principle II still mentions Prisma `Decimal` as an option for monetary amounts. It was
-  left unchanged as requested; Principle VIII states that it takes precedence for money.
+- Follow-up: existing content still mentions birthdays (home copy in messages/en.json:70 and
+  messages/ar.json:70, tulip description in prisma/seed-data/products.ts:32 and :34);
+  update it in a feature change.
 - Follow-up TODOs: none
 -->
 
@@ -114,9 +116,9 @@ or broken access control are the most likely and most damaging failures.
 **Content rules** (non-negotiable):
 
 - Religious occasions (for example Christmas, Halloween, Easter, Eid, Ramadan) MUST NOT appear
-  in occasions, categories, copy, imagery, or promotions. Occasions are general only: birthday,
-  anniversary, graduation, new baby, get well soon, thank you, congratulations, sympathy, and
-  just because.
+  in occasions, categories, copy, imagery, or promotions.
+- Occasions are general, non-religious celebrations: anniversary, graduation, new baby, get well
+  soon, thank you, congratulations, sympathy, just because.
 - Images and illustrations MUST NOT show people. No faces anywhere, including in icons,
   avatars, placeholders, and stock photos.
 - Illustrations MUST be delicate and colorful, built from simple shapes, with no detailed
@@ -211,4 +213,4 @@ makes prices read naturally in both languages.
   code review MUST verify compliance. Any deviation MUST be documented with justification in the
   plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-15
+**Version**: 1.3.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-16
