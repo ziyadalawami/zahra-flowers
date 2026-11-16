@@ -11,6 +11,11 @@ type PageMetadataInput = {
   noIndex?: boolean;
   /** Send no referrer, so a token in the URL never leaks to other sites (002 research R7). */
   noReferrer?: boolean;
+  /**
+   * Photo for link previews (004 research R17). `path` is a site path such as
+   * `/images/products/peony-1.jpg`; the layout's `metadataBase` makes it absolute.
+   */
+  image?: { path: string; alt: string };
 };
 
 /**
@@ -23,6 +28,7 @@ export function buildPageMetadata({
   href,
   noIndex = false,
   noReferrer = false,
+  image,
 }: PageMetadataInput): Metadata {
   const languages = Object.fromEntries(
     routing.locales.map((locale) => [locale, getPathname({ locale, href })]),
@@ -33,5 +39,11 @@ export function buildPageMetadata({
     alternates: { languages },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
     ...(noReferrer ? { referrer: "no-referrer" } : {}),
+    ...(image
+      ? {
+          openGraph: { images: [{ url: image.path, alt: image.alt }] },
+          twitter: { card: "summary_large_image" as const },
+        }
+      : {}),
   };
 }

@@ -84,7 +84,50 @@
   "shop": {
     "title": "Shop",
     "description": "Browse our flowers and bouquets.",
-    "body": "Our collection of flowers and bouquets is coming soon."
+    "categoriesLabel": "Product categories",
+    "allProducts": "All",
+    "categoryDescription": "{category} from Flower Store, fresh and ready to send.",
+    "empty": "There are no products in the shop yet. Please check back soon.",
+    "emptyCategory": "There is nothing in this category yet.",
+    "backToAll": "See all products"
+  },
+  "product": {
+    "addToCart": "Add to cart",
+    "addToCartUnavailable": "Ordering isn't available yet. Please check back soon.",
+    "backToCategory": "Back to {category}",
+    "descriptionHeading": "About this product",
+    "gallery": {
+      "label": "Product photos",
+      "showPhoto": "Show photo {number} of {total}",
+      "position": "Photo {current} of {total}"
+    }
+  },
+  "flowerInfo": {
+    "title": "Flower info",
+    "scentLabel": "Scent",
+    "scent": {
+      "none": "No scent",
+      "light": "Light",
+      "medium": "Medium",
+      "strong": "Strong"
+    },
+    "meaningLabel": "Meaning",
+    "careLabel": "Care tips",
+    "lifespanLabel": "How long it lasts",
+    "lifespan": {
+      "single": {
+        "day": "{n} {count, plural, one {day} other {days}}",
+        "week": "{n} {count, plural, one {week} other {weeks}}",
+        "month": "{n} {count, plural, one {month} other {months}}",
+        "year": "{n} {count, plural, one {year} other {years}}"
+      },
+      "range": {
+        "day": "{min}–{max} {count, plural, one {day} other {days}}",
+        "week": "{min}–{max} {count, plural, one {week} other {weeks}}",
+        "month": "{min}–{max} {count, plural, one {month} other {months}}",
+        "year": "{min}–{max} {count, plural, one {year} other {years}}"
+      }
+    }
   },
   "about": {
     "title": "About us",
@@ -261,6 +304,8 @@
       "fields": "Form fields",
       "alerts": "Alerts",
       "cards": "Cards",
+      "productCard": "Product card",
+      "flowerInfo": "Flower facts panel",
       "illustration": "Illustration"
     },
     "colorGroups": {

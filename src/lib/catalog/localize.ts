@@ -1,0 +1,148 @@
+import type { AppLocale } from "@/i18n/routing";
+import type { LifespanUnitValue, ScentLevelValue } from "./product-schema";
+
+/**
+ * Turns bilingual database rows into single-language shapes for the page's locale
+ * (specs/004-product-catalog research R1). These are the only functions that read `*En`/`*Ar`
+ * fields, so a page can never mix languages or fall back to the other one (FR-032).
+ *
+ * Inputs are structural types, not Prisma types, so this file has no server-only import and
+ * the style guide can build sample views without a database.
+ */
+
+type BilingualCategory = { slug: string; nameEn: string; nameAr: string };
+
+type BilingualImage = { path: string; altEn: string; altAr: string };
+
+type BilingualProductCard = {
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  priceMinor: number;
+  images: readonly BilingualImage[];
+};
+
+type BilingualFlowerInfo = {
+  scentLevel: ScentLevelValue;
+  meaningEn: string;
+  meaningAr: string;
+  careTipsEn: readonly string[];
+  careTipsAr: readonly string[];
+  lifespanMin: number;
+  lifespanMax: number;
+  lifespanUnit: LifespanUnitValue;
+};
+
+type BilingualProductDetail = BilingualProductCard &
+  BilingualFlowerInfo & {
+    descriptionEn: string;
+    descriptionAr: string;
+    category: BilingualCategory;
+  };
+
+export type CategoryView = { slug: string; name: string };
+
+export type ImageView = { path: string; alt: string };
+
+export type ProductCardView = {
+  slug: string;
+  name: string;
+  priceMinor: number;
+  mainImage: ImageView;
+  /** Missing only if a product somehow has one photo; the card then never switches. */
+  hoverImage: ImageView | null;
+};
+
+export type FlowerInfoView = {
+  scentLevel: ScentLevelValue;
+  meaning: string;
+  careTips: string[];
+  lifespan: { min: number; max: number; unit: LifespanUnitValue };
+};
+
+export type ProductDetailView = {
+  slug: string;
+  name: string;
+  /** One entry per paragraph. */
+  description: string[];
+  priceMinor: number;
+  category: CategoryView;
+  images: ImageView[];
+  flowerInfo: FlowerInfoView;
+};
+
+function pick<T>(locale: AppLocale, en: T, ar: T): T {
+  return locale === "ar" ? ar : en;
+}
+
+function localizeImage(image: BilingualImage, locale: AppLocale): ImageView {
+  return { path: image.path, alt: pick(locale, image.altEn, image.altAr) };
+}
+
+/** Paragraphs are separated by a blank line in the stored text. */
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\r?\n\s*\r?\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter((paragraph) => paragraph.length > 0);
+}
+
+export function localizeCategory(category: BilingualCategory, locale: AppLocale): CategoryView {
+  return { slug: category.slug, name: pick(locale, category.nameEn, category.nameAr) };
+}
+
+export function localizeProductCard(
+  product: BilingualProductCard,
+  locale: AppLocale,
+): ProductCardView {
+  const [main, hover] = product.images;
+  if (!main) {
+    throw new Error(`Product ${product.slug} has no photos`);
+  }
+  return {
+    slug: product.slug,
+    name: pick(locale, product.nameEn, product.nameAr),
+    priceMinor: product.priceMinor,
+    mainImage: localizeImage(main, locale),
+    hoverImage: hover ? localizeImage(hover, locale) : null,
+  };
+}
+
+export function localizeFlowerInfo(product: BilingualFlowerInfo, locale: AppLocale): FlowerInfoView {
+  return {
+    scentLevel: product.scentLevel,
+    meaning: pick(locale, product.meaningEn, product.meaningAr),
+    careTips: [...pick(locale, product.careTipsEn, product.careTipsAr)],
+    lifespan: {
+      min: product.lifespanMin,
+      max: product.lifespanMax,
+      unit: product.lifespanUnit,
+    },
+  };
+}
+
+export function localizeProductDetail(
+  product: BilingualProductDetail,
+  locale: AppLocale,
+): ProductDetailView {
+  return {
+    slug: product.slug,
+    name: pick(locale, product.nameEn, product.nameAr),
+    description: splitParagraphs(pick(locale, product.descriptionEn, product.descriptionAr)),
+    priceMinor: product.priceMinor,
+    category: localizeCategory(product.category, locale),
+    images: product.images.map((image) => localizeImage(image, locale)),
+    flowerInfo: localizeFlowerInfo(product, locale),
+  };
+}
+
+/** A plain-text summary for meta descriptions: at most `max` characters, cut at a word. */
+export function summarize(paragraphs: readonly string[], max = 160): string {
+  const text = paragraphs.join(" ").replace(/\s+/g, " ").trim();
+  if (text.length <= max) {
+    return text;
+  }
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:،؛]+$/u, "")}…`;
+}

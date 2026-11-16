@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:migrate": "prisma migrate dev",
+    "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
     "vercel-build": "prisma migrate deploy && next build"
   },
@@ -47,6 +48,7 @@
     "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.0"
   }

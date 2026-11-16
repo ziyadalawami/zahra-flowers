@@ -5,6 +5,10 @@ const EMAIL_TRANSPORTS = ["resend", "log", "file"] as const;
 
 export type EmailTransport = (typeof EMAIL_TRANSPORTS)[number];
 
+function isSupportedCurrency(code: string): boolean {
+  return Intl.supportedValuesOf("currency").includes(code);
+}
+
 const envSchema = z
   .object({
     DATABASE_URL: z.url({ message: "must be a PostgreSQL connection URL" }),
@@ -19,6 +23,12 @@ const envSchema = z
     }),
     EMAIL_FROM: z.string({ message: "is required" }).trim().min(1, { message: "is required" }),
     RESEND_API_KEY: z.string().optional(),
+    // The store's one currency (constitution Principle VIII). Nothing else names a currency.
+    STORE_CURRENCY: z
+      .string()
+      .regex(/^[A-Z]{3}$/, { message: "must be a three-letter currency code, e.g. USD" })
+      .refine(isSupportedCurrency, { message: "is not a currency this runtime can format" })
+      .default("USD"),
     VERCEL_ENV: z.string().optional(),
   })
   .superRefine((value, ctx) => {

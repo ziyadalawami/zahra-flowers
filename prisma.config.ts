@@ -16,6 +16,7 @@ for (const file of [".env.local", ".env"]) {
  */
 export default defineConfig({
   schema: "prisma/schema.prisma",
-  migrations: { path: "prisma/migrations" },
+  // `npm run db:seed` loads the categories and sample products (004 research R10).
+  migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
   datasource: { url: process.env.DATABASE_URL ?? "" },
 });

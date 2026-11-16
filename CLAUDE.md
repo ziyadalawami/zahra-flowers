@@ -6,13 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Three features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Four features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
 - **Design system** (`specs/003-design-system/`): the "garden" theme, shadcn/ui components, a home hero photo slider (each slide carries its own text; slides not showing are `inert`), a garden illustration in the footer, and a `/style-guide` page (not indexed, not in the navigation).
+- **Product catalog** (`specs/004-product-catalog/`): four categories, a shop page with category pages, product pages with a photo gallery and "flower info" (scent, meaning, care tips, how long it lasts), all in both languages, plus seeded sample products. "Add to cart" only shows a notice.
 
-There is no product data, cart logic or payment yet.
+There is no cart logic or payment yet, and no search, filters, sorting, stock or admin screens.
 
 ## Architecture
 
@@ -25,6 +26,13 @@ There is no product data, cart logic or payment yet.
   - `src/app/api/auth/[...all]/route.ts` is an allowlist: only `GET get-session` (trimmed to public fields) and `POST sign-out` are served; everything else is 404.
   - The header reads the session in the browser (`useSession` in `header-account.tsx`), so pages stay static. Auth pages are dynamic and live in the `src/app/[locale]/(auth)/` route group.
   - Never reveal whether an email has an account (FR-035): same answers, and the same 60-second email wait, for every address. Logs (`log.ts`) carry user ids or HMAC email keys, never emails, passwords or tokens.
+- **Catalog** (`src/lib/catalog/`, `src/components/catalog/`, contracts in `specs/004-product-catalog/`):
+  - Routes: `/shop` (all products), `/shop/{categorySlug}`, `/products/{productSlug}`. The Shop nav item is also current under `/products` (`alsoActiveUnder` in `nav-items.ts`).
+  - These pages are prerendered from the database and refreshed every five minutes (`revalidate = 300`, `generateStaticParams`), so **`npm run build` needs the database running and migrated**. A product added later is rendered on its first visit. Don't add `loading.tsx` to these routes: it hides the prerendered content until JavaScript runs and turns unknown slugs into status-200 pages (004 research R15).
+  - `queries.ts` (server-only) reads Prisma rows; `localize.ts` turns bilingual rows (`nameEn`/`nameAr`, …) into one-language views. Only `localize.ts` reads `*En`/`*Ar` fields, and there is no fallback to the other language.
+  - Sample data is in `prisma/seed-data/`, validated by `product-schema.ts` and loaded by `prisma/seed.ts` (safe to run again; it updates by slug). Deployments do not seed: after the first production deploy, run `npm run db:seed` once with `DATABASE_URL` pointing at the production database, and again whenever the sample data changes. The shop updates within five minutes.
+  - Product photos are files in `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000), because database rows point at them by path. The card's second photo appears on hover or focus with CSS only and is `display: none` on devices that cannot hover.
+  - `AddToCartButton` is visual only; the cart feature replaces it.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -39,12 +47,15 @@ There is no product data, cart logic or payment yet.
   - `src/components/layout/`: header, footer, navigation, mobile menu, language switch, account menu
   - `src/components/auth/`: auth forms and their building blocks
   - `src/components/ui/`: shadcn/ui components (`components.json`: RTL mode, lucide icons). They are edited copies, so change them in place; labels come in as props because literal text is a lint error.
+  - `src/components/catalog/`: product card and grid, category links, gallery, price, flower info
   - `src/components/home/` (hero slider), `src/components/decor/` (SVG illustrations), `src/components/style-guide/`, `src/components/page-section.tsx` (the heading block used by placeholder, 404 and error pages)
   - `src/components/icons/`
   - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (no people, hands or faces).
   - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
+  - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/email/`: email rendering, templates and transports
+  - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
   - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
   - `tests/unit/` and `tests/e2e/` (`tests/e2e/helpers/` has the outbox reader and user/database helpers)
 - Code comments cite spec IDs such as `FR-012`, `research R3` or `contracts/routes.md`. Look them up in the matching `specs/NNN-*/` folder.
@@ -64,7 +75,7 @@ There is no product data, cart logic or payment yet.
 
 ## Environment
 
-Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, and `RESEND_API_KEY` when the transport is `resend`. Production must use `resend`.
+Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, `RESEND_API_KEY` when the transport is `resend`, and `STORE_CURRENCY` (a three-letter ISO code, default `USD`). Production must use `resend`. `BETTER_AUTH_URL` is also the site origin used for link preview image URLs.
 
 - `log` prints emails (with their links) to the server console, for local development.
 - `file` writes each email as JSON to `.outbox/`; the e2e tests read it.
@@ -75,6 +86,7 @@ Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates ev
 ```bash
 docker compose up -d db   # start PostgreSQL (needed by the app and the e2e tests)
 npm run db:migrate        # apply Prisma migrations and regenerate the client
+npm run db:seed           # load or update the sample categories and products (safe to repeat)
 
 npm run dev          # dev server at http://localhost:3000
 npm run build        # production build (npm run start serves it)
@@ -89,7 +101,7 @@ npx playwright test tests/e2e/routing.spec.ts       # one e2e file
 npx playwright install chromium                     # one-time e2e setup
 ```
 
-Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build. A reused server must have been started with `EMAIL_TRANSPORT=file`, or the email tests can't read the outbox. The e2e global setup applies migrations and clears `.outbox/`; each test uses fresh accounts and its own `X-Forwarded-For` IP, so tests never throttle each other.
+Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build. A reused server must have been started with `EMAIL_TRANSPORT=file`, or the email tests can't read the outbox. The e2e run migrates and seeds the database before the build, and its global setup does the same again and clears `.outbox/`; each test uses fresh accounts and its own `X-Forwarded-For` IP, so tests never throttle each other.
 
 ## Conventions
 
@@ -106,6 +118,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - **Components:** write Server Components by default. Mark a component `"use client"` only when it needs interactivity (the language switch, mobile menu, account menu and auth forms do).
 - **Forms:** pass the bound Server Action straight to `useActionState` (see `use-auth-action.ts`) so forms work before hydration. Validate every input on the server with Zod, and never send passwords back to the form.
 - **Database:** go through Prisma only. Raw SQL is allowed only with parameters.
+- **Money** (constitution Principle VIII): the store has one currency, `STORE_CURRENCY`. Store prices as whole numbers in the smallest unit (`priceMinor`, cents for USD), never as decimals, and show them only through the `Price` component, which formats for the page's language.
 - **Next 16 params:** `params` is a Promise and has to be awaited.
 - **Commits:** use Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
 - **Feature workflow:** each feature follows the Spec Kit steps `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`. The artifacts go in `specs/NNN-name/`, and `.specify/feature.json` points to the active feature.

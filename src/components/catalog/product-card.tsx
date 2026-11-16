@@ -1,0 +1,62 @@
+import Image from "next/image";
+import { Price } from "@/components/catalog/price";
+import { Link } from "@/i18n/navigation";
+import type { ProductCardView } from "@/lib/catalog/localize";
+
+type ProductCardProps = {
+  product: ProductCardView;
+  /** Load the main photo right away (the first cards on a page). */
+  eager?: boolean;
+};
+
+/** How wide a card is at each breakpoint: 2 columns, then 3, then 4. */
+const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
+
+/**
+ * A product in the shop grid (specs/004-product-catalog contracts/ui-catalog.md): photo, name,
+ * price, and the whole card is one link.
+ *
+ * The second photo fades in over the first on hover and on keyboard focus, with CSS only
+ * (research R9). It is `display: none` unless the device can hover, so touch devices never
+ * download it and a tap goes straight to the product (FR-012).
+ */
+export function ProductCard({ product, eager = false }: ProductCardProps) {
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      data-slot="product-card"
+      className="group flex h-full flex-col gap-3 rounded-sm"
+    >
+      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+        <Image
+          src={product.mainImage.path}
+          alt={product.mainImage.alt}
+          fill
+          sizes={CARD_SIZES}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : undefined}
+          className="object-cover"
+        />
+        {product.hoverImage ? (
+          <Image
+            src={product.hoverImage.path}
+            // Decorative here: the main photo already names the product.
+            alt={""}
+            aria-hidden="true"
+            data-slot="product-card-hover-photo"
+            fill
+            sizes={CARD_SIZES}
+            loading="lazy"
+            className="hidden object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
+          />
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-1 px-1 pb-1 text-start">
+        <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-150 group-hover:text-primary sm:text-2xl">
+          {product.name}
+        </h2>
+        <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />
+      </div>
+    </Link>
+  );
+}
