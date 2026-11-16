@@ -33,6 +33,8 @@ model User {
 
   sessions Session[]
   accounts Account[]
+  /// The account's saved cart (specs/006-shopping-cart FR-024).
+  cart     Cart?
 
   @@map("users")
 }
@@ -198,6 +200,7 @@ model Product {
   category  Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images    ProductImage[]
   occasions ProductOccasion[]
+  cartItems CartItem[]
 
   @@index([categoryId, position])
   @@index([featured, position])
@@ -253,4 +256,60 @@ model ProductOccasion {
   @@id([productId, occasionId])
   @@index([occasionId])
   @@map("product_occasions")
+}
+
+// Feature 006-shopping-cart (data-model.md). Carts never store prices: totals are always computed
+// from `products.price_minor` (FR-017).
+
+/// Notices waiting to be shown on the cart page (research R6). Cleared only by
+/// dismissCartNoticesAction (research R13).
+enum CartNotice {
+  MERGE_QUANTITY_CAPPED
+  MERGE_LINES_DROPPED
+
+  @@map("cart_notice")
+}
+
+/// A shopper's cart. Exactly one owner: a user, or a guest token (CHECK in the migration).
+model Cart {
+  id             String       @id @default(cuid())
+  /// Set for an account cart; at most one cart per user (FR-024).
+  userId         String?      @unique @map("user_id")
+  /// SHA-256 (hex) of the guest cookie token; set for a guest cart (research R4).
+  guestTokenHash String?      @unique @map("guest_token_hash")
+  /// Cleared only by dismissCartNoticesAction (research R13).
+  pendingNotices CartNotice[] @default([]) @map("pending_notices")
+  /// Guest carts only: keyed HMAC of the client IP that created the cart, for the creation limit
+  /// (research R4). Null for account carts.
+  deviceKey      String?      @map("device_key")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  /// Bumped on every change; guest carts older than 30 days are stale (FR-023).
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@index([guestTokenHash, updatedAt])
+  @@index([deviceKey, createdAt])
+  @@map("carts")
+}
+
+/// One product in a cart. No price is stored (FR-017).
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String   @map("cart_id")
+  /// Null once the product is deleted; reads leave such lines out, and dismissing the cart
+  /// notices deletes them (research R9).
+  productId String?  @map("product_id")
+  /// 1–10 (CHECK in the migration; FR-015).
+  quantity  Int
+  /// When the product was first added; lines are shown in this order (FR-007).
+  addedAt   DateTime @default(now()) @map("added_at")
+
+  cart    Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([cartId, productId])
+  @@index([cartId, addedAt])
+  @@map("cart_items")
 }

@@ -197,3 +197,16 @@
     opacity: 0;
   }
 }
+
+/* Cart notices rise from the bottom edge (specs/006-shopping-cart research R10). */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+  }
+}

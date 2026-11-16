@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { PlaceholderPage } from "@/components/placeholder-page";
+import { CartEmpty } from "@/components/cart/cart-empty";
+import { CartLine } from "@/components/cart/cart-line";
+import { CartNotices } from "@/components/cart/cart-notices";
+import { CartSummary } from "@/components/cart/cart-summary";
 import { resolveLocale } from "@/i18n/resolve-locale";
+import { readCartRows, resolveCartOwner } from "@/lib/cart/cart-store";
+import { localizeCart } from "@/lib/cart/localize-cart";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };
+
+// Each shopper's own cart: read on every request, never cached or indexed
+// (specs/006-shopping-cart contracts/routes.md "/cart").
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -13,11 +22,40 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title: t("title"),
     description: t("description"),
     href: "/cart",
+    noIndexFollow: true,
   });
 }
 
 export default async function CartPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "cart" });
-  return <PlaceholderPage title={t("title")} body={t("body")} />;
+  // Reading never writes (research R9): a stale guest cart reads as empty.
+  const cart = localizeCart(await readCartRows(await resolveCartOwner()), locale);
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
+      {cart.notices.length > 0 ? (
+        <div className="mt-8">
+          <CartNotices notices={cart.notices} />
+        </div>
+      ) : null}
+      {cart.lines.length === 0 ? (
+        <div className="mt-10">
+          <CartEmpty />
+        </div>
+      ) : (
+        <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-start">
+          <ul aria-label={t("line.listLabel")} data-slot="cart-lines" className="flex min-w-0 flex-1 flex-col">
+            {cart.lines.map((line) => (
+              <CartLine key={line.slug} line={line} />
+            ))}
+          </ul>
+          <div className="w-full lg:w-80">
+            <CartSummary totalQuantity={cart.totalQuantity} totalMinor={cart.totalMinor} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

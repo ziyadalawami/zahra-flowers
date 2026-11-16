@@ -5,9 +5,9 @@ import { expect, test } from "./helpers/users";
 
 // specs/004-product-catalog US2 (product page) and US3 (flower info).
 
-const CARD = '[data-slot="product-card"]';
+const CARD = '[data-slot="product-card-link"]';
 const PHOTO = '[data-slot="product-gallery-photo"]';
-const NOTICE = '[data-slot="add-to-cart-notice"]';
+const TOAST = '[data-slot="cart-toast"]';
 
 function seed(slug: string) {
   const product = PRODUCT_SEEDS.find((item) => item.slug === slug);
@@ -80,25 +80,11 @@ test.describe("product page (US2)", () => {
     await expect(page).toHaveURL(new RegExp(`/en/shop/${CATEGORY.slug}$`));
   });
 
-  test("Add to cart only shows a notice: no request, and the cart is unchanged", async ({ page }) => {
-    await page.goto("/en/cart");
-    const cartBefore = await page.getByRole("main").innerText();
-
+  test("Add to cart adds the product and stays on the page (specs/006-shopping-cart US1)", async ({ page }) => {
     await page.goto(`/en/products/${PRODUCT.slug}`);
-    await page.waitForLoadState("networkidle");
-    const notice = page.locator(NOTICE);
-    await expect(notice).toBeEmpty();
-
-    const requests: string[] = [];
-    page.on("request", (request) => requests.push(request.url()));
     await page.getByRole("button", { name: "Add to cart" }).click();
-    await expect(notice).toHaveText("Ordering isn't available yet. Please check back soon.");
-    await page.waitForTimeout(500);
-    expect(requests).toEqual([]);
+    await expect(page.locator(TOAST)).toContainText(`${PRODUCT.nameEn} added to your cart`);
     await expect(page).toHaveURL(new RegExp(`/en/products/${PRODUCT.slug}$`));
-
-    await page.goto("/en/cart");
-    expect(await page.getByRole("main").innerText()).toBe(cartBefore);
   });
 
   test("the language switch keeps the product and shows it in Arabic", async ({ page }) => {
@@ -108,7 +94,7 @@ test.describe("product page (US2)", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(PRODUCT.nameAr);
     await page.getByRole("button", { name: "أضف إلى السلة" }).click();
-    await expect(page.locator(NOTICE)).toHaveText("الطلب غير متاح حاليًا. يُرجى العودة قريبًا.");
+    await expect(page.locator(TOAST)).toContainText(`أُضيف ${PRODUCT.nameAr} إلى سلتك`);
   });
 
   for (const slug of ["nothing", "Bad_Slug"]) {

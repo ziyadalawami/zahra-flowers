@@ -5,7 +5,7 @@ import { ALL_SLUGS, cardSlugs, expectedSlugs } from "./helpers/shop";
 // specs/005-shop-discovery US3 (shop filters), FR-016 to FR-029.
 
 const PHONE = { width: 390, height: 844 };
-const CARDS = '[data-slot="shop-results"] [data-slot="product-card"]';
+const CARDS = '[data-slot="shop-results"] [data-slot="product-card-link"]';
 
 function desktopFilters(page: Page) {
   return page.getByRole("complementary", { name: "Filters" });

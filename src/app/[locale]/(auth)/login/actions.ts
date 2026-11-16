@@ -1,14 +1,16 @@
 "use server";
 
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth/auth";
 import { formText, parseActionLocale, unexpectedErrorState, withNonce } from "@/lib/auth/action-helpers";
 import type { ActionState } from "@/lib/auth/action-state";
 import { mapLoginError } from "@/lib/auth/error-mapping";
-import { logAuthEvent } from "@/lib/auth/log";
+import { describeError, logAuthEvent } from "@/lib/auth/log";
 import { splitLocalePath } from "@/lib/auth/safe-return-path";
 import { formDataToObject, loginSchema, returnPathSchema, toFieldErrors } from "@/lib/auth/schemas";
 import { checkLogin, emailKey, getClientIp, recordLoginFailure } from "@/lib/auth/throttle-store";
+import { mergeGuestCartIntoAccount } from "@/lib/cart/cart-store";
+import { CART_TOKEN_COOKIE, readGuestToken } from "@/lib/cart/guest-token";
 
 /**
  * Logs a verified user in (US2, FR-011–FR-016). Throttling runs before the password check
@@ -71,9 +73,27 @@ async function logIn(
     }
 
     logAuthEvent("login success", "success", { userId });
+    await keepGuestCart(userId);
     const target = splitLocalePath(returnPath, locale);
     return { status: "success", redirectTo: target.href, redirectLocale: target.locale };
   } catch (error) {
     return unexpectedErrorState("login", error, values);
+  }
+}
+
+/**
+ * Moves the guest cart into the account (specs/006-shopping-cart US4, FR-025, research R6). The
+ * cookie is deleted only after a successful merge; if the merge fails, the login still succeeds
+ * and the guest cart stays, so the next login can try again.
+ */
+async function keepGuestCart(userId: string): Promise<void> {
+  const cookieStore = await cookies();
+  const token = readGuestToken(cookieStore);
+  if (!token) return;
+  try {
+    await mergeGuestCartIntoAccount(userId, token);
+    cookieStore.delete(CART_TOKEN_COOKIE);
+  } catch (error) {
+    logAuthEvent("cart merge failure", "failure", { userId, reason: describeError(error) });
   }
 }

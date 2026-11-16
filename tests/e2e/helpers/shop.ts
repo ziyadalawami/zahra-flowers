@@ -31,7 +31,7 @@ export function expectedSlugs(search: string, categorySlug: string | null = null
 /** The product slugs on the page's cards, in order. */
 export async function cardSlugs(page: Page): Promise<string[]> {
   const hrefs = await page
-    .locator('[data-slot="shop-results"] [data-slot="product-card"], [data-slot="home-featured"] [data-slot="product-card"]')
+    .locator('[data-slot="shop-results"] [data-slot="product-card-link"], [data-slot="home-featured"] [data-slot="product-card-link"]')
     .evaluateAll((cards) => cards.map((card) => card.getAttribute("href") ?? ""));
   return hrefs.map((href) => href.split("/").pop() ?? "");
 }

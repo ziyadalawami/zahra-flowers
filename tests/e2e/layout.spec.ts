@@ -52,7 +52,7 @@ test.describe("shared layout (US1)", () => {
     });
   }
 
-  test("cart opens its coming-soon page and login opens the login page", async ({ page }) => {
+  test("cart opens the cart page and login opens the login page", async ({ page }) => {
     await page.goto("/en");
     await page.getByRole("banner").getByRole("link", { name: "Cart" }).click();
     await expect(page).toHaveURL(/\/en\/cart$/);

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { AddToCartForm } from "@/components/cart/add-to-cart-form";
 import { Price } from "@/components/catalog/price";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardView } from "@/lib/catalog/localize";
@@ -13,8 +14,9 @@ type ProductCardProps = {
 const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
 
 /**
- * A product in the shop grid (specs/004-product-catalog contracts/ui-catalog.md): photo, name,
- * price, and the whole card is one link.
+ * A product in the shop grid (specs/004-product-catalog contracts/ui-catalog.md): photo, name and
+ * price in one link, then an "Add to cart" button (specs/006-shopping-cart research R11). A button
+ * cannot sit inside a link, so the link no longer wraps the whole card.
  *
  * The second photo fades in over the first on hover and on keyboard focus, with CSS only
  * (research R9). It is `display: none` unless the device can hover, so touch devices never
@@ -22,10 +24,11 @@ const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
  */
 export function ProductCard({ product, eager = false }: ProductCardProps) {
   return (
+    <article data-slot="product-card" data-product-slug={product.slug} className="flex h-full flex-col gap-3">
     <Link
       href={`/products/${product.slug}`}
-      data-slot="product-card"
-      className="group flex h-full flex-col gap-3 rounded-sm"
+      data-slot="product-card-link"
+      className="group flex flex-col gap-3 rounded-sm"
     >
       <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted">
         <Image
@@ -58,5 +61,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
         <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />
       </div>
     </Link>
+    <AddToCartForm variant="card" productSlug={product.slug} productName={product.name} className="mt-auto" />
+    </article>
   );
 }

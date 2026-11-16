@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Amiri, Cinzel, Cormorant_Garamond, Mulish, Tajawal } from "next/font/google";
 import type { ReactNode } from "react";
+import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getDirection } from "@/i18n/locale-config";
@@ -97,11 +98,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider>
-          <SiteHeader />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          {/* Cart count and notices (specs/006-shopping-cart research R2): read in the browser,
+              so the layout never reads cookies and pages stay static. */}
+          <CartProvider>
+            <SiteHeader />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+          </CartProvider>
         </NextIntlClientProvider>
       </body>
     </html>
