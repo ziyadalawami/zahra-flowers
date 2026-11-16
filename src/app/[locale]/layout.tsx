@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { getDirection } from "@/i18n/locale-config";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { routing } from "@/i18n/routing";
+import { env } from "@/lib/env";
 import "../globals.css";
 
 // Typefaces (specs/003-design-system research R9, revised 2026-11-15): soft, light body faces
@@ -68,6 +69,8 @@ export async function generateMetadata({
   const t = await getTranslations({ locale });
   // No `alternates` here: hreflang links are page-level only (contracts/routes.md).
   return {
+    // The public site origin, so link preview images get absolute URLs (004 research R17).
+    metadataBase: new URL(env.BETTER_AUTH_URL),
     title: {
       template: t("metadata.titleTemplate"),
       default: t("common.storeName"),

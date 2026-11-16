@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Spinner } from "@/components/auth/spinner";
+import { FlowerInfo } from "@/components/catalog/flower-info";
+import { ProductCard } from "@/components/catalog/product-card";
 import { GardenBorder } from "@/components/decor/garden-border";
 import { ColorSwatch } from "@/components/style-guide/color-swatch";
 import {
@@ -23,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
+import { localizeFlowerInfo, localizeProductCard } from "@/lib/catalog/localize";
 import {
   COLOR_TOKEN_GROUPS,
   COLOR_TOKENS,
@@ -32,11 +35,15 @@ import {
 } from "@/lib/design-tokens";
 import { HERO_SLIDES } from "@/lib/hero-slides";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { PRODUCT_SEEDS } from "../../../../prisma/seed-data/products";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
 const BUTTON_VARIANTS = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
 const BUTTON_SIZES = ["sm", "default", "lg"] as const;
+/** Sample products for the catalog pieces: static seed data, so this page reads no database. */
+const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2);
+
 const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
 /** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
 const FOCUS_DEMO_CLASSES =
@@ -301,6 +308,20 @@ export default async function StyleGuidePage({ params }: PageProps) {
             </CardContent>
           </Card>
         </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="product-card" title={t("sections.productCard")}>
+        <ul className="grid max-w-xl grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6">
+          {SAMPLE_PRODUCTS.map((product) => (
+            <li key={product.slug} className="min-w-0">
+              <ProductCard product={localizeProductCard(product, locale)} />
+            </li>
+          ))}
+        </ul>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="flower-facts" title={t("sections.flowerInfo")}>
+        <FlowerInfo info={localizeFlowerInfo(SAMPLE_PRODUCTS[0], locale)} />
       </StyleGuideSection>
 
       <StyleGuideSection id="illustration" title={t("sections.illustration")}>

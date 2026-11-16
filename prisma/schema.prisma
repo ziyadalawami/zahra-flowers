@@ -113,3 +113,92 @@ model AuthThrottleEvent {
   @@index([kind, deviceKey, createdAt])
   @@map("auth_throttle_events")
 }
+
+// Feature 004-product-catalog (data-model.md). Product-facing text is stored in English and
+// Arabic as paired required columns (research R1); pages read it through
+// src/lib/catalog/localize.ts only.
+
+enum ScentLevel {
+  NONE
+  LIGHT
+  MEDIUM
+  STRONG
+}
+
+enum LifespanUnit {
+  DAY
+  WEEK
+  MONTH
+  YEAR
+}
+
+/// One of the four fixed product groups (FR-001). Rows are created by the seed.
+model Category {
+  id        String   @id @default(cuid())
+  /// Lowercase kebab-case; used in `/shop/{slug}`.
+  slug      String   @unique
+  nameEn    String   @map("name_en")
+  nameAr    String   @map("name_ar")
+  /// Fixed display order, 1–4 (FR-003).
+  position  Int      @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@map("categories")
+}
+
+/// Something the store sells, with its flower info (research R3).
+model Product {
+  id            String       @id @default(cuid())
+  /// Lowercase Latin kebab-case; used in `/products/{slug}` in both languages (FR-015).
+  slug          String       @unique
+  categoryId    String       @map("category_id")
+  /// Store display order across the whole catalog (FR-007).
+  position      Int          @unique
+  nameEn        String       @map("name_en")
+  nameAr        String       @map("name_ar")
+  /// Plain text; paragraphs are separated by a blank line.
+  descriptionEn String       @map("description_en")
+  descriptionAr String       @map("description_ar")
+  /// Price in the smallest unit of STORE_CURRENCY (cents). Always > 0 (CHECK in the migration;
+  /// constitution Principle VIII).
+  priceMinor    Int          @map("price_minor")
+  scentLevel    ScentLevel   @map("scent_level")
+  meaningEn     String       @map("meaning_en")
+  meaningAr     String       @map("meaning_ar")
+  /// 1–6 short tips; both languages have the same number (FR-025).
+  careTipsEn    String[]     @map("care_tips_en")
+  careTipsAr    String[]     @map("care_tips_ar")
+  /// 1 <= lifespanMin <= lifespanMax (CHECK in the migration); equal for a single duration.
+  lifespanMin   Int          @map("lifespan_min")
+  lifespanMax   Int          @map("lifespan_max")
+  lifespanUnit  LifespanUnit @map("lifespan_unit")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  category Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images   ProductImage[]
+
+  @@index([categoryId, position])
+  @@map("products")
+}
+
+/// One photo of a product. Position 1 is the main photo, position 2 the hover photo (FR-034).
+/// A child table so more media can be attached later (research R8).
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  position  Int
+  /// Public path, e.g. `/images/products/peony-cloud-1.jpg` (research R7).
+  path      String
+  altEn     String   @map("alt_en")
+  altAr     String   @map("alt_ar")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, position])
+  @@map("product_images")
+}

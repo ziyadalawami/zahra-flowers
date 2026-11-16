@@ -26,7 +26,9 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run build && npm run start",
+    // The shop pages are prerendered from the database, so it is migrated and seeded before
+    // the build (004 research R6, R10). Playwright starts this server before global setup.
+    command: "npx prisma migrate deploy && npm run db:seed && npm run build && npm run start",
     url: BASE_URL,
     // If a dev server is already running, it is reused: start it with EMAIL_TRANSPORT=file.
     reuseExistingServer: !process.env.CI,

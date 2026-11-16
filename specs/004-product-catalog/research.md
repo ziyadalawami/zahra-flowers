@@ -249,15 +249,21 @@ the bundled docs for 16.4.6 (`node_modules/next/dist/docs/`), as `AGENTS.md` req
 
 ## R15. Loading, error, and empty states (FR-044)
 
-- **Decision**: `loading.tsx` skeletons for `/shop` (covers the category route) and
-  `/products/[productSlug]`, built from the shadcn `skeleton` component (added with the CLI; it
-  has no dependencies). Errors fall through to the existing translated `[locale]/error.tsx`,
+- **Decision (revised 2026-11-16 during implementation)**: no `loading.tsx` on the catalog
+  routes. The pages are prerendered, so their content arrives complete in the first response
+  and the browser's own page-load indicator is the loading state; links are prefetched, so
+  moving between them is immediate. The first version added `loading.tsx` skeletons, and the
+  e2e tests showed two regressions: the prerendered HTML then carried the page content hidden
+  until JavaScript ran (the shop no longer worked before hydration), and unknown category and
+  product addresses answered with status 200 instead of 404, because a streamed response fixes
+  its status before `notFound()` runs (Next docs, `loading.md` "Status codes"). Errors fall through to the existing translated `[locale]/error.tsx`,
   which already offers "retry". Unknown slugs use the existing translated 404 page, which
   already links to the shop. Empty lists render a translated message through `PageSection`-style
   text inside the shop layout.
-- **Rationale**: Prerendered pages rarely show a loading state, but a product first visited
-  after the build, or a navigation on a slow connection, does. The existing error and 404 pages
-  already meet the spec, so nothing new is needed there.
+- **Rationale**: A real 404 status and a page that works without JavaScript matter more than a
+  skeleton that prerendered pages would almost never show. The one case left without a
+  skeleton is a product first visited after the build, which waits on the server once. The
+  existing error and 404 pages already meet the spec, so nothing new is needed there.
 - **Alternatives considered**: A catalog-specific error page (duplicates the existing one).
 
 ## R16. Tests

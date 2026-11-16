@@ -84,7 +84,50 @@
   "shop": {
     "title": "المتجر",
     "description": "تصفّح زهورنا وباقاتنا.",
-    "body": "تشكيلتنا من الزهور والباقات قادمة قريباً."
+    "categoriesLabel": "فئات المنتجات",
+    "allProducts": "الكل",
+    "categoryDescription": "{category} من متجر الزهور، طازجة وجاهزة للإهداء.",
+    "empty": "لا توجد منتجات في المتجر حتى الآن. يُرجى العودة قريبًا.",
+    "emptyCategory": "لا يوجد شيء في هذه الفئة حتى الآن.",
+    "backToAll": "عرض كل المنتجات"
+  },
+  "product": {
+    "addToCart": "أضف إلى السلة",
+    "addToCartUnavailable": "الطلب غير متاح حاليًا. يُرجى العودة قريبًا.",
+    "backToCategory": "العودة إلى {category}",
+    "descriptionHeading": "عن هذا المنتج",
+    "gallery": {
+      "label": "صور المنتج",
+      "showPhoto": "عرض الصورة {number} من {total}",
+      "position": "الصورة {current} من {total}"
+    }
+  },
+  "flowerInfo": {
+    "title": "معلومات الزهور",
+    "scentLabel": "الرائحة",
+    "scent": {
+      "none": "بلا رائحة",
+      "light": "خفيفة",
+      "medium": "متوسطة",
+      "strong": "قوية"
+    },
+    "meaningLabel": "المعنى",
+    "careLabel": "نصائح العناية",
+    "lifespanLabel": "مدة بقائها",
+    "lifespan": {
+      "single": {
+        "day": "{count, plural, zero {{n} يوم} one {يوم واحد} two {يومان} few {{n} أيام} many {{n} يومًا} other {{n} يوم}}",
+        "week": "{count, plural, zero {{n} أسبوع} one {أسبوع واحد} two {أسبوعان} few {{n} أسابيع} many {{n} أسبوعًا} other {{n} أسبوع}}",
+        "month": "{count, plural, zero {{n} شهر} one {شهر واحد} two {شهران} few {{n} أشهر} many {{n} شهرًا} other {{n} شهر}}",
+        "year": "{count, plural, zero {{n} سنة} one {سنة واحدة} two {سنتان} few {{n} سنوات} many {{n} سنة} other {{n} سنة}}"
+      },
+      "range": {
+        "day": "من {min} إلى {max} {count, plural, zero {يوم} one {يوم} two {أيام} few {أيام} many {يومًا} other {يوم}}",
+        "week": "من {min} إلى {max} {count, plural, zero {أسبوع} one {أسبوع} two {أسابيع} few {أسابيع} many {أسبوعًا} other {أسبوع}}",
+        "month": "من {min} إلى {max} {count, plural, zero {شهر} one {شهر} two {أشهر} few {أشهر} many {شهرًا} other {شهر}}",
+        "year": "من {min} إلى {max} {count, plural, zero {سنة} one {سنة} two {سنوات} few {سنوات} many {سنة} other {سنة}}"
+      }
+    }
   },
   "about": {
     "title": "من نحن",
@@ -261,6 +304,8 @@
       "fields": "حقول النماذج",
       "alerts": "التنبيهات",
       "cards": "البطاقات",
+      "productCard": "بطاقة المنتج",
+      "flowerInfo": "لوحة حقائق الزهور",
       "illustration": "الرسوم"
     },
     "colorGroups": {

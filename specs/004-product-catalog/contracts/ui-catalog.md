@@ -87,7 +87,7 @@ A section with heading `flowerInfo.title` and a `<dl>` with four entries, always
 
 | Term (label key) | Value |
 |------------------|-------|
-| `flowerInfo.scentLabel` | `flowerInfo.scent.{none,light,medium,strong}`, with four decorative dots (`aria-hidden`) |
+| `flowerInfo.scentLabel` | `flowerInfo.scent.{none,light,medium,strong}`, with three decorative dots (`aria-hidden`; none 0 filled, light 1, medium 2, strong 3) |
 | `flowerInfo.meaningLabel` | Meaning text |
 | `flowerInfo.careLabel` | `<ul>` of tips |
 | `flowerInfo.lifespanLabel` | `flowerInfo.lifespan.single.*` or `flowerInfo.lifespan.range.*` |
@@ -99,8 +99,7 @@ Each entry has a Lucide line icon at `strokeWidth={1.25}` (`aria-hidden`). Two c
 
 | State | UI |
 |-------|----|
-| Shop loading | Skeleton heading, category row, and eight card boxes |
-| Product loading | Skeleton photo box and text lines |
+| Loading | No skeleton: pages are prerendered and arrive complete (research R15, revised) |
 | Error | Existing translated error page with "retry" |
 | Not found | Existing translated 404 page with a link to the shop |
 

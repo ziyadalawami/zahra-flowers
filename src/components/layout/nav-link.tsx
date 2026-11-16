@@ -3,7 +3,7 @@
 import type { MouseEventHandler, ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import type { NavHref } from "@/lib/nav-items";
+import { isNavItemActive, type NavHref } from "@/lib/nav-items";
 
 type NavLinkProps = {
   href: NavHref;
@@ -19,8 +19,7 @@ const BASE_CLASSES =
 
 export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();
-  const isActive =
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = isNavItemActive(href, pathname);
 
   return (
     <Link

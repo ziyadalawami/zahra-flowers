@@ -62,7 +62,7 @@ shadcn `skeleton` component is copied source with no package.
 |-----------|-------|--------|
 | I. Bilingual, full RTL | Product, category, flower info, and photo alt text stored in both languages as required columns; UI text in both message files; one `localize` helper so pages never mix languages; prices and lifespans through locale-aware formatting; logical utilities only | ✅ |
 | II. Type safety & validation | Strict TS, no `any`; route slugs validated on the server before querying; seed data validated with a Zod schema that is the source of the `ProductSeed` type; prices are database integers, never client input | ✅ |
-| III. Mobile-first UX | Two-column grid from 360 px; `loading.tsx` skeletons; existing translated error (with retry) and 404 pages; translated empty states; keyboard-reachable category links, cards, thumbnails, and button, each with a translated name | ✅ |
+| III. Mobile-first UX | Two-column grid from 360 px; prerendered pages instead of skeletons (research R15, revised); existing translated error (with retry) and 404 pages; translated empty states; keyboard-reachable category links, cards, thumbnails, and button, each with a translated name | ✅ |
 | IV. Tested commerce logic | Price conversion lives in pure `src/lib/money.ts` with unit tests; lifespan and seed validation are also pure and tested; e2e covers the pages | ✅ |
 | V. Built only when needed | No search, filters, sorting, pagination, stock, reviews, 360°, video, cart logic, or admin; no unused tables or columns. Photos are a child table so more media can attach later; the product page keeps gallery and info as separate regions. The add-to-cart button is the one piece the spec explicitly requests | ✅ |
 | VI. Secure by default | No secrets added; `STORE_CURRENCY` is validated config, not a secret; all access through Prisma, no raw SQL in app code; no new endpoints or Server Actions; photos served from the site itself | ✅ |
@@ -107,11 +107,9 @@ src/
 ├── app/[locale]/
 │   ├── shop/
 │   │   ├── page.tsx                      # all products (replaces placeholder)
-│   │   ├── loading.tsx                   # NEW
 │   │   └── [categorySlug]/page.tsx       # NEW
 │   ├── products/[productSlug]/
 │   │   ├── page.tsx                      # NEW
-│   │   └── loading.tsx                   # NEW
 │   ├── layout.tsx                        # + metadataBase from BETTER_AUTH_URL
 │   └── style-guide/page.tsx              # + product card and flower info samples
 ├── assets/images/CREDITS.md              # + product photo rows, "Falls short of" column
