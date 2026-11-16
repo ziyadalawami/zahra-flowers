@@ -17,7 +17,7 @@ function mainNav(page: Page) {
 }
 
 async function cardSlugs(page: Page): Promise<string[]> {
-  const hrefs = await page.locator('[data-slot="product-card"]').evaluateAll((cards) =>
+  const hrefs = await page.locator('[data-slot="product-card-link"]').evaluateAll((cards) =>
     cards.map((card) => card.getAttribute("href") ?? ""),
   );
   return hrefs.map((href) => href.split("/").pop() ?? "");
@@ -96,7 +96,7 @@ test.describe("occasions (US1)", () => {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(occasion.nameEn);
       await expect(page.getByText(occasion.descriptionEn)).toBeVisible();
       const expected = productsFor(occasion.slug);
-      await expect(page.locator('[data-slot="product-card"]')).toHaveCount(expected.length);
+      await expect(page.locator('[data-slot="product-card-link"]')).toHaveCount(expected.length);
       expect(await cardSlugs(page)).toEqual(expected.map((product) => product.slug));
       await expect(page.locator('[data-slot="occasion-hero"] img')).toHaveAttribute(
         "alt",

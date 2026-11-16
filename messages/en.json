@@ -152,8 +152,6 @@
     }
   },
   "product": {
-    "addToCart": "Add to cart",
-    "addToCartUnavailable": "Ordering isn't available yet. Please check back soon.",
     "backToCategory": "Back to {category}",
     "descriptionHeading": "About this product",
     "gallery": {
@@ -202,7 +200,55 @@
   "cart": {
     "title": "Your cart",
     "description": "Your shopping cart.",
-    "body": "The shopping cart is coming soon."
+    "headerLabel": "Cart, {count, plural, one {# item} other {# items}}",
+    "add": "Add to cart",
+    "adding": "Adding…",
+    "toast": {
+      "added": "{name} added to your cart",
+      "addedCapped": "You already have the most of {name} you can add (10).",
+      "removed": "{name} removed from your cart",
+      "viewCart": "View cart",
+      "close": "Close",
+      "region": "Cart notices ({hotkey})",
+      "announcement": "Cart notice"
+    },
+    "quantity": {
+      "visibleLabel": "Quantity",
+      "label": "Quantity of {name}",
+      "decrease": "Decrease quantity of {name}",
+      "increase": "Increase quantity of {name}"
+    },
+    "line": {
+      "remove": "Remove {name}",
+      "removeShort": "Remove",
+      "unitPrice": "Price",
+      "lineTotal": "Total",
+      "listLabel": "Products in your cart"
+    },
+    "summary": {
+      "title": "Summary",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "total": "Total"
+    },
+    "empty": {
+      "title": "Your cart is empty",
+      "body": "Browse the shop and add the flowers you love.",
+      "shop": "Go to the shop"
+    },
+    "notices": {
+      "title": "About your cart",
+      "productsRemoved": "{count, plural, one {A product in your cart is no longer available, so it was taken out.} other {# products in your cart are no longer available, so they were taken out.}}",
+      "mergeQuantityCapped": "We combined your cart with the one saved in your account. Some quantities were lowered to 10, the most you can have of one product.",
+      "mergeLinesDropped": "We combined your cart with the one saved in your account. Some products didn't fit, because a cart holds up to 50 different products.",
+      "dismiss": "Dismiss"
+    },
+    "errors": {
+      "invalidQuantity": "Choose a whole number from 1 to 10.",
+      "productNotFound": "This product is no longer available.",
+      "cartFull": "Your cart can hold up to 50 different products. Remove one to add another.",
+      "tooManyCarts": "Too many new carts were started from this connection. Please try again in an hour.",
+      "unexpected": "Something went wrong and your cart was not changed. Please try again."
+    }
   },
   "notFound": {
     "title": "Page not found",
@@ -368,7 +414,8 @@
       "flowerInfo": "Flower facts panel",
       "illustration": "Illustration",
       "productColors": "Product colors",
-      "sheet": "Side panel"
+      "sheet": "Side panel",
+      "cart": "Cart"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -496,6 +543,12 @@
       "bodyArabic": "Tajawal",
       "capsLatin": "Cinzel"
     },
-    "fontLabel": "{role} · {font}"
+    "fontLabel": "{role} · {font}",
+    "cartSample": {
+      "productName": "Blush Rose Posy",
+      "toast": "Show the added notice",
+      "error": "Show an error notice",
+      "lineNote": "A cart line: photo, name, price, quantity, line total and remove."
+    }
   }
 }

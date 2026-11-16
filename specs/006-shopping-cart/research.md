@@ -256,9 +256,11 @@ prices.
 - the empty state with a link to the shop.
 
 Each line form shows `aria-busy` and dims while pending; a failed change keeps the server values
-(the page did not refresh) and shows the translated error in the line. A `loading.tsx` is fine
-here, unlike catalog routes, because the cart page has no prerendered content and unknown slugs
-do not apply.
+(the page did not refresh) and shows the translated error in the line. **Changed during
+implementation:** the page has no `loading.tsx`. Its content would be streamed in behind a script,
+so without JavaScript the shopper only ever saw the skeleton (the same problem as 004 R15), and
+end-to-end tests saw a hidden second copy of each line. The header cart link shows
+`PendingLinkIndicator` while the page loads instead.
 
 **Rationale**: Server-rendered lines mean the prices shown are always the server's.
 

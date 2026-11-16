@@ -16,7 +16,8 @@ const ARABIC_INDIC_ZERO = 0x0660;
 const EASTERN_ARABIC_INDIC_ZERO = 0x06f0;
 const WHOLE_AMOUNT = new RegExp(`^\\d{1,${PRICE_INPUT_MAX_LENGTH}}$`);
 
-function toLatinDigits(text: string): string {
+/** Converts Arabic-Indic and Eastern Arabic-Indic digits to Latin ones; other characters stay. */
+export function toLatinDigits(text: string): string {
   return text.replace(/[٠-٩۰-۹]/g, (digit) => {
     const code = digit.charCodeAt(0);
     const zero = code >= EASTERN_ARABIC_INDIC_ZERO ? EASTERN_ARABIC_INDIC_ZERO : ARABIC_INDIC_ZERO;

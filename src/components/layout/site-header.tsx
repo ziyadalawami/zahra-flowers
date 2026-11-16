@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { CartIcon } from "@/components/icons/cart-icon";
+import { HeaderCartLink } from "@/components/cart/header-cart-link";
 import { Link } from "@/i18n/navigation";
 import { HeaderAccount } from "./header-account";
 import { HeaderSearchToggle } from "./header-search-toggle";
@@ -10,7 +10,7 @@ import { SearchBox } from "./search-box";
 
 /**
  * Shared header (FR-002). Order in LTR: logo, nav, search, language switch, account (login link
- * or account menu), cart, menu button. Below `lg` the search is an icon that opens a search row
+ * or account menu), cart (with its item count, specs/006-shopping-cart US3), menu button. Below `lg` the search is an icon that opens a search row
  * under the header (specs/005-shop-discovery FR-010). The whole row mirrors in RTL through logical utilities.
  */
 export async function SiteHeader() {
@@ -39,13 +39,7 @@ export async function SiteHeader() {
 
         <HeaderSearchToggle className="lg:hidden" />
 
-        <Link
-          href="/cart"
-          aria-label={t("nav.cart")}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
-        >
-          <CartIcon className="size-6" />
-        </Link>
+        <HeaderCartLink />
 
         <MobileMenu className="lg:hidden">
           <LanguageSwitch />

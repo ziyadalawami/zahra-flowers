@@ -12,7 +12,7 @@ function headerSearch(page: Page) {
 
 async function expectResults(page: Page, search: string) {
   const expected = expectedSlugs(search);
-  await expect(page.locator('[data-slot="shop-results"] [data-slot="product-card"]')).toHaveCount(
+  await expect(page.locator('[data-slot="shop-results"] [data-slot="product-card-link"]')).toHaveCount(
     expected.length,
   );
   expect(await cardSlugs(page)).toEqual(expected);
@@ -57,7 +57,7 @@ test.describe("search (US2)", () => {
   test("an Arabic query on the English shop finds the English card", async ({ page }) => {
     await page.goto("/en/shop?q=" + encodeURIComponent("كرنفال"));
     expect(await cardSlugs(page)).toEqual(["tulip-carnival"]);
-    await expect(page.locator('[data-slot="product-card"]').first()).toContainText("Tulip Carnival");
+    await expect(page.locator('[data-slot="product-card-link"]').first()).toContainText("Tulip Carnival");
   });
 
   test("case and surrounding spaces are ignored", async ({ page }) => {

@@ -14,6 +14,7 @@ export type AuthEvent =
   | "reset completed"
   | "logout"
   | "email failure"
+  | "cart merge failure"
   | "unexpected error";
 
 type AuthLogDetails = {

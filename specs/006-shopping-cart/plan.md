@@ -73,7 +73,7 @@ cookie refresh (R4).
 |-----------|-------|--------|
 | I. Bilingual, full RTL | All cart text is in both message files (contracts/ui-cart.md), with ICU plurals for counts including Arabic's six forms. Product names come from the existing bilingual columns through `localize-cart.ts`. The toast viewport, cart lines and steppers use logical utilities; the cart page is reviewed in both locales (quickstart step 5) | ✅ |
 | II. Type safety & validation | No `any`. Every action validates `productId`, `quantity` and locale with Zod on the server; the form never sends a price, total or cart id. Prices and totals are computed on the server from `priceMinor` (FR-017) | ✅ |
-| III. Mobile-first UX | Phone layout first: stacked lines, full-width toast above the bottom edge. Pending states on every add, quantity change and remove; the cart page has a `loading.tsx`. Every error is a translated, actionable message (`cart.errors.*`); the empty state links to the shop. Steppers, remove buttons and toasts are keyboard-usable with product-specific labels | ✅ |
+| III. Mobile-first UX | Phone layout first: stacked lines, full-width toast above the bottom edge. Pending states on every add, quantity change and remove; the header cart link shows a pending bar while the cart page loads (no `loading.tsx`, research R13). Every error is a translated, actionable message (`cart.errors.*`); the empty state links to the shop. Steppers, remove buttons and toasts are keyboard-usable with product-specific labels | ✅ |
 | IV. Tested commerce logic | Quantity rules, line and cart totals and the merge are pure functions in `src/lib/cart/cart-rules.ts` with unit tests; e2e covers the flows | ✅ |
 | V. Built only when needed | No checkout button, delivery, tax, coupons, stock or saved-for-later. No columns for future phases: the cart stores no price and no gift message. The cart stays easy to extend: a checkout can read `CartView`, and discounts can plug into `cartTotalMinor` | ✅ |
 | VI. Secure by default | No new secrets. Guest tokens are random, `HttpOnly`, and stored only as hashes. New guest carts are limited to 30 per connection per hour (R4). A failed login merge keeps the guest cart (R6). Every write is scoped to the cart resolved from the session or cookie on the server, never an id from the form (FR-027). Server Actions' origin check plus `SameSite=Lax` cover cross-site posts. Prisma throughout; the one raw statement is a parameterized `$executeRaw` template (R8). Logs carry cart and user ids only | ✅ |
@@ -119,7 +119,7 @@ src/
 │       ├── layout.tsx                    # + CartProvider
 │       ├── cart/
 │       │   ├── page.tsx                  # replaces placeholder: dynamic, noindex
-│       │   ├── loading.tsx               # new
+│       │   ├── (no loading.tsx: research R13)
 │       │   └── actions.ts                # new: add / set quantity / remove
 │       ├── (auth)/login/actions.ts       # + merge guest cart after sign-in
 │       └── products/[productSlug]/page.tsx  # AddToCartButton → AddToCartForm variant="page"

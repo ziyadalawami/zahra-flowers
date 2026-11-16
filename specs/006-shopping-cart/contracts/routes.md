@@ -4,7 +4,7 @@
 
 | Route | Rendering | Metadata | Notes |
 |-------|-----------|----------|-------|
-| `/{locale}/cart` | Dynamic (reads cookies and the session) | Title `cart.title`, description `cart.description`, `robots: noindex, follow` (FR-014), hreflang via `buildPageMetadata` | Replaces the placeholder. Has a `loading.tsx` (research R13). The `Cart` nav item stays as it is (header icon, not `NAV_ITEMS`). |
+| `/{locale}/cart` | Dynamic (reads cookies and the session) | Title `cart.title`, description `cart.description`, `robots: noindex, follow` (FR-014), hreflang via `buildPageMetadata` | Replaces the placeholder. No `loading.tsx`: it would hide the page without JavaScript (research R13); the header cart link shows `PendingLinkIndicator` while it loads. The `Cart` nav item stays as it is (header icon, not `NAV_ITEMS`). |
 | Product, shop, occasion and home pages | Unchanged (static or as in 005) | Unchanged | Gain add-to-cart forms only; they never read cart cookies (research R2). |
 
 ## HTTP endpoint
@@ -22,15 +22,18 @@
 
 ## Server Actions (`src/app/[locale]/cart/actions.ts`)
 
-All take `(locale, previousState, formData)` bound like the auth actions and return
-`CartActionState`. None accept a price, total, cart id or user id from the form.
+All take `(previousState, formData)` and return `CartActionState`. Every form sends a hidden
+`locale` field instead of binding the locale with `.bind()`: an action bound during a client render
+makes React's server renderer suspend forever on a no-JavaScript post (found during implementation).
+Forms identify the product by its slug, because the catalog views carry no product id. None accept
+a price, total, cart id or user id from the form.
 
 | Action | Form fields | Effect | Success notice |
 |--------|-------------|--------|----------------|
-| `addToCartAction` | `productId` (cuid string), `quantity` (optional, default 1, 1–10) | Creates the cart if needed (setting `cart_token` for guests), atomic upsert capped at 10 (research R8) | `added` with the product name, or `addedCapped` when capped at 10 |
-| `setCartQuantityAction` | `productId`, `quantity` (1–10) | Sets the line's quantity; then `refresh()` | none (the page re-renders) |
-| `removeCartItemAction` | `productId` | Deletes the line; then `refresh()` | `removed` with the product name |
-| `dismissCartNoticesAction` | none | Deletes the cart's lines without a product and clears `pendingNotices`; then `refresh()` (research R13) | none |
+| `addToCartAction` | `locale`, `productSlug` (slug pattern), `quantity` (optional, default 1, 1–10) | Creates the cart if needed (setting `cart_token` for guests), atomic upsert capped at 10 (research R8) | `added` with the product name, or `addedCapped` when capped at 10 |
+| `setCartQuantityAction` | `locale`, `productSlug`, `quantity` from the pressed stepper button or `quantityInput` from the typed field (1–10) | Sets the line's quantity; then `refresh()` | none (the page re-renders) |
+| `removeCartItemAction` | `locale`, `productSlug` | Deletes the line; the line shows the notice, then refreshes the page from the browser (without JavaScript the post re-renders the page) | `removed` with the product name |
+| `dismissCartNoticesAction` | `locale` | Deletes the cart's lines without a product and clears `pendingNotices`; then `refresh()` (research R13) | none |
 
 ```ts
 type CartActionState =

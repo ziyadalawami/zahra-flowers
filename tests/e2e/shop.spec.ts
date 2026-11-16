@@ -6,7 +6,7 @@ import { expect, sql, test } from "./helpers/users";
 
 // specs/004-product-catalog US1 (shop and categories) and US4 (sample data).
 
-const CARD = '[data-slot="product-card"]';
+const CARD = '[data-slot="product-card-link"]';
 const HOVER_PHOTO = '[data-slot="product-card-hover-photo"]';
 const CATEGORY_NAMES = ["All", "Bouquets", "Single flowers", "Plants", "Gift boxes"];
 const IN_ORDER = [...PRODUCT_SEEDS].sort((a, b) => a.position - b.position);
@@ -102,6 +102,9 @@ test.describe("shop page (US1)", () => {
     await page.keyboard.press("Tab");
     await expect(card).toBeFocused();
     await expect(photo).toHaveCSS("opacity", "1");
+    // The card's own "Add to cart" button comes right after its link (specs/006-shopping-cart R11).
+    await page.keyboard.press("Tab");
+    await expect(page.locator('[data-slot="product-card"]').first().getByRole("button", { name: "Add to cart" })).toBeFocused();
   });
 
   test("on a touch device the second photo stays hidden and a tap opens the product", async ({

@@ -6,16 +6,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Five features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Six features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
 - **Design system** (`specs/003-design-system/`): the "garden" theme, shadcn/ui components, a home hero photo slider (each slide carries its own text; slides not showing are `inert`), a garden illustration in the footer, and a `/style-guide` page (not indexed, not in the navigation).
-- **Product catalog** (`specs/004-product-catalog/`): four categories, a shop page with category pages, product pages with a photo gallery and "flower info" (scent, meaning, care tips, how long it lasts), all in both languages, plus seeded sample products. "Add to cart" only shows a notice.
+- **Product catalog** (`specs/004-product-catalog/`): four categories, a shop page with category pages, product pages with a photo gallery and "flower info" (scent, meaning, care tips, how long it lasts), all in both languages, plus seeded sample products.
 
 - **Shop discovery** (`specs/005-shop-discovery/`): eight general, non-religious occasions (many-to-many with products) with an overview page and one page each, each with its own garden illustration; name search in both languages from the header; shop filters for occasion, color and price range (instant on desktop, a "Show N products" sheet on phones, a plain GET form without JavaScript); and a home page with the hero slider, featured bouquets and shop by occasion.
 
-There is no cart logic or payment yet, and no sorting, pagination, stock or admin screens.
+- **Shopping cart** (`specs/006-shopping-cart/`): "Add to cart" on product cards and product pages with a short notice, a cart page (change quantity, remove, prices and total, empty state), an item count on the header's cart icon, guest carts kept by a cookie, account carts, and the guest cart merged into the account at login.
+
+There is no checkout or payment yet, and no coupons, delivery fees, stock limits, sorting, pagination or admin screens.
 
 ## Architecture
 
@@ -34,13 +36,21 @@ There is no cart logic or payment yet, and no sorting, pagination, stock or admi
   - `queries.ts` (server-only) reads Prisma rows; `localize.ts` turns bilingual rows (`nameEn`/`nameAr`, …) into one-language views. Only `localize.ts` reads `*En`/`*Ar` fields, and there is no fallback to the other language.
   - Sample data is in `prisma/seed-data/`, validated by `product-schema.ts` and loaded by `prisma/seed.ts` (safe to run again; it updates by slug). Deployments do not seed: after the first production deploy, run `npm run db:seed` once with `DATABASE_URL` pointing at the production database, and again whenever the sample data changes. The shop updates within five minutes.
   - Product photos are files in `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000), because database rows point at them by path. The card's second photo appears on hover or focus with CSS only and is `display: none` on devices that cannot hover.
-  - `AddToCartButton` is visual only; the cart feature replaces it.
+  - Product cards are an `<article>` holding the product link and an `AddToCartForm` (a button can't sit inside a link).
 - **Discovery** (contracts in `specs/005-shop-discovery/`):
   - Routes: `/occasions`, `/occasions/{occasionSlug}` (prerendered, `revalidate = 300`), and the shop's query string: `q`, repeated `occasion` and `color`, `min`, `max` (whole amounts in the store currency).
   - The shop pages read `searchParams`, so they are dynamic; their database reads go through `unstable_cache` (tag `catalog`, 300 s) in `queries.ts`, and `shop-page.ts` loads one page. A filtered or searched view is `noindex, follow` with a canonical link to the plain path.
   - `shop-query.ts` is the single parser and matcher (`parseShopQuery`, `matchesShopQuery`), used by the server and by the phone sheet's live count. Search matches product names only, through `normalizeSearchText` (case, Arabic diacritics and letter forms). Invalid values are ignored; an invalid price is shown back with an error.
   - `ShopResultsShell` shares one pending state between the filters and the results; links show `PendingLinkIndicator` while the next page loads. `LanguageSwitch` and the category links keep the query.
   - Occasion slugs (`occasions.ts`) and colors (`colors.ts`, the only place with swatch hex values) are fixed lists; each occasion has an illustration in `src/components/decor/occasions/`, and `catalog-seed.test.ts` checks the registry is complete. Occasion rules (no religious occasions, no birthdays) are checked by `content-rules.test.ts`.
+- **Cart** (`src/lib/cart/`, `src/components/cart/`, contracts in `specs/006-shopping-cart/`):
+  - Tables `carts` (one owner: `userId` or `guestTokenHash`, enforced by a CHECK) and `cart_items` (one line per product, quantity 1–10 by a CHECK; `productId` becomes null when a product is deleted, and such lines are hidden and announced on the cart page until dismissed).
+  - Guests are identified by the HttpOnly `cart_token` cookie (32 random bytes); only its SHA-256 hash is stored (`guest-token.ts`). A logged-in session always wins over the cookie (`resolveCartOwner`). Guest carts expire after 30 days without changes; one IP (keyed hash) can start at most 30 guest carts an hour.
+  - Pages stay static: `CartProvider` (in the locale layout) reads the count from `GET /api/cart` in the browser, refetches it when the user changes, on back/forward and when the tab becomes visible, and shows one Radix Toast at a time. Only `/cart` is dynamic. It has no `loading.tsx` (the streamed content would never appear without JavaScript, as in 004 research R15); the header cart link shows `PendingLinkIndicator` instead.
+  - Changes go through Server Actions in `src/app/[locale]/cart/actions.ts`. Forms send a hidden `locale` field and the product slug; **don't bind Server Actions with `.bind()` in client components**: on a no-JavaScript post React's server renderer then suspends forever and pins a CPU core.
+  - Reads never write. Limits and pure rules (10 per product, 50 lines, totals, badge "99+", the login merge) are in `cart-rules.ts`, tested in `cart-rules.test.ts`. Adding uses one parameterized `INSERT … ON CONFLICT` capped with `LEAST`.
+  - The login action merges the guest cart into the account (`mergeGuestCartIntoAccount`) and deletes the cookie only after the merge succeeds.
+  - `tests/e2e/cart-limits.spec.ts` creates temporary products, so it runs in its own Playwright project after all other specs.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -62,6 +72,7 @@ There is no cart logic or payment yet, and no sorting, pagination, stock or admi
   - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (no people, hands or faces).
   - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
+  - `src/lib/cart/`: cart rules, store (server-only), guest token, localizing, action state; `src/components/cart/`: provider, add-to-cart form, quantity stepper, cart line, summary, empty state, notices, header cart link
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, search normalization, price input; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/email/`: email rendering, templates and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
@@ -125,7 +136,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - **Text:** every user-facing string goes in **both** `messages/en.json` and `messages/ar.json`. `src/types/next-intl.d.ts` types the keys from `en.json`.
 - **Navigation:** use `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next/link` or `next/navigation`.
 - **Components:** write Server Components by default. Mark a component `"use client"` only when it needs interactivity (the language switch, mobile menu, account menu and auth forms do).
-- **Forms:** pass the bound Server Action straight to `useActionState` (see `use-auth-action.ts`) so forms work before hydration. Validate every input on the server with Zod, and never send passwords back to the form.
+- **Forms:** pass the Server Action straight to `useActionState` so forms work before hydration, and send the locale as a hidden field (see `add-to-cart-form.tsx`). The auth forms still bind it with `.bind()` in `use-auth-action.ts`, which hangs the server on a no-JavaScript post (see **Cart** above). Validate every input on the server with Zod, and never send passwords back to the form.
 - **Database:** go through Prisma only. Raw SQL is allowed only with parameters.
 - **Money** (constitution Principle VIII): the store has one currency, `STORE_CURRENCY`. Store prices as whole numbers in the smallest unit (`priceMinor`, cents for USD), never as decimals, and show them only through the `Price` component, which formats for the page's language.
 - **Next 16 params:** `params` is a Promise and has to be awaited.

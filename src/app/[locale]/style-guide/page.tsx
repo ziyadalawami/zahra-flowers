@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Spinner } from "@/components/auth/spinner";
 import { FlowerInfo } from "@/components/catalog/flower-info";
 import { ColorSwatch as ProductColorSwatch } from "@/components/catalog/color-swatch";
+import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
 import { GardenBorder } from "@/components/decor/garden-border";
 import { OccasionIllustration } from "@/components/decor/occasions/occasion-illustration";
@@ -13,6 +14,7 @@ import {
   StyleGuideSection,
   StyleGuideSubheading,
 } from "@/components/style-guide/style-guide-section";
+import { CartSample } from "@/components/style-guide/cart-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,7 @@ const BUTTON_VARIANTS = ["default", "secondary", "outline", "ghost", "link", "de
 const BUTTON_SIZES = ["sm", "default", "lg"] as const;
 /** Sample products for the catalog pieces: static seed data, so this page reads no database. */
 const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2);
+const CART_SAMPLE = PRODUCT_SEEDS.find((product) => product.slug === "blush-rose-posy") ?? PRODUCT_SEEDS[0];
 
 const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
 /** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
@@ -364,6 +367,34 @@ export default async function StyleGuidePage({ params }: PageProps) {
           body={t("sheetSample.body")}
           actionLabel={t("sheetSample.action")}
         />
+      </StyleGuideSection>
+
+      <StyleGuideSection id="cart" title={t("sections.cart")}>
+        <CartSample
+          productName={t("cartSample.productName")}
+          toastLabel={t("cartSample.toast")}
+          errorLabel={t("cartSample.error")}
+        />
+        <StyleGuideSubheading>{t("cartSample.lineNote")}</StyleGuideSubheading>
+        {/* A look-alike of a cart line with sample data; the real one posts Server Actions. */}
+        <div className="flex max-w-xl gap-4 border-y border-border py-5">
+          <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-sm bg-muted sm:w-24">
+            <Image
+              src={CART_SAMPLE.images[0].path}
+              alt={locale === "ar" ? CART_SAMPLE.images[0].altAr : CART_SAMPLE.images[0].altEn}
+              fill
+              sizes="96px"
+              className="object-cover"
+            />
+          </div>
+          <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-6 gap-y-2">
+            <div className="flex flex-col gap-1">
+              <p className="font-display text-xl text-foreground">{t("cartSample.productName")}</p>
+              <Price amountMinor={CART_SAMPLE.priceMinor} className="text-sm text-muted-foreground" />
+            </div>
+            <Price amountMinor={CART_SAMPLE.priceMinor * 2} className="text-lg text-foreground" />
+          </div>
+        </div>
       </StyleGuideSection>
     </div>
   );

@@ -9,7 +9,7 @@ elements through the `data-slot` attributes named here.
 | Module | Exports |
 |--------|---------|
 | `src/lib/cart/cart-rules.ts` (pure, unit-tested) | `MAX_QUANTITY_PER_PRODUCT`, `MAX_CART_LINES`, `GUEST_CART_MAX_AGE_DAYS`, `quantitySchema`, `addQuantity`, `lineTotalMinor`, `cartTotalMinor`, `totalQuantity`, `formatBadgeCount`, `mergeCartLines` |
-| `src/lib/cart/cart-store.ts` (server-only) | `resolveCartOwner()`, `readCart(owner)`, `readCartSummary(owner)`, `addItem(owner, productId, quantity)`, `setItemQuantity(owner, productId, quantity)`, `removeItem(owner, productId)`, `mergeGuestCartIntoAccount(userId, guestToken)` |
+| `src/lib/cart/cart-store.ts` (server-only) | `resolveCartOwner()`, `readCart(owner)`, `readCartSummary(owner)`, `addItem({ owner, productSlug, quantity, newGuest })`, `setItemQuantity(owner, productSlug, quantity)`, `removeItem(owner, productSlug)`, `dismissNotices(owner)`, `mergeGuestCartIntoAccount(userId, guestToken)` |
 | `src/lib/cart/guest-token.ts` (server-only) | `createGuestToken()`, `hashGuestToken(token)`, `CART_TOKEN_COOKIE`, cookie options |
 | `src/lib/cart/localize-cart.ts` | `localizeCart(rows, locale)` → `CartView` (the only cart reader of `*En`/`*Ar`) |
 
@@ -34,8 +34,8 @@ no badge is shown and the link keeps its size (no layout shift).
 
 ### `AddToCartForm` (client), `data-slot="add-to-cart"`
 
-Props: `{ productId: string, productName: string, variant: "card" | "page" }`.
-- A form bound to `addToCartAction` via `useActionState`, with a hidden `productId`.
+Props: `{ productSlug: string, productName: string, variant: "card" | "page" }`.
+- A form posting `addToCartAction` via `useActionState`, with hidden `locale` and `productSlug` fields.
 - `variant="page"`: a `QuantityStepper` (name `quantity`, default 1) and a large primary "Add to
   cart" button. `variant="card"`: only the outline button (adds 1).
 - While pending: the button is disabled, `aria-busy`, and shows a spinner (FR-005).

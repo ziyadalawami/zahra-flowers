@@ -24,7 +24,17 @@ export default defineConfig({
     baseURL: BASE_URL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /cart-limits\.spec\.ts/ },
+    // Adds temporary products, which would show up in other specs' shop listings, so it runs
+    // after them (specs/006-shopping-cart T026).
+    {
+      name: "cart-limits",
+      use: { ...devices["Desktop Chrome"] },
+      testMatch: /cart-limits\.spec\.ts/,
+      dependencies: ["chromium"],
+    },
+  ],
   webServer: {
     // The shop pages are prerendered from the database, so it is migrated and seeded before
     // the build (004 research R6, R10). Playwright starts this server before global setup.

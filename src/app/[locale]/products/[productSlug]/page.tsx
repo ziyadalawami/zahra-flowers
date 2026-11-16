@@ -2,7 +2,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { AddToCartButton } from "@/components/catalog/add-to-cart-button";
+import { AddToCartForm } from "@/components/cart/add-to-cart-form";
 import { FlowerInfo } from "@/components/catalog/flower-info";
 import { Price } from "@/components/catalog/price";
 import { ProductGallery } from "@/components/catalog/product-gallery";
@@ -80,7 +80,7 @@ export default async function ProductPage({ params }: PageProps) {
             </h1>
             <Price amountMinor={product.priceMinor} className="text-2xl text-foreground" />
           </div>
-          <AddToCartButton />
+          <AddToCartForm variant="page" productSlug={product.slug} productName={product.name} />
           <section aria-labelledby="product-description-heading" className="border-t border-border pt-6">
             <h2 id="product-description-heading" className="label-caps text-muted-foreground">
               {t("descriptionHeading")}

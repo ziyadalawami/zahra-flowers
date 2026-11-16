@@ -28,14 +28,18 @@ const SCENT_STRENGTH = {
 
 const SCENT_DOTS = [1, 2, 3] as const;
 
+/**
+ * One fact. A `dl` group may only hold `dt` and `dd`, so the icon sits inside the `dt`, which uses
+ * `display: contents` to let the icon and the term take their own grid cells.
+ */
 function Entry({ icon: Icon, term, children }: { icon: LucideIcon; term: string; children: ReactNode }) {
   return (
-    <div className="flex gap-4 border-t border-border pt-5">
-      <Icon aria-hidden="true" strokeWidth={1.25} className="mt-0.5 size-6 shrink-0 text-primary" />
-      <div className="min-w-0 flex-1">
-        <dt className="label-caps text-muted-foreground">{term}</dt>
-        <dd className="mt-2 leading-relaxed break-words text-foreground">{children}</dd>
-      </div>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 border-t border-border pt-5">
+      <dt className="contents">
+        <Icon aria-hidden="true" strokeWidth={1.25} className="row-span-2 mt-0.5 size-6 shrink-0 text-primary" />
+        <span className="label-caps text-muted-foreground">{term}</span>
+      </dt>
+      <dd className="col-start-2 mt-2 leading-relaxed break-words text-foreground">{children}</dd>
     </div>
   );
 }
