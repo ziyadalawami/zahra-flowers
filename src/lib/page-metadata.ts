@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getPathname } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
+import { routing, type AppLocale } from "@/i18n/routing";
 
 type PageMetadataInput = {
   title: Metadata["title"];
@@ -9,6 +9,13 @@ type PageMetadataInput = {
   href: string;
   /** Keep the page out of search results (auth pages, 002 contracts/routes.md). */
   noIndex?: boolean;
+  /**
+   * Keep this view out of search results but let crawlers follow its links: filtered and
+   * searched shop views (specs/005-shop-discovery FR-029, research R11).
+   */
+  noIndexFollow?: boolean;
+  /** The page search engines should treat as the real one (`href` without the locale prefix). */
+  canonical?: { locale: AppLocale; href: string };
   /** Send no referrer, so a token in the URL never leaks to other sites (002 research R7). */
   noReferrer?: boolean;
   /**
@@ -27,6 +34,8 @@ export function buildPageMetadata({
   description,
   href,
   noIndex = false,
+  noIndexFollow = false,
+  canonical,
   noReferrer = false,
   image,
 }: PageMetadataInput): Metadata {
@@ -36,8 +45,12 @@ export function buildPageMetadata({
   return {
     title,
     description,
-    alternates: { languages },
+    alternates: {
+      languages,
+      ...(canonical ? { canonical: getPathname(canonical) } : {}),
+    },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
+    ...(noIndexFollow && !noIndex ? { robots: { index: false, follow: true } } : {}),
     ...(noReferrer ? { referrer: "no-referrer" } : {}),
     ...(image
       ? {

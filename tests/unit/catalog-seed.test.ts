@@ -2,8 +2,15 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CATEGORY_SEEDS } from "../../prisma/seed-data/categories";
+import { OCCASION_SEEDS } from "../../prisma/seed-data/occasions";
 import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
-import { categorySeedSchema, productSeedSchema } from "@/lib/catalog/product-schema";
+import { OCCASION_ILLUSTRATIONS } from "@/components/decor/occasions";
+import { OCCASION_SLUGS } from "@/lib/catalog/occasions";
+import {
+  categorySeedSchema,
+  occasionSeedSchema,
+  productSeedSchema,
+} from "@/lib/catalog/product-schema";
 
 // specs/004-product-catalog US4: the sample data is complete, bilingual and consistent
 // (FR-039 to FR-041), checked without a database.
@@ -83,6 +90,53 @@ describe("catalog seed data", () => {
         expect(image.path.startsWith("/images/products/"), image.path).toBe(true);
         expect(existsSync(join(process.cwd(), "public", image.path)), image.path).toBe(true);
       }
+    }
+  });
+
+  // specs/005-shop-discovery FR-001, FR-002, FR-034.
+  it("has the eight occasions in their fixed order, each passing the schema", () => {
+    const ordered = [...OCCASION_SEEDS].sort((a, b) => a.position - b.position);
+    expect(ordered.map((occasion) => occasion.slug)).toEqual([...OCCASION_SLUGS]);
+    expect(ordered.map((occasion) => occasion.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    for (const occasion of OCCASION_SEEDS) {
+      const result = occasionSeedSchema.safeParse(occasion);
+      expect(result.success, `${occasion.slug}: ${JSON.stringify(result.error?.issues)}`).toBe(true);
+      for (const text of [occasion.nameAr, occasion.descriptionAr]) {
+        expect(ARABIC.test(text), `${occasion.slug}: ${text}`).toBe(true);
+        expect(LATIN.test(text), `${occasion.slug}: ${text}`).toBe(false);
+      }
+      for (const text of [occasion.nameEn, occasion.descriptionEn]) {
+        expect(ARABIC.test(text), `${occasion.slug}: ${text}`).toBe(false);
+      }
+    }
+  });
+
+  it("gives every product at least one color and one occasion", () => {
+    for (const product of PRODUCT_SEEDS) {
+      expect(product.colors.length, product.slug).toBeGreaterThanOrEqual(1);
+      expect(product.occasionSlugs.length, product.slug).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("gives every occasion at least one product", () => {
+    for (const slug of OCCASION_SLUGS) {
+      const products = PRODUCT_SEEDS.filter((product) => product.occasionSlugs.includes(slug));
+      expect(products.length, slug).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("features exactly four products, all bouquets", () => {
+    const featured = PRODUCT_SEEDS.filter((product) => product.featured);
+    expect(featured).toHaveLength(4);
+    for (const product of featured) {
+      expect(product.categorySlug, product.slug).toBe("bouquets");
+    }
+  });
+
+  it("has an illustration for every seeded occasion (FR-003)", () => {
+    for (const occasion of OCCASION_SEEDS) {
+      const slug = occasion.slug as keyof typeof OCCASION_ILLUSTRATIONS;
+      expect(typeof OCCASION_ILLUSTRATIONS[slug], occasion.slug).toBe("function");
     }
   });
 });

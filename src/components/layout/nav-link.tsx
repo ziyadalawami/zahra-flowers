@@ -4,6 +4,7 @@ import type { MouseEventHandler, ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { isNavItemActive, type NavHref } from "@/lib/nav-items";
+import { PendingLinkIndicator } from "./pending-link-indicator";
 
 type NavLinkProps = {
   href: NavHref;
@@ -15,7 +16,7 @@ type NavLinkProps = {
 };
 
 const BASE_CLASSES =
-  "inline-flex min-h-11 items-center rounded-sm px-3 text-foreground decoration-primary/50 decoration-1 underline-offset-[9px] transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline";
+  "relative inline-flex min-h-11 items-center rounded-sm px-3 text-foreground decoration-primary/50 decoration-1 underline-offset-[9px] transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline";
 
 export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();
@@ -29,6 +30,8 @@ export function NavLink({ href, children, className, onClick, tone = "caps" }: N
       onClick={onClick}
     >
       {children}
+      {/* Shows while a dynamic page such as the shop loads (005 research R18). */}
+      <PendingLinkIndicator className="text-primary" />
     </Link>
   );
 }

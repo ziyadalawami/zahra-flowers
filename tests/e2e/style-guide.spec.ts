@@ -4,8 +4,8 @@ import { COLOR_TOKENS } from "../../src/lib/design-tokens";
 // specs/003-design-system US3, FR-021, FR-022, SC-005.
 
 const SECTIONS = {
-  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Flower facts panel", "Illustration"],
-  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "لوحة حقائق الزهور", "الرسوم"],
+  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Flower facts panel", "Illustration", "Product colors", "Side panel"],
+  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "لوحة حقائق الزهور", "الرسوم", "ألوان المنتجات", "لوحة جانبية"],
 } as const;
 
 for (const locale of ["en", "ar"] as const) {
@@ -51,5 +51,22 @@ test("style guide has no sideways scrolling at 360 px", async ({ page }) => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  }
+});
+
+test("the side panel opens from the inline end and closes with Escape (specs/005-shop-discovery T055)", async ({ page }) => {
+  for (const [locale, open] of [["en", "Open the side panel"], ["ar", "افتح اللوحة الجانبية"]] as const) {
+    await page.goto(`/${locale}/style-guide`);
+    const trigger = page.getByRole("button", { name: open });
+    await trigger.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    const box = (await dialog.boundingBox())!;
+    const width = page.viewportSize()!.width;
+    if (locale === "en") expect(Math.round(box.x + box.width)).toBe(width);
+    else expect(Math.round(box.x)).toBe(0);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toBeFocused();
   }
 });

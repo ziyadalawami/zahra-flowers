@@ -4,13 +4,16 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Spinner } from "@/components/auth/spinner";
 import { FlowerInfo } from "@/components/catalog/flower-info";
+import { ColorSwatch as ProductColorSwatch } from "@/components/catalog/color-swatch";
 import { ProductCard } from "@/components/catalog/product-card";
 import { GardenBorder } from "@/components/decor/garden-border";
+import { OccasionIllustration } from "@/components/decor/occasions/occasion-illustration";
 import { ColorSwatch } from "@/components/style-guide/color-swatch";
 import {
   StyleGuideSection,
   StyleGuideSubheading,
 } from "@/components/style-guide/style-guide-section";
+import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +28,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
+import { COLOR_KEYS } from "@/lib/catalog/colors";
+import { OCCASION_SLUGS } from "@/lib/catalog/occasions";
 import { localizeFlowerInfo, localizeProductCard } from "@/lib/catalog/localize";
 import {
   COLOR_TOKEN_GROUPS,
@@ -69,6 +74,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function StyleGuidePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "styleGuide" });
+  const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
   const photo = HERO_SLIDES.find((slide) => slide.id === "peoniesGreen") ?? HERO_SLIDES[0];
 
@@ -329,6 +335,35 @@ export default async function StyleGuidePage({ params }: PageProps) {
           <GardenBorder className="bg-background" />
           <p className="px-6 py-4 text-muted-foreground">{t("illustrationNote")}</p>
         </div>
+        <StyleGuideSubheading>{t("occasionIllustrations")}</StyleGuideSubheading>
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {OCCASION_SLUGS.map((slug) => (
+            <li key={slug} className="rounded-lg border border-border bg-card p-3">
+              <OccasionIllustration slug={slug} className="w-full" />
+            </li>
+          ))}
+        </ul>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="product-colors" title={t("sections.productColors")}>
+        <ul className="flex flex-wrap gap-x-6 gap-y-3">
+          {COLOR_KEYS.map((color) => (
+            <li key={color} className="flex items-center gap-2 text-foreground">
+              <ProductColorSwatch color={color} />
+              <span>{tColors(color)}</span>
+            </li>
+          ))}
+        </ul>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="sheet" title={t("sections.sheet")}>
+        <SheetSample
+          openLabel={t("sheetSample.open")}
+          closeLabel={t("sheetSample.close")}
+          title={t("sheetSample.title")}
+          body={t("sheetSample.body")}
+          actionLabel={t("sheetSample.action")}
+        />
       </StyleGuideSection>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
+import { isOccasionSlug, type OccasionSlug } from "./occasions";
 import type { LifespanUnitValue, ScentLevelValue } from "./product-schema";
 
 /**
@@ -11,6 +12,14 @@ import type { LifespanUnitValue, ScentLevelValue } from "./product-schema";
  */
 
 type BilingualCategory = { slug: string; nameEn: string; nameAr: string };
+
+type BilingualOccasion = {
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+};
 
 type BilingualImage = { path: string; altEn: string; altAr: string };
 
@@ -41,6 +50,9 @@ type BilingualProductDetail = BilingualProductCard &
   };
 
 export type CategoryView = { slug: string; name: string };
+
+/** An occasion in one language (specs/005-shop-discovery data-model.md). */
+export type OccasionView = { slug: OccasionSlug; name: string; description: string };
 
 export type ImageView = { path: string; alt: string };
 
@@ -89,6 +101,17 @@ export function splitParagraphs(text: string): string[] {
 
 export function localizeCategory(category: BilingualCategory, locale: AppLocale): CategoryView {
   return { slug: category.slug, name: pick(locale, category.nameEn, category.nameAr) };
+}
+
+export function localizeOccasion(occasion: BilingualOccasion, locale: AppLocale): OccasionView {
+  if (!isOccasionSlug(occasion.slug)) {
+    throw new Error(`Unknown occasion slug ${occasion.slug}`);
+  }
+  return {
+    slug: occasion.slug,
+    name: pick(locale, occasion.nameEn, occasion.nameAr),
+    description: pick(locale, occasion.descriptionEn, occasion.descriptionAr),
+  };
 }
 
 export function localizeProductCard(

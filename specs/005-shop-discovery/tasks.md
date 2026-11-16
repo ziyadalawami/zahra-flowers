@@ -26,8 +26,8 @@ Single Next.js project: `src/`, `prisma/`, `messages/`, `tests/` at the reposito
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Install `@axe-core/playwright` as a dev dependency in package.json (research R17; no runtime dependency is added)
-- [ ] T002 [P] Create tests/e2e/helpers/axe.ts exporting `expectNoSeriousA11yIssues(page)`, which runs `AxeBuilder` and fails on violations with impact `serious` or `critical` (SC-006)
+- [X] T001 Install `@axe-core/playwright` as a dev dependency in package.json (research R17; no runtime dependency is added)
+- [X] T002 [P] Create tests/e2e/helpers/axe.ts exporting `expectNoSeriousA11yIssues(page)`, which runs `AxeBuilder` and fails on violations with impact `serious` or `critical` (SC-006)
 
 ---
 
@@ -40,124 +40,124 @@ dynamic here (research R1), so US2 and US3 only add UI.
 
 ### Schema and seed
 
-- [ ] T003 Extend prisma/schema.prisma (data-model.md):
+- [X] T003 Extend prisma/schema.prisma (data-model.md):
   - enum `ProductColor { WHITE PINK RED ORANGE YELLOW PURPLE BLUE GREEN }` in that order;
   - model `Occasion` (`@@map("occasions")`): `slug String @unique`, `position Int @unique` ("1–8, fixed display order"), `nameEn`/`nameAr`, `descriptionEn`/`descriptionAr` with snake_case `@map`s, `createdAt`/`updatedAt`, and `products ProductOccasion[]`;
   - model `ProductOccasion` (`@@map("product_occasions")`): `productId` and `occasionId`, both `onDelete: Cascade`, `@@id([productId, occasionId])`, `@@index([occasionId])`;
   - on `Product`: `colors ProductColor[]`, `featured Boolean @default(false)`, `occasions ProductOccasion[]`, `@@index([featured, position])`.
-- [ ] T004 Create the migration with `npx prisma migrate dev --create-only --name discovery`, then edit its SQL in prisma/migrations/<timestamp>_discovery/migration.sql (data-model.md "Migration notes"):
+- [X] T004 Create the migration with `npx prisma migrate dev --create-only --name discovery`, then edit its SQL in prisma/migrations/<timestamp>_discovery/migration.sql (data-model.md "Migration notes"):
   1. add `colors` with `DEFAULT '{GREEN}'`;
   2. add `CHECK (cardinality(colors) >= 1)`. If the generated column is not `NOT NULL`, use `CHECK (colors IS NOT NULL AND cardinality(colors) >= 1)` instead, because a CHECK on a missing value passes;
   3. then `ALTER COLUMN colors DROP DEFAULT`.
 
   Apply it with `npm run db:migrate`.
-- [ ] T005 [P] Create src/lib/catalog/colors.ts (research R13):
+- [X] T005 [P] Create src/lib/catalog/colors.ts (research R13):
   - `PRODUCT_COLORS`: an ordered readonly array of `{ key, swatch }` for `white, pink, red, orange, yellow, purple, blue, green`;
   - `type ColorKey`, `isColorKey(value)`;
   - `toColorEnum(key)` / `fromColorEnum(value)` mapping to Prisma's `ProductColor`.
 
   Swatch hex values live only here.
-- [ ] T006 [P] Create src/lib/catalog/occasions.ts with `OCCASION_SLUGS = ["anniversary", "graduation", "new-baby", "get-well-soon", "thank-you", "congratulations", "sympathy", "just-because"] as const`, `type OccasionSlug` and `isOccasionSlug(value)` (FR-001)
-- [ ] T007 Extend src/lib/catalog/product-schema.ts:
+- [X] T006 [P] Create src/lib/catalog/occasions.ts with `OCCASION_SLUGS = ["anniversary", "graduation", "new-baby", "get-well-soon", "thank-you", "congratulations", "sympathy", "just-because"] as const`, `type OccasionSlug` and `isOccasionSlug(value)` (FR-001)
+- [X] T007 Extend src/lib/catalog/product-schema.ts:
   - add `occasionSeedSchema`: `position` "1–8", `slug` matching the shared slug rule and one of `OCCASION_SLUGS`, `nameEn`/`nameAr` "required, 1–60 characters", `descriptionEn`/`descriptionAr` "required, 1–240 characters";
   - add to `productSeedSchema`: `colors` (an array of color keys, at least one, no duplicates), `occasionSlugs` (an array of `OCCASION_SLUGS` values, at least one, no duplicates), `featured: z.boolean()`;
   - export the `OccasionSeed` type.
-- [ ] T008 [P] Create prisma/seed-data/occasions.ts with the eight occasions:
+- [X] T008 [P] Create prisma/seed-data/occasions.ts with the eight occasions:
   - positions, slugs and English/Arabic names exactly as in data-model.md "Seed data";
   - a one- or two-sentence description in each language (no birthday or religious wording; Arabic without letter-spacing concerns).
-- [ ] T009 Add `colors`, `occasionSlugs` and `featured` to every product in prisma/seed-data/products.ts, following the data-model.md assignment table:
+- [X] T009 Add `colors`, `occasionSlugs` and `featured` to every product in prisma/seed-data/products.ts, following the data-model.md assignment table:
   - read `ranunculus-stems` and `keepsake-flower-box` colors from their photos in public/images/products/;
   - exactly the four bouquets are featured;
   - rewrite the `tulip-carnival` English and Arabic descriptions to drop "birthdays" / "أعياد الميلاد" (FR-035).
-- [ ] T010 Extend prisma/seed.ts (FR-036):
+- [X] T010 Extend prisma/seed.ts (FR-036):
   - parse occasions with `occasionSeedSchema` and assert unique positions and slugs;
   - park existing occasion positions on negative values, then upsert occasions by slug, as categories do;
   - upsert products with `colors` (via `toColorEnum`) and `featured`;
   - inside the same transaction, replace each product's `productOccasion` rows (`deleteMany` by `productId`, then `createMany`);
   - fail if a product references an unknown occasion slug.
-- [ ] T011 Extend tests/unit/catalog-seed.test.ts:
+- [X] T011 Extend tests/unit/catalog-seed.test.ts:
   - every occasion passes `occasionSeedSchema`, and there are exactly 8 in `OCCASION_SLUGS` order;
   - every product has ≥ 1 color and ≥ 1 occasion;
   - every occasion has ≥ 1 product;
   - exactly 4 products are featured, all with `categorySlug === "bouquets"` (FR-034);
   - Arabic occasion fields contain Arabic script.
-- [ ] T012 Rewrite `home.hero.slides.peoniesGreen.body` in messages/en.json and messages/ar.json without birthdays (for example "Thank-yous, new beginnings, or just because."), so T015 passes (FR-033)
+- [X] T012 Rewrite `home.hero.slides.peoniesGreen.body` in messages/en.json and messages/ar.json without birthdays (for example "Thank-yous, new beginnings, or just because."), so T015 passes (FR-033)
 
 ### Shared pure logic
 
-- [ ] T013 [P] Create src/lib/catalog/search-text.ts exporting `normalizeSearchText(text)` (research R4), in this order:
+- [X] T013 [P] Create src/lib/catalog/search-text.ts exporting `normalizeSearchText(text)` (research R4), in this order:
   1. NFKC, then lowercase;
   2. strip U+064B–U+065F, U+0670 and tatweel U+0640;
   3. map `أ إ آ ٱ` → `ا`, `ة` → `ه`, `ى` → `ي`;
   4. collapse whitespace and trim.
-- [ ] T014 [P] Create tests/unit/search-text.test.ts:
+- [X] T014 [P] Create tests/unit/search-text.test.ts:
   - case folding ("TULIP" → "tulip");
   - vowel marks: `تُولِيب` ≡ `توليب`;
   - alef forms: `أزهار` ≡ `ازهار`;
   - `وردة` ≡ `ورده`, `زهرى` ≡ `زهري`;
   - tatweel removal;
   - whitespace collapse.
-- [ ] T015 [P] Create tests/unit/content-rules.test.ts (research R16):
+- [X] T015 [P] Create tests/unit/content-rules.test.ts (research R16):
   - scan every string in messages/en.json and messages/ar.json and every text field in prisma/seed-data/*.ts;
   - English forbidden words, matched on word boundaries: `birthday`, `christmas`, `easter`, `halloween`, `eid`, `ramadan`, `hanukkah`, `diwali`, `valentine`;
   - Arabic forbidden phrases, matched on `normalizeSearchText` output: `عيد الميلاد`, `أعياد الميلاد`, `ميلاد`, `رمضان`, `الفصح`, `الكريسماس`, `عيد الفطر`, `عيد الأضحى`, `هالوين`, `عيد الحب`;
   - never match a bare `عيد` (it occurs inside `سعيد`).
-- [ ] T016 [P] Add `majorToMinor(amountMajor, currency)` to src/lib/money.ts (a non-negative safe integer times `10 ** minorUnitDigits(currency)`, integer-only, throws `RangeError` otherwise), with cases for USD, JPY and KWD in tests/unit/money.test.ts (research R5)
-- [ ] T017 [P] Create src/lib/catalog/price-input.ts exporting `parseWholeAmount(raw: string | null | undefined): { value: number } | { invalid: true } | null`:
+- [X] T016 [P] Add `majorToMinor(amountMajor, currency)` to src/lib/money.ts (a non-negative safe integer times `10 ** minorUnitDigits(currency)`, integer-only, throws `RangeError` otherwise), with cases for USD, JPY and KWD in tests/unit/money.test.ts (research R5)
+- [X] T017 [P] Create src/lib/catalog/price-input.ts exporting `parseWholeAmount(raw: string | null | undefined): { value: number } | { invalid: true } | null`:
   - `null` for empty or whitespace input;
   - maps Arabic-Indic U+0660–U+0669 and U+06F0–U+06F9 digits to Latin;
   - accepts only `^\d{1,7}$`; anything else is `{ invalid: true }`.
 
   Write tests/unit/price-input.test.ts covering `"100"`, `"١٠٠"`, `"۱۰۰"`, `" 40 "`, `""`, `"abc"`, `"-5"`, `"9.99"`, `"12345678"`.
-- [ ] T018 Create src/lib/catalog/shop-query.ts (data-model.md "View and logic types", contracts/routes.md "Shop query string"):
+- [X] T018 Create src/lib/catalog/shop-query.ts (data-model.md "View and logic types", contracts/routes.md "Shop query string"):
   - types `ShopQuery` and `ProductFacets`, and `EMPTY_QUERY`;
   - `parseShopQuery(params: Record<string, string | string[] | undefined>)`. It never throws, trims `q` and cuts it to 100 characters (`qDisplay`), stores `q` normalized, drops unknown `occasion`/`color` values, de-duplicates them in display order, parses `min`/`max` via `parseWholeAmount` and sets `problems`, and swaps them when `min > max`;
   - `toSearchParams(query)`, writing canonical order `q, occasion, color, min, max`;
   - `isActive(query)` and `countActive(query)`;
   - `toFacets(row)`, where `searchKey = normalize(nameEn) + "\n" + normalize(nameAr)`;
   - `matchesShopQuery(facets, query, currency)`: AND across kinds, OR within occasions and within colors, inclusive price bounds through `majorToMinor`.
-- [ ] T019 Create tests/unit/shop-query.test.ts:
+- [X] T019 Create tests/unit/shop-query.test.ts:
   - parsing (repeated keys, unknown values dropped, 101-character `q` cut, `min > max` swap, invalid `min` flagged while `max` still applies);
   - `toSearchParams` round trip and canonical order;
   - matching for each kind alone and combined;
   - an Arabic query matching on an English-name product and vice versa;
   - `%`, `_` and `<script>` treated as plain text;
   - a product with no colors never matching a color filter.
-- [ ] T020 [P] Create tests/unit/search-coverage.test.ts (SC-002): for every product in prisma/seed-data/products.ts, build its facets with `toFacets`, then check that every whole word of `nameEn` (as a query) and every whole word of `nameAr` (as a query) matches that product through `matchesShopQuery`
+- [X] T020 [P] Create tests/unit/search-coverage.test.ts (SC-002): for every product in prisma/seed-data/products.ts, build its facets with `toFacets`, then check that every whole word of `nameEn` (as a query) and every whole word of `nameAr` (as a query) matches that product through `matchesShopQuery`
 
 ### Shared data, metadata and shop rendering
 
-- [ ] T021 Extend src/lib/catalog/queries.ts (data-model.md "Read models"):
+- [X] T021 Extend src/lib/catalog/queries.ts (data-model.md "Read models"):
   - add `getShopCatalog(categorySlug?)`, wrapped in `unstable_cache` with key parts including the category, `revalidate: 300` and `tags: ["catalog"]`. It selects only plain fields: `id, slug, position, nameEn, nameAr, priceMinor, colors`, the `category.slug`, `occasions.occasion.slug`, and images with `position <= 2` (`path, altEn, altAr, position`), with no `Date` columns;
   - wrap `getCategories` for the shop in an `unstable_cache` variant the same way.
-- [ ] T022 [P] Extend src/lib/catalog/localize.ts:
+- [X] T022 [P] Extend src/lib/catalog/localize.ts:
   - add `OccasionView` (`{ slug, name, description }`) and `localizeOccasion(row, locale)`;
   - make `localizeProductCard` accept the `getShopCatalog` row shape as well. Only localize.ts reads `*En`/`*Ar`.
-- [ ] T023 [P] Extend src/lib/page-metadata.ts with an optional `canonical?: string` (a locale-less path, resolved through `getPathname`) and `robots?: "noindex-follow"`, which produces `robots: { index: false, follow: true }` (research R11). Existing callers are unchanged.
-- [ ] T024 Make src/app/[locale]/shop/page.tsx dynamic (research R1):
+- [X] T023 [P] Extend src/lib/page-metadata.ts with an optional `canonical?: string` (a locale-less path, resolved through `getPathname`) and `robots?: "noindex-follow"`, which produces `robots: { index: false, follow: true }` (research R11). Existing callers are unchanged.
+- [X] T024 Make src/app/[locale]/shop/page.tsx dynamic (research R1):
   - remove `revalidate`;
   - accept `searchParams: Promise<…>` and `parseShopQuery` it;
   - load `getShopCatalog()`, build facets, keep the products matching `matchesShopQuery` (currency from `env.STORE_CURRENCY`), and pass `query`, `facets` and `resultCount` to `ShopView`;
   - in `generateMetadata`, when `isActive(query)`, add `robots: "noindex-follow"` and `canonical: "/shop"`.
-- [ ] T025 Make src/app/[locale]/shop/[categorySlug]/page.tsx dynamic the same way:
+- [X] T025 Make src/app/[locale]/shop/[categorySlug]/page.tsx dynamic the same way:
   - remove `generateStaticParams` and `revalidate`;
   - keep the slug validation and 404;
   - use `getShopCatalog(slug)`;
   - canonical `/shop/{slug}` when the query is active.
-- [ ] T026 Update src/components/catalog/shop-view.tsx to take `query: ShopQuery`, `facets: ProductFacets[]` and `resultCount: number`, and to render `data-slot="shop-results"` around the grid. When `isActive(query)` and there are no products, show `data-slot="shop-no-results"` (wording added in US2 and US3); keep `shop-empty` for an empty catalog or category. Do not add filter UI yet.
-- [ ] T027 Create src/components/catalog/shop-results-shell.tsx (client, `data-slot="shop-results"`; contracts/ui-discovery.md `ShopResultsShell`):
+- [X] T026 Update src/components/catalog/shop-view.tsx to take `query: ShopQuery`, `facets: ProductFacets[]` and `resultCount: number`, and to render `data-slot="shop-results"` around the grid. When `isActive(query)` and there are no products, show `data-slot="shop-no-results"` (wording added in US2 and US3); keep `shop-empty` for an empty catalog or category. Do not add filter UI yet.
+- [X] T027 Create src/components/catalog/shop-results-shell.tsx (client, `data-slot="shop-results"`; contracts/ui-discovery.md `ShopResultsShell`):
   - a React context exposing `startShopTransition(fn)` and `isPending`, from `useTransition`;
   - it wraps the server-rendered results passed in as `children` and, while pending, sets `aria-busy="true"`, dims them and shows a thin progress bar (150–200 ms fade, none under `motion-reduce`).
 
   Make `ShopView` render the results through it, replacing the plain `shop-results` wrapper from T026.
-- [ ] T028 Create src/components/layout/pending-link-indicator.tsx (client; research R18): reads `useLinkStatus()` from `next/link`; after a 100 ms delay it shows a thin animated bar under the link text (`aria-hidden`, no animation under `motion-reduce`). Render it inside the link in src/components/layout/nav-link.tsx, so header and mobile menu links show it while a dynamic page loads (constitution III).
+- [X] T028 Create src/components/layout/pending-link-indicator.tsx (client; research R18): reads `useLinkStatus()` from `next/link`; after a 100 ms delay it shows a thin animated bar under the link text (`aria-hidden`, no animation under `motion-reduce`). Render it inside the link in src/components/layout/nav-link.tsx, so header and mobile menu links show it while a dynamic page loads (constitution III).
 - [ ] T029 Run `npx playwright test tests/e2e/shop.spec.ts tests/e2e/product.spec.ts` and fix any regression caused by the dynamic shop routes (404 status for unknown categories must stay)
 
 **Checkpoint**:
 - `npm run db:seed` fills occasions, colors, links and featured marks.
 - `/en/shop?q=tulip&color=pink` returns correctly filtered HTML with no UI changes.
 - Unit tests pass.
-
+i
 ---
 
 ## Phase 3: User Story 1 - Shop by occasion (Priority: P1) 🎯 MVP

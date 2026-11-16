@@ -85,23 +85,23 @@ Descriptions are written during implementation and checked by the content rule t
 - `occasionSlugs`: one or more occasion slugs.
 - `featured`: boolean.
 
-Proposed assignments (check colors against each product's photos when implementing):
+Assignments as implemented (colors read from each product's photo descriptions):
 
 | Product | Colors | Occasions | Featured |
 |---------|--------|-----------|----------|
-| tulip-carnival | pink, red, yellow, purple, white | congratulations, graduation, thank-you, just-because | ✓ |
-| vintage-rose-garden | pink, white | anniversary, get-well-soon | ✓ |
-| blush-rose-posy | pink, white | new-baby, sympathy, anniversary | ✓ |
-| sunset-tulips | orange, yellow | just-because, get-well-soon | ✓ |
-| coral-garden-rose | orange, pink | anniversary, just-because | |
-| flame-tulip | red, yellow | congratulations | |
-| ranunculus-stems | (from photo) | new-baby, just-because | |
-| keepsake-flower-box | (from photo) | anniversary, thank-you | |
-| ranunculus-harvest-basket | orange, yellow, pink | thank-you, get-well-soon | |
+| tulip-carnival | white, pink, red, yellow, purple | graduation, thank-you, congratulations, just-because | ✓ |
+| vintage-rose-garden | white, pink, purple | anniversary, get-well-soon | ✓ |
+| blush-rose-posy | pink | anniversary, new-baby, sympathy | ✓ |
+| sunset-tulips | orange, purple | get-well-soon, just-because | ✓ |
+| coral-garden-rose | pink, orange | anniversary, just-because | |
+| flame-tulip | orange, yellow | congratulations | |
+| ranunculus-stems | white, purple | new-baby, just-because | |
+| keepsake-flower-box | white | anniversary, thank-you | |
+| ranunculus-harvest-basket | white, pink | get-well-soon, thank-you | |
 | crimson-bloom-basket | red | anniversary, congratulations | |
 | zebra-haworthia-pot | green | get-well-soon, thank-you | |
 | evergreen-desk-plant | green | graduation, congratulations | |
-| blooming-pincushion-cactus | green, pink | graduation, new-baby | |
+| blooming-pincushion-cactus | pink, green | graduation, new-baby | |
 
 **Seed schema rules** (enforced by `product-schema.ts` and `catalog-seed.test.ts`):
 - Every product has at least one color and at least one occasion, with no duplicates.

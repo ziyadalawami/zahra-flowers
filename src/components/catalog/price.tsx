@@ -16,14 +16,25 @@ type PriceProps = {
  */
 export async function Price({ amountMinor, className }: PriceProps) {
   const format = await getFormatter();
-  const currency = env.STORE_CURRENCY;
   return (
     <span data-slot="price" className={cn("tabular-nums", className)}>
-      {format.number(minorToMajor(amountMinor, currency), {
-        style: "currency",
-        currency,
-        numberingSystem: "latn",
-      })}
+      {formatStorePrice(format, amountMinor, env.STORE_CURRENCY)}
     </span>
   );
+}
+
+/**
+ * The price text `Price` renders, for places that need it inside other text (the shop's price
+ * filter chip, specs/005-shop-discovery FR-024). Same format, so both always agree.
+ */
+export function formatStorePrice(
+  format: Awaited<ReturnType<typeof getFormatter>>,
+  amountMinor: number,
+  currency: string,
+): string {
+  return format.number(minorToMajor(amountMinor, currency), {
+    style: "currency",
+    currency,
+    numberingSystem: "latn",
+  });
 }

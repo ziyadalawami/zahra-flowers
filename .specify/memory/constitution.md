@@ -1,16 +1,3 @@
-<!--
-Sync Impact Report (temporary; remove before committing)
-- Version change: 1.2.0 → 1.3.0 (MINOR: occasions content rule changed)
-- Modified principles: VII. Garden-Inspired Visual Design & Content Rules (occasions rule
-  rewritten as its own bullet; "birthday" removed from the allowed occasions)
-- Added sections: none
-- Removed sections: none
-- Follow-up: existing content still mentions birthdays (home copy in messages/en.json:70 and
-  messages/ar.json:70, tulip description in prisma/seed-data/products.ts:32 and :34);
-  update it in a feature change.
-- Follow-up TODOs: none
--->
-
 # Flower Store Constitution
 
 ## Core Principles
