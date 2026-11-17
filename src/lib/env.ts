@@ -9,6 +9,15 @@ function isSupportedCurrency(code: string): boolean {
   return Intl.supportedValuesOf("currency").includes(code);
 }
 
+function isTimeZone(value: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const envSchema = z
   .object({
     DATABASE_URL: z.url({ message: "must be a PostgreSQL connection URL" }),
@@ -29,6 +38,12 @@ const envSchema = z
       .regex(/^[A-Z]{3}$/, { message: "must be a three-letter currency code, e.g. USD" })
       .refine(isSupportedCurrency, { message: "is not a currency this runtime can format" })
       .default("USD"),
+    // The store's own clock for delivery dates and the same-day cut-off (specs/007-checkout
+    // research R2). No default: a wrong zone would silently move the cut-off.
+    STORE_TIME_ZONE: z
+      .string({ message: "is required (an IANA time zone name, e.g. Asia/Riyadh)" })
+      .min(1, { message: "is required (an IANA time zone name, e.g. Asia/Riyadh)" })
+      .refine(isTimeZone, { message: "must be an IANA time zone name, e.g. Asia/Riyadh" }),
     VERCEL_ENV: z.string().optional(),
   })
   .superRefine((value, ctx) => {

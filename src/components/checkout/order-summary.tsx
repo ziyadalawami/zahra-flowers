@@ -1,0 +1,103 @@
+import { getFormatter, getTranslations } from "next-intl/server";
+import { formatStorePrice } from "@/components/catalog/price";
+import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { Link } from "@/i18n/navigation";
+import type { CartView } from "@/lib/cart/localize-cart";
+import type { IsoDate } from "@/lib/checkout/delivery-date";
+import { formatCalendarDate } from "@/lib/checkout/format";
+import { env } from "@/lib/env";
+import { CheckoutCartList } from "./checkout-cart-list";
+
+export type OrderSummaryDetails = {
+  recipientName: string;
+  recipientPhone: string;
+  recipientIsBuyer: boolean;
+  addressStreet: string;
+  addressArea: string;
+  addressCity: string;
+  addressNotes: string | null;
+  deliveryDate: IsoDate;
+  giftMessage: string | null;
+};
+
+/**
+ * Everything about the order before it is placed (specs/007-checkout FR-013–FR-016,
+ * contracts/ui-checkout.md "OrderSummary"): products, recipient and address, date, gift message
+ * and how payment works. Text the customer typed keeps its own direction (`<bdi>`, or `dir="auto"`
+ * for the gift message) while lines stay aligned with the page.
+ */
+export async function OrderSummary({ cart, details }: { cart: Pick<CartView, "lines" | "totalMinor">; details: OrderSummaryDetails }) {
+  const t = await getTranslations("checkout.summary");
+  const tPayment = await getTranslations("checkout.payment");
+  const format = await getFormatter();
+  const total = formatStorePrice(format, cart.totalMinor, env.STORE_CURRENCY);
+
+  return (
+    <div data-slot="order-summary" className="flex flex-col gap-8">
+      <CheckoutCartList cart={cart} heading={t("products")} headingId="summary-products" />
+
+      <section aria-labelledby="summary-deliver-to" className="flex flex-col gap-2">
+        <h2 id="summary-deliver-to" className="font-display text-2xl text-foreground">
+          {t("deliverTo")}
+        </h2>
+        <address data-slot="summary-address" className="flex flex-col gap-1 not-italic text-foreground">
+          <span className="font-medium">
+            <bdi>{details.recipientName}</bdi>
+          </span>
+          <span className="tabular-nums">
+            <bdi dir="ltr">{details.recipientPhone}</bdi>
+          </span>
+          <span><bdi>{details.addressStreet}</bdi></span>
+          <span><bdi>{details.addressArea}</bdi></span>
+          <span><bdi>{details.addressCity}</bdi></span>
+          {details.addressNotes ? (
+            <span className="whitespace-pre-line text-muted-foreground">
+              <bdi>{details.addressNotes}</bdi>
+            </span>
+          ) : null}
+        </address>
+      </section>
+
+      <section aria-labelledby="summary-date" className="flex flex-col gap-2">
+        <h2 id="summary-date" className="font-display text-2xl text-foreground">
+          {t("deliveryDate")}
+        </h2>
+        <p data-slot="summary-date" className="text-foreground">
+          {formatCalendarDate(format, details.deliveryDate)}
+        </p>
+      </section>
+
+      <section aria-labelledby="summary-gift" className="flex flex-col gap-2">
+        <h2 id="summary-gift" className="font-display text-2xl text-foreground">
+          {t("giftMessage")}
+        </h2>
+        {details.giftMessage ? (
+          <p data-slot="summary-gift" dir="auto" className="whitespace-pre-line text-foreground">
+            {details.giftMessage}
+          </p>
+        ) : (
+          <p data-slot="summary-gift" className="text-muted-foreground">
+            {t("noGiftMessage")}
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="summary-payment" className="flex flex-col gap-2">
+        <h2 id="summary-payment" className="font-display text-2xl text-foreground">
+          {t("payment")}
+        </h2>
+        <p className="font-medium text-foreground">{t("cashOnDelivery")}</p>
+        <p className="text-muted-foreground">
+          {details.recipientIsBuyer ? tPayment("buyerPays", { total }) : tPayment("recipientPays", { total })}
+        </p>
+      </section>
+
+      <p>
+        <Link href="/checkout" className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline">
+          {t("editDetails")}
+          <PendingLinkIndicator />
+        </Link>
+      </p>
+    </div>
+  );
+}

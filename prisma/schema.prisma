@@ -34,7 +34,10 @@ model User {
   sessions Session[]
   accounts Account[]
   /// The account's saved cart (specs/006-shopping-cart FR-024).
-  cart     Cart?
+  cart          Cart?
+  /// Delivery details waiting to be confirmed (specs/007-checkout research R1).
+  checkoutDraft CheckoutDraft?
+  orders        Order[]
 
   @@map("users")
 }
@@ -199,8 +202,9 @@ model Product {
 
   category  Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images    ProductImage[]
-  occasions ProductOccasion[]
-  cartItems CartItem[]
+  occasions  ProductOccasion[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
 
   @@index([categoryId, position])
   @@index([featured, position])
@@ -312,4 +316,110 @@ model CartItem {
   @@unique([cartId, productId])
   @@index([cartId, addedAt])
   @@map("cart_items")
+}
+
+// Feature 007-checkout (data-model.md). Orders copy names and prices at placement, so later
+// catalog changes never alter them (FR-027).
+
+/// Code only ever sets PENDING. Staff move orders to DELIVERED or CANCELLED directly in the
+/// database until order management exists, which also frees the pending limit (research R9).
+enum OrderStatus {
+  PENDING
+  DELIVERED
+  CANCELLED
+
+  @@map("order_status")
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+
+  @@map("payment_method")
+}
+
+/// Validated delivery details waiting to be confirmed (research R1). One per user; expires 24 h
+/// after its last change; deleted when the order is placed.
+model CheckoutDraft {
+  id               String   @id @default(cuid())
+  userId           String   @unique @map("user_id")
+  /// Random UUID, kept across edits; becomes `Order.checkoutKey` (research R5).
+  checkoutKey      String   @unique @map("checkout_key")
+  recipientName    String   @map("recipient_name")
+  recipientPhone   String   @map("recipient_phone")
+  recipientIsBuyer Boolean  @map("recipient_is_buyer")
+  addressStreet    String   @map("address_street")
+  addressArea      String   @map("address_area")
+  addressCity      String   @map("address_city")
+  addressNotes     String?  @map("address_notes")
+  deliveryDate     DateTime @map("delivery_date") @db.Date
+  giftMessage      String?  @map("gift_message")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([updatedAt])
+  @@map("checkout_drafts")
+}
+
+/// A placed order (spec Key Entity "Order").
+model Order {
+  id                String        @id @default(cuid())
+  /// 8 Crockford Base32 characters, no I/L/O/U (research R4). Shown as XXXX-XXXX.
+  orderNumber       String        @unique @map("order_number")
+  /// The draft's key; a repeated "Place order" finds this order instead of creating one (FR-020).
+  checkoutKey       String        @unique @map("checkout_key")
+  userId            String        @map("user_id")
+  status            OrderStatus   @default(PENDING)
+  paymentMethod     PaymentMethod @default(CASH_ON_DELIVERY) @map("payment_method")
+  /// STORE_CURRENCY when the order was placed (research R9).
+  currency          String
+  /// Sum of item unit price × quantity, minor units (FR-016, constitution VIII). CHECK > 0.
+  totalMinor        Int           @map("total_minor")
+  recipientName     String        @map("recipient_name")
+  recipientPhone    String        @map("recipient_phone")
+  /// "I'm the recipient": changes the wording of the cash-on-delivery text only.
+  recipientIsBuyer  Boolean       @map("recipient_is_buyer")
+  addressStreet     String        @map("address_street")
+  addressArea       String        @map("address_area")
+  addressCity       String        @map("address_city")
+  addressNotes      String?       @map("address_notes")
+  /// Calendar date in the store's time zone (research R2).
+  deliveryDate      DateTime      @map("delivery_date") @db.Date
+  giftMessage       String?       @map("gift_message")
+  placedAt          DateTime      @default(now()) @map("placed_at")
+  /// The store's calendar day at placement, for the daily limit (FR-020a, research R9).
+  placedOnStoreDate DateTime      @map("placed_on_store_date") @db.Date
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items OrderItem[]
+
+  @@index([userId, placedAt(sort: Desc)])
+  @@index([userId, status])
+  @@index([userId, placedOnStoreDate])
+  @@map("orders")
+}
+
+/// One product in an order, copied at placement (spec Key Entity "Order line").
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String  @map("order_id")
+  /// Null once the product is deleted; the copied fields below remain (FR-027).
+  productId      String? @map("product_id")
+  nameEn         String  @map("name_en")
+  nameAr         String  @map("name_ar")
+  /// CHECK > 0.
+  unitPriceMinor Int     @map("unit_price_minor")
+  /// 1–10 (CHECK in the migration).
+  quantity       Int
+  /// Cart order at placement; lines are shown in this order.
+  position       Int
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([orderId, position])
+  @@index([productId])
+  @@map("order_items")
 }

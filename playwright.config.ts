@@ -10,6 +10,9 @@ for (const file of [".env.local", ".env"]) {
 }
 process.env.DATABASE_URL ??= "postgresql://flower:flower@localhost:5432/flower_store";
 process.env.BETTER_AUTH_SECRET ??= "e2e-only-secret-not-for-production-0123456789";
+// The store clock for delivery dates (specs/007-checkout research R2). Tests compute the expected
+// dates with the same zone, so they pass at any time of day.
+process.env.STORE_TIME_ZONE ??= "Asia/Riyadh";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -49,6 +52,7 @@ export default defineConfig({
       BETTER_AUTH_URL: BASE_URL,
       EMAIL_TRANSPORT: "file",
       EMAIL_FROM: "Flower Store <no-reply@localhost>",
+      STORE_TIME_ZONE: process.env.STORE_TIME_ZONE,
     },
   },
 });

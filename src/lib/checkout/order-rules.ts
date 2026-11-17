@@ -1,0 +1,117 @@
+import { z } from "zod";
+import { MAX_CART_LINES, MAX_QUANTITY_PER_PRODUCT } from "@/lib/cart/cart-rules";
+import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
+
+/**
+ * Order rules as plain functions (specs/007-checkout research R4, R6; FR-020a, FR-022): order
+ * numbers, the reviewed-cart comparison and the order limits. No Next or Prisma imports.
+ */
+
+/** Crockford Base32 without I, L, O and U, so a number can be read aloud (research R4). */
+export const ORDER_NUMBER_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+export const ORDER_NUMBER_LENGTH = 8;
+/** Kept in step with the `orders_number_format` CHECK in the migration. */
+export const ORDER_NUMBER_PATTERN = /^[0-9A-HJKMNP-TV-Z]{8}$/;
+
+/** At most this many orders with status PENDING per account (FR-020a). */
+export const MAX_PENDING_ORDERS = 5;
+/** At most this many orders per account per store calendar day (FR-020a). */
+export const MAX_ORDERS_PER_DAY = 10;
+
+/** A random order number; `randomInt(max)` returns an integer in [0, max) (`crypto.randomInt`). */
+export function generateOrderNumber(randomInt: (max: number) => number): string {
+  let number = "";
+  for (let i = 0; i < ORDER_NUMBER_LENGTH; i += 1) {
+    number += ORDER_NUMBER_ALPHABET[randomInt(ORDER_NUMBER_ALPHABET.length)];
+  }
+  return number;
+}
+
+/** "K7MQ4T9D" → "K7MQ-4T9D". */
+export function formatOrderNumber(number: string): string {
+  return `${number.slice(0, 4)}-${number.slice(4)}`;
+}
+
+/** An order number from a URL segment (any case, dash optional), or null if it can't be one. */
+export function parseOrderNumberParam(value: string): string | null {
+  const number = value.toUpperCase().replace("-", "");
+  return ORDER_NUMBER_PATTERN.test(number) ? number : null;
+}
+
+const reviewedLineSchema = z.object({
+  slug: z.string().max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN),
+  quantity: z.number().int().min(1).max(MAX_QUANTITY_PER_PRODUCT),
+  unitPriceMinor: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+});
+
+/** The cart as the customer reviewed it, sent back with "Place order" (research R6). */
+export const reviewedCartSchema = z.object({
+  lines: z.array(reviewedLineSchema).max(MAX_CART_LINES),
+  totalMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+});
+
+export type ReviewedCart = z.infer<typeof reviewedCartSchema>;
+
+/** Parses the hidden `reviewedLines` field, or null when it is missing or malformed. */
+export function parseReviewedCart(value: unknown): ReviewedCart | null {
+  if (typeof value !== "string" || value === "") return null;
+  let json: unknown;
+  try {
+    json = JSON.parse(value);
+  } catch {
+    return null;
+  }
+  const result = reviewedCartSchema.safeParse(json);
+  return result.success ? result.data : null;
+}
+
+export type CartChanges = {
+  removed: string[];
+  added: string[];
+  quantityChanged: string[];
+  priceChanged: string[];
+};
+
+/**
+ * Compares the reviewed cart with the live one (FR-018). Null when they match; otherwise the
+ * slugs in each group. A different total with matching lines is still a change (FR-015a: the
+ * confirmation was for that total). The snapshot is only compared, never charged.
+ */
+export function diffReviewedCart(reviewed: ReviewedCart, live: ReviewedCart): CartChanges | null {
+  const changes: CartChanges = { removed: [], added: [], quantityChanged: [], priceChanged: [] };
+  const liveBySlug = new Map(live.lines.map((line) => [line.slug, line]));
+  const reviewedSlugs = new Set(reviewed.lines.map((line) => line.slug));
+
+  for (const line of reviewed.lines) {
+    const current = liveBySlug.get(line.slug);
+    if (!current) {
+      changes.removed.push(line.slug);
+      continue;
+    }
+    if (current.quantity !== line.quantity) changes.quantityChanged.push(line.slug);
+    if (current.unitPriceMinor !== line.unitPriceMinor) changes.priceChanged.push(line.slug);
+  }
+  for (const line of live.lines) {
+    if (!reviewedSlugs.has(line.slug)) changes.added.push(line.slug);
+  }
+
+  const changed =
+    changes.removed.length + changes.added.length + changes.quantityChanged.length + changes.priceChanged.length > 0 ||
+    reviewed.totalMinor !== live.totalMinor;
+  return changed ? changes : null;
+}
+
+export type OrderLimitError = "pendingLimit" | "dailyLimit";
+
+/** Which limit, if any, stops another order (FR-020a). The pending limit is reported first. */
+export function orderLimitError({
+  pendingCount,
+  todayCount,
+}: {
+  pendingCount: number;
+  todayCount: number;
+}): OrderLimitError | null {
+  if (pendingCount >= MAX_PENDING_ORDERS) return "pendingLimit";
+  if (todayCount >= MAX_ORDERS_PER_DAY) return "dailyLimit";
+  return null;
+}

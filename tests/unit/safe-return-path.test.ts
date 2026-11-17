@@ -49,7 +49,19 @@ describe("safeReturnPath (research R12, FR-016)", () => {
     });
   }
 
-  const safe = ["/en", "/ar", "/ar/shop", "/en/shop?x=1", "/en/shop#top", "/en/loginhelp"];
+  // 007-checkout research R7: the login page returns customers to checkout and their orders.
+  const safe = [
+    "/en",
+    "/ar",
+    "/ar/shop",
+    "/en/shop?x=1",
+    "/en/shop#top",
+    "/en/loginhelp",
+    "/en/checkout",
+    "/ar/checkout",
+    "/en/checkout/review",
+    "/en/orders",
+  ];
 
   for (const value of safe) {
     it(`keeps ${value}`, () => {

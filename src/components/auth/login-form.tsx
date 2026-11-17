@@ -1,8 +1,10 @@
 "use client";
 
+import { InfoIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { loginAction } from "@/app/[locale]/(auth)/login/actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/auth-client";
 import { PASSWORD_MAX_LENGTH } from "@/lib/auth/schemas";
@@ -18,10 +20,12 @@ import { useErrorText } from "./use-error-text";
 type LoginFormProps = {
   /** Already-checked return path (`returnPathSchema`), sent back with the form. */
   next: string;
+  /** Why the visitor was sent to log in (specs/007-checkout FR-002); shows a short note. */
+  reason?: "checkout" | "orders";
 };
 
 /** Login form (US2). On success it refreshes the header session, then returns the user. */
-export function LoginForm({ next }: LoginFormProps) {
+export function LoginForm({ next, reason }: LoginFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
   const router = useRouter();
@@ -57,6 +61,13 @@ export function LoginForm({ next }: LoginFormProps) {
       <h1 className={AUTH_HEADING_CLASSES}>
         {t("login.heading")}
       </h1>
+
+      {reason ? (
+        <Alert role="status" data-slot="login-reason">
+          <InfoIcon strokeWidth={1.25} aria-hidden="true" />
+          <AlertDescription>{t(`login.reasons.${reason}`)}</AlertDescription>
+        </Alert>
+      ) : null}
 
       {error?.formError ? (
         <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>

@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { UserIcon } from "@/components/icons/user-icon";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useLogOut } from "./use-log-out";
 
 type AccountMenuProps = {
@@ -13,8 +14,10 @@ type AccountMenuProps = {
 
 /**
  * Desktop account menu (FR-020–FR-022, contracts/ui-auth.md "Account menu"). The button shows the
- * (truncated) name; the panel shows the full name, the email and "Log out". It opens with
- * Enter, Space or ArrowDown, and closes with Escape, Tab, an outside click or a route change.
+ * (truncated) name; the panel shows the full name, the email, "My orders" (specs/007-checkout
+ * FR-024a) and "Log out". It opens with Enter, Space or ArrowDown and focuses the first item; the
+ * arrow keys, Home and End move between items. It closes with Escape, Tab, an outside click or a
+ * route change.
  */
 export function AccountMenu({ name, email }: AccountMenuProps) {
   const t = useTranslations("accountMenu");
@@ -26,7 +29,8 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
   const [lastPathname, setLastPathname] = useState(pathname);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const itemRef = useRef<HTMLButtonElement>(null);
+  const firstItemRef = useRef<HTMLAnchorElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const { status, logOut } = useLogOut();
 
   // Close on route change (adjusting state during render, as the mobile menu does).
@@ -36,7 +40,7 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
   }
 
   useEffect(() => {
-    if (isOpen) itemRef.current?.focus();
+    if (isOpen) firstItemRef.current?.focus();
   }, [isOpen]);
 
   useEffect(() => {
@@ -57,6 +61,22 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
+
+  function handleMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+    if (items.length === 0) return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    const last = items.length - 1;
+    const next = {
+      ArrowDown: current >= last ? 0 : current + 1,
+      ArrowUp: current <= 0 ? last : current - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    items[next].focus();
+  }
 
   function handleButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === "ArrowDown") {
@@ -90,8 +110,10 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
       </button>
 
       <div
+        ref={menuRef}
         id={menuId}
         role="menu"
+        onKeyDown={handleMenuKeyDown}
         aria-labelledby={buttonId}
         hidden={!isOpen}
         className="absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-soft"
@@ -103,14 +125,22 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
             {email}
           </span>
         </div>
+        <Link
+          ref={firstItemRef}
+          href="/orders"
+          role="menuitem"
+          className="relative mt-1 flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+        >
+          {t("orders")}
+          <PendingLinkIndicator />
+        </Link>
         <button
-          ref={itemRef}
           type="button"
           role="menuitem"
           disabled={status === "pending"}
           aria-busy={status === "pending"}
           onClick={() => void logOut()}
-          className="mt-1 flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground disabled:opacity-60"
+          className="flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground disabled:opacity-60"
         >
           {status === "pending" ? t("loggingOut") : t("logOut")}
         </button>

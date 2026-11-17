@@ -80,6 +80,21 @@ changes without mocking the clock (constitution IV).
   same field, and the server checks the range either way (FR-012, FR-030).
 - react-day-picker 10's API differs from the v9 API that the shadcn Calendar template targets.
   Read the version's documentation before writing the wrapper.
+- **Checked against 10.0.2 (T001)**:
+  - `DayPicker` props: `mode="single"`, `selected`, `onSelect`, `locale` (from
+    `react-day-picker/locale`: `enUS`, and `ar`, which already carries Arabic aria labels), `dir`,
+    `lang`, `numerals` (`"latn"` is the default), `disabled` (a `Matcher` such as
+    `{ before: Date }` / `{ after: Date }`), `startMonth`/`endMonth`, `defaultMonth`, `labels`,
+    `classNames` and `components` (`Chevron` gets `orientation: "left" | "right" | "up" | "down"`).
+  - `classNames` keys come from the `UI`/`DayFlag`/`SelectionState` enums: `root`, `months`,
+    `month`, `month_caption`, `caption_label`, `nav`, `button_previous`, `button_next`,
+    `month_grid`, `weekdays`, `weekday`, `weeks`, `week`, `day`, `day_button`, `selected`,
+    `today`, `outside`, `disabled`, `hidden`, `focused`, `chevron`.
+  - Label creators: `labelNext(month)`, `labelPrevious(month)`, `labelDayButton(date, modifiers)`.
+  - A stylesheet is optional (`react-day-picker/style.css`). We don't import it and style through
+    `classNames` with theme tokens.
+  - The package README now names `@daypicker/react` as the preferred package name for new projects,
+    but it is the same API. We keep `react-day-picker`, as planned.
 
 **Rationale**: FR-010 asks for a keyboard- and screen-reader-usable calendar in both languages and
 directions, with unavailable days announced. react-day-picker implements the WAI-ARIA date grid

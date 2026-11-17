@@ -1,0 +1,25 @@
+import "server-only";
+import { redirect } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
+import { getSession } from "@/lib/auth/session";
+
+/** Why the login page was opened; it shows a short note for each (spec US2, FR-002). */
+export type LoginReason = "checkout" | "orders";
+
+/**
+ * The login page with a return path back to `returnPath` (a path without the locale, such as
+ * `/checkout`) and the reason note (research R7). The existing return-path checks in the login
+ * action accept it.
+ */
+export function loginHref(locale: AppLocale, returnPath: string, reason: LoginReason) {
+  return { pathname: "/login" as const, query: { next: `/${locale}${returnPath}`, reason } };
+}
+
+/** Sends a logged-out visitor to log in and come back; returns the session otherwise. */
+export async function requireCustomer(locale: AppLocale, returnPath: string, reason: LoginReason) {
+  const session = await getSession();
+  if (!session) {
+    return redirect({ href: loginHref(locale, returnPath, reason), locale });
+  }
+  return session;
+}

@@ -14,7 +14,12 @@ import {
   StyleGuideSection,
   StyleGuideSubheading,
 } from "@/components/style-guide/style-guide-section";
+import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
+import { OrderSummary } from "@/components/checkout/order-summary";
+import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { CartSample } from "@/components/style-guide/cart-sample";
+import { CheckoutSample } from "@/components/style-guide/checkout-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -71,14 +76,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /**
  * The design system on one page (specs/003-design-system US3, FR-021): colors, typefaces and
- * type scale in both scripts, spacing and radius, buttons, fields, alerts, cards, and the
- * illustration.
+ * type scale in both scripts, spacing and radius, buttons, fields, alerts, cards, the
+ * illustration, and the cart and checkout pieces.
  */
 export default async function StyleGuidePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "styleGuide" });
   const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
+  const tDate = await getTranslations({ locale, namespace: "checkout.date" });
   const photo = HERO_SLIDES.find((slide) => slide.id === "peoniesGreen") ?? HERO_SLIDES[0];
 
   return (
@@ -394,6 +400,61 @@ export default async function StyleGuidePage({ params }: PageProps) {
             </div>
             <Price amountMinor={CART_SAMPLE.priceMinor * 2} className="text-lg text-foreground" />
           </div>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="checkout" title={t("sections.checkout")}>
+        <CheckoutSteps current="review" />
+        <CheckoutSample
+          openCalendarLabel={t("checkoutSample.openCalendar")}
+          calendarLabels={{
+            grid: tDate("calendarLabel"),
+            previousMonth: tDate("previousMonth"),
+            nextMonth: tDate("nextMonth"),
+          }}
+          giftMessage={t("checkoutSample.giftMessage")}
+        />
+        <StyleGuideSubheading>{t("checkoutSample.statusNote")}</StyleGuideSubheading>
+        <div className="flex flex-wrap gap-3">
+          <OrderStatusBadge status="PENDING" />
+          <OrderStatusBadge status="DELIVERED" />
+          <OrderStatusBadge status="CANCELLED" />
+        </div>
+        <div className="max-w-xl">
+          <OrderLimitNotice kind="pendingLimit" />
+        </div>
+        <StyleGuideSubheading>{t("checkoutSample.summaryNote")}</StyleGuideSubheading>
+        {/* Sample props only: the real summary reads the customer's draft and cart. */}
+        <div className="max-w-3xl">
+          <OrderSummary
+            cart={{
+              lines: [
+                {
+                  slug: CART_SAMPLE.slug,
+                  name: t("cartSample.productName"),
+                  mainImage: {
+                    path: CART_SAMPLE.images[0].path,
+                    alt: locale === "ar" ? CART_SAMPLE.images[0].altAr : CART_SAMPLE.images[0].altEn,
+                  },
+                  unitPriceMinor: CART_SAMPLE.priceMinor,
+                  quantity: 2,
+                  lineTotalMinor: CART_SAMPLE.priceMinor * 2,
+                },
+              ],
+              totalMinor: CART_SAMPLE.priceMinor * 2,
+            }}
+            details={{
+              recipientName: t("checkoutSample.recipientName"),
+              recipientPhone: "+966501234567",
+              recipientIsBuyer: false,
+              addressStreet: t("checkoutSample.street"),
+              addressArea: t("checkoutSample.area"),
+              addressCity: t("checkoutSample.city"),
+              addressNotes: null,
+              deliveryDate: "2026-12-24",
+              giftMessage: t("checkoutSample.giftMessage"),
+            }}
+          />
         </div>
       </StyleGuideSection>
     </div>

@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { OrderList } from "@/components/orders/order-list";
+import { OrdersEmpty } from "@/components/orders/orders-empty";
+import { resolveLocale } from "@/i18n/resolve-locale";
+import { requireCustomer } from "@/lib/checkout/access";
+import { localizeOrderListItem } from "@/lib/checkout/localize-order";
+import { listOrders } from "@/lib/checkout/order-store";
+import { buildPageMetadata } from "@/lib/page-metadata";
+
+type PageProps = { params: Promise<{ locale: string }> };
+
+// One customer's orders: read on every request, never cached or indexed
+// (specs/007-checkout contracts/routes.md "/orders"). No loading.tsx (research R11).
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const t = await getTranslations({ locale, namespace: "orders" });
+  return buildPageMetadata({ title: t("title"), description: t("description"), href: "/orders", noIndex: true });
+}
+
+export default async function OrdersPage({ params }: PageProps) {
+  const locale = await resolveLocale(params);
+  const session = await requireCustomer(locale, "/orders", "orders");
+  const t = await getTranslations({ locale, namespace: "orders" });
+  const orders = (await listOrders(session.user.id)).map(localizeOrderListItem);
+
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
+      {orders.length === 0 ? <OrdersEmpty /> : <OrderList orders={orders} />}
+    </div>
+  );
+}
