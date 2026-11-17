@@ -1,10 +1,11 @@
 import "server-only";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import type { LoginReason as AllLoginReasons } from "@/lib/auth/login-reason";
 import { getSession } from "@/lib/auth/session";
 
-/** Why the login page was opened; it shows a short note for each (spec US2, FR-002). */
-export type LoginReason = "checkout" | "orders";
+/** Why the login page was opened for checkout or orders (spec US2, FR-002). */
+export type LoginReason = Extract<AllLoginReasons, "checkout" | "orders">;
 
 /**
  * The login page with a return path back to `returnPath` (a path without the locale, such as

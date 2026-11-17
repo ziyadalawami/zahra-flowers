@@ -55,6 +55,9 @@ async function logIn(
       };
     }
 
+    // The session this login replaces, if any (specs/008-admin-panel research R2).
+    const replaced = await auth.api.getSession({ headers: requestHeaders });
+
     let userId: string;
     try {
       const result = await auth.api.signInEmail({ body: { email, password }, headers: requestHeaders });
@@ -74,10 +77,29 @@ async function logIn(
 
     logAuthEvent("login success", "success", { userId });
     await keepGuestCart(userId);
+    await revokeReplacedSession(replaced?.session, userId);
     const target = splitLocalePath(returnPath, locale);
     return { status: "success", redirectTo: target.href, redirectLocale: target.locale };
   } catch (error) {
     return unexpectedErrorState("login", error, values);
+  }
+}
+
+/**
+ * Revokes the session this login replaced (an admin logging in again after the 12-hour limit,
+ * specs/008-admin-panel FR-003a, research R2), so old sessions don't pile up. It uses Better
+ * Auth's adapter rather than `auth.api.revokeSession`: that endpoint authorizes with the old
+ * cookie and, when revoking that cookie's own session, deletes the session cookie, which would
+ * also wipe the cookie this login just set. Only a session of the same user is revoked, and a
+ * failure never fails the login.
+ */
+async function revokeReplacedSession(replaced: { token: string; userId: string } | undefined, userId: string) {
+  if (!replaced || replaced.userId !== userId) return;
+  try {
+    const context = await auth.$context;
+    await context.internalAdapter.deleteSession(replaced.token);
+  } catch (error) {
+    logAuthEvent("unexpected error", "failure", { userId, reason: `revoke replaced session:${describeError(error)}` });
   }
 }
 

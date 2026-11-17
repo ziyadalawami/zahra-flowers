@@ -1,6 +1,7 @@
 "use client";
 
 import { InfoIcon } from "lucide-react";
+import type { LoginReason } from "@/lib/auth/login-reason";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { loginAction } from "@/app/[locale]/(auth)/login/actions";
@@ -21,7 +22,7 @@ type LoginFormProps = {
   /** Already-checked return path (`returnPathSchema`), sent back with the form. */
   next: string;
   /** Why the visitor was sent to log in (specs/007-checkout FR-002); shows a short note. */
-  reason?: "checkout" | "orders";
+  reason?: LoginReason;
 };
 
 /** Login form (US2). On success it refreshes the header session, then returns the user. */

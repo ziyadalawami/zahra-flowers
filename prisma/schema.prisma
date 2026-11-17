@@ -28,16 +28,22 @@ model User {
   locale                  String
   /// added: when the newest verification email was sent; older links are rejected (R7).
   emailVerificationSentAt DateTime? @map("email_verification_sent_at")
+  /// added: may use the admin panel (specs/008-admin-panel research R1). Better Auth field with
+  /// `input: false`; set only by `scripts/admin-role.ts` (FR-005).
+  isAdmin                 Boolean   @default(false) @map("is_admin")
   createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt               DateTime  @updatedAt @map("updated_at")
 
-  sessions Session[]
-  accounts Account[]
+  sessions           Session[]
+  accounts           Account[]
   /// The account's saved cart (specs/006-shopping-cart FR-024).
-  cart          Cart?
+  cart               Cart?
   /// Delivery details waiting to be confirmed (specs/007-checkout research R1).
-  checkoutDraft CheckoutDraft?
-  orders        Order[]
+  checkoutDraft      CheckoutDraft?
+  orders             Order[]
+  /// Photos this admin uploaded, for the pending-upload limit (008 research R7).
+  photoUploads       PhotoFile[]
+  orderStatusChanges OrderStatusChange[]
 
   @@map("users")
 }
@@ -199,9 +205,12 @@ model Product {
   colors   ProductColor[]
   /// Home page "featured" candidate (specs/005-shop-discovery FR-031).
   featured Boolean        @default(false)
+  /// Incremented by every admin save; a save based on an older value is refused
+  /// (specs/008-admin-panel FR-013, research R9). The seed doesn't change it.
+  version  Int            @default(1)
 
-  category  Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images    ProductImage[]
+  category   Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images     ProductImage[]
   occasions  ProductOccasion[]
   cartItems  CartItem[]
   orderItems OrderItem[]
@@ -217,13 +226,18 @@ model ProductImage {
   id        String   @id @default(cuid())
   productId String   @map("product_id")
   position  Int
-  /// Public path, e.g. `/images/products/peony-cloud-1.jpg` (research R7).
+  /// Public path, e.g. `/images/products/peony-cloud-1.jpg` (research R7), or
+  /// `/media/products/{fileId}.jpg` for an uploaded photo (008 research R4; CHECK in the migration).
   path      String
   altEn     String   @map("alt_en")
   altAr     String   @map("alt_ar")
+  /// Set for photos uploaded in the admin panel; null for the sample photos in `public/`.
+  fileId    String?  @unique @map("file_id")
   createdAt DateTime @default(now()) @map("created_at")
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// RESTRICT: a photo in use can never be swept (008 research R7).
+  file    PhotoFile? @relation(fields: [fileId], references: [id], onDelete: Restrict)
 
   @@unique([productId, position])
   @@map("product_images")
@@ -321,8 +335,8 @@ model CartItem {
 // Feature 007-checkout (data-model.md). Orders copy names and prices at placement, so later
 // catalog changes never alter them (FR-027).
 
-/// Code only ever sets PENDING. Staff move orders to DELIVERED or CANCELLED directly in the
-/// database until order management exists, which also frees the pending limit (research R9).
+/// Checkout only ever sets PENDING. Admins change it in the admin panel (008); leaving PENDING
+/// frees the customer's pending limit (research R9).
 enum OrderStatus {
   PENDING
   DELIVERED
@@ -392,9 +406,12 @@ model Order {
   placedOnStoreDate DateTime      @map("placed_on_store_date") @db.Date
   updatedAt         DateTime      @updatedAt @map("updated_at")
 
-  user  User        @relation(fields: [userId], references: [id], onDelete: Restrict)
-  items OrderItem[]
+  user          User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items         OrderItem[]
+  statusChanges OrderStatusChange[]
 
+  @@index([placedAt(sort: Desc)])
+  @@index([status, placedAt(sort: Desc)])
   @@index([userId, placedAt(sort: Desc)])
   @@index([userId, status])
   @@index([userId, placedOnStoreDate])
@@ -422,4 +439,46 @@ model OrderItem {
   @@unique([orderId, position])
   @@index([productId])
   @@map("order_items")
+}
+
+// Feature 008-admin-panel (data-model.md).
+
+/// A processed product photo uploaded by an admin (research R4, R5): a 4:5 JPEG of at most
+/// 1600 x 2000 with no metadata, served from `/media/products/{id}.jpg`. Unattached rows older
+/// than 24 hours are swept (research R7).
+model PhotoFile {
+  id          String   @id @default(cuid())
+  bytes       Bytes
+  /// CHECK > 0 AND <= 10485760.
+  byteSize    Int      @map("byte_size")
+  /// CHECK >= 800.
+  width       Int
+  /// CHECK >= 1000.
+  height      Int
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  createdBy    User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  productImage ProductImage?
+
+  @@index([createdAt])
+  @@index([createdById, createdAt])
+  @@map("photo_files")
+}
+
+/// One status change made by an admin (FR-022). CHECK from_status <> to_status.
+model OrderStatusChange {
+  id          String      @id @default(cuid())
+  orderId     String      @map("order_id")
+  fromStatus  OrderStatus @map("from_status")
+  toStatus    OrderStatus @map("to_status")
+  /// Nullable so a later account-deletion feature isn't blocked.
+  changedById String?     @map("changed_by_id")
+  changedAt   DateTime    @default(now()) @map("changed_at")
+
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  changedBy User? @relation(fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([orderId, changedAt(sort: Desc)])
+  @@map("order_status_changes")
 }

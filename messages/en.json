@@ -341,7 +341,9 @@
       "createAccount": "Create an account",
       "reasons": {
         "checkout": "Please log in to check out. Your cart will be kept.",
-        "orders": "Please log in to see your orders."
+        "orders": "Please log in to see your orders.",
+        "admin": "Log in with an admin account to open the admin panel.",
+        "adminReauth": "For your security, log in again to keep using the admin panel."
       }
     },
     "forgotPassword": {
@@ -373,7 +375,8 @@
     "signedInAs": "Signed in as",
     "logOut": "Log out",
     "loggingOut": "Logging out…",
-    "orders": "My orders"
+    "orders": "My orders",
+    "admin": "Admin panel"
   },
   "emails": {
     "common": {
@@ -713,6 +716,290 @@
     },
     "line": {
       "quantity": "Quantity: {count}"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Admin panel",
+      "description": "Manage the store's orders and catalog."
+    },
+    "panelTitle": "Admin panel",
+    "nav": {
+      "label": "Admin sections",
+      "home": "Overview",
+      "orders": "Orders",
+      "products": "Products",
+      "categories": "Categories",
+      "occasions": "Occasions"
+    },
+    "home": {
+      "title": "Admin panel",
+      "intro": "Choose what you want to manage.",
+      "ordersDescription": "See every order and change its status.",
+      "productsDescription": "Add, edit and delete products and their photos.",
+      "categoriesDescription": "Edit the names of the four categories.",
+      "occasionsDescription": "Edit the names and descriptions of the eight occasions."
+    },
+    "common": {
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Your changes are saved.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "confirming": "Working…",
+      "edit": "Edit",
+      "editNamed": "Edit {name}",
+      "back": "Back",
+      "required": "Required",
+      "englishLabel": "English",
+      "arabicLabel": "Arabic",
+      "forbidden": "Your account can't make changes in the admin panel.",
+      "genericError": "Something went wrong and nothing was saved. Please try again.",
+      "notFound": "This item no longer exists.",
+      "reload": "Reload the page",
+      "fixErrors": "Please correct the highlighted fields."
+    },
+    "orders": {
+      "title": "Orders",
+      "description": "Every customer's orders, newest first.",
+      "listLabel": "Orders",
+      "empty": "There are no orders yet.",
+      "emptyFiltered": "No orders match this search.",
+      "count": "{count, plural, one {# order} other {# orders}}",
+      "columns": {
+        "number": "Order",
+        "placed": "Placed",
+        "delivery": "Delivery",
+        "recipient": "Recipient",
+        "total": "Total",
+        "status": "Status"
+      },
+      "status": {
+        "legend": "Status",
+        "all": "All",
+        "pending": "Pending",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "search": {
+        "label": "Order number",
+        "hint": "For example K7MQ-4T9D. Letter case and the dash don't matter.",
+        "submit": "Search",
+        "clear": "Show all orders",
+        "invalid": "That isn't an order number. Order numbers have 8 letters and digits, such as K7MQ-4T9D."
+      },
+      "pagination": {
+        "label": "Pages",
+        "page": "Page {page} of {count}",
+        "previous": "Previous page",
+        "next": "Next page"
+      },
+      "detail": {
+        "title": "Order {number}",
+        "backToList": "All orders",
+        "placedAt": "Placed",
+        "customer": "Customer",
+        "customerName": "Name",
+        "customerEmail": "Email",
+        "history": "Status history",
+        "historyEmpty": "The status hasn't been changed yet.",
+        "historyEntry": "{from} → {to}",
+        "changedBy": "by {name}",
+        "changedByUnknown": "by a removed account"
+      },
+      "statusForm": {
+        "legend": "Change status to",
+        "current": "Current status: {status}",
+        "submit": "Change status",
+        "confirmTitle": "Change the status?",
+        "confirmBody": "Change order <number>{orderNumber}</number> from {from} to {to}?",
+        "confirm": "Yes, change it",
+        "success": "The status is now {status}. The customer's order page shows it.",
+        "stale": "Someone changed this order while you were looking: it is now {current}. Check it before trying again.",
+        "unchanged": "The order already has that status.",
+        "chooseStatus": "Choose a new status."
+      }
+    },
+    "products": {
+      "title": "Products",
+      "description": "Every product in the store, in shop order.",
+      "add": "Add product",
+      "newTitle": "Add a product",
+      "newDescription": "New products appear last in the shop.",
+      "editTitle": "Edit {name}",
+      "backToList": "All products",
+      "viewInShop": "View in the shop",
+      "listLabel": "Products",
+      "count": "{count, plural, one {# product} other {# products}}",
+      "empty": "There are no products yet.",
+      "emptyFiltered": "No products match this search.",
+      "search": {
+        "label": "Product name",
+        "submit": "Search",
+        "clear": "Show all products"
+      },
+      "filterCategory": "Category",
+      "allCategories": "All categories",
+      "columns": {
+        "photo": "Photo",
+        "name": "Name",
+        "category": "Category",
+        "price": "Price",
+        "featured": "Featured",
+        "actions": "Actions"
+      },
+      "featuredYes": "Featured",
+      "featuredNo": "Not featured",
+      "saved": "The product is saved. The shop shows the change on the next visit.",
+      "created": "The product is added. It appears last in the shop.",
+      "deleted": "The product is deleted. Past orders keep their copy of it.",
+      "stale": "Someone else saved this product after you opened it. Reload the page to see their changes, then make yours again.",
+      "gone": "This product was deleted while you were editing it. Nothing was saved.",
+      "form": {
+        "sections": {
+          "names": "Names and description",
+          "address": "Web address",
+          "priceCategory": "Price and category",
+          "occasionsColors": "Occasions and colors",
+          "flowerInfo": "Flower info",
+          "photos": "Photos"
+        },
+        "fields": {
+          "nameEn": "Name in English",
+          "nameAr": "Name in Arabic",
+          "descriptionEn": "Description in English",
+          "descriptionAr": "Description in Arabic",
+          "slug": "Web address",
+          "price": "Price ({currency})",
+          "category": "Category",
+          "chooseCategory": "Choose a category",
+          "occasions": "Occasions",
+          "colors": "Colors",
+          "featured": "Feature on the home page",
+          "scentLevel": "Scent",
+          "meaningEn": "Meaning in English",
+          "meaningAr": "Meaning in Arabic",
+          "careTips": "Care tips",
+          "careTipEn": "Care tip {n} in English",
+          "careTipAr": "Care tip {n} in Arabic",
+          "lifespan": "How long it lasts",
+          "lifespanMin": "From",
+          "lifespanMax": "To",
+          "lifespanUnit": "Unit"
+        },
+        "units": {
+          "day": "Days",
+          "week": "Weeks",
+          "month": "Months",
+          "year": "Years"
+        },
+        "hints": {
+          "names": "Up to {max} characters.",
+          "description": "Up to {max} characters. Leave a blank line between paragraphs.",
+          "meaning": "Up to {max} characters.",
+          "slug": "Lowercase letters, digits and dashes, {min}–{max} characters. Used in /products/… in both languages.",
+          "price": "For example 45 or 45.50. Up to {max} {currency}.",
+          "occasions": "Optional.",
+          "colors": "Choose at least one.",
+          "careTips": "{min}–{max} tips, the same number in both languages, each up to {length} characters.",
+          "lifespan": "Whole numbers from {min} to {max}. Use the same number twice for a single duration."
+        },
+        "addTip": "Add tip",
+        "slugChangeWarning": "Changing the web address breaks links to the old one: it will show \"not found\".",
+        "slugNoScriptHint": "Leave it empty to make it from the English name. Changing it breaks links to the old address.",
+        "save": "Save product",
+        "create": "Add product"
+      },
+      "delete": {
+        "title": "Delete this product",
+        "warning": "It disappears from the shop at once. Carts that hold it show a notice; past orders keep their copy.",
+        "submit": "Delete product",
+        "confirmTitle": "Delete the product?",
+        "confirmBody": "Delete {name}? This can't be undone.",
+        "confirm": "Yes, delete it"
+      }
+    },
+    "photos": {
+      "title": "Photos",
+      "add": "Add photos",
+      "uploading": "Uploading {name}…",
+      "uploaded": "{name} is added.",
+      "main": "Main photo",
+      "hover": "Hover photo",
+      "photoNumber": "Photo {n}",
+      "preview": "Photo {n} preview",
+      "moveUp": "Move photo {n} up",
+      "moveDown": "Move photo {n} down",
+      "remove": "Remove photo {n}",
+      "altEn": "Description in English",
+      "altAr": "Description in Arabic",
+      "position": "Position",
+      "uploadOne": "Upload photo",
+      "fileLabel": "Photo file",
+      "reminder": "Photos show only flowers, plants or still life, never people, hands or faces, in the shop's one consistent style. Photograph bouquets from above.",
+      "noScriptSizeHint": "Without JavaScript, a photo can be at most {maxMb} MB. To change the order, type positions; to remove a photo, tick its box.",
+      "countHint": "{min}–{max} photos. Photo 1 is the main photo, photo 2 shows on hover. Photos are cropped to 4:5.",
+      "errors": {
+        "photoType": "{name}: use a JPEG, PNG or WebP photo of at most {maxMb} MB and at least {minWidth} × {minHeight} pixels.",
+        "photoTooLarge": "{name} is larger than {maxMb} MB. Use a JPEG, PNG or WebP photo of at most {maxMb} MB.",
+        "photoTooSmall": "{name} is smaller than {minWidth} × {minHeight} pixels. Use a larger photo.",
+        "photoUnreadable": "{name} couldn't be read. Use a JPEG, PNG or WebP photo of at most {maxMb} MB.",
+        "tooManyPending": "You have {max} uploaded photos that no product uses yet. Save the product first, or try again tomorrow.",
+        "uploadFailed": "{name} couldn't be uploaded. Check your connection and try again."
+      }
+    },
+    "errors": {
+      "required": "Fill in this field.",
+      "tooLong": "This is too long. Shorten it.",
+      "invalid": "Check this value.",
+      "slugFormat": "Use {min}–{max} lowercase Latin letters, digits and single dashes, such as peony-cloud.",
+      "slugTaken": "Another product already uses this web address. Choose another.",
+      "slugFromName": "The English name has no Latin letters to make a web address from. Type one.",
+      "priceFormat": "Type the price with digits and at most one decimal point, such as 45.50.",
+      "priceTooManyDecimals": "The price has too many decimal places.",
+      "priceZero": "The price must be more than zero.",
+      "priceTooLarge": "The price is too high.",
+      "categoryRequired": "Choose a category.",
+      "colorsRequired": "Choose at least one color.",
+      "careTipsRequired": "Add at least one care tip.",
+      "careTipsCount": "Give the same number of care tips in English and Arabic.",
+      "careTipsTooMany": "Use at most {max} care tips.",
+      "lifespanFormat": "Type a whole number.",
+      "lifespanRange": "Use a number from {min} to {max}.",
+      "lifespanOrder": "\"To\" must be at least \"From\".",
+      "photoCount": "A product needs {min}–{max} photos.",
+      "photoAltRequired": "Describe this photo.",
+      "photoSource": "A photo is missing its file. Upload it again.",
+      "photoUnavailable": "One of the photos is no longer available. Upload it again.",
+      "religiousOccasion": "This text names an occasion the store doesn't feature, such as a religious holiday. Change it."
+    },
+    "categories": {
+      "title": "Categories",
+      "description": "The four product groups. Names can be changed; the groups and their web addresses are fixed.",
+      "listLabel": "Categories",
+      "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+      "editTitle": "Edit {name}",
+      "backToList": "All categories",
+      "slugReadOnly": "Web address (can't be changed)",
+      "saved": "The category is saved. The shop shows the new name on the next visit."
+    },
+    "occasions": {
+      "title": "Occasions",
+      "description": "The eight occasions. Names and descriptions can be changed; the occasions and their web addresses are fixed.",
+      "listLabel": "Occasions",
+      "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+      "editTitle": "Edit {name}",
+      "backToList": "All occasions",
+      "slugReadOnly": "Web address (can't be changed)",
+      "saved": "The occasion is saved. The shop shows the new text on the next visit."
+    },
+    "catalogText": {
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "descriptionEn": "Description in English",
+      "descriptionAr": "Description in Arabic",
+      "hint": "Up to {max} characters.",
+      "save": "Save"
     }
   }
 }

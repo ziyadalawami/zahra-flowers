@@ -1,0 +1,43 @@
+import "server-only";
+
+/**
+ * One-line JSON logs for admin changes (specs/008-admin-panel FR-027, research R17). The fields
+ * are ids, order numbers and statuses only: never names, emails, phones, addresses, gift
+ * messages or product text.
+ */
+
+export type AdminEvent =
+  | "product created"
+  | "product updated"
+  | "product deleted"
+  | "category updated"
+  | "occasion updated"
+  | "photo uploaded"
+  | "photo rejected"
+  | "order status changed"
+  | "order status stale"
+  | "access refused"
+  | "unexpected error";
+
+type AdminLogFields = {
+  adminId?: string;
+  productId?: string;
+  categoryId?: string;
+  occasionId?: string;
+  orderId?: string;
+  orderNumber?: string;
+  fileId?: string;
+  from?: string;
+  to?: string;
+  /** A short code such as `photoTooSmall`, or an error's name; never free text. */
+  reason?: string;
+};
+
+export function logAdminEvent(event: AdminEvent, outcome: "success" | "failure", fields: AdminLogFields = {}): void {
+  const line = JSON.stringify({ scope: "admin", event, outcome, ...fields });
+  if (outcome === "failure") {
+    console.warn(line);
+  } else {
+    console.info(line);
+  }
+}

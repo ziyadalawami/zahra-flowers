@@ -63,10 +63,11 @@ The 12-hour rule uses `session.createdAt`. Sessions are never extended
 **Logging in again**: the login page normally sends logged-in visitors home
 (`redirectIfLoggedIn`). With `reason=adminReauth` it shows the form plus a translated note instead.
 After a successful login, the login action revokes the session it replaced (its token is read
-before signing in) through Better Auth's `auth.api.revokeSession({ headers, body: { token } })`,
-so stale admin sessions don't pile up. The request headers still carry the old session cookie, so
-Better Auth authorizes the call with that session, and it only revokes a session of the same user;
-no session row is touched outside the auth library (constitution VI). A revoke failure is logged
+before signing in) through Better Auth's adapter (`(await auth.$context).internalAdapter.deleteSession(token)`),
+so stale admin sessions don't pile up. Only a session of the same user is revoked, and no session
+row is touched outside the auth library (constitution VI). `auth.api.revokeSession` was tried
+first and dropped: when the revoked token is the request cookie's own session, Better Auth 1.7.23
+deletes the session cookie, and `nextCookies` writes that over the cookie the new login just set. A revoke failure is logged
 and doesn't fail the login. The storefront keeps working with the old session
 until the admin logs in again (FR-003a).
 

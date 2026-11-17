@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Seven features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Eight features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -19,7 +19,9 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 
 - **Checkout and orders** (`specs/007-checkout/`): logged-in customers check out with cash on delivery. They enter the recipient (who may be someone else), address, a delivery date from a calendar and an optional gift message, review a summary, tick a cash-on-delivery confirmation and place the order. The order is saved as pending and the cart is emptied. There is an order page and a read-only "My orders" list in the account menu.
 
-There is no online payment yet, and no coupons, delivery fees, time slots, stock limits, sorting, pagination, order cancellation or admin screens.
+- **Admin panel** (`specs/008-admin-panel/`): staff accounts (`isAdmin`, granted by a script) manage orders (list, filter, search by number, change status with a two-step confirmation), products (list, search, add, edit, delete, photos uploaded in the browser), and the names and descriptions of the fixed categories and occasions. Every page works in both languages and without JavaScript.
+
+There is no online payment yet, and no coupons, delivery fees, time slots, stock limits, storefront sorting or pagination, or order cancellation by customers.
 
 ## Architecture
 
@@ -36,8 +38,8 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - Routes: `/shop` (all products), `/shop/{categorySlug}`, `/products/{productSlug}`. The Shop nav item is also current under `/products` (`alsoActiveUnder` in `nav-items.ts`).
   - These pages are prerendered from the database and refreshed every five minutes (`revalidate = 300`, `generateStaticParams`), so **`npm run build` needs the database running and migrated**. A product added later is rendered on its first visit. Don't add `loading.tsx` to these routes: it hides the prerendered content until JavaScript runs and turns unknown slugs into status-200 pages (004 research R15).
   - `queries.ts` (server-only) reads Prisma rows; `localize.ts` turns bilingual rows (`nameEn`/`nameAr`, …) into one-language views. Only `localize.ts` reads `*En`/`*Ar` fields, and there is no fallback to the other language.
-  - Sample data is in `prisma/seed-data/`, validated by `product-schema.ts` and loaded by `prisma/seed.ts` (safe to run again; it updates by slug). Deployments do not seed: after the first production deploy, run `npm run db:seed` once with `DATABASE_URL` pointing at the production database, and again whenever the sample data changes. The shop updates within five minutes.
-  - Product photos are files in `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000), because database rows point at them by path. The card's second photo appears on hover or focus with CSS only and is `display: none` on devices that cannot hover.
+  - Sample data is in `prisma/seed-data/`, validated by `product-schema.ts` and loaded by `prisma/seed.ts` (safe to run again; it updates by slug). The seed is **create-only** (008 research R15): it adds missing categories and occasions and, only when the store has no products, the sample products. It never overwrites rows, so admin edits survive. Deployments do not seed: after the first production deploy, run `npm run db:seed` once with `DATABASE_URL` pointing at the production database. To reset a development catalog to the samples, run `DELETE FROM products;` in psql and seed again (see `specs/008-admin-panel/quickstart.md`).
+  - Sample product photos are files in `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000), because database rows point at them by path. Photos uploaded in the admin panel live in the database and are served from `/media/products/{id}.jpg` (see **Admin panel**). The card's second photo appears on hover or focus with CSS only and is `display: none` on devices that cannot hover.
   - Product cards are an `<article>` holding the product link and an `AddToCartForm` (a button can't sit inside a link).
 - **Discovery** (contracts in `specs/005-shop-discovery/`):
   - Routes: `/occasions`, `/occasions/{occasionSlug}` (prerendered, `revalidate = 300`), and the shop's query string: `q`, repeated `occasion` and `color`, `min`, `max` (whole amounts in the store currency).
@@ -52,7 +54,7 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - Changes go through Server Actions in `src/app/[locale]/cart/actions.ts`. Forms send a hidden `locale` field and the product slug; **don't bind Server Actions with `.bind()` in client components**: on a no-JavaScript post React's server renderer then suspends forever and pins a CPU core.
   - Reads never write. Limits and pure rules (10 per product, 50 lines, totals, badge "99+", the login merge) are in `cart-rules.ts`, tested in `cart-rules.test.ts`. Adding uses one parameterized `INSERT … ON CONFLICT` capped with `LEAST`.
   - The login action merges the guest cart into the account (`mergeGuestCartIntoAccount`) and deletes the cookie only after the merge succeeds.
-  - `tests/e2e/cart-limits.spec.ts` creates temporary products, so it runs in its own Playwright project after all other specs.
+  - `tests/e2e/cart-limits.spec.ts` creates temporary products, so it runs in the serial `catalog-mutating` Playwright project (with the admin product, catalog-text and no-JS specs) after all other specs.
 - **Checkout and orders** (`src/lib/checkout/`, `src/components/checkout/`, `src/components/orders/`, contracts in `specs/007-checkout/`):
   - Routes: `/checkout` (details form), `/checkout/review` (summary and Place order), `/orders` (My orders) and `/orders/{orderNumber}`. All are dynamic and `noindex`, and none has a `loading.tsx`: every link into them shows `PendingLinkIndicator` (research R11). Guests are redirected to `/login?next=…&reason=checkout|orders`, and the login page shows a note for the reason.
   - The details form saves a `checkout_drafts` row (one per user, ignored and swept after 24 hours) and redirects to the review page. The draft's `checkoutKey` is created once and kept across edits, so every tab reviewing it places the same order.
@@ -60,8 +62,16 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - `placeOrder` (`order-store.ts`) is one transaction: it locks the user row (`SELECT … FOR UPDATE`), returns the existing order for a repeated `checkoutKey`, checks the draft, the date and the limits, compares the hidden `reviewedLines` snapshot with the live cart (compared only, never charged; a change returns `cartChanged` and the summary refreshes), then copies names and prices into `orders`/`order_items`, empties the cart and deletes the draft.
   - Limits: at most 5 pending orders per customer and 10 orders per store day (`order-rules.ts`), shown as a notice instead of the form.
   - Order numbers are 8 Crockford Base32 characters, shown as `XXXX-XXXX`. An order page that isn't the viewer's (or has no session) is a 404, the same as an unknown number.
-  - Statuses are `PENDING`, `DELIVERED` and `CANCELLED`. The code only creates `PENDING`; staff change order status in the database until order management exists.
+  - Statuses are `PENDING`, `DELIVERED` and `CANCELLED`. Checkout only creates `PENDING`; staff change the status in the admin panel.
   - Logs (`log.ts`) carry ids and order numbers only, never names, phones, addresses or gift messages.
+- **Admin panel** (`src/lib/admin/`, `src/components/admin/`, contracts in `specs/008-admin-panel/`):
+  - Routes under `/admin`: `/admin` (overview), `/admin/orders` and `/admin/orders/{orderNumber}`, `/admin/products`, `/admin/products/new` and `/admin/products/{id}`, `/admin/categories[/{id}]`, `/admin/occasions[/{id}]`. All are dynamic and `noindex, nofollow`, and none has a `loading.tsx` (links show `PendingLinkIndicator`). Admin paths are not in `NAV_ITEMS`; the account menu shows an "Admin panel" link to admins.
+  - Access: every page calls `requireAdmin(locale, returnPath)` and every Server Action calls `authorizeAdminAction` first (the layout checks nothing). Logged-out visitors go to `/login?reason=admin` and customers go home (actions return `forbidden`). An admin whose login is older than 12 hours must log in again (`reason=adminReauth`); the login action then revokes the replaced session through Better Auth's adapter (not `auth.api.revokeSession`, which would delete the new cookie). The rules are pure in `access-rules.ts`.
+  - The role is `users.isAdmin`, changed only by `npm run admin:grant -- <email>` / `npm run admin:revoke -- <email>` (`scripts/admin-role.ts`, verified accounts only). It takes effect on the next request.
+  - Forms use `AdminActionState` (`withAdminNonce`) and remount with `key={state.nonce}` so typed values come back after an error. Deleting a product and changing an order status take two steps: `intent=review` returns `confirm`, then `intent=confirm` acts. Stale writes are refused: products carry a `version` (guarded `updateMany`), and status changes compare the expected status.
+  - Photos: the browser crops to 4:5 and scales to at most 1600 x 2000 before uploading. The server checks and re-encodes every file with `sharp` (`photo-processing.ts`: size, format, pixel limit, minimum 800 x 1000, auto-orient, JPEG) and stores it in the `photo_files` table (bytea), served with immutable caching by `src/app/media/products/[file]/route.ts`. Unattached uploads are swept after 24 hours. Without JavaScript, the form uploads one photo at a time (`intent=upload`, at most 4 MB) and takes typed positions and remove boxes.
+  - Every catalog write calls `revalidateCatalog()` (`updateTag("catalog")` plus the locale layout path), so the shop shows changes on the next visit. Product, category and occasion text is checked by `content-rules.ts` (no religious occasions, constitution VII).
+  - Logs (`src/lib/admin/log.ts`) carry ids only (admin, product, photo, order, category, occasion).
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -85,6 +95,7 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
   - `src/lib/cart/`: cart rules, store (server-only), guest token, localizing, action state; `src/components/cart/`: provider, add-to-cart form, quantity stepper, cart line, summary, empty state, notices, header cart link
   - `src/lib/checkout/`: delivery dates, the details schema, order rules (numbers, limits, cart comparison), the store (server-only), localizing, access, formatting, logging, action state; `src/components/checkout/`: steps, details form, date and gift fields, cart list, summary, place-order form, empty state, limit notice; `src/components/orders/`: order page, list, empty state, status badge, cart count reset
+  - `src/lib/admin/`: access checks, action state, order and product stores (server-only), product and catalog-text input schemas, photo rules, processing and storage, slugs, logging; `src/components/admin/`: admin nav, notices, order list, filters and status form, product table, product form (slug, care tips, photo manager), delete form, category and occasion lists and form
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, search normalization, price input; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/email/`: email rendering, templates and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
@@ -103,6 +114,7 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - Icons are Lucide line icons at `strokeWidth={1.25}`. Keep motion brisk: 150–200 ms transitions.
   - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`); the delivery date `Calendar` uses react-day-picker 10.0.2 (pinned exactly; its v10 API differs from the v9 one the shadcn template targets, see 007 research R3).
 - **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
+- **Images:** `sharp` 0.35.5 (pinned exactly) checks and re-encodes admin photo uploads on the server
 - **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e) plus `@axe-core/playwright` for accessibility checks (`tests/e2e/helpers/axe.ts`), ESLint 9 with `eslint-config-next`
 
 ## Environment
@@ -118,7 +130,8 @@ Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates ev
 ```bash
 docker compose up -d db   # start PostgreSQL (needed by the app and the e2e tests)
 npm run db:migrate        # apply Prisma migrations and regenerate the client
-npm run db:seed           # load or update the sample categories and products (safe to repeat)
+npm run db:seed           # add missing categories/occasions, and sample products if there are none (never overwrites)
+npm run admin:grant -- you@example.com   # make a verified account an admin (admin:revoke undoes it)
 
 npm run dev          # dev server at http://localhost:3000
 npm run build        # production build (npm run start serves it)
@@ -173,6 +186,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - Don't use `any`. It's a lint error; use `unknown` and narrow it.
 - Don't let the browser language choose the locale, and don't write the locale cookie anywhere except the language switch.
 - Don't build future-phase features (payments, delivery time slots, reviews, coupons, bouquet builder) or placeholder UI for them until they have their own spec.
+- Don't let the seed overwrite existing rows; admins edit the catalog in the panel.
 - Don't add a runtime dependency unless a plan justifies it.
 - Don't create backup copies of files or folders (such as `.next-old` or `*.bak`). Git is the
   backup. If something needs a reset, delete it, or ask first.

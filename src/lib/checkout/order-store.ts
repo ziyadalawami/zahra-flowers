@@ -254,7 +254,8 @@ async function localizeChanges(tx: Tx, diff: CheckoutChanges, locale: AppLocale)
   };
 }
 
-const ORDER_SELECT = {
+/** What an order page reads; also used by the admin order page (specs/008-admin-panel). */
+export const ORDER_SELECT = {
   id: true,
   orderNumber: true,
   status: true,

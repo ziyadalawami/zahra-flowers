@@ -6,6 +6,7 @@ import { UserIcon } from "@/components/icons/user-icon";
 import { Link, usePathname } from "@/i18n/navigation";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useSession } from "@/lib/auth/auth-client";
+import { isAdminUser } from "@/lib/auth/public-session";
 import { isAuthPath } from "@/lib/auth/safe-return-path";
 import { AccountMenu } from "./account-menu";
 import { useLogOut } from "./use-log-out";
@@ -60,14 +61,18 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
     );
   }
 
+  const isAdmin = isAdminUser(data.user);
   if (variant === "inline") {
-    return <AccountMenu name={data.user.name} email={data.user.email} />;
+    return <AccountMenu name={data.user.name} email={data.user.email} isAdmin={isAdmin} />;
   }
-  return <AccountPanel name={data.user.name} email={data.user.email} />;
+  return <AccountPanel name={data.user.name} email={data.user.email} isAdmin={isAdmin} />;
 }
 
-/** Mobile menu version: plain text, a "My orders" link and a "Log out" button, not a nested menu. */
-function AccountPanel({ name, email }: { name: string; email: string }) {
+/**
+ * Mobile menu version: plain text, a "My orders" link, an "Admin panel" link for admins
+ * (specs/008-admin-panel FR-004) and a "Log out" button, not a nested menu.
+ */
+function AccountPanel({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
   const t = useTranslations("accountMenu");
   const tErrors = useTranslations("auth.errors");
   const { status, logOut } = useLogOut();
@@ -86,6 +91,15 @@ function AccountPanel({ name, email }: { name: string; email: string }) {
         {t("orders")}
         <PendingLinkIndicator />
       </Link>
+      {isAdmin ? (
+        <Link
+          href="/admin"
+          className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+        >
+          {t("admin")}
+          <PendingLinkIndicator />
+        </Link>
+      ) : null}
       <button
         type="button"
         disabled={status === "pending"}

@@ -38,6 +38,21 @@ export function parseOrderNumberParam(value: string): string | null {
   return ORDER_NUMBER_PATTERN.test(number) ? number : null;
 }
 
+/**
+ * An order number typed into the admin search (specs/008-admin-panel research R12): spaces and
+ * dashes removed, any case, and the look-alike letters read as the digits the alphabet uses
+ * (I and L as 1, O as 0, Crockford decoding). Null if it can't be an order number. Customer
+ * URLs keep using `parseOrderNumberParam`.
+ */
+export function normalizeOrderNumberInput(raw: string): string | null {
+  const number = raw
+    .replace(/[\s-]+/g, "")
+    .toUpperCase()
+    .replace(/[IL]/g, "1")
+    .replace(/O/g, "0");
+  return ORDER_NUMBER_PATTERN.test(number) ? number : null;
+}
+
 const reviewedLineSchema = z.object({
   slug: z.string().max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN),
   quantity: z.number().int().min(1).max(MAX_QUANTITY_PER_PRODUCT),

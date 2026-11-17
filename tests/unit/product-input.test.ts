@@ -1,0 +1,216 @@
+import { describe, expect, it } from "vitest";
+import {
+  productFieldErrors,
+  productInputSchema,
+  readProductForm,
+  type ProductFormInput,
+} from "@/lib/admin/product-input";
+import { slugify } from "@/lib/admin/slugify";
+
+// specs/008-admin-panel FR-008, FR-009, FR-017, data-model.md "productInputSchema"
+// (FR-028: product input validation, price conversion and the care-tips rule are tested).
+
+const schema = productInputSchema(2);
+
+function valid(overrides: Partial<ProductFormInput> = {}): ProductFormInput {
+  return {
+    nameEn: "Peony Cloud",
+    nameAr: "غيمة الفاوانيا",
+    descriptionEn: "Soft pink peonies.",
+    descriptionAr: "فاوانيا وردية ناعمة.",
+    slug: "peony-cloud",
+    price: "45",
+    categoryId: "category-1",
+    occasionIds: ["occasion-1"],
+    colors: ["pink"],
+    featured: false,
+    scentLevel: "LIGHT",
+    meaningEn: "Romance",
+    meaningAr: "الرومانسية",
+    careTipsEn: ["Trim the stems"],
+    careTipsAr: ["قص السيقان"],
+    lifespanMin: "5",
+    lifespanMax: "7",
+    lifespanUnit: "DAY",
+    photos: [
+      { imageId: "image-1", altEn: "Main", altAr: "رئيسية" },
+      { fileId: "file-1", altEn: "Detail", altAr: "تفاصيل" },
+    ],
+    ...overrides,
+  };
+}
+
+function errorsFor(input: ProductFormInput): Record<string, string> {
+  const result = schema.safeParse(input);
+  return result.success ? {} : productFieldErrors(result.error);
+}
+
+describe("productInputSchema", () => {
+  it("accepts a complete product and converts the price and numbers", () => {
+    const result = schema.parse(valid({ price: "٤٥٫٥٠", lifespanMin: "٣", lifespanMax: "۷" }));
+    expect(result.priceMinor).toBe(4550);
+    expect(result.lifespanMin).toBe(3);
+    expect(result.lifespanMax).toBe(7);
+    expect(result.photos).toEqual([
+      { imageId: "image-1", altEn: "Main", altAr: "رئيسية" },
+      { fileId: "file-1", altEn: "Detail", altAr: "تفاصيل" },
+    ]);
+  });
+
+  it("trims text and treats text that is empty after trimming as missing", () => {
+    expect(schema.parse(valid({ nameEn: "  Peony  " })).nameEn).toBe("Peony");
+    expect(errorsFor(valid({ nameAr: "   " }))).toMatchObject({ nameAr: "required" });
+    expect(errorsFor(valid({ meaningEn: "" }))).toMatchObject({ meaningEn: "required" });
+  });
+
+  it("enforces each length limit at the limit and one past it", () => {
+    const limits: [keyof ProductFormInput, number][] = [
+      ["nameEn", 100],
+      ["nameAr", 100],
+      ["descriptionEn", 2000],
+      ["descriptionAr", 2000],
+      ["meaningEn", 300],
+      ["meaningAr", 300],
+    ];
+    for (const [field, max] of limits) {
+      expect(errorsFor(valid({ [field]: "a".repeat(max) }))[field], field).toBeUndefined();
+      expect(errorsFor(valid({ [field]: "a".repeat(max + 1) }))[field], field).toBe("tooLong");
+    }
+    expect(errorsFor(valid({ careTipsEn: ["a".repeat(201)] }))["careTipsEn"]).toBe("tooLong");
+    expect(
+      errorsFor(valid({ photos: [{ imageId: "i", altEn: "a".repeat(151), altAr: "ب" }, { fileId: "f", altEn: "a", altAr: "ب" }] }))[
+        "photos.0.altEn"
+      ],
+    ).toBe("tooLong");
+  });
+
+  it("normalizes description line endings to \\n", () => {
+    expect(schema.parse(valid({ descriptionEn: "One.\r\n\r\nTwo." })).descriptionEn).toBe("One.\n\nTwo.");
+  });
+
+  it("applies the care-tips rule: empty tips dropped, 1–6, same count in both languages", () => {
+    expect(schema.parse(valid({ careTipsEn: ["A", " ", "B"], careTipsAr: ["أ", "ب", ""] })).careTipsEn).toEqual(["A", "B"]);
+    expect(errorsFor(valid({ careTipsEn: ["", " "], careTipsAr: [""] }))).toMatchObject({ careTipsEn: "careTipsRequired" });
+    expect(errorsFor(valid({ careTipsEn: ["A", "B", "C"], careTipsAr: ["أ", "ب"] }))).toMatchObject({
+      careTipsAr: "careTipsCount",
+    });
+    const seven = Array.from({ length: 7 }, (_, index) => `Tip ${index}`);
+    expect(errorsFor(valid({ careTipsEn: seven, careTipsAr: seven }))).toMatchObject({ careTipsEn: "careTipsTooMany" });
+  });
+
+  it("reports cross-field errors together with field errors (FR-009)", () => {
+    expect(
+      errorsFor(valid({ nameAr: "", careTipsEn: ["A", "B"], careTipsAr: ["أ"], lifespanMin: "7", lifespanMax: "3" })),
+    ).toMatchObject({ nameAr: "required", careTipsAr: "careTipsCount", lifespanMax: "lifespanOrder" });
+  });
+
+  it("checks the lifespan numbers and their order", () => {
+    expect(errorsFor(valid({ lifespanMin: "7", lifespanMax: "3" }))).toMatchObject({ lifespanMax: "lifespanOrder" });
+    expect(errorsFor(valid({ lifespanMin: "0" }))).toMatchObject({ lifespanMin: "lifespanRange" });
+    expect(errorsFor(valid({ lifespanMax: "1000" }))).toMatchObject({ lifespanMax: "lifespanRange" });
+    expect(errorsFor(valid({ lifespanMin: "2.5" }))).toMatchObject({ lifespanMin: "lifespanFormat" });
+    expect(errorsFor(valid({ lifespanMin: "" }))).toMatchObject({ lifespanMin: "lifespanFormat" });
+    expect(errorsFor(valid({ lifespanUnit: "HOUR" }))).toHaveProperty("lifespanUnit");
+  });
+
+  it("requires 1–8 distinct known colors and allows 0–8 distinct occasions", () => {
+    expect(errorsFor(valid({ colors: [] }))).toMatchObject({ colors: "colorsRequired" });
+    expect(errorsFor(valid({ colors: ["pink", "pink"] }))).toHaveProperty("colors");
+    expect(errorsFor(valid({ colors: ["teal"] }))).toHaveProperty("colors");
+    expect(schema.parse(valid({ occasionIds: [] })).occasionIds).toEqual([]);
+    expect(errorsFor(valid({ occasionIds: ["a", "a"] }))).toHaveProperty("occasionIds");
+  });
+
+  it("requires a category and a scent level", () => {
+    expect(errorsFor(valid({ categoryId: "" }))).toMatchObject({ categoryId: "categoryRequired" });
+    expect(errorsFor(valid({ scentLevel: "LOUD" }))).toHaveProperty("scentLevel");
+  });
+
+  it("needs 2–8 photos after removals, each with one source and both text alternatives", () => {
+    const photo = (n: number) => ({ fileId: `file-${n}`, altEn: `Photo ${n}`, altAr: `صورة ${n}` });
+    expect(errorsFor(valid({ photos: [photo(1)] }))).toMatchObject({ photos: "photoCount" });
+    expect(errorsFor(valid({ photos: Array.from({ length: 9 }, (_, n) => photo(n)) }))).toMatchObject({ photos: "photoCount" });
+    expect(errorsFor(valid({ photos: [photo(1), { ...photo(2), remove: true }] }))).toMatchObject({ photos: "photoCount" });
+    expect(errorsFor(valid({ photos: [photo(1), { ...photo(2), altAr: " " }] }))).toMatchObject({
+      "photos.1.altAr": "photoAltRequired",
+    });
+    expect(errorsFor(valid({ photos: [photo(1), { altEn: "x", altAr: "س" }] }))).toHaveProperty("photos");
+    expect(errorsFor(valid({ photos: [photo(1), { ...photo(2), imageId: "image-2" }] }))).toHaveProperty("photos");
+  });
+
+  it("orders photos by their position numbers when given, keeping list order for ties", () => {
+    const photos = [
+      { fileId: "a", altEn: "A", altAr: "أ", position: "3" },
+      { fileId: "b", altEn: "B", altAr: "ب", position: "1" },
+      { fileId: "c", altEn: "C", altAr: "ج", position: "3" },
+    ];
+    expect(schema.parse(valid({ photos })).photos.map((photo) => photo.fileId)).toEqual(["b", "a", "c"]);
+  });
+
+  it("checks the slug and derives it from the English name when empty", () => {
+    expect(schema.parse(valid({ slug: "" })).slug).toBe("peony-cloud");
+    expect(errorsFor(valid({ slug: "Peony Cloud" }))).toMatchObject({ slug: "slugFormat" });
+    expect(errorsFor(valid({ slug: "ab" }))).toMatchObject({ slug: "slugFormat" });
+    expect(errorsFor(valid({ slug: "a".repeat(81) }))).toMatchObject({ slug: "slugFormat" });
+    expect(errorsFor(valid({ slug: "", nameEn: "وردة" }))).toMatchObject({ slug: "slugFromName" });
+  });
+
+  it("maps every price problem to its own message", () => {
+    expect(errorsFor(valid({ price: "abc" }))).toMatchObject({ price: "priceFormat" });
+    expect(errorsFor(valid({ price: "4.555" }))).toMatchObject({ price: "priceTooManyDecimals" });
+    expect(errorsFor(valid({ price: "0" }))).toMatchObject({ price: "priceZero" });
+    expect(errorsFor(valid({ price: "100001" }))).toMatchObject({ price: "priceTooLarge" });
+    expect(errorsFor(valid({ price: "" }))).toMatchObject({ price: "required" });
+  });
+
+  it("refuses religious occasions and birthdays in any text (FR-017)", () => {
+    expect(errorsFor(valid({ nameEn: "Christmas Roses" }))).toMatchObject({ nameEn: "religiousOccasion" });
+    expect(errorsFor(valid({ descriptionAr: "باقة مثالية لعيد الميلاد" }))).toMatchObject({
+      descriptionAr: "religiousOccasion",
+    });
+    expect(errorsFor(valid({ careTipsEn: ["Perfect for Easter"] }))).toMatchObject({ careTipsEn: "religiousOccasion" });
+    expect(
+      errorsFor(valid({ photos: [{ imageId: "i", altEn: "Birthday flowers", altAr: "ورد" }, { fileId: "f", altEn: "a", altAr: "ب" }] })),
+    ).toMatchObject({ "photos.0.altEn": "religiousOccasion" });
+  });
+
+  it("reads the version only as a positive integer", () => {
+    expect(schema.parse(valid({ version: "3" })).version).toBe(3);
+    expect(errorsFor(valid({ version: "0" }))).toHaveProperty("version");
+  });
+});
+
+describe("readProductForm", () => {
+  it("reads indexed and repeated fields from FormData", () => {
+    const form = new FormData();
+    form.set("nameEn", "Peony");
+    form.append("colors", "pink");
+    form.append("colors", "white");
+    form.append("occasionIds", "o1");
+    form.set("featured", "on");
+    form.set("careTipsEn[1]", "Second");
+    form.set("careTipsEn[0]", "First");
+    form.set("photos[1].fileId", "f2");
+    form.set("photos[1].altEn", "Two");
+    form.set("photos[0].imageId", "i1");
+    form.set("photos[0].remove", "on");
+    const input = readProductForm(form);
+    expect(input.colors).toEqual(["pink", "white"]);
+    expect(input.occasionIds).toEqual(["o1"]);
+    expect(input.featured).toBe(true);
+    expect(input.careTipsEn).toEqual(["First", "Second"]);
+    expect(input.photos).toEqual([
+      { imageId: "i1", altEn: "", altAr: "", remove: true },
+      { fileId: "f2", altEn: "Two", altAr: "" },
+    ]);
+  });
+});
+
+describe("slugify", () => {
+  it("makes a Latin kebab-case slug", () => {
+    expect(slugify("Rosé Garden 2")).toBe("rose-garden-2");
+    expect(slugify("  Peony -- Cloud!  ")).toBe("peony-cloud");
+    expect(slugify("وردة")).toBe("");
+    expect(slugify("A".repeat(90)).length).toBe(80);
+  });
+});

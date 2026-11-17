@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
     // Turbopack's on-disk dev cache made first page loads take one to two minutes on a hard
     // disk: writing and compacting it competes with the compile for the same disk.
     turbopackFileSystemCacheForDev: false,
+    // Product photos are posted to a Server Action: up to 10 MB plus the other form fields and
+    // the multipart overhead (specs/008-admin-panel research R6).
+    serverActions: { bodySizeLimit: "11mb" },
   },
   turbopack: {
     rules: {
