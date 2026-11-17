@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { CheckoutCartList } from "@/components/checkout/checkout-cart-list";
+import { CheckoutDetailsForm } from "@/components/checkout/checkout-details-form";
+import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
+import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
+import { resolveLocale } from "@/i18n/resolve-locale";
+import { readCartRows } from "@/lib/cart/cart-store";
+import { localizeCart } from "@/lib/cart/localize-cart";
+import { requireCustomer } from "@/lib/checkout/access";
+import type { CheckoutField } from "@/lib/checkout/checkout-schema";
+import { deliveryWindow } from "@/lib/checkout/delivery-date";
+import { formatCalendarDate, formatCutoffTime } from "@/lib/checkout/format";
+import { orderLimitError } from "@/lib/checkout/order-rules";
+import { readDraft, readOrderLimits } from "@/lib/checkout/order-store";
+import { env } from "@/lib/env";
+import { buildPageMetadata } from "@/lib/page-metadata";
+
+type PageProps = { params: Promise<{ locale: string }> };
+
+// One customer's checkout: read on every request, never cached or indexed
+// (specs/007-checkout contracts/routes.md "/checkout"). No loading.tsx (research R11).
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const t = await getTranslations({ locale, namespace: "checkout" });
+  return buildPageMetadata({ title: t("title"), description: t("description"), href: "/checkout", noIndex: true });
+}
+
+export default async function CheckoutPage({ params }: PageProps) {
+  const locale = await resolveLocale(params);
+  const session = await requireCustomer(locale, "/checkout", "checkout");
+  const userId = session.user.id;
+  const t = await getTranslations({ locale, namespace: "checkout" });
+  const format = await getFormatter({ locale });
+
+  const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
+  const window = deliveryWindow(new Date(), env.STORE_TIME_ZONE);
+
+  let content: React.ReactNode;
+  if (cart.lines.length === 0) {
+    content = <CheckoutEmpty />;
+  } else {
+    const limit = orderLimitError(await readOrderLimits(userId, window.today));
+    if (limit) {
+      content = <OrderLimitNotice kind={limit} />;
+    } else {
+      const draft = await readDraft(userId);
+      const defaults: Partial<Record<CheckoutField, string>> = draft
+        ? {
+            recipientName: draft.recipientName,
+            recipientPhone: draft.recipientPhone,
+            recipientIsBuyer: draft.recipientIsBuyer ? "on" : "",
+            addressStreet: draft.addressStreet,
+            addressArea: draft.addressArea,
+            addressCity: draft.addressCity,
+            addressNotes: draft.addressNotes ?? "",
+            deliveryDate: draft.deliveryDate,
+            giftMessage: draft.giftMessage ?? "",
+          }
+        : {};
+      content = (
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
+          <div className="min-w-0 flex-1">
+            <CheckoutDetailsForm
+              defaults={defaults}
+              accountName={session.user.name}
+              dateRange={{
+                earliest: formatCalendarDate(format, window.earliest, "long"),
+                latest: formatCalendarDate(format, window.latest, "long"),
+              }}
+              date={{
+                min: window.earliest,
+                max: window.latest,
+                sameDayOpen: window.sameDayOpen,
+                cutoffTime: formatCutoffTime(format),
+              }}
+            />
+          </div>
+          <div className="w-full rounded-md border border-border bg-card p-6 lg:sticky lg:top-24 lg:w-96">
+            <CheckoutCartList cart={cart} heading={t("cart.heading")} headingId="checkout-cart-heading" />
+          </div>
+        </div>
+      );
+    }
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
+      {cart.lines.length > 0 ? <CheckoutSteps current="details" /> : null}
+      {content}
+    </div>
+  );
+}

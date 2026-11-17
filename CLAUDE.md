@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Six features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Seven features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -17,7 +17,9 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 
 - **Shopping cart** (`specs/006-shopping-cart/`): "Add to cart" on product cards and product pages with a short notice, a cart page (change quantity, remove, prices and total, empty state), an item count on the header's cart icon, guest carts kept by a cookie, account carts, and the guest cart merged into the account at login.
 
-There is no checkout or payment yet, and no coupons, delivery fees, stock limits, sorting, pagination or admin screens.
+- **Checkout and orders** (`specs/007-checkout/`): logged-in customers check out with cash on delivery. They enter the recipient (who may be someone else), address, a delivery date from a calendar and an optional gift message, review a summary, tick a cash-on-delivery confirmation and place the order. The order is saved as pending and the cart is emptied. There is an order page and a read-only "My orders" list in the account menu.
+
+There is no online payment yet, and no coupons, delivery fees, time slots, stock limits, sorting, pagination, order cancellation or admin screens.
 
 ## Architecture
 
@@ -51,6 +53,15 @@ There is no checkout or payment yet, and no coupons, delivery fees, stock limits
   - Reads never write. Limits and pure rules (10 per product, 50 lines, totals, badge "99+", the login merge) are in `cart-rules.ts`, tested in `cart-rules.test.ts`. Adding uses one parameterized `INSERT … ON CONFLICT` capped with `LEAST`.
   - The login action merges the guest cart into the account (`mergeGuestCartIntoAccount`) and deletes the cookie only after the merge succeeds.
   - `tests/e2e/cart-limits.spec.ts` creates temporary products, so it runs in its own Playwright project after all other specs.
+- **Checkout and orders** (`src/lib/checkout/`, `src/components/checkout/`, `src/components/orders/`, contracts in `specs/007-checkout/`):
+  - Routes: `/checkout` (details form), `/checkout/review` (summary and Place order), `/orders` (My orders) and `/orders/{orderNumber}`. All are dynamic and `noindex`, and none has a `loading.tsx`: every link into them shows `PendingLinkIndicator` (research R11). Guests are redirected to `/login?next=…&reason=checkout|orders`, and the login page shows a note for the reason.
+  - The details form saves a `checkout_drafts` row (one per user, ignored and swept after 24 hours) and redirects to the review page. The draft's `checkoutKey` is created once and kept across edits, so every tab reviewing it places the same order.
+  - Delivery dates come from `deliveryWindow` (`delivery-date.ts`) in the store's time zone (`STORE_TIME_ZONE`): today before 14:00 store time, otherwise tomorrow, up to 60 days ahead. Dates are stored as calendar dates (`@db.Date`, midnight UTC) and checked again when saving and when placing. Without JavaScript the form uses a native date input; with it, a react-day-picker `Calendar` in a `Popover`.
+  - `placeOrder` (`order-store.ts`) is one transaction: it locks the user row (`SELECT … FOR UPDATE`), returns the existing order for a repeated `checkoutKey`, checks the draft, the date and the limits, compares the hidden `reviewedLines` snapshot with the live cart (compared only, never charged; a change returns `cartChanged` and the summary refreshes), then copies names and prices into `orders`/`order_items`, empties the cart and deletes the draft.
+  - Limits: at most 5 pending orders per customer and 10 orders per store day (`order-rules.ts`), shown as a notice instead of the form.
+  - Order numbers are 8 Crockford Base32 characters, shown as `XXXX-XXXX`. An order page that isn't the viewer's (or has no session) is a 404, the same as an unknown number.
+  - Statuses are `PENDING`, `DELIVERED` and `CANCELLED`. The code only creates `PENDING`; staff change order status in the database until order management exists.
+  - Logs (`log.ts`) carry ids and order numbers only, never names, phones, addresses or gift messages.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -73,6 +84,7 @@ There is no checkout or payment yet, and no coupons, delivery fees, stock limits
   - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
   - `src/lib/cart/`: cart rules, store (server-only), guest token, localizing, action state; `src/components/cart/`: provider, add-to-cart form, quantity stepper, cart line, summary, empty state, notices, header cart link
+  - `src/lib/checkout/`: delivery dates, the details schema, order rules (numbers, limits, cart comparison), the store (server-only), localizing, access, formatting, logging, action state; `src/components/checkout/`: steps, details form, date and gift fields, cart list, summary, place-order form, empty state, limit notice; `src/components/orders/`: order page, list, empty state, status badge, cart count reset
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, search normalization, price input; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/email/`: email rendering, templates and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
@@ -89,13 +101,13 @@ There is no checkout or payment yet, and no coupons, delivery fees, stock limits
   - Fonts: Cormorant Garamond (Latin headings, `font-display`), Cinzel (engraved capitals for the logo and hero titles, `font-caps`) and Mulish (Latin body); Amiri (Arabic headings, regular weight) and Tajawal (Arabic body). They switch through `:lang(ar)` in `globals.css`. Arabic text never gets letter-spacing, because it would break letter joining.
   - `label-caps` (a custom utility in `globals.css`) is the small tracked-capitals style for navigation, buttons and labels; in Arabic it becomes plain text one step larger. Buttons are rectangular (`rounded-sm`) and already use it.
   - Icons are Lucide line icons at `strokeWidth={1.25}`. Keep motion brisk: 150–200 ms transitions.
-  - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`).
+  - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`); the delivery date `Calendar` uses react-day-picker 10.0.2 (pinned exactly; its v10 API differs from the v9 one the shadcn template targets, see 007 research R3).
 - **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
 - **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e) plus `@axe-core/playwright` for accessibility checks (`tests/e2e/helpers/axe.ts`), ESLint 9 with `eslint-config-next`
 
 ## Environment
 
-Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, `RESEND_API_KEY` when the transport is `resend`, and `STORE_CURRENCY` (a three-letter ISO code, default `USD`). Production must use `resend`. `BETTER_AUTH_URL` is also the site origin used for link preview image URLs.
+Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, `RESEND_API_KEY` when the transport is `resend`, `STORE_CURRENCY` (a three-letter ISO code, default `USD`), and `STORE_TIME_ZONE` (required, an IANA zone such as `Asia/Riyadh`: the store's clock for delivery dates and the same-day cut-off; the build fails without it). Production must use `resend`. `BETTER_AUTH_URL` is also the site origin used for link preview image URLs.
 
 - `log` prints emails (with their links) to the server console, for local development.
 - `file` writes each email as JSON to `.outbox/`; the e2e tests read it.

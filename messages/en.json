@@ -228,7 +228,8 @@
     "summary": {
       "title": "Summary",
       "items": "{count, plural, one {# item} other {# items}}",
-      "total": "Total"
+      "total": "Total",
+      "checkout": "Checkout"
     },
     "empty": {
       "title": "Your cart is empty",
@@ -337,7 +338,11 @@
       "pending": "Logging in…",
       "forgotPassword": "Forgot your password?",
       "newHere": "New here?",
-      "createAccount": "Create an account"
+      "createAccount": "Create an account",
+      "reasons": {
+        "checkout": "Please log in to check out. Your cart will be kept.",
+        "orders": "Please log in to see your orders."
+      }
     },
     "forgotPassword": {
       "title": "Forgot your password",
@@ -367,7 +372,8 @@
     "label": "Account menu for {name}",
     "signedInAs": "Signed in as",
     "logOut": "Log out",
-    "loggingOut": "Logging out…"
+    "loggingOut": "Logging out…",
+    "orders": "My orders"
   },
   "emails": {
     "common": {
@@ -415,7 +421,8 @@
       "illustration": "Illustration",
       "productColors": "Product colors",
       "sheet": "Side panel",
-      "cart": "Cart"
+      "cart": "Cart",
+      "checkout": "Checkout"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -549,6 +556,163 @@
       "toast": "Show the added notice",
       "error": "Show an error notice",
       "lineNote": "A cart line: photo, name, price, quantity, line total and remove."
+    },
+    "checkoutSample": {
+      "openCalendar": "Open the calendar",
+      "statusNote": "Order status and limit notice",
+      "summaryNote": "Order summary with sample details",
+      "recipientName": "Layla Haddad",
+      "street": "12 Garden Street, Building 4",
+      "area": "Al Olaya",
+      "city": "Riyadh",
+      "giftMessage": "Thinking of you today!\nWith love from all of us"
+    }
+  },
+  "checkout": {
+    "title": "Checkout",
+    "description": "Enter the delivery details for your order.",
+    "reviewTitle": "Review your order",
+    "reviewDescription": "Check your order before placing it.",
+    "steps": {
+      "label": "Checkout steps",
+      "details": "Details",
+      "review": "Review"
+    },
+    "recipient": {
+      "heading": "Who receives the flowers",
+      "isBuyer": "I'm the recipient",
+      "name": "Recipient's name",
+      "phone": "Recipient's phone",
+      "phoneHint": "The courier calls this number on the delivery day. Digits only, with an optional + and country code."
+    },
+    "address": {
+      "heading": "Delivery address",
+      "street": "Street and building",
+      "area": "Area or district",
+      "city": "City",
+      "notes": "Delivery notes (optional)",
+      "notesHint": "For example a landmark, floor or apartment number."
+    },
+    "date": {
+      "heading": "When",
+      "label": "Delivery date",
+      "choose": "Choose a date",
+      "hintOpen": "Order before {time} for delivery today.",
+      "hintClosed": "Same-day delivery has closed for today (orders before {time}). The earliest date is tomorrow.",
+      "calendarLabel": "Delivery date calendar",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "unavailable": "Not available"
+    },
+    "gift": {
+      "heading": "Gift card",
+      "label": "Gift message (optional)",
+      "hint": "We'll write it on a card that goes with the flowers.",
+      "remaining": "{count, plural, one {# character left} other {# characters left}}"
+    },
+    "submit": "Continue to summary",
+    "submitting": "Saving…",
+    "cart": {
+      "heading": "Your order",
+      "quantity": "Quantity: {count}",
+      "total": "Total"
+    },
+    "summary": {
+      "heading": "Order summary",
+      "products": "Products",
+      "deliverTo": "Deliver to",
+      "deliveryDate": "Delivery date",
+      "giftMessage": "Gift message",
+      "noGiftMessage": "No gift message",
+      "payment": "Payment",
+      "cashOnDelivery": "Cash on delivery",
+      "editDetails": "Edit details"
+    },
+    "payment": {
+      "recipientPays": "The recipient pays {total} in cash to the courier when the flowers arrive.",
+      "buyerPays": "You pay {total} in cash to the courier when the flowers arrive."
+    },
+    "confirm": {
+      "recipientPays": "I understand the recipient will be asked to pay {total} in cash on delivery.",
+      "buyerPays": "I understand I will pay {total} in cash on delivery.",
+      "required": "Required"
+    },
+    "placeOrder": "Place order",
+    "placing": "Placing your order…",
+    "empty": {
+      "title": "Your cart is empty",
+      "message": "Add some flowers to your cart before checking out.",
+      "shopLink": "Go to the shop"
+    },
+    "limits": {
+      "title": "You can't place another order right now",
+      "pending": "You already have {max} orders waiting for delivery. Please contact us if you need to place another one.",
+      "daily": "You have placed {max} orders today, the most for one day. Please contact us if you need another one.",
+      "ordersLink": "See my orders",
+      "contactLink": "Contact us"
+    },
+    "errors": {
+      "title": "Please check your details",
+      "required": "This field is required.",
+      "tooLong": "Please keep this to {max} characters or fewer.",
+      "singleLine": "Please write this on one line.",
+      "invalidPhone": "Enter a phone number with 7 to 15 digits, optionally starting with +.",
+      "invalidDate": "Choose a delivery date.",
+      "dateOutOfRange": "Choose a date from {earliest} to {latest}.",
+      "cartEmpty": "Your cart is empty, so there is nothing to order.",
+      "confirmationRequired": "Please tick the box to confirm payment in cash on delivery.",
+      "deliveryDateUnavailable": "The delivery date you chose is no longer available. Please choose a new date.",
+      "chooseNewDate": "Choose a new date",
+      "pendingLimit": "You already have {max} orders waiting for delivery. Please contact us if you need to place another one.",
+      "dailyLimit": "You have placed {max} orders today, the most for one day. Please contact us if you need another one.",
+      "unexpected": "Something went wrong. Please try again."
+    },
+    "changed": {
+      "title": "Your cart changed since you reviewed it",
+      "removed": "No longer in your cart: {names}.",
+      "added": "Added to your cart: {names}.",
+      "quantityChanged": "New quantity: {names}.",
+      "priceChanged": "New price: {names}.",
+      "reviewAgain": "Please check the updated summary and confirm again."
+    }
+  },
+  "orders": {
+    "title": "My orders",
+    "description": "Your orders and their status.",
+    "listLabel": "Your orders",
+    "placedOn": "Placed {date}",
+    "deliveryOn": "Delivery {date}",
+    "total": "Total",
+    "empty": {
+      "title": "No orders yet",
+      "message": "When you place an order, it will appear here.",
+      "shopLink": "Go to the shop"
+    },
+    "status": {
+      "label": "Status",
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    },
+    "confirmation": {
+      "placedTitle": "Thank you, your order is placed",
+      "title": "Order {number}",
+      "description": "Your order details.",
+      "number": "Order number",
+      "numberHint": "Keep this number: the courier may ask for it.",
+      "status": "Status",
+      "deliveryDate": "Delivery date",
+      "deliverTo": "Deliver to",
+      "giftMessage": "Gift message",
+      "noGiftMessage": "No gift message",
+      "products": "Products",
+      "total": "Total",
+      "payment": "Payment",
+      "backToShop": "Continue shopping",
+      "myOrders": "My orders"
+    },
+    "line": {
+      "quantity": "Quantity: {count}"
     }
   }
 }

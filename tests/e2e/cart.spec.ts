@@ -249,7 +249,9 @@ test.describe("the cart page (US2)", () => {
     ]);
     await expect(page.locator('[data-slot="cart-total"]')).toHaveText(formatPrice(expected));
     await expect(page.locator('[data-slot="cart-summary"]')).toContainText("6 items");
-    await expect(page.locator('[data-slot="cart-summary"]')).not.toContainText(/checkout|delivery|tax|discount/i);
+    // 007-checkout adds the Checkout button; still no delivery, tax or discount rows.
+    await expect(page.locator('[data-slot="cart-checkout"]')).toHaveText("Checkout");
+    await expect(page.locator('[data-slot="cart-summary"]')).not.toContainText(/delivery|tax|discount/i);
   });
 
   test("changing quantities updates line total, total and count without a full reload", async ({ page }) => {

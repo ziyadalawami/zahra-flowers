@@ -1,10 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
+import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 
 /**
  * The cart's item count and total (specs/006-shopping-cart FR-008, contracts/ui-cart.md
- * "CartSummary"). The total is computed on the server in minor units. No checkout, delivery, tax or
- * discount rows: those belong to later features.
+ * "CartSummary"). The total is computed on the server in minor units. The Checkout button leads to
+ * specs/007-checkout (FR-003); there are no delivery, tax or discount rows.
  */
 export async function CartSummary({ totalQuantity, totalMinor }: { totalQuantity: number; totalMinor: number }) {
   const t = await getTranslations("cart.summary");
@@ -26,6 +29,12 @@ export async function CartSummary({ totalQuantity, totalMinor }: { totalQuantity
           <Price amountMinor={totalMinor} />
         </span>
       </p>
+      <Button asChild size="lg" className="w-full">
+        <Link href="/checkout" data-slot="cart-checkout" className="relative">
+          {t("checkout")}
+          <PendingLinkIndicator />
+        </Link>
+      </Button>
     </section>
   );
 }

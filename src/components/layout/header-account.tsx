@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { UserIcon } from "@/components/icons/user-icon";
 import { Link, usePathname } from "@/i18n/navigation";
+import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useSession } from "@/lib/auth/auth-client";
 import { isAuthPath } from "@/lib/auth/safe-return-path";
 import { AccountMenu } from "./account-menu";
@@ -65,7 +66,7 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
   return <AccountPanel name={data.user.name} email={data.user.email} />;
 }
 
-/** Mobile menu version: plain text and a "Log out" button, not a nested menu. */
+/** Mobile menu version: plain text, a "My orders" link and a "Log out" button, not a nested menu. */
 function AccountPanel({ name, email }: { name: string; email: string }) {
   const t = useTranslations("accountMenu");
   const tErrors = useTranslations("auth.errors");
@@ -78,6 +79,13 @@ function AccountPanel({ name, email }: { name: string; email: string }) {
       <span dir="ltr" className="text-start text-sm text-muted-foreground break-all">
         {email}
       </span>
+      <Link
+        href="/orders"
+        className="relative mt-2 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {t("orders")}
+        <PendingLinkIndicator />
+      </Link>
       <button
         type="button"
         disabled={status === "pending"}
