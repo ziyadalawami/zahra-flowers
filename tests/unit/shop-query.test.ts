@@ -21,7 +21,7 @@ const ROSE = toFacets({
   nameAr: "باقة الورد الخجول",
   priceMinor: 4500,
   colors: ["pink"],
-  occasionSlugs: ["anniversary", "sympathy"],
+  occasionSlugs: ["new-home", "sympathy"],
 });
 
 const TULIP = toFacets({
@@ -61,9 +61,9 @@ describe("parseShopQuery", () => {
 
   it("reads repeated keys, drops unknown values and orders them for display", () => {
     const query = parseShopQuery(
-      new URLSearchParams("occasion=sympathy&occasion=birthday&occasion=anniversary&occasion=sympathy&color=green&color=teal&color=pink"),
+      new URLSearchParams("occasion=sympathy&occasion=birthday&occasion=new-home&occasion=sympathy&color=green&color=teal&color=pink"),
     );
-    expect(query.occasions).toEqual(["anniversary", "sympathy"]);
+    expect(query.occasions).toEqual(["new-home", "sympathy"]);
     expect(query.colors).toEqual(["pink", "green"]);
   });
 
@@ -101,10 +101,10 @@ describe("parseShopQuery", () => {
 describe("toSearchParams", () => {
   it("writes the canonical order and round-trips", () => {
     const query = parseShopQuery(
-      new URLSearchParams("max=120&color=pink&q=rose&occasion=sympathy&min=40&occasion=anniversary"),
+      new URLSearchParams("max=120&color=pink&q=rose&occasion=sympathy&min=40&occasion=new-home"),
     );
     const text = toSearchParams(query).toString();
-    expect(text).toBe("q=rose&occasion=anniversary&occasion=sympathy&color=pink&min=40&max=120");
+    expect(text).toBe("q=rose&occasion=new-home&occasion=sympathy&color=pink&min=40&max=120");
     expect(parseShopQuery(new URLSearchParams(text))).toEqual(query);
   });
 
@@ -157,8 +157,8 @@ describe("matchesShopQuery", () => {
   });
 
   it("uses AND across kinds", () => {
-    expect(slugsFor("occasion=anniversary&color=pink")).toEqual(["blush-rose-posy"]);
-    expect(slugsFor("occasion=anniversary&color=green")).toEqual([]);
+    expect(slugsFor("occasion=new-home&color=pink")).toEqual(["blush-rose-posy"]);
+    expect(slugsFor("occasion=new-home&color=green")).toEqual([]);
     expect(slugsFor("q=rose&max=40")).toEqual([]);
   });
 

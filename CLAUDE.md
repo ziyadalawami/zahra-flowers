@@ -174,3 +174,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - Don't let the browser language choose the locale, and don't write the locale cookie anywhere except the language switch.
 - Don't build future-phase features (payments, delivery time slots, reviews, coupons, bouquet builder) or placeholder UI for them until they have their own spec.
 - Don't add a runtime dependency unless a plan justifies it.
+- Don't create backup copies of files or folders (such as `.next-old` or `*.bak`). Git is the
+  backup. If something needs a reset, delete it, or ask first.
+- Don't rename framework or tool files. Use their standard names, for example `.env.local` (not
+  `.env_local`), `.next/`, `next.config.ts`, `prisma/schema.prisma`.
