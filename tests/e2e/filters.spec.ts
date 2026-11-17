@@ -69,7 +69,7 @@ test.describe("shop filters on desktop (US3)", () => {
   for (const search of [
     "occasion=thank-you&occasion=sympathy",
     "color=orange&color=white",
-    "occasion=anniversary&color=pink",
+    "occasion=new-home&color=pink",
     "color=purple&max=60",
     "min=58&max=58",
     "min=90&max=20",

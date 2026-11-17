@@ -144,6 +144,7 @@ test.describe("log in (US2)", () => {
     expect(await sessionExpiry(email)).toEqual([rowExpiry]);
   });
 
+  // `isAdmin` was added by specs/008-admin-panel contracts/routes.md for the account menu's link.
   test("get-session returns only the public fields (contracts/routes.md)", async ({ page }) => {
     const { email, name } = await signUpAndVerify(page);
     await logIn(page, { email });
@@ -152,7 +153,7 @@ test.describe("log in (US2)", () => {
     expect(response.headers()["cache-control"]).toContain("no-store");
     const body: unknown = await response.json();
     expect(body).toEqual({
-      user: { id: expect.any(String), name, email },
+      user: { id: expect.any(String), name, email, isAdmin: false },
       session: { expiresAt: expect.any(String) },
     });
     expect(JSON.stringify(body)).not.toContain("token");

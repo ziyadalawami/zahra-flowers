@@ -14,14 +14,17 @@ import {
 import { CATEGORY_SEEDS } from "./seed-data/categories";
 import { OCCASION_SEEDS } from "./seed-data/occasions";
 import { PRODUCT_SEEDS } from "./seed-data/products";
+import { planSeed } from "./seed-plan";
 
 /**
  * Loads the four categories, the eight occasions and the sample products with their colors,
  * occasions and featured marks (specs/004-product-catalog research R10,
  * specs/005-shop-discovery data-model.md).
- * Run with `npm run db:seed`. Safe to run any number of times: rows are matched by `slug` and
- * updated in place, so nothing is duplicated (FR-040). Products that are not in the seed data
- * are left alone.
+ * Run with `npm run db:seed`. Safe to run any number of times, and create-only
+ * (specs/008-admin-panel FR-029, research R15): categories and occasions that already exist are
+ * left as they are, and the sample products are loaded only into a store that has no products,
+ * so the seed never undoes an admin's edits or brings back a deleted product. It never touches
+ * orders, users or uploaded photos.
  *
  * This script runs outside Next.js, so it creates its own client instead of importing
  * `src/lib/db.ts` (which is `server-only`).
@@ -100,35 +103,12 @@ async function main(): Promise<void> {
   const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
   try {
-    // `position` is unique, so a reordered seed could collide with rows already stored. Park
-    // the seeded rows on negative positions first; the upserts below then set the real ones.
-    await prisma.$transaction([
-      ...categories.map((category, index) =>
-        prisma.category.updateMany({
-          where: { slug: category.slug },
-          data: { position: -(index + 1) },
-        }),
-      ),
-      ...occasions.map((occasion, index) =>
-        prisma.occasion.updateMany({
-          where: { slug: occasion.slug },
-          data: { position: -(index + 1) },
-        }),
-      ),
-      ...products.map((product, index) =>
-        prisma.product.updateMany({
-          where: { slug: product.slug },
-          data: { position: -(index + 1) },
-        }),
-      ),
-    ]);
-
     const categoryIds = new Map<string, string>();
     for (const { slug, ...data } of categories) {
       const row = await prisma.category.upsert({
         where: { slug },
         create: { slug, ...data },
-        update: data,
+        update: {},
       });
       categoryIds.set(slug, row.id);
     }
@@ -138,9 +118,18 @@ async function main(): Promise<void> {
       const row = await prisma.occasion.upsert({
         where: { slug },
         create: { slug, ...data },
-        update: data,
+        update: {},
       });
       occasionIds.set(slug, row.id);
+    }
+
+    const { loadProducts } = planSeed({ productCount: await prisma.product.count() });
+    if (!loadProducts) {
+      console.log(
+        `Seeded ${categories.length} categories and ${occasions.length} occasions (existing rows kept). ` +
+          "Store already has products; sample products skipped.",
+      );
+      return;
     }
 
     for (const { slug, categorySlug, images, colors, occasionSlugs, ...fields } of products) {
@@ -158,16 +147,10 @@ async function main(): Promise<void> {
       const data = { ...fields, categoryId, colors: colors.map(toColorEnum) };
       // One transaction per product: its row, photos and occasion links change together.
       await prisma.$transaction(async (tx) => {
-        const row = await tx.product.upsert({
-          where: { slug },
-          create: { slug, ...data },
-          update: data,
-        });
-        await tx.productImage.deleteMany({ where: { productId: row.id } });
+        const row = await tx.product.create({ data: { slug, ...data } });
         await tx.productImage.createMany({
           data: images.map((image) => ({ ...image, productId: row.id })),
         });
-        await tx.productOccasion.deleteMany({ where: { productId: row.id } });
         await tx.productOccasion.createMany({
           data: occasionIdsForProduct.map((occasionId) => ({ productId: row.id, occasionId })),
         });

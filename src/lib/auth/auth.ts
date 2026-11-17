@@ -43,6 +43,9 @@ export const auth = betterAuth({
       // Validated as "en" | "ar" by the sign-up Zod schema before it reaches Better Auth.
       locale: { type: "string", required: true, input: true },
       emailVerificationSentAt: { type: "date", required: false, input: false },
+      // May use the admin panel (specs/008-admin-panel research R1). `input: false`: no sign-up or
+      // update request can set it; only scripts/admin-role.ts does (FR-005).
+      isAdmin: { type: "boolean", required: false, defaultValue: false, input: false },
     },
   },
   session: {

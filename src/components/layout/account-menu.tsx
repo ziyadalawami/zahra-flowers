@@ -10,6 +10,8 @@ import { useLogOut } from "./use-log-out";
 type AccountMenuProps = {
   name: string;
   email: string;
+  /** Shows the "Admin panel" item (specs/008-admin-panel FR-004); the server checks access. */
+  isAdmin?: boolean;
 };
 
 /**
@@ -19,7 +21,7 @@ type AccountMenuProps = {
  * arrow keys, Home and End move between items. It closes with Escape, Tab, an outside click or a
  * route change.
  */
-export function AccountMenu({ name, email }: AccountMenuProps) {
+export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) {
   const t = useTranslations("accountMenu");
   const tErrors = useTranslations("auth.errors");
   const menuId = useId();
@@ -134,6 +136,16 @@ export function AccountMenu({ name, email }: AccountMenuProps) {
           {t("orders")}
           <PendingLinkIndicator />
         </Link>
+        {isAdmin ? (
+          <Link
+            href="/admin"
+            role="menuitem"
+            className="relative flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+          >
+            {t("admin")}
+            <PendingLinkIndicator />
+          </Link>
+        ) : null}
         <button
           type="button"
           role="menuitem"

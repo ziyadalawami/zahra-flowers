@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { z } from "zod";
 import { LoginForm } from "@/components/auth/login-form";
 import { resolveLocale } from "@/i18n/resolve-locale";
+import { loginReasonSchema } from "@/lib/auth/login-reason";
 import { returnPathSchema } from "@/lib/auth/schemas";
 import { redirectIfLoggedIn } from "@/lib/auth/session";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -23,13 +23,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-/** Why the visitor was sent here (specs/007-checkout US2, FR-002); anything else is ignored. */
-const reasonSchema = z.enum(["checkout", "orders"]).optional().catch(undefined);
-
 /** Login page (US2, contracts/routes.md). `?next=` is checked here and again by the action. */
 export default async function LoginPage({ params, searchParams }: PageProps) {
   const locale = await resolveLocale(params);
-  await redirectIfLoggedIn(locale);
-  const { next, reason } = await searchParams;
-  return <LoginForm next={returnPathSchema(locale).parse(next)} reason={reasonSchema.parse(reason)} />;
+  const { next, reason: reasonParam } = await searchParams;
+  const reason = loginReasonSchema.parse(reasonParam);
+  // An admin whose login is older than 12 hours must log in again even though the session is
+  // still valid on the storefront (specs/008-admin-panel FR-003a, research R2).
+  if (reason !== "adminReauth") await redirectIfLoggedIn(locale);
+  return <LoginForm next={returnPathSchema(locale).parse(next)} reason={reason} />;
 }

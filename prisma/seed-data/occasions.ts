@@ -8,11 +8,11 @@ import type { OccasionSeed } from "../../src/lib/catalog/product-schema";
 export const OCCASION_SEEDS: readonly OccasionSeed[] = [
   {
     position: 1,
-    slug: "anniversary",
-    nameEn: "Anniversary",
-    nameAr: "ذكرى سنوية",
-    descriptionEn: "Roses and soft blooms to mark another year together.",
-    descriptionAr: "ورود وأزهار ناعمة للاحتفال بعام جديد معًا.",
+    slug: "new-home",
+    nameEn: "New home",
+    nameAr: "منزل جديد",
+    descriptionEn: "Fresh flowers and easy plants to make a new place feel like home.",
+    descriptionAr: "أزهار نضرة ونباتات سهلة العناية تجعل المكان الجديد بيتًا دافئًا.",
   },
   {
     position: 2,

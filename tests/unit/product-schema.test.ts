@@ -27,7 +27,7 @@ function validProduct(): ProductSeed {
       { position: 2, path: "/images/products/peony-cloud-2.jpg", altEn: "Peony close-up", altAr: "فاونيا عن قرب" },
     ],
     colors: ["pink"],
-    occasionSlugs: ["anniversary"],
+    occasionSlugs: ["new-home"],
     featured: false,
   };
 }

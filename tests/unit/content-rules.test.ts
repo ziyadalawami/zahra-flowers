@@ -4,43 +4,12 @@ import en from "../../messages/en.json";
 import { CATEGORY_SEEDS } from "../../prisma/seed-data/categories";
 import { OCCASION_SEEDS } from "../../prisma/seed-data/occasions";
 import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
-import { normalizeSearchText } from "@/lib/catalog/search-text";
+import { findReligiousTerm } from "@/lib/catalog/content-rules";
 
 // Constitution Principle VII content rules (v1.3.0) as an automated guard:
 // no religious occasions and no birthdays in any text the store shows, in either language
-// (specs/005-shop-discovery SC-008, research R16).
-
-const ENGLISH_FORBIDDEN = [
-  "birthday",
-  "birthdays",
-  "christmas",
-  "xmas",
-  "easter",
-  "halloween",
-  "eid",
-  "ramadan",
-  "hanukkah",
-  "diwali",
-  "valentine",
-  "valentines",
-];
-
-// Whole phrases, compared after normalization. A bare "عيد" is deliberately absent: it occurs
-// inside ordinary words such as "سعيد" (happy).
-const ARABIC_FORBIDDEN = [
-  "عيد الميلاد",
-  "أعياد الميلاد",
-  "ميلاد",
-  "رمضان",
-  "الفصح",
-  "الكريسماس",
-  "عيد الفطر",
-  "عيد الأضحى",
-  "هالوين",
-  "عيد الحب",
-].map(normalizeSearchText);
-
-const ENGLISH_PATTERN = new RegExp(`\\b(${ENGLISH_FORBIDDEN.join("|")})\\b`, "i");
+// (specs/005-shop-discovery SC-008, research R16). The word lists live in
+// src/lib/catalog/content-rules.ts, which the admin panel also uses (specs/008-admin-panel FR-017).
 
 function collectStrings(value: unknown, path: string, out: { path: string; text: string }[]) {
   if (typeof value === "string") {
@@ -59,16 +28,8 @@ function findViolations(source: unknown, label: string): string[] {
   collectStrings(source, label, strings);
   const problems: string[] = [];
   for (const { path, text } of strings) {
-    const english = ENGLISH_PATTERN.exec(text);
-    if (english) {
-      problems.push(`${path}: "${english[0]}"`);
-    }
-    const normalized = normalizeSearchText(text);
-    for (const phrase of ARABIC_FORBIDDEN) {
-      if (normalized.includes(phrase)) {
-        problems.push(`${path}: "${phrase}"`);
-      }
-    }
+    const term = findReligiousTerm(text);
+    if (term) problems.push(`${path}: "${term}"`);
   }
   return problems;
 }
@@ -91,5 +52,12 @@ describe("content rules (constitution VII)", () => {
     expect(findViolations({ a: "Happy Eid" }, "x")).toHaveLength(1);
     expect(findViolations({ a: "باقات لكل خبر سعيد" }, "x")).toEqual([]);
     expect(findViolations({ a: "Fresh and cheerful" }, "x")).toEqual([]);
+  });
+
+  it("finds a single term directly", () => {
+    expect(findReligiousTerm("Christmas roses")).toBe("Christmas");
+    expect(findReligiousTerm("باقة رمضان")).not.toBeNull();
+    expect(findReligiousTerm("A bright spring bouquet")).toBeNull();
+    expect(findReligiousTerm("باقة ربيعية مشرقة")).toBeNull();
   });
 });

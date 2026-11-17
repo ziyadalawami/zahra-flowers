@@ -5,12 +5,19 @@ import { CATEGORY_SEEDS } from "../../prisma/seed-data/categories";
 import { OCCASION_SEEDS } from "../../prisma/seed-data/occasions";
 import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
 import { OCCASION_ILLUSTRATIONS } from "@/components/decor/occasions";
+import {
+  CATEGORY_NAME_MAX,
+  OCCASION_DESCRIPTION_MAX,
+  OCCASION_NAME_MAX,
+} from "@/lib/catalog/catalog-limits";
+import { productFieldErrors, productInputSchema, type ProductFormInput } from "@/lib/admin/product-input";
 import { OCCASION_SLUGS } from "@/lib/catalog/occasions";
 import {
   categorySeedSchema,
   occasionSeedSchema,
   productSeedSchema,
 } from "@/lib/catalog/product-schema";
+import { formatMinorForInput } from "@/lib/money";
 
 // specs/004-product-catalog US4: the sample data is complete, bilingual and consistent
 // (FR-039 to FR-041), checked without a database.
@@ -137,6 +144,51 @@ describe("catalog seed data", () => {
     for (const occasion of OCCASION_SEEDS) {
       const slug = occasion.slug as keyof typeof OCCASION_ILLUSTRATIONS;
       expect(typeof OCCASION_ILLUSTRATIONS[slug], occasion.slug).toBe("function");
+    }
+  });
+
+  // specs/008-admin-panel research R15: the seed and the admin panel share one set of limits.
+  it("fits the admin panel's category and occasion limits", () => {
+    for (const category of CATEGORY_SEEDS) {
+      expect(category.nameEn.length, category.slug).toBeLessThanOrEqual(CATEGORY_NAME_MAX);
+      expect(category.nameAr.length, category.slug).toBeLessThanOrEqual(CATEGORY_NAME_MAX);
+    }
+    for (const occasion of OCCASION_SEEDS) {
+      expect(occasion.nameEn.length, occasion.slug).toBeLessThanOrEqual(OCCASION_NAME_MAX);
+      expect(occasion.nameAr.length, occasion.slug).toBeLessThanOrEqual(OCCASION_NAME_MAX);
+      expect(occasion.descriptionEn.length, occasion.slug).toBeLessThanOrEqual(OCCASION_DESCRIPTION_MAX);
+      expect(occasion.descriptionAr.length, occasion.slug).toBeLessThanOrEqual(OCCASION_DESCRIPTION_MAX);
+    }
+  });
+
+  it("passes the admin product form's rules, so a seeded product can be saved unchanged (008 research R9)", () => {
+    const schema = productInputSchema(2);
+    for (const product of PRODUCT_SEEDS) {
+      const input: ProductFormInput = {
+        nameEn: product.nameEn,
+        nameAr: product.nameAr,
+        descriptionEn: product.descriptionEn,
+        descriptionAr: product.descriptionAr,
+        slug: product.slug,
+        price: formatMinorForInput(product.priceMinor, 2),
+        categoryId: product.categorySlug,
+        occasionIds: [...product.occasionSlugs],
+        colors: [...product.colors],
+        featured: product.featured,
+        scentLevel: product.scentLevel,
+        meaningEn: product.meaningEn,
+        meaningAr: product.meaningAr,
+        careTipsEn: [...product.careTipsEn],
+        careTipsAr: [...product.careTipsAr],
+        lifespanMin: String(product.lifespanMin),
+        lifespanMax: String(product.lifespanMax),
+        lifespanUnit: product.lifespanUnit,
+        photos: product.images.map((image) => ({ imageId: image.path, altEn: image.altEn, altAr: image.altAr })),
+        version: "1",
+      };
+      const result = schema.safeParse(input);
+      expect(result.success ? {} : productFieldErrors(result.error), product.slug).toEqual({});
+      if (result.success) expect(result.data.priceMinor, product.slug).toBe(product.priceMinor);
     }
   });
 });

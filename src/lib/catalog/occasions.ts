@@ -5,7 +5,7 @@
  * and the illustration registry.
  */
 export const OCCASION_SLUGS = [
-  "anniversary",
+  "new-home",
   "graduation",
   "new-baby",
   "get-well-soon",

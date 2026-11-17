@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 const BASE_URL = "http://localhost:3000";
+const CATALOG_MUTATING = /(cart-limits|admin-products|admin-catalog-text|admin-no-js)\.spec\.ts/;
 
 // Use the same database and secret as local development when they exist. Existing variables
 // win, so CI can set its own values.
@@ -28,14 +29,16 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /cart-limits\.spec\.ts/ },
-    // Adds temporary products, which would show up in other specs' shop listings, so it runs
-    // after them (specs/006-shopping-cart T026).
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: CATALOG_MUTATING },
+    // These specs change the catalog (temporary products, edited category and occasion text),
+    // which other specs' shop listings would see, so they run after all others, one file at a
+    // time (specs/006-shopping-cart T026, specs/008-admin-panel research R18).
     {
-      name: "cart-limits",
+      name: "catalog-mutating",
       use: { ...devices["Desktop Chrome"] },
-      testMatch: /cart-limits\.spec\.ts/,
+      testMatch: CATALOG_MUTATING,
       dependencies: ["chromium"],
+      fullyParallel: false,
     },
   ],
   webServer: {

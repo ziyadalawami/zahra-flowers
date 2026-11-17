@@ -1,4 +1,20 @@
 import { z } from "zod";
+import {
+  CARE_TIP_MAX,
+  CATEGORY_NAME_MAX,
+  LIFESPAN_MAX_VALUE,
+  LIFESPAN_MIN_VALUE,
+  MAX_CARE_TIPS,
+  MAX_PRODUCT_IMAGES,
+  MIN_PRODUCT_IMAGES,
+  OCCASION_DESCRIPTION_MAX,
+  OCCASION_NAME_MAX,
+  PHOTO_ALT_MAX,
+  PRODUCT_DESCRIPTION_MAX,
+  PRODUCT_MEANING_MAX,
+  PRODUCT_NAME_MAX,
+  SLUG_MIN_LENGTH,
+} from "./catalog-limits";
 import { COLOR_KEYS } from "./colors";
 import { OCCASION_SLUGS } from "./occasions";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "./slug";
@@ -13,10 +29,10 @@ import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "./slug";
 export const SCENT_LEVELS = ["NONE", "LIGHT", "MEDIUM", "STRONG"] as const;
 export const LIFESPAN_UNITS = ["DAY", "WEEK", "MONTH", "YEAR"] as const;
 
-export const MIN_PRODUCT_IMAGES = 2;
-export const MAX_CARE_TIPS = 6;
+// The limits are shared with the admin panel (specs/008-admin-panel research R15).
+export { MAX_CARE_TIPS, MIN_PRODUCT_IMAGES };
 
-const slug = z.string().min(3).max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN);
+const slug = z.string().min(SLUG_MIN_LENGTH).max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN);
 
 function text(max: number) {
   return z.string().trim().min(1).max(max);
@@ -24,8 +40,8 @@ function text(max: number) {
 
 export const categorySeedSchema = z.object({
   slug,
-  nameEn: text(60),
-  nameAr: text(60),
+  nameEn: text(CATEGORY_NAME_MAX),
+  nameAr: text(CATEGORY_NAME_MAX),
   position: z.int().min(1).max(4),
 });
 
@@ -34,11 +50,11 @@ export const occasionSeedSchema = z.object({
   slug: slug.pipe(z.enum(OCCASION_SLUGS)),
   /** Fixed display order, 1–8 (FR-001). */
   position: z.int().min(1).max(8),
-  nameEn: text(60),
-  nameAr: text(60),
+  nameEn: text(OCCASION_NAME_MAX),
+  nameAr: text(OCCASION_NAME_MAX),
   /** One or two sentences (FR-002). */
-  descriptionEn: text(240),
-  descriptionAr: text(240),
+  descriptionEn: text(OCCASION_DESCRIPTION_MAX),
+  descriptionAr: text(OCCASION_DESCRIPTION_MAX),
 });
 
 /** A non-empty list of distinct values from `values` (005 FR-020, FR-034). */
@@ -53,11 +69,11 @@ export const productImageSeedSchema = z.object({
   /** 1 is the main photo, 2 the hover photo (FR-034). */
   position: z.int().min(1),
   path: z.string().regex(/^\/images\/products\/[a-z0-9-]+\.jpg$/),
-  altEn: text(160),
-  altAr: text(160),
+  altEn: text(PHOTO_ALT_MAX),
+  altAr: text(PHOTO_ALT_MAX),
 });
 
-const careTips = z.array(text(160)).min(1).max(MAX_CARE_TIPS);
+const careTips = z.array(text(CARE_TIP_MAX)).min(1).max(MAX_CARE_TIPS);
 
 export const productSeedSchema = z
   .object({
@@ -65,21 +81,21 @@ export const productSeedSchema = z
     categorySlug: slug,
     /** Store display order across the whole catalog (FR-007). */
     position: z.int().min(1),
-    nameEn: text(80),
-    nameAr: text(80),
-    descriptionEn: text(2000),
-    descriptionAr: text(2000),
+    nameEn: text(PRODUCT_NAME_MAX),
+    nameAr: text(PRODUCT_NAME_MAX),
+    descriptionEn: text(PRODUCT_DESCRIPTION_MAX),
+    descriptionAr: text(PRODUCT_DESCRIPTION_MAX),
     /** Price in the store currency's smallest unit (cents); constitution Principle VIII. */
     priceMinor: z.int().positive(),
     scentLevel: z.enum(SCENT_LEVELS),
-    meaningEn: text(300),
-    meaningAr: text(300),
+    meaningEn: text(PRODUCT_MEANING_MAX),
+    meaningAr: text(PRODUCT_MEANING_MAX),
     careTipsEn: careTips,
     careTipsAr: careTips,
-    lifespanMin: z.int().min(1),
-    lifespanMax: z.int().min(1),
+    lifespanMin: z.int().min(LIFESPAN_MIN_VALUE).max(LIFESPAN_MAX_VALUE),
+    lifespanMax: z.int().min(LIFESPAN_MIN_VALUE).max(LIFESPAN_MAX_VALUE),
     lifespanUnit: z.enum(LIFESPAN_UNITS),
-    images: z.array(productImageSeedSchema).min(MIN_PRODUCT_IMAGES),
+    images: z.array(productImageSeedSchema).min(MIN_PRODUCT_IMAGES).max(MAX_PRODUCT_IMAGES),
     /** One or more colors for the shop color filter (005 FR-020). */
     colors: distinctList(COLOR_KEYS),
     /** One or more occasions this product suits (005 FR-004, FR-034). */

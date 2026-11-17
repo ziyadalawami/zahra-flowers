@@ -104,7 +104,7 @@ or broken access control are the most likely and most damaging failures.
 
 - Religious occasions (for example Christmas, Halloween, Easter, Eid, Ramadan) MUST NOT appear
   in occasions, categories, copy, imagery, or promotions.
-- Occasions are general, non-religious celebrations: anniversary, graduation, new baby, get well
+- Occasions are general, non-religious celebrations: new home, graduation, new baby, get well
   soon, thank you, congratulations, sympathy, just because.
 - Images and illustrations MUST NOT show people. No faces anywhere, including in icons,
   avatars, placeholders, and stock photos.

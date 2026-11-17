@@ -1,12 +1,12 @@
 import type { ComponentType } from "react";
 import type { OccasionSlug } from "@/lib/catalog/occasions";
-import { AnniversaryIllustration } from "./anniversary";
 import { CongratulationsIllustration } from "./congratulations";
 import type { OccasionIllustrationProps } from "./frame";
 import { GetWellSoonIllustration } from "./get-well-soon";
 import { GraduationIllustration } from "./graduation";
 import { JustBecauseIllustration } from "./just-because";
 import { NewBabyIllustration } from "./new-baby";
+import { NewHomeIllustration } from "./new-home";
 import { SympathyIllustration } from "./sympathy";
 import { ThankYouIllustration } from "./thank-you";
 
@@ -16,7 +16,7 @@ import { ThankYouIllustration } from "./thank-you";
  * seeded occasion has one.
  */
 export const OCCASION_ILLUSTRATIONS: Record<OccasionSlug, ComponentType<OccasionIllustrationProps>> = {
-  anniversary: AnniversaryIllustration,
+  "new-home": NewHomeIllustration,
   graduation: GraduationIllustration,
   "new-baby": NewBabyIllustration,
   "get-well-soon": GetWellSoonIllustration,

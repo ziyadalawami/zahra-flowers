@@ -1,8 +1,11 @@
 import { BLUSH, BUTTER, LEAF, Leaf, ROSE, Rose, Stem } from "../garden-parts";
 import { OccasionFrame, type OccasionIllustrationProps } from "./frame";
 
-/** Two linked rings with roses on either side. */
-export function AnniversaryIllustration({ className }: OccasionIllustrationProps) {
+/**
+ * Two linked rings with roses on either side. A temporary drawing carried over from the former
+ * "anniversary" occasion; a new-home illustration will replace it.
+ */
+export function NewHomeIllustration({ className }: OccasionIllustrationProps) {
   return (
     <OccasionFrame className={className}>
       <Stem x={38} y={52} height={56} lean={-8} base={108} />
