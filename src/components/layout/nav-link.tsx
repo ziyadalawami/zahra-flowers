@@ -16,7 +16,7 @@ type NavLinkProps = {
 };
 
 const BASE_CLASSES =
-  "relative inline-flex min-h-11 items-center rounded-sm px-3 text-foreground decoration-primary/50 decoration-1 underline-offset-[9px] transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline";
+  "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-3 text-foreground decoration-primary/50 decoration-1 underline-offset-[9px] transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline";
 
 export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();

@@ -7,8 +7,9 @@ import { FlowerInfo } from "@/components/catalog/flower-info";
 import { ColorSwatch as ProductColorSwatch } from "@/components/catalog/color-swatch";
 import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
-import { GardenBorder } from "@/components/decor/garden-border";
-import { OccasionIllustration } from "@/components/decor/occasions/occasion-illustration";
+import { SprigMark } from "@/components/brand/botanical-marks";
+import { SiteLogo } from "@/components/brand/site-logo";
+import { OCCASION_PHOTO_ALT_KEYS, OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { ColorSwatch } from "@/components/style-guide/color-swatch";
 import {
   StyleGuideSection,
@@ -77,15 +78,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /**
  * The design system on one page (specs/003-design-system US3, FR-021): colors, typefaces and
  * type scale in both scripts, spacing and radius, buttons, fields, alerts, cards, the
- * illustration, and the cart and checkout pieces.
+ * logo, occasion photos, and the cart and checkout pieces.
  */
 export default async function StyleGuidePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "styleGuide" });
+  const tOccasions = await getTranslations({ locale, namespace: "occasions" });
   const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
   const tDate = await getTranslations({ locale, namespace: "checkout.date" });
-  const photo = HERO_SLIDES.find((slide) => slide.id === "peoniesGreen") ?? HERO_SLIDES[0];
+  const photo = HERO_SLIDES[1] ?? HERO_SLIDES[0];
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -339,16 +341,24 @@ export default async function StyleGuidePage({ params }: PageProps) {
         <FlowerInfo info={localizeFlowerInfo(SAMPLE_PRODUCTS[0], locale)} />
       </StyleGuideSection>
 
-      <StyleGuideSection id="illustration" title={t("sections.illustration")}>
-        <div className="overflow-hidden rounded-lg border border-border bg-secondary/60">
-          <GardenBorder className="bg-background" />
-          <p className="px-6 py-4 text-muted-foreground">{t("illustrationNote")}</p>
+      <StyleGuideSection id="brand" title={t("sections.brand")}>
+        <div className="flex flex-col items-center gap-10 rounded-lg border border-border bg-muted px-6 py-10 sm:flex-row sm:justify-around">
+          <SiteLogo variant="stacked" />
+          <SiteLogo variant="inline" />
+          <SprigMark className="w-48 text-leaf" />
         </div>
-        <StyleGuideSubheading>{t("occasionIllustrations")}</StyleGuideSubheading>
+        <p className="mt-4 text-muted-foreground">{t("brandNote")}</p>
+        <StyleGuideSubheading>{t("occasionPhotos")}</StyleGuideSubheading>
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {OCCASION_SLUGS.map((slug) => (
-            <li key={slug} className="rounded-lg border border-border bg-card p-3">
-              <OccasionIllustration slug={slug} className="w-full" />
+            <li key={slug} className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+              <Image
+                src={OCCASION_PHOTOS[slug]}
+                alt={tOccasions(`photoAlt.${OCCASION_PHOTO_ALT_KEYS[slug]}`)}
+                fill
+                sizes="(min-width: 640px) 25vw, 50vw"
+                className="object-cover"
+              />
             </li>
           ))}
         </ul>

@@ -60,3 +60,6 @@ Thumbs.db
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# original studio photos before scripts/prepare-photos.ts (large; the prepared files are committed)
+/design/photos-raw/

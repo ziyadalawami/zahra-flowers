@@ -1,7 +1,6 @@
 "use client";
 
 import Autoplay from "embla-carousel-autoplay";
-import { PauseIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
@@ -45,15 +44,17 @@ function usePrefersReducedMotion(): boolean {
   );
 }
 
-/** "auto" follows the motion preference; the pause/play button sets an explicit choice. */
-type PlayChoice = "auto" | "paused" | "playing";
+/** "auto" follows the motion preference; using any control stops the slideshow for good. */
+type PlayChoice = "auto" | "paused";
 
 /**
- * Home hero: full-bleed garden photos (specs/003-design-system US1, FR-011–FR-017,
+ * Home hero: full-bleed studio photos (specs/003-design-system US1, FR-011–FR-017,
  * contracts/ui-design-system.md "Home hero"). Arrows, dots, swipe/drag, and arrow keys change
  * slides and mirror in RTL. Autoplay is slow, pauses while the pointer or focus is inside,
- * stops for good once the visitor drags or uses a control, and never starts by itself when
- * reduced motion is requested. Every slide carries its own text, which travels with its photo;
+ * stops for good once the visitor drags or uses a control (arrows, dots, swipe), and never
+ * starts by itself when reduced motion is requested. There is no separate play/pause button
+ * (design polish 2026-11-18): hovering or focusing pauses it, and any control stops it.
+ * Every slide carries its own text, which travels with its photo;
  * the first slide's heading is the page's h1. Slides that are not showing are inert, so their
  * buttons can't take focus. The first slide renders on the server.
  */
@@ -78,8 +79,7 @@ export function HeroSlider() {
 
   const total = HERO_SLIDES.length;
   const hasControls = total > 1;
-  const isPaused =
-    choice === "paused" || (choice === "auto" && prefersReducedMotion);
+  const isPaused = choice === "paused" || prefersReducedMotion;
   const shouldPlay = hasControls && !isPaused && !isHovering && !hasFocusInside;
 
   const subscribeSelect = useCallback(
@@ -276,16 +276,6 @@ export function HeroSlider() {
                   );
                 })}
               </ol>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={isPaused ? t("play") : t("pause")}
-                onClick={() => setChoice(isPaused ? "playing" : "paused")}
-                className="text-white/70 hover:bg-transparent hover:text-white [&_svg]:size-3.5 [&_svg]:stroke-[1.5]"
-              >
-                {isPaused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
-              </Button>
             </div>
           </>
         ) : null}

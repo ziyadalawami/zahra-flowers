@@ -1,5 +1,6 @@
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { OccasionIllustration } from "@/components/decor/occasions/occasion-illustration";
+import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { AdminCatalogRow } from "@/lib/admin/catalog-text-store";
@@ -28,8 +29,8 @@ export async function AdminCatalogList({ kind, rows }: AdminCatalogListProps) {
           className="flex items-center gap-4 rounded-lg border border-border bg-card p-4"
         >
           {kind === "occasions" && isOccasionSlug(row.slug) ? (
-            <div aria-hidden="true" className="w-20 shrink-0">
-              <OccasionIllustration slug={row.slug} className="h-auto w-full" />
+            <div aria-hidden="true" className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-sm bg-muted">
+              <Image src={OCCASION_PHOTOS[row.slug]} alt={""} fill sizes="56px" className="object-cover" />
             </div>
           ) : null}
           <div className="flex min-w-0 flex-1 flex-col gap-1">

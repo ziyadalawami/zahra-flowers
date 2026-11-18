@@ -127,7 +127,7 @@ test.describe("product page (US2)", () => {
     const image = await page.locator('meta[property="og:image"]').getAttribute("content");
     expect(image).toMatch(/^https?:\/\//);
     expect(image?.endsWith(PRODUCT.images[0].path)).toBe(true);
-    await expect(page).toHaveTitle(`${PRODUCT.nameEn} | Flower Store`);
+    await expect(page).toHaveTitle(`${PRODUCT.nameEn} | Zahra Flowers`);
   });
 });
 

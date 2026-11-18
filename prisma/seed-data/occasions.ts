@@ -8,6 +8,14 @@ import type { OccasionSeed } from "../../src/lib/catalog/product-schema";
 export const OCCASION_SEEDS: readonly OccasionSeed[] = [
   {
     position: 1,
+    slug: "wedding",
+    nameEn: "Wedding",
+    nameAr: "زفاف",
+    descriptionEn: "Soft, romantic flowers for the happiest day, and for the couple after it.",
+    descriptionAr: "أزهار رقيقة ورومانسية لأسعد الأيام، وللعروسين من بعده.",
+  },
+  {
+    position: 2,
     slug: "new-home",
     nameEn: "New home",
     nameAr: "منزل جديد",
@@ -15,7 +23,7 @@ export const OCCASION_SEEDS: readonly OccasionSeed[] = [
     descriptionAr: "أزهار نضرة ونباتات سهلة العناية تجعل المكان الجديد بيتًا دافئًا.",
   },
   {
-    position: 2,
+    position: 3,
     slug: "graduation",
     nameEn: "Graduation",
     nameAr: "تخرّج",
@@ -23,7 +31,7 @@ export const OCCASION_SEEDS: readonly OccasionSeed[] = [
     descriptionAr: "أزهار مشرقة ونباتات تدوم طويلًا لإنجاز يستحق الاحتفاء.",
   },
   {
-    position: 3,
+    position: 4,
     slug: "new-baby",
     nameEn: "New baby",
     nameAr: "مولود جديد",
@@ -31,7 +39,7 @@ export const OCCASION_SEEDS: readonly OccasionSeed[] = [
     descriptionAr: "ألوان هادئة وروائح خفيفة للترحيب بالقادم الجديد.",
   },
   {
-    position: 4,
+    position: 5,
     slug: "get-well-soon",
     nameEn: "Get well soon",
     nameAr: "تمنيات بالشفاء",
@@ -39,20 +47,12 @@ export const OCCASION_SEEDS: readonly OccasionSeed[] = [
     descriptionAr: "أزهار مبهجة ونباتات سهلة العناية تضيء أيام التعافي.",
   },
   {
-    position: 5,
+    position: 6,
     slug: "thank-you",
     nameEn: "Thank you",
     nameAr: "شكراً",
     descriptionEn: "A warm way to say thank you, from a single stem to a full basket.",
     descriptionAr: "طريقة دافئة لقول شكرًا، من زهرة واحدة إلى سلة كاملة.",
-  },
-  {
-    position: 6,
-    slug: "congratulations",
-    nameEn: "Congratulations",
-    nameAr: "تهانينا",
-    descriptionEn: "Bold, joyful bouquets for good news of every kind.",
-    descriptionAr: "باقات جريئة ومبهجة لكل خبر سعيد.",
   },
   {
     position: 7,

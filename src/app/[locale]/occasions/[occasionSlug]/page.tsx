@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import darkBouquet from "@/assets/images/hero/dark-bouquet.jpg";
 import { ProductGrid } from "@/components/catalog/product-grid";
-import { OccasionHero } from "@/components/occasions/occasion-hero";
-import { PageSection } from "@/components/page-section";
+import { OccasionHeader } from "@/components/occasions/occasion-header";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -49,8 +47,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * One occasion: a large photo of its first product, its name and description, then every
- * product that suits it (specs/005-shop-discovery US1, FR-006).
+ * One occasion: its own studio photo beside its name and description, then every product that
+ * suits it (specs/005-shop-discovery US1, FR-006).
  */
 export default async function OccasionPage({ params }: PageProps) {
   const { locale, occasion } = await loadOccasion(params);
@@ -58,15 +56,10 @@ export default async function OccasionPage({ params }: PageProps) {
   const products = (await getProductsByOccasion(occasion.slug)).map((row) =>
     localizeProductCard(row, locale),
   );
-  const lead = products[0]?.mainImage;
 
   return (
     <>
-      <OccasionHero
-        src={lead ? lead.path : darkBouquet}
-        alt={lead ? lead.alt : t("bannerAlt")}
-      />
-      <PageSection title={occasion.name} body={occasion.description} />
+      <OccasionHeader occasion={occasion} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
         {products.length > 0 ? (
           <ProductGrid products={products} />

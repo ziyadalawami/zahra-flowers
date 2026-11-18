@@ -1,10 +1,12 @@
 {
   "common": {
-    "storeName": "Flower Store",
-    "skipToContent": "Skip to main content"
+    "storeName": "Zahra Flowers",
+    "skipToContent": "Skip to main content",
+    "logoWord": "Zahra",
+    "logoSub": "Flowers"
   },
   "metadata": {
-    "titleTemplate": "%s | Flower Store",
+    "titleTemplate": "%s | Zahra Flowers",
     "defaultDescription": "Fresh flowers and bouquets, delivered on the date you choose."
   },
   "nav": {
@@ -27,8 +29,8 @@
     }
   },
   "footer": {
-    "tagline": "Fresh flowers from our garden to your door.",
-    "copyright": "© {year} Flower Store. All rights reserved.",
+    "tagline": "Hand-tied flowers, delivered with care.",
+    "copyright": "© {year} Zahra Flowers. All rights reserved.",
     "footerNavigation": "Footer navigation"
   },
   "home": {
@@ -41,53 +43,104 @@
       "next": "Next photo",
       "goToSlide": "Show photo {number}",
       "slidePosition": "{current} of {total}",
-      "pause": "Pause slideshow",
-      "play": "Play slideshow",
       "slides": {
-        "darkBouquet": {
-          "eyebrow": "Fresh from our garden",
-          "heading": "Step into our garden",
-          "body": "Seasonal flowers arranged with care and delivered on the day you choose.",
-          "cta": "Shop flowers",
-          "alt": "A dark, moody bouquet of white chrysanthemums, crimson dahlias and red roses on deep blue fabric"
+        "studioMorning": {
+          "eyebrow": "Welcome to Zahra",
+          "heading": "Flowers, softly said",
+          "body": "Seasonal bouquets arranged by hand each morning and delivered on the day you choose.",
+          "cta": "Shop bouquets",
+          "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
         },
-        "flowerMarket": {
-          "eyebrow": "Picked this morning",
-          "heading": "Flowers in every colour",
-          "body": "From tulips to hyacinths, chosen fresh each day for you.",
+        "wrappedBouquet": {
+          "eyebrow": "Thoughtfully arranged",
+          "heading": "The bouquet edit",
+          "body": "Garden roses, ranunculus and soft greens, wrapped in cream paper and silk ribbon.",
           "cta": "Browse the shop",
-          "alt": "Buckets of fresh tulips, hellebores, hyacinths and daisies at a flower market"
+          "alt": "A large hand-tied bouquet of blush garden roses and ranunculus wrapped in cream paper on the studio table"
         },
-        "hydrangeaGarden": {
-          "eyebrow": "Grown with patience",
-          "heading": "Where every bloom begins",
-          "body": "Our story starts in the garden, long before a bouquet is tied.",
+        "weddingTable": {
+          "eyebrow": "For the happiest day",
+          "heading": "Weddings",
+          "body": "Romantic flowers for the day itself, and for the couple after it.",
+          "cta": "Wedding flowers",
+          "alt": "A low centrepiece of white roses and soft greenery on a linen-dressed table with glassware"
+        },
+        "readyToDeliver": {
+          "eyebrow": "From our hands to their door",
+          "heading": "Delivered with care",
+          "body": "Choose a day, add a note, and we will do the rest.",
           "cta": "Our story",
-          "alt": "Pink, blue and violet hydrangeas among deep green leaves"
-        },
-        "peoniesGreen": {
-          "eyebrow": "For every occasion",
-          "heading": "Say it with flowers",
-          "body": "Thank-yous, new beginnings, good news, or just because.",
-          "cta": "Find a bouquet",
-          "alt": "Two soft pink peonies covered in raindrops on dark green leaves"
-        },
-        "dahliaBouquet": {
-          "eyebrow": "Made just for you",
-          "heading": "Arranged with love",
-          "body": "Tell us about the occasion and we will help you choose the right bouquet.",
-          "cta": "Contact us",
-          "alt": "A rich bouquet of an orange dahlia, pink roses, rowan berries and dark leaves"
+          "alt": "Wrapped bouquets lined up on the studio bench, each with a small card, ready to be delivered"
         }
       }
     },
+    "intro": {
+      "eyebrow": "Zahra Flowers",
+      "title": "Fresh flowers, arranged by hand and given with feeling",
+      "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered."
+    },
     "featured": {
+      "eyebrow": "This week’s favourites",
       "title": "Featured bouquets",
       "viewAll": "See all products"
     },
+    "marquee": {
+      "peony": "Peonies",
+      "gardenRose": "Garden roses",
+      "ranunculus": "Ranunculus",
+      "tulip": "Tulips",
+      "anemone": "Anemones",
+      "sweetPea": "Sweet peas",
+      "lisianthus": "Lisianthus",
+      "hydrangea": "Hydrangeas"
+    },
     "occasions": {
+      "eyebrow": "Something to celebrate",
       "title": "Shop by occasion",
-      "viewAll": "See all occasions"
+      "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
+      "viewAll": "See all occasions",
+      "previous": "Previous occasions",
+      "next": "More occasions"
+    },
+    "story": {
+      "eyebrow": "Our studio",
+      "title": "Every bouquet begins on our workbench",
+      "body": "Each morning we sort the freshest stems, pair soft colours with fresh greens, and tie every bouquet by hand. No two are quite the same, and that is the point.",
+      "cta": "Read our story",
+      "stamp": "Zahra Flowers · Hand-tied · Fresh every morning · ",
+      "photoAlt": "Looking down on the studio workbench: loose stems, a half-tied bouquet, twine and florist’s scissors on linen"
+    },
+    "steps": {
+      "eyebrow": "From our studio to their door",
+      "title": "How your bouquet comes together",
+      "items": {
+        "pick": {
+          "title": "Chosen fresh",
+          "body": "Stems picked for colour, scent and the season.",
+          "alt": "Zinc buckets of fresh roses, ranunculus and greenery in the studio"
+        },
+        "arrange": {
+          "title": "Tied by hand",
+          "body": "Arranged in our studio, one bouquet at a time.",
+          "alt": "A half-finished bouquet lying on the workbench beside twine and scissors"
+        },
+        "wrap": {
+          "title": "Wrapped with care",
+          "body": "Soft paper, a silk ribbon and your written note.",
+          "alt": "A bouquet wrapped in cream paper with a silk ribbon and a small card"
+        },
+        "deliver": {
+          "title": "At their door",
+          "body": "Delivered on the day you choose.",
+          "alt": "A wrapped bouquet resting on a doorstep beside a potted plant"
+        }
+      }
+    },
+    "note": {
+      "eyebrow": "A note with every bouquet",
+      "title": "Say it softly",
+      "body": "Add a gift message at checkout and we will tuck it in on a card. Send to anyone, on the day you choose.",
+      "cta": "Choose a bouquet"
     }
   },
   "shop": {
@@ -95,7 +148,7 @@
     "description": "Browse our flowers and bouquets.",
     "categoriesLabel": "Product categories",
     "allProducts": "All",
-    "categoryDescription": "{category} from Flower Store, fresh and ready to send.",
+    "categoryDescription": "{category} from Zahra Flowers, fresh and ready to send.",
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products"
@@ -104,11 +157,21 @@
     "title": "Occasions",
     "description": "Flowers and plants for new homes, graduations, new babies and every other good reason.",
     "intro": "Whatever the reason, there is a flower for it. Choose an occasion to see what suits it.",
-    "bannerAlt": "Chrysanthemums, dahlias and roses arranged on dark fabric",
-    "pageDescription": "Flowers for {occasion} from Flower Store, fresh and ready to send.",
+    "bannerAlt": "A large hand-tied bouquet of blush garden roses and ranunculus wrapped in cream paper on the studio table",
+    "pageDescription": "Flowers for {occasion} from Zahra Flowers, fresh and ready to send.",
     "empty": "Nothing is available for this occasion yet. Please check back soon.",
     "backToShop": "Browse the shop",
-    "listLabel": "All occasions"
+    "listLabel": "All occasions",
+    "photoAlt": {
+      "wedding": "White roses and sweet peas tied with a long silk ribbon beside two rings on linen",
+      "newHome": "A bouquet in a stoneware jug next to a set of keys on a wooden table",
+      "graduation": "A bright bouquet beside a rolled certificate tied with ribbon",
+      "newBaby": "A soft pastel posy beside a pair of knitted baby shoes",
+      "getWellSoon": "Cheerful yellow and peach flowers on a bedside table with a cup of tea and a book",
+      "thankYou": "A blush bouquet with a small folded card on the studio table",
+      "sympathy": "White lilies and roses in a simple vase beside a lit candle",
+      "justBecause": "A colourful wrapped bouquet resting on a chair by a sunny window"
+    }
   },
   "search": {
     "label": "Search products",
@@ -189,12 +252,12 @@
   },
   "about": {
     "title": "About us",
-    "description": "Learn about Flower Store.",
+    "description": "Learn about Zahra Flowers.",
     "body": "More about our story and our florists is coming soon."
   },
   "contact": {
     "title": "Contact us",
-    "description": "Get in touch with Flower Store.",
+    "description": "Get in touch with Zahra Flowers.",
     "body": "Our contact details are coming soon."
   },
   "cart": {
@@ -296,7 +359,7 @@
     },
     "signUp": {
       "title": "Create an account",
-      "description": "Create your Flower Store account.",
+      "description": "Create your Zahra Flowers account.",
       "heading": "Create an account",
       "submit": "Create account",
       "pending": "Creating account…",
@@ -381,9 +444,9 @@
   "emails": {
     "common": {
       "greeting": "Hi {name},",
-      "signOff": "The Flower Store team",
+      "signOff": "The Zahra Flowers team",
       "footer": "You're receiving this because someone used this address at {storeName}.",
-      "storeName": "Flower Store",
+      "storeName": "Zahra Flowers",
       "linkFallback": "If the button doesn't work, copy this link into your browser:"
     },
     "verification": {
@@ -409,7 +472,7 @@
   },
   "styleGuide": {
     "title": "Style guide",
-    "description": "Colors, typefaces, and components of the Flower Store design system.",
+    "description": "Colors, typefaces, and components of the Zahra Flowers design system.",
     "intro": "Everything the store is built from, in one place. Switch the language to check every piece right to left.",
     "sections": {
       "colors": "Colors",
@@ -421,11 +484,11 @@
       "cards": "Cards",
       "productCard": "Product card",
       "flowerInfo": "Flower facts panel",
-      "illustration": "Illustration",
       "productColors": "Product colors",
       "sheet": "Side panel",
       "cart": "Cart",
-      "checkout": "Checkout"
+      "checkout": "Checkout",
+      "brand": "Logo"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -533,8 +596,6 @@
       "photoTitle": "A card with a photo",
       "photoBody": "Photos fill the top of the card edge to edge."
     },
-    "illustrationNote": "Delicate flowers made of simple shapes. No people or faces, ever.",
-    "occasionIllustrations": "Occasion illustrations",
     "sheetSample": {
       "open": "Open the side panel",
       "close": "Close the side panel",
@@ -569,7 +630,9 @@
       "area": "Al Olaya",
       "city": "Riyadh",
       "giftMessage": "Thinking of you today!\nWith love from all of us"
-    }
+    },
+    "brandNote": "The line-drawn sprig and the engraved wordmark. The small flower stands alone in tight spaces such as the header.",
+    "occasionPhotos": "Occasion photos"
   },
   "checkout": {
     "title": "Checkout",

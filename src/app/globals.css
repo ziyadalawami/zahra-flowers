@@ -210,3 +210,62 @@
     opacity: 0;
   }
 }
+
+/*
+ * Design polish 2026-11: gentle motion that gives the home page life. Everything below is
+ * decoration only; with reduced motion the page is complete and still.
+ */
+
+/*
+ * Sections drift up and fade in as they enter the viewport, driven by scroll with CSS only
+ * (no JavaScript, nothing hidden before hydration). Browsers without scroll-driven animations
+ * simply show the content.
+ */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* A slow, endless ribbon of flower names. The track holds the list twice, so -50% loops. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* In Arabic the track grows leftwards from the right edge, so it travels right instead. */
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+[dir="rtl"] .marquee-track {
+  animation-name: marquee-rtl;
+}
+
+/* The round studio stamp turns once a minute. */
+@keyframes slow-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

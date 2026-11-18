@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { CATEGORY_SEEDS } from "../../prisma/seed-data/categories";
 import { OCCASION_SEEDS } from "../../prisma/seed-data/occasions";
 import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
-import { OCCASION_ILLUSTRATIONS } from "@/components/decor/occasions";
 import {
   CATEGORY_NAME_MAX,
   OCCASION_DESCRIPTION_MAX,
@@ -140,10 +139,12 @@ describe("catalog seed data", () => {
     }
   });
 
-  it("has an illustration for every seeded occasion (FR-003)", () => {
+  // Constitution VII (amended 2026-11-18): each occasion has its own photo, registered in
+  // src/components/occasions/occasion-photos.ts (a missing slug there is a type error).
+  it("has a photo for every seeded occasion", () => {
     for (const occasion of OCCASION_SEEDS) {
-      const slug = occasion.slug as keyof typeof OCCASION_ILLUSTRATIONS;
-      expect(typeof OCCASION_ILLUSTRATIONS[slug], occasion.slug).toBe("function");
+      const file = join(process.cwd(), "src", "assets", "images", "occasions", `${occasion.slug}.jpg`);
+      expect(existsSync(file), occasion.slug).toBe(true);
     }
   });
 
