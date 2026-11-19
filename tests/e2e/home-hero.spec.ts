@@ -200,6 +200,14 @@ test.describe("home hero (US1)", () => {
     await expectCurrent(page, "en", 3);
   });
 
+  test("keeps playing while the pointer rests on it", async ({ page }) => {
+    await openHome(page, "en");
+    const box = await page.locator('[data-slot="hero-slider"]').boundingBox();
+    if (!box) throw new Error("hero not found");
+    await page.mouse.move(box.x + 12, box.y + box.height - 12);
+    await expect(dot(page, "en", 2)).toHaveAttribute("aria-current", "true", { timeout: 10_000 });
+  });
+
   test("with reduced motion it does not advance by itself", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
     const page = await context.newPage();

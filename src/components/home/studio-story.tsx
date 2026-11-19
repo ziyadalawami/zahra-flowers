@@ -64,7 +64,7 @@ export async function StudioStory() {
             className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,var(--card)_0%,transparent_62%)]"
           />
           <div className="relative">
-            <TurnableBouquet label={t("bouquetAlt")} turnLabel={t("turnLabel")} hint={t("turnHint")} />
+            <TurnableBouquet label={t("bouquetAlt")} turnLabel={t("turnLabel")} />
           </div>
         </div>
         <div className="absolute -end-6 -top-8 sm:-end-10 lg:-end-14">

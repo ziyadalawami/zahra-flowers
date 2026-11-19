@@ -50,10 +50,12 @@ type PlayChoice = "auto" | "paused";
 /**
  * Home hero: full-bleed studio photos (specs/003-design-system US1, FR-011–FR-017,
  * contracts/ui-design-system.md "Home hero"). Arrows, dots, swipe/drag, and arrow keys change
- * slides and mirror in RTL. Autoplay is slow, pauses while the pointer or focus is inside,
- * stops for good once the visitor drags or uses a control (arrows, dots, swipe), and never
- * starts by itself when reduced motion is requested. There is no separate play/pause button
- * (design polish 2026-11-18): hovering or focusing pauses it, and any control stops it.
+ * slides and mirror in RTL. Autoplay is slow and shows no timer or progress line. It keeps
+ * playing under the pointer (design polish 2026-11-19: the hero is large, so pausing on hover
+ * kept it still most of the time), pauses while keyboard focus is inside, stops for good once
+ * the visitor drags or uses a control (arrows, dots, swipe), and never starts by itself when
+ * reduced motion is requested. There is no separate play/pause button (design polish
+ * 2026-11-18).
  * Every slide carries its own text, which travels with its photo;
  * the first slide's heading is the page's h1. Slides that are not showing are inert, so their
  * buttons can't take focus. The first slide renders on the server.
@@ -66,21 +68,20 @@ export function HeroSlider() {
     Autoplay({
       delay: HERO_AUTOPLAY_DELAY_MS,
       playOnInit: false,
-      // Hover and focus are handled below so they pause instead of stopping for good.
+      // Focus is handled below so it pauses instead of stopping for good; hover doesn't pause.
       stopOnInteraction: true,
       stopOnMouseEnter: false,
       stopOnFocusIn: false,
     }),
   );
   const [choice, setChoice] = useState<PlayChoice>("auto");
-  const [isHovering, setIsHovering] = useState(false);
   const [hasFocusInside, setHasFocusInside] = useState(false);
   const [canLoadAllPhotos, setCanLoadAllPhotos] = useState(false);
 
   const total = HERO_SLIDES.length;
   const hasControls = total > 1;
   const isPaused = choice === "paused" || prefersReducedMotion;
-  const shouldPlay = hasControls && !isPaused && !isHovering && !hasFocusInside;
+  const shouldPlay = hasControls && !isPaused && !hasFocusInside;
 
   const subscribeSelect = useCallback(
     (onChange: () => void) => {
@@ -151,8 +152,6 @@ export function HeroSlider() {
       aria-labelledby="hero-heading"
       data-ready={api ? "true" : undefined}
       className="relative isolate h-[min(64svh,34rem)] min-h-[25rem] overflow-hidden bg-foreground sm:h-[min(78svh,46rem)] sm:min-h-[30rem] lg:h-[min(86svh,56rem)]"
-      onMouseEnter={() => setIsHovering(true)}
-      onMouseLeave={() => setIsHovering(false)}
       onFocus={() => setHasFocusInside(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {

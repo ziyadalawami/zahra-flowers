@@ -18,8 +18,8 @@ const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
  * price in one link, then an "Add to cart" button (specs/006-shopping-cart research R11). A button
  * cannot sit inside a link, so the link no longer wraps the whole card.
  *
- * The second photo fades in over the first on hover and on keyboard focus, with CSS only
- * (research R9). It is `display: none` unless the device can hover, so touch devices never
+ * The second photo (the same product from above) opens over the first on hover and on keyboard
+ * focus like a bloom, with CSS only (research R9; the motion is in globals.css). It is `display: none` unless the device can hover, so touch devices never
  * download it and a tap goes straight to the product (FR-012).
  */
 export function ProductCard({ product, eager = false }: ProductCardProps) {
@@ -38,6 +38,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
           sizes={CARD_SIZES}
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
+          data-slot="product-card-main-photo"
           className="object-cover"
         />
         {product.hoverImage ? (
@@ -50,12 +51,13 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
             fill
             sizes={CARD_SIZES}
             loading="lazy"
-            className="hidden object-cover opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:block"
+            // Its motion (a slow bloom from the centre) lives in globals.css.
+            className="hidden object-cover [@media(hover:hover)]:block"
           />
         ) : null}
       </div>
       <div className="flex flex-col gap-1 px-1 pb-1 text-start">
-        <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-150 group-hover:text-primary sm:text-2xl">
+        <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-300 group-hover:text-primary sm:text-2xl">
           {product.name}
         </h2>
         <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />

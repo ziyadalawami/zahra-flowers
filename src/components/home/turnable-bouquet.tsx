@@ -1,6 +1,5 @@
 "use client";
 
-import { Rotate3dIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type PointerEvent } from "react";
 import { EucalyptusSprig, FlowerFace, INK } from "@/components/brand/flower-drawings";
 import {
@@ -16,10 +15,8 @@ import {
 type TurnableBouquetProps = {
   /** Describes the drawing for assistive tech. */
   label: string;
-  /** Label of the turn slider. */
+  /** Label of the turn slider (read by assistive tech; the slider itself is not shown). */
   turnLabel: string;
-  /** The short "drag to turn" hint shown under the bouquet. */
-  hint: string;
 };
 
 /** The angle the bouquet is drawn at before anyone turns it (and without JavaScript). */
@@ -124,12 +121,14 @@ const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /**
  * A hand-tied bouquet the visitor can turn (home studio section, design polish 2026-11-19).
- * Drag it sideways, or use the slider (keyboard friendly); let go and it keeps a little momentum.
+ * Drag it sideways, or use the arrow keys on its slider; let go and it keeps a little momentum.
+ * The slider and any hint are hidden from view (design polish 2026-11-19, a cleaner look): the
+ * slider stays in the tab order, and focusing it rings the bouquet.
  * It turns slowly by itself while on screen, unless reduced motion is requested. Flat drawings
  * placed in 3D (`bouquet-model.ts`) keep it to a few kilobytes with no 3D library. Without
  * JavaScript it is a still drawing and the slider is not shown.
  */
-export function TurnableBouquet({ label, turnLabel, hint }: TurnableBouquetProps) {
+export function TurnableBouquet({ label, turnLabel }: TurnableBouquetProps) {
   const pieces = useMemo(() => buildBouquet(), []);
   const [angle, setAngle] = useState(START_ANGLE);
   const [isReady, setIsReady] = useState(false);
@@ -227,7 +226,7 @@ export function TurnableBouquet({ label, turnLabel, hint }: TurnableBouquetProps
   const projected = useMemo(() => projectBouquet(pieces, angle), [pieces, angle]);
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="relative flex flex-col items-center rounded-sm outline-offset-4 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-ring">
       <div
         ref={stageRef}
         data-slot="turnable-bouquet"
@@ -249,8 +248,8 @@ export function TurnableBouquet({ label, turnLabel, hint }: TurnableBouquetProps
         </svg>
       </div>
       {isReady ? (
-        <div className="flex w-full max-w-xs flex-col items-center gap-2">
-          <label htmlFor={sliderId} className="sr-only">
+        <div className="sr-only">
+          <label htmlFor={sliderId}>
             {turnLabel}
           </label>
           <input
@@ -264,12 +263,7 @@ export function TurnableBouquet({ label, turnLabel, hint }: TurnableBouquetProps
               Object.assign(motion.current, { velocity: 0, lastTouched: performance.now() });
               setAngle((Number(event.target.value) * Math.PI) / 180);
             }}
-            className="h-11 w-full cursor-pointer accent-primary"
           />
-          <p aria-hidden="true" className="label-caps flex items-center gap-2 text-muted-foreground">
-            <Rotate3dIcon strokeWidth={1.25} className="size-4" />
-            {hint}
-          </p>
         </div>
       ) : null}
     </div>
