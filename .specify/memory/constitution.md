@@ -106,8 +106,10 @@ or broken access control are the most likely and most damaging failures.
   in occasions, categories, copy, imagery, or promotions.
 - Occasions are general, non-religious celebrations: wedding, new home, graduation, new baby,
   get well soon, thank you, sympathy, just because.
-- Images and illustrations MUST NOT show people. No faces anywhere, including in icons,
-  avatars, placeholders, and stock photos.
+- Images and illustrations MAY show people, from hands alone to full bodies, but MUST NOT show
+  facial details: a face is turned away, cropped out, out of focus, or (in illustrations) drawn
+  without features. This applies everywhere, including icons, avatars, placeholders, and stock
+  photos.
 - Illustrations MUST be delicate and colorful, built from simple shapes, with no detailed
   features.
 
@@ -203,4 +205,4 @@ makes prices read naturally in both languages.
   code review MUST verify compliance. Any deviation MUST be documented with justification in the
   plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: 1.4.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-18
+**Version**: 1.5.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-19
