@@ -1,40 +1,36 @@
 # Image credits
 
-Placeholder photos, to be replaced by the store's own photography. Every image here shows only
-flowers, plants, or still life: no people, hands, or faces, and no religious themes
-(constitution Principle VII). Each was checked by eye before it was added.
+Placeholder photos, to be replaced by the store's own photography. Every image follows
+constitution Principle VII: people may appear, from hands to full bodies, but never facial
+details, and there are no religious themes. Each was checked by eye before it was added.
 
-## Stand-ins until the studio set arrives (`hero/`, `studio/`, `occasions/`)
+## Hero, gallery and occasion photos (`hero/`, `gallery/`, `occasions/`)
 
-The site is being moved to one consistent studio photo set (brief: `design/photo-brief.md`,
-processed by `npm run photos:prepare`). Until each photo arrives, its file holds a **stand-in**:
-a crop of one of the CC0 photos listed in this file, so no new source is involved. The alt text
-in the messages already describes the final studio photo, so replace the stand-ins before
-launch.
+Real-life photos (design polish 2026-11-19), cropped and resized by `npm run photos:prepare`
+(originals in `design/photos-raw/`, brief: `design/photo-brief.md`). Each shows flowers or a
+still life only, with no people, hands or faces, and no readable brand names.
 
-| File | Stand-in cropped from |
-|------|-----------------------|
-| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton (Unsplash), CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name) |
-| `hero/wrapped-bouquet.jpg` | Flowers and rowan berries, Kelly Jean (Unsplash), CC0 1.0, https://commons.wikimedia.org/wiki/File:Flowers_and_rowan_berries_(Unsplash).jpg |
-| `hero/wedding-table.jpg` | Supple pink peonies, Kristine Weilert (Unsplash), CC0 1.0, https://commons.wikimedia.org/wiki/File:Supple_pink_peonies_(Unsplash).jpg |
-| `hero/ready-to-deliver.jpg` | Pergine Valsugana hydrangeas, Simone Dalmeri (Unsplash), CC0 1.0, https://commons.wikimedia.org/wiki/File:Pergine_Valsugana,_Italy_(Unsplash_qVjIBN1P-co).jpg |
-| `studio/note-band.jpg` | Botanicals, Annie Spratt (Unsplash), CC0 1.0, https://commons.wikimedia.org/wiki/File:Botanicals_(Unsplash).jpg |
-| `studio/story-bench.jpg` | `vintage-rose-garden-2.jpg` (see the product table) |
-| `studio/step-pick.jpg` | `ranunculus-stems-1.jpg` |
-| `studio/step-arrange.jpg` | `blush-rose-posy-2.jpg` |
-| `studio/step-wrap.jpg` | `ranunculus-harvest-basket-1.jpg` |
-| `studio/step-deliver.jpg` | `keepsake-flower-box-1.jpg` |
-| `occasions/wedding.jpg` | `vintage-rose-garden-1.jpg` |
-| `occasions/new-home.jpg` | `evergreen-desk-plant-1.jpg` |
-| `occasions/graduation.jpg` | `sunset-tulips-1.jpg` |
-| `occasions/new-baby.jpg` | `ranunculus-stems-2.jpg` |
-| `occasions/get-well-soon.jpg` | `tulip-carnival-1.jpg` |
-| `occasions/thank-you.jpg` | `crimson-bloom-basket-1.jpg` |
-| `occasions/sympathy.jpg` | `blush-rose-posy-1.jpg` |
-| `occasions/just-because.jpg` | `coral-garden-rose-1.jpg` |
+| File | Source |
+|------|--------|
+| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name) |
+| `hero/flower-shop.jpg` | Tulips in the flowermarket (Unsplash), Bianka Csenki, CC0 1.0, https://commons.wikimedia.org/wiki/File:Tulips_in_the_flowermarket_(Unsplash).jpg |
+| `hero/wrapped-bouquet.jpg` | Tulips at an Amsterdam flower market (Unsplash), Alice Achterhof, CC0 1.0, https://commons.wikimedia.org/wiki/File:Tulips_at_an_Amsterdam_flower_market_(Unsplash).jpg |
+| `gallery/market-stall.jpg` | Mother's Day flower sale (Unsplash), Erol Ahmed, CC0 1.0, https://commons.wikimedia.org/wiki/File:Mother%27s_Day_flower_sale_(Unsplash).jpg |
+| `gallery/rose-basket.jpg` | Roman Kraft 2016 (Unsplash), Roman Kraft, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roman_Kraft_2016_(Unsplash).jpg |
+| `gallery/chalkboard.jpg` | Fresh flowers at the florist's (Unsplash), Ksenia Makagonova, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fresh_flowers_at_the_florist%27s_(Unsplash).jpg |
+| `gallery/workbench.jpg` | Table at the florist's (Unsplash), rawpixel.com, CC0 1.0, https://commons.wikimedia.org/wiki/File:Table_at_the_florist%27s_(Unsplash).jpg |
+| `gallery/wrapped-on-linen.jpg` | Pink carnation bouquets (Unsplash), Lizzie, CC0 1.0, https://commons.wikimedia.org/wiki/File:Pink_carnation_bouquets_(Unsplash).jpg |
+| `occasions/wedding.jpg` | Rawpixel.com 2017-04-27 (Unsplash FWOGqSKq Cs), rawpixel.com, CC0 1.0, https://commons.wikimedia.org/wiki/File:Rawpixel.com_2017-04-27_(Unsplash_FWOGqSKq_Cs).jpg |
+| `occasions/new-home.jpg` | Roses (Unsplash PwWkzeJeJZE), Julia Janeta, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roses_(Unsplash_PwWkzeJeJZE).jpg |
+| `occasions/graduation.jpg` | Flower Vase (Unsplash), Math, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_Vase_(Unsplash).jpg |
+| `occasions/new-baby.jpg` | Ina Soulis 2017-03-23 (Unsplash), Ina Soulis, CC0 1.0, https://commons.wikimedia.org/wiki/File:Ina_Soulis_2017-03-23_(Unsplash).jpg |
+| `occasions/get-well-soon.jpg` | Annie Spratt 2016-05-06 (Unsplash), Annie Spratt, CC0 1.0, https://commons.wikimedia.org/wiki/File:Annie_Spratt_2016-05-06_(Unsplash).jpg |
+| `occasions/thank-you.jpg` | Flowers 1 (Unsplash), Alexandra Gorn, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flowers_1_(Unsplash).jpg (cropped by hand in `scripts/prepare-photos.ts` to leave out a desk calendar and a cosmetics jar with a brand name) |
+| `occasions/sympathy.jpg` | White peace (Unsplash), Hisu lee, CC0 1.0, https://commons.wikimedia.org/wiki/File:White_peace_(Unsplash).jpg |
+| `occasions/just-because.jpg` | Diverse flower vase (Unsplash), Annie Spratt, CC0 1.0, https://commons.wikimedia.org/wiki/File:Diverse_flower_vase_(Unsplash).jpg |
 
-When a studio photo replaces a stand-in, replace its row with the photo's real source (for
-AI-generated images: the tool and the date).
+When a photo is replaced, replace its row with the new source (for AI-generated images: the
+tool and the date).
 
 ## Product photos (`public/images/products/`)
 

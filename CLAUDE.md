@@ -90,7 +90,7 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - `src/components/occasions/`: occasion tile, grid and photo banner; `src/components/layout/` also has the search box and phone search toggle
   - `src/components/home/` (hero slider, featured products, shop by occasion), `src/components/decor/` (SVG illustrations), `src/components/style-guide/`, `src/components/page-section.tsx` (the heading block used by placeholder, 404 and error pages)
   - `src/components/icons/`
-  - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (no people, hands or faces).
+  - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (people may appear, from hands to full bodies, but never facial details).
   - `src/lib/`: shared constants and helpers; `db.ts` (Prisma client), `env.ts` (validated env vars)
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
   - `src/lib/cart/`: cart rules, store (server-only), guest token, localizing, action state; `src/components/cart/`: provider, add-to-cart form, quantity stepper, cart line, summary, empty state, notices, header cart link

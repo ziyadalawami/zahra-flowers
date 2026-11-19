@@ -18,11 +18,22 @@ import sharp from "sharp";
 type Target = {
   /** Name of the original in design/photos-raw/<group>/, without extension. */
   raw: string;
-  group: "hero" | "studio" | "occasions" | "products";
+  group: "hero" | "gallery" | "occasions" | "products";
   /** Output file, relative to the repository root. */
   out: string;
   width: number;
   height: number;
+  /** `inside` keeps the whole photo (the page crops it with CSS); `cover` crops to the size. */
+  fit?: "cover" | "inside";
+  /** A region to cut first, in pixels of the original, when the automatic crop would include
+   * something it must not (a brand name, a person). */
+  extract?: { left: number; top: number; width: number; height: number };
+};
+
+/** Hand-placed crops (CREDITS.md notes why). */
+const EXTRACTS: Record<string, Target["extract"]> = {
+  // Leaves out a desk calendar and a cosmetics jar with a brand name.
+  "occasions/thank-you": { left: 560, top: 380, width: 920, height: 1150 },
 };
 
 const ROOT = process.cwd();
@@ -33,9 +44,9 @@ const WIDE = { width: 2560, height: 1440 }; // 16:9, full-bleed bands
 const PORTRAIT = { width: 1200, height: 1500 }; // 4:5, gallery photos
 const PRODUCT = { width: 1600, height: 2000 }; // 4:5, matches the admin upload size
 
-const HERO = ["studio-morning", "wrapped-bouquet", "wedding-table", "ready-to-deliver"];
-const STUDIO_PORTRAIT = ["story-bench", "step-pick", "step-arrange", "step-wrap", "step-deliver"];
-const STUDIO_WIDE = ["note-band"];
+const HERO = ["studio-morning", "flower-shop", "wrapped-bouquet"];
+/** The real-life photo gallery under the hero; each tile crops its photo with CSS. */
+const GALLERY = ["wrapped-on-linen", "rose-basket", "chalkboard", "workbench", "market-stall"];
 const OCCASIONS = [
   "wedding",
   "new-home",
@@ -64,13 +75,14 @@ const PRODUCTS = [
 
 const TARGETS: Target[] = [
   ...HERO.map((name) => ({ raw: name, group: "hero" as const, out: `src/assets/images/hero/${name}.jpg`, ...WIDE })),
-  ...STUDIO_PORTRAIT.map((name) => ({
+  ...GALLERY.map((name) => ({
     raw: name,
-    group: "studio" as const,
-    out: `src/assets/images/studio/${name}.jpg`,
-    ...PORTRAIT,
+    group: "gallery" as const,
+    out: `src/assets/images/gallery/${name}.jpg`,
+    width: 1600,
+    height: 1600,
+    fit: "inside" as const,
   })),
-  ...STUDIO_WIDE.map((name) => ({ raw: name, group: "studio" as const, out: `src/assets/images/studio/${name}.jpg`, ...WIDE })),
   ...OCCASIONS.map((name) => ({
     raw: name,
     group: "occasions" as const,
@@ -103,9 +115,16 @@ async function prepare(source: string, target: Target): Promise<void> {
   if ((meta.width ?? 0) < target.width * 0.5 || (meta.height ?? 0) < target.height * 0.5) {
     console.warn(`  ! ${target.raw}: only ${meta.width} x ${meta.height}; it will look soft`);
   }
-  await sharp(source)
-    .autoOrient()
-    .resize(target.width, target.height, { fit: "cover", position: sharp.strategy.attention })
+  const extract = EXTRACTS[`${target.group}/${target.raw}`];
+  let image = sharp(source).autoOrient();
+  if (extract) image = sharp(await image.extract(extract).toBuffer());
+  await image
+    .resize(target.width, target.height, {
+      fit: target.fit ?? "cover",
+      // Product photos show the whole bouquet centred on the backdrop (photo brief), so they are
+      // trimmed evenly; an "interesting area" crop could cut off its paper or stems.
+      position: target.group === "products" ? "centre" : sharp.strategy.attention,
+    })
     .jpeg({ quality: 82, mozjpeg: true })
     .toFile(out);
 }

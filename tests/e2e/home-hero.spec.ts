@@ -10,7 +10,7 @@ const TEXT = {
     previous: "Previous photo",
     next: "Next photo",
     dot: (n: number) => `Show photo ${n}`,
-    position: (n: number) => `${n} of 4`,
+    position: (n: number) => `${n} of 3`,
   },
   ar: {
     heading: "الزهور بلغة رقيقة",
@@ -19,7 +19,7 @@ const TEXT = {
     previous: "الصورة السابقة",
     next: "الصورة التالية",
     dot: (n: number) => `عرض الصورة ${n}`,
-    position: (n: number) => `${n} من 4`,
+    position: (n: number) => `${n} من 3`,
   },
 } as const;
 
@@ -60,7 +60,7 @@ async function dragHero(page: Page, locale: Locale, direction: -1 | 1) {
 }
 
 test.describe("home hero (US1)", () => {
-  test("shows the heading, the shop link, and five labelled slides", async ({ page }) => {
+  test("shows the heading, the shop link, and three labelled slides", async ({ page }) => {
     await openHome(page, "en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT.en.heading);
     await expect(page.getByRole("main").getByRole("link", { name: TEXT.en.shop })).toHaveAttribute(
@@ -70,7 +70,7 @@ test.describe("home hero (US1)", () => {
     const region = page.getByRole("region", { name: TEXT.en.region });
     await expect(region).toHaveAttribute("aria-roledescription", "carousel");
     // Slides that are not showing are inert, so count them in the DOM, not by role.
-    for (let n = 1; n <= 4; n++) {
+    for (let n = 1; n <= 3; n++) {
       await expect(
         region.locator(`[aria-roledescription="slide"][aria-label="${TEXT.en.position(n)}"]`),
       ).toHaveCount(1);
@@ -98,7 +98,7 @@ test.describe("home hero (US1)", () => {
     await page.getByRole("button", { name: TEXT.en.previous }).click();
     await expectCurrent(page, "en", 1);
     await page.getByRole("button", { name: TEXT.en.previous }).click();
-    await expectCurrent(page, "en", 4);
+    await expectCurrent(page, "en", 3);
     await page.getByRole("button", { name: TEXT.en.next }).click();
     await expectCurrent(page, "en", 1);
     await dot(page, "en", 3).click();
@@ -113,10 +113,12 @@ test.describe("home hero (US1)", () => {
     const main = page.getByRole("main");
     await dot(page, "en", 3).click();
     await expectCurrent(page, "en", 3);
-    await expect(main.getByRole("heading", { level: 2, name: "Weddings", exact: true })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Wedding flowers", exact: true })).toHaveAttribute(
+    await expect(
+      main.getByRole("heading", { level: 2, name: "Something to celebrate", exact: true }),
+    ).toBeVisible();
+    await expect(main.getByRole("link", { name: "Shop by occasion", exact: true })).toHaveAttribute(
       "href",
-      "/en/occasions/wedding",
+      "/en/occasions",
     );
     // The first slide's button is still in the page, but its slide is inert: it can't be
     // focused or clicked.
@@ -190,12 +192,12 @@ test.describe("home hero (US1)", () => {
     await expect(page.getByRole("button", { name: /pause|play/i })).toHaveCount(0);
     await expect(dot(page, "en", 2)).toHaveAttribute("aria-current", "true", { timeout: 10_000 });
 
-    await dot(page, "en", 4).click();
-    await expectCurrent(page, "en", 4);
+    await dot(page, "en", 3).click();
+    await expectCurrent(page, "en", 3);
     // Move the pointer away so hovering is not what holds it still.
     await page.mouse.move(0, 0);
     await page.waitForTimeout(8_000);
-    await expectCurrent(page, "en", 4);
+    await expectCurrent(page, "en", 3);
   });
 
   test("with reduced motion it does not advance by itself", async ({ browser, baseURL }) => {

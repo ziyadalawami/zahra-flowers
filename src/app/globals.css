@@ -269,3 +269,22 @@
     display: none;
   }
 }
+
+/*
+ * The thread joining the home page's steps draws itself in as the section scrolls into view.
+ * Without scroll-driven animations, or with reduced motion, it is simply drawn.
+ */
+@keyframes thread-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .steps-thread {
+      animation: thread-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}

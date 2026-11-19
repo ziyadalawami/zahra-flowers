@@ -23,7 +23,7 @@ export async function FeaturedProducts({ products }: FeaturedProductsProps) {
     <section
       data-slot="home-featured"
       aria-labelledby="home-featured-title"
-      className="reveal mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 sm:py-24"
+      className="reveal mx-auto w-full max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-28"
     >
       <SectionHeading
         id="home-featured-title"

@@ -61,5 +61,5 @@ Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
 
-# original studio photos before scripts/prepare-photos.ts (large; the prepared files are committed)
-/design/photos-raw/
+# design working files: photo originals, references and the photo brief (kept locally)
+/design/

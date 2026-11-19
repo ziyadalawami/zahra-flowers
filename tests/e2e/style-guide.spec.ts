@@ -4,8 +4,8 @@ import { COLOR_TOKENS } from "../../src/lib/design-tokens";
 // specs/003-design-system US3, FR-021, FR-022, SC-005.
 
 const SECTIONS = {
-  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Flower facts panel", "Illustration", "Product colors", "Side panel", "Cart"],
-  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "لوحة حقائق الزهور", "الرسوم", "ألوان المنتجات", "لوحة جانبية", "السلة"],
+  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Flower facts panel", "Product colors", "Side panel", "Cart"],
+  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "لوحة حقائق الزهور", "ألوان المنتجات", "لوحة جانبية", "السلة"],
 } as const;
 
 for (const locale of ["en", "ar"] as const) {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { BrandIntro } from "@/components/home/brand-intro";
 import { FeaturedProducts } from "@/components/home/featured-products";
+import { FlowerGallery } from "@/components/home/flower-gallery";
 import { FlowerMarquee } from "@/components/home/flower-marquee";
 import { HeroSlider } from "@/components/home/hero-slider";
 import { NoteBand } from "@/components/home/note-band";
@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * The home page as a gallery (specs/005-shop-discovery US4; design polish 2026-11-18): hero,
- * a short welcome, featured bouquets, a ribbon of flower names, the occasions gallery, the
+ * The home page as a gallery (specs/005-shop-discovery US4; design polish 2026-11-18/19): hero,
+ * a small gallery of real-life photos, featured bouquets, a ribbon of flower names, the occasions gallery, the
  * studio story, how a bouquet comes together, and the gift-note band.
  */
 export default async function HomePage({ params }: PageProps) {
@@ -42,7 +42,7 @@ export default async function HomePage({ params }: PageProps) {
   return (
     <>
       <HeroSlider />
-      <BrandIntro />
+      <FlowerGallery />
       <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
       <FlowerMarquee />
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />

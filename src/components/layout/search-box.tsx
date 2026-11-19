@@ -66,7 +66,7 @@ export function SearchBox({ variant, inputId, className }: SearchBoxProps) {
       method="get"
       onSubmit={handleSubmit}
       data-slot="search-box"
-      className={cn("relative flex items-center", variant === "inline" ? "w-48 xl:w-60" : "w-full", className)}
+      className={cn("relative flex items-center", variant === "inline" ? "w-48 shrink-0 xl:w-52" : "w-full", className)}
     >
       <Suspense fallback={null}>
         <QuerySync inputRef={inputRef} />

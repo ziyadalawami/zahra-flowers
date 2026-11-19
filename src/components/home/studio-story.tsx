@@ -1,11 +1,11 @@
-import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDirection } from "@/i18n/locale-config";
-import storyBench from "@/assets/images/studio/story-bench.jpg";
 import { BloomMark } from "@/components/brand/botanical-marks";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { SectionHeading } from "./section-heading";
+import { TurnableBouquet } from "./turnable-bouquet";
 
 /**
  * A round stamp with the store's motto set around its edge and the flower in the middle, turning
@@ -22,7 +22,7 @@ async function StudioStamp() {
   return (
     <div
       aria-hidden="true"
-      className="relative grid size-32 place-items-center rounded-full bg-background text-foreground shadow-soft sm:size-40"
+      className="relative grid size-32 place-items-center overflow-hidden rounded-full bg-background text-foreground shadow-soft sm:size-40"
     >
       <svg viewBox="0 0 120 120" className="absolute inset-0 size-full animate-[slow-spin_60s_linear_infinite]">
         <defs>
@@ -44,8 +44,9 @@ async function StudioStamp() {
 }
 
 /**
- * The studio story: a tall photo of the workbench beside a large serif heading, a few lines about
- * how the bouquets are made, and a link to the About page.
+ * The studio story: a hand-tied bouquet the visitor can turn, on a soft blush stage with the
+ * studio stamp at its corner, beside the heading, a few lines about how the bouquets are made,
+ * and a link to the About page.
  */
 export async function StudioStory() {
   const t = await getTranslations("home.story");
@@ -53,33 +54,26 @@ export async function StudioStory() {
     <section
       data-slot="home-story"
       aria-labelledby="home-story-title"
-      className="reveal mx-auto grid w-full max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:gap-20"
+      className="reveal mx-auto grid w-full max-w-6xl items-center gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:gap-20"
     >
       <div className="relative me-6 sm:me-10 lg:me-0">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted">
-          <Image
-            src={storyBench}
-            alt={t("photoAlt")}
-            fill
-            sizes="(min-width: 1024px) 36rem, 90vw"
-            placeholder={"blur"}
-            className="object-cover"
+        <div className="relative overflow-hidden rounded-sm bg-secondary/60 px-6 pt-10 pb-6 sm:px-10">
+          {/* A pool of light behind the flowers. */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,var(--card)_0%,transparent_62%)]"
           />
+          <div className="relative">
+            <TurnableBouquet label={t("bouquetAlt")} turnLabel={t("turnLabel")} hint={t("turnHint")} />
+          </div>
         </div>
-        <div className="absolute -end-6 -bottom-8 sm:-end-10 lg:-end-16">
+        <div className="absolute -end-6 -top-8 sm:-end-10 lg:-end-14">
           <StudioStamp />
         </div>
       </div>
-      <div className="flex flex-col items-start gap-6">
-        <p className="label-caps text-primary">{t("eyebrow")}</p>
-        <h2
-          id="home-story-title"
-          className="text-4xl leading-[1.12] text-foreground sm:text-5xl lg:text-6xl [&:lang(ar)]:leading-[1.45]"
-        >
-          {t("title")}
-        </h2>
-        <p className="max-w-lg text-lg leading-relaxed text-muted-foreground">{t("body")}</p>
-        <Button asChild size="lg" className="mt-2">
+      <div className="flex flex-col items-start gap-8">
+        <SectionHeading id="home-story-title" eyebrow={t("eyebrow")} title={t("title")} body={t("body")} />
+        <Button asChild size="lg">
           <Link href="/about" className="relative">
             {t("cta")}
             <PendingLinkIndicator />

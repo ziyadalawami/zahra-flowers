@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
 import { cn } from "@/lib/utils";
+import { OccasionBadge } from "./occasion-badge";
 import { OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionTileProps = {
@@ -46,6 +47,7 @@ export function OccasionTile({
           placeholder={"blur"}
           className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
         />
+        <OccasionBadge slug={occasion.slug} className="absolute start-3 bottom-3" />
       </span>
       <span className={cn("mt-4 flex items-baseline gap-3", !number && "justify-center")}>
         {number ? (
