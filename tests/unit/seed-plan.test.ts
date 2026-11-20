@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
-import { planSeed, seedImageRows } from "../../prisma/seed-plan";
+import { SEED_STOCK, planSeed, seedImageRows } from "../../prisma/seed-plan";
 
 // specs/008-admin-panel FR-029, research R15: the seed is create-only.
 
@@ -9,6 +9,13 @@ describe("planSeed", () => {
     expect(planSeed({ productCount: 0 })).toEqual({ loadProducts: true });
     expect(planSeed({ productCount: 1 })).toEqual({ loadProducts: false });
     expect(planSeed({ productCount: 40 })).toEqual({ loadProducts: false });
+  });
+});
+
+// specs/011-product-inventory research R2: created sample products start with stock 20.
+describe("SEED_STOCK", () => {
+  it("is a whole number within the stock range", () => {
+    expect(SEED_STOCK).toBe(20);
   });
 });
 

@@ -47,12 +47,17 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
   const addressNotice = parseCheckoutAddressNotice((await searchParams).address);
   const t = await getTranslations({ locale, namespace: "checkout" });
 
+  const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
+  // A short or sold-out line is fixed on the cart page first (specs/011-product-inventory FR-012).
+  if (cart.needsAttention) {
+    return redirect({ href: "/cart", locale });
+  }
+
   const draft = await readDraft(userId);
   if (!draft) {
     return redirect({ href: "/checkout", locale });
   }
 
-  const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
   const window = deliveryWindow(new Date(), env.STORE_TIME_ZONE);
   const dateAllowed = isDeliveryDateAllowed(draft.deliveryDate, window);
 

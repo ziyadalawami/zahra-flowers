@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AddToCartForm } from "@/components/cart/add-to-cart-form";
+import { StockBadge } from "@/components/catalog/stock-badge";
 import { FlowerInfo } from "@/components/catalog/flower-info";
 import { Price } from "@/components/catalog/price";
 import { ProductGallery } from "@/components/catalog/product-gallery";
@@ -78,9 +79,17 @@ export default async function ProductPage({ params }: PageProps) {
             <h1 className="text-4xl leading-tight break-words text-foreground sm:text-5xl">
               {product.name}
             </h1>
-            <Price amountMinor={product.priceMinor} className="text-2xl text-foreground" />
+            <div className="flex flex-wrap items-center gap-3">
+              <Price amountMinor={product.priceMinor} className="text-2xl text-foreground" />
+              {product.inStock ? null : <StockBadge />}
+            </div>
           </div>
-          <AddToCartForm variant="page" productSlug={product.slug} productName={product.name} />
+          <AddToCartForm
+            variant="page"
+            productSlug={product.slug}
+            productName={product.name}
+            available={product.inStock}
+          />
           <section aria-labelledby="product-description-heading" className="border-t border-border pt-6">
             <h2 id="product-description-heading" className="label-caps text-muted-foreground">
               {t("descriptionHeading")}

@@ -22,6 +22,7 @@ import {
   toCheckoutFieldErrors,
 } from "@/lib/checkout/checkout-schema";
 import { deliveryWindow, isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
+import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { logCheckoutEvent } from "@/lib/checkout/log";
 import { parseReviewedCart } from "@/lib/checkout/order-rules";
 import { placeOrder, saveDraft } from "@/lib/checkout/order-store";
@@ -161,6 +162,12 @@ export async function placeOrderAction(
         return failure({ formError: "unexpected" });
       }
       logCheckoutEvent("order refused", { userId, reason: result.error });
+      if (result.error === "stockShort") {
+        // The cart page shows what no longer fits; the draft is kept (specs/011-product-inventory R4).
+        logCheckoutEvent("stock short at placement", { userId, productIds: result.productIds });
+        redirect({ href: { pathname: "/cart", query: { notice: "stockChanged" } }, locale });
+        return failure({ formError: "unexpected" });
+      }
       if (result.error === "cartChanged") {
         refresh();
         return failure({ formError: "cartChanged", changes: result.changes });
@@ -170,8 +177,11 @@ export async function placeOrderAction(
     }
     if (!result.repeated) {
       logCheckoutEvent("order placed", { userId, orderId: result.orderId, orderNumber: result.orderNumber });
+      logCheckoutEvent("stock taken", { userId, orderId: result.orderId, productIds: result.soldOut });
       // The new order counts towards "Most popular" (specs/010-product-extras research R8).
       updateTag("popularity");
+      // A product that sold out shows its label in the cached listings at once (research R10).
+      if (result.soldOut.length > 0) revalidateCatalog();
     }
     orderNumber = result.orderNumber;
   } catch (error) {

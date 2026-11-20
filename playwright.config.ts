@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 const BASE_URL = "http://localhost:3000";
-const CATALOG_MUTATING = /(cart-limits|admin-products|admin-catalog-text|admin-no-js|shop-pagination|admin-photos)\.spec\.ts/;
+const CATALOG_MUTATING =
+  /(cart-limits|admin-products|admin-catalog-text|admin-no-js|shop-pagination|admin-photos|admin-stock|stock-availability|cart-stock|stock-orders|admin-stock-overview)\.spec\.ts/;
 
 // Use the same database and secret as local development when they exist. Existing variables
 // win, so CI can set its own values.

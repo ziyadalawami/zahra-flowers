@@ -51,3 +51,30 @@ export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
 export function orderStatusKey(status: OrderStatusValue): Lowercase<OrderStatusValue> {
   return status.toLowerCase() as Lowercase<OrderStatusValue>;
 }
+
+/**
+ * What a status change does to stock (specs/011-product-inventory FR-016–FR-018, research R7,
+ * data-model §4). `stockHeld` says whether the order's units are out of stock now.
+ *
+ * - Pending → Cancelled returns them (`release`).
+ * - Delivered → Cancelled doesn't: the flowers left the shop (clarified Q1).
+ * - Cancelled → Pending or Delivered takes them again (`take`) unless they were never returned.
+ * - Pending ↔ Delivered changes nothing.
+ */
+export type StockEffect = "release" | "take" | "none";
+
+type StockTransition = { from: OrderStatusValue; to: OrderStatusValue; stockHeld: boolean };
+
+export function stockEffect({ from, to, stockHeld }: StockTransition): StockEffect {
+  if (to === "CANCELLED" && from === "PENDING") return stockHeld ? "release" : "none";
+  if (from === "CANCELLED" && to !== "CANCELLED") return stockHeld ? "none" : "take";
+  return "none";
+}
+
+/** Whether the units are out of stock after the change. */
+export function stockHeldAfter(transition: StockTransition): boolean {
+  const effect = stockEffect(transition);
+  if (effect === "release") return false;
+  if (effect === "take") return true;
+  return transition.stockHeld;
+}

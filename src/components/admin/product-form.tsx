@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { saveProductAction, type PhotoUploadError, type ProductActionData } from "@/app/[locale]/admin/products/actions";
 import { ColorSwatch } from "@/components/catalog/color-swatch";
@@ -26,6 +26,7 @@ import {
 import { COLOR_KEYS, type ColorKey } from "@/lib/catalog/colors";
 import { LIFESPAN_UNITS, SCENT_LEVELS } from "@/lib/catalog/product-schema";
 import { SLUG_MAX_LENGTH } from "@/lib/catalog/slug";
+import { MAX_STOCK } from "@/lib/catalog/stock-rules";
 import { AdminNotice } from "./admin-notice";
 import { CareTipsFields } from "./care-tips-fields";
 import { PhotoManager, type PhotoItemInput } from "./photo-manager";
@@ -46,6 +47,11 @@ type ProductFormProps = {
   occasions: readonly ProductFormOption[];
   currency: string;
   maxPrice: string;
+  /**
+   * Edit only: the product's stock when the page loaded. The edit form takes a signed change,
+   * the add form a starting stock (specs/011-product-inventory FR-002, research R8).
+   */
+  currentStock?: number;
 };
 
 type State = AdminActionState<ProductActionData>;
@@ -58,6 +64,8 @@ const FIELD_ORDER = [
   "descriptionAr",
   "slug",
   "price",
+  "stock",
+  "stockChange",
   "categoryId",
   "occasionIds",
   "colors",
@@ -127,6 +135,7 @@ export function ProductForm({
   occasions,
   currency,
   maxPrice,
+  currentStock,
 }: ProductFormProps) {
   const t = useTranslations("admin.products");
   const tErrors = useTranslations("admin.errors");
@@ -135,6 +144,7 @@ export function ProductForm({
   const tScent = useTranslations("flowerInfo.scent");
   const tColors = useTranslations("catalog.colors");
   const locale = useLocale();
+  const format = useFormatter();
   const [state, formAction] = useActionState<State, FormData>(saveProductAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const values = state.data?.form ?? initial;
@@ -165,6 +175,12 @@ export function ProductForm({
         return tErrors("lifespanRange", { min: LIFESPAN_MIN_VALUE, max: LIFESPAN_MAX_VALUE });
       case "photoCount":
         return tErrors("photoCount", { min: MIN_PRODUCT_IMAGES, max: MAX_PRODUCT_IMAGES });
+      case "stockInvalid":
+        return tErrors("stockInvalid", { max: MAX_STOCK });
+      case "stockChangeInvalid":
+        return tErrors("stockChangeInvalid", { max: MAX_STOCK });
+      case "stockOutOfRange":
+        return tErrors("stockOutOfRange", { current: shownStock ?? 0, max: MAX_STOCK });
       case "required":
       case "tooLong":
       case "invalid":
@@ -189,6 +205,9 @@ export function ProductForm({
         return tErrors("invalid");
     }
   }
+
+  // A refused stock change brings back the stock at that moment (research R8).
+  const shownStock = state.data?.currentStock ?? currentStock;
 
   const describedBy = (name: string, hintId?: string) =>
     [hintId, fieldErrors[name] ? `${fieldId(name)}-error` : null].filter(Boolean).join(" ") || undefined;
@@ -375,6 +394,55 @@ export function ProductForm({
             <FieldError id={`${fieldId("categoryId")}-error`} text={errorText("categoryId")} />
           </div>
         </div>
+        {productId === undefined ? (
+          <div className="flex flex-col gap-2 md:max-w-xs">
+            <label htmlFor={fieldId("stock")} className="text-sm font-medium text-foreground">
+              {t("stock.startLabel")}
+            </label>
+            <Input
+              id={fieldId("stock")}
+              name="stock"
+              dir="ltr"
+              inputMode="numeric"
+              autoComplete="off"
+              required
+              defaultValue={values.stock ?? ""}
+              maxLength={8}
+              className="text-start"
+              aria-invalid={fieldErrors.stock ? true : undefined}
+              aria-describedby={describedBy("stock", `${fieldId("stock")}-hint`)}
+            />
+            <p id={`${fieldId("stock")}-hint`} className="text-sm text-muted-foreground">
+              {t("stock.startHint", { max: MAX_STOCK })}
+            </p>
+            <FieldError id={`${fieldId("stock")}-error`} text={errorText("stock")} />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 md:max-w-xs">
+            <p className="text-sm text-foreground" data-slot="current-stock">
+              {t("stock.current", { count: shownStock ?? 0 })}
+            </p>
+            <label htmlFor={fieldId("stockChange")} className="text-sm font-medium text-foreground">
+              {t("stock.changeLabel")}
+            </label>
+            <Input
+              id={fieldId("stockChange")}
+              name="stockChange"
+              dir="ltr"
+              inputMode="text"
+              autoComplete="off"
+              defaultValue={values.stockChange ?? ""}
+              maxLength={8}
+              className="text-start"
+              aria-invalid={fieldErrors.stockChange ? true : undefined}
+              aria-describedby={describedBy("stockChange", `${fieldId("stockChange")}-hint`)}
+            />
+            <p id={`${fieldId("stockChange")}-hint`} className="text-sm text-muted-foreground">
+              {t("stock.changeHint", { example: format.number(12) })}
+            </p>
+            <FieldError id={`${fieldId("stockChange")}-error`} text={errorText("stockChange")} />
+          </div>
+        )}
       </Section>
 
       <Section id="product-section-occasions" title={t("form.sections.occasionsColors")}>

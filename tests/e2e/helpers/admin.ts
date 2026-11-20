@@ -66,10 +66,10 @@ export async function createTempProduct(): Promise<{ id: string; slug: string; n
   await sql(
     `insert into products (id, slug, category_id, position, name_en, name_ar, description_en, description_ar,
        price_minor, scent_level, meaning_en, meaning_ar, care_tips_en, care_tips_ar, lifespan_min, lifespan_max,
-       lifespan_unit, colors, featured, updated_at)
+       lifespan_unit, colors, featured, stock, updated_at)
      values ($1, $2, $3, $4, $5, $6, 'A temporary product.', 'منتج مؤقت للاختبار.', 2500, 'LIGHT'::"ScentLevel",
        'Gratitude', 'الامتنان', array['Trim the stems', 'Change the water'], array['قصّ السيقان', 'غيّر الماء'],
-       5, 7, 'DAY'::"LifespanUnit", array['PINK']::"ProductColor"[], false, now())`,
+       5, 7, 'DAY'::"LifespanUnit", array['PINK']::"ProductColor"[], false, 20, now())`,
     [id, slug, category.id, position, nameEn, nameAr],
   );
   for (const n of [1, 2]) {
@@ -89,8 +89,15 @@ export async function deleteTempProducts(ids: readonly string[]): Promise<void> 
 }
 
 export async function productBySlug(slug: string) {
-  const [row] = await sql<{ id: string; price_minor: number; name_en: string; name_ar: string; version: number }>(
-    "select id, price_minor, name_en, name_ar, version from products where slug = $1",
+  const [row] = await sql<{
+    id: string;
+    price_minor: number;
+    name_en: string;
+    name_ar: string;
+    version: number;
+    stock: number;
+  }>(
+    "select id, price_minor, name_en, name_ar, version, stock from products where slug = $1",
     [slug],
   );
   return row ?? null;

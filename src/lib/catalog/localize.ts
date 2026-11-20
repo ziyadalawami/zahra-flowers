@@ -1,6 +1,7 @@
 import type { AppLocale } from "@/i18n/routing";
 import { isOccasionSlug, type OccasionSlug } from "./occasions";
 import type { LifespanUnitValue, ScentLevelValue } from "./product-schema";
+import { isOutOfStock } from "./stock-rules";
 
 /**
  * Turns bilingual database rows into single-language shapes for the page's locale
@@ -34,6 +35,8 @@ type BilingualProductCard = {
   nameEn: string;
   nameAr: string;
   priceMinor: number;
+  /** Units left. Only `inStock` reaches the view (specs/011-product-inventory FR-009). */
+  stock: number;
   images: readonly BilingualImage[];
 };
 
@@ -70,6 +73,8 @@ export type ProductCardView = {
   mainImage: ImageView;
   /** The photo flagged `isHover`; `null` if none is, and the card then never switches. */
   hoverImage: ImageView | null;
+  /** False when the product is out of stock (specs/011-product-inventory FR-006, FR-009). */
+  inStock: boolean;
 };
 
 export type FlowerInfoView = {
@@ -85,6 +90,8 @@ export type ProductDetailView = {
   /** One entry per paragraph. */
   description: string[];
   priceMinor: number;
+  /** False when the product is out of stock (specs/011-product-inventory FR-006, FR-009). */
+  inStock: boolean;
   category: CategoryView;
   images: ImageView[];
   flowerInfo: FlowerInfoView;
@@ -138,6 +145,7 @@ export function localizeProductCard(
     priceMinor: product.priceMinor,
     mainImage: localizeImage(main, locale),
     hoverImage: hover ? localizeImage(hover, locale) : null,
+    inStock: !isOutOfStock(product.stock),
   };
 }
 
@@ -163,6 +171,7 @@ export function localizeProductDetail(
     name: pick(locale, product.nameEn, product.nameAr),
     description: splitParagraphs(pick(locale, product.descriptionEn, product.descriptionAr)),
     priceMinor: product.priceMinor,
+    inStock: !isOutOfStock(product.stock),
     category: localizeCategory(product.category, locale),
     images: product.images.map((image) => localizeImage(image, locale)),
     flowerInfo: localizeFlowerInfo(product, locale),

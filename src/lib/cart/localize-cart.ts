@@ -15,6 +15,8 @@ export type CartRowsInput = {
     product: BilingualName & {
       slug: string;
       priceMinor: number;
+      /** Units left (specs/011-product-inventory research R6). Not copied into the view. */
+      stock: number;
       images: readonly { path: string; altEn: string; altAr: string }[];
     };
   }[];
@@ -23,6 +25,13 @@ export type CartRowsInput = {
   pendingNotices: readonly ("MERGE_QUANTITY_CAPPED" | "MERGE_LINES_DROPPED")[];
 };
 
+/**
+ * Whether a line can be bought as it is (specs/011-product-inventory FR-011, research R6). The
+ * available number is only given for a short line, the one case where customers may see it
+ * (FR-009).
+ */
+export type LineAvailability = { kind: "ok" } | { kind: "short"; available: number } | { kind: "outOfStock" };
+
 export type CartLineView = {
   slug: string;
   name: string;
@@ -30,6 +39,7 @@ export type CartLineView = {
   unitPriceMinor: number;
   quantity: number;
   lineTotalMinor: number;
+  availability: LineAvailability;
 };
 
 export type CartPageNotice =
@@ -42,9 +52,23 @@ export type CartView = {
   totalQuantity: number;
   totalMinor: number;
   notices: CartPageNotice[];
+  /** A line is short or out of stock: checkout waits until it is fixed (FR-012). */
+  needsAttention: boolean;
 };
 
-export const EMPTY_CART_VIEW: CartView = { lines: [], totalQuantity: 0, totalMinor: 0, notices: [] };
+export const EMPTY_CART_VIEW: CartView = {
+  lines: [],
+  totalQuantity: 0,
+  totalMinor: 0,
+  notices: [],
+  needsAttention: false,
+};
+
+function availabilityOf(quantity: number, stock: number): LineAvailability {
+  if (stock <= 0) return { kind: "outOfStock" };
+  if (quantity > stock) return { kind: "short", available: stock };
+  return { kind: "ok" };
+}
 
 export function localizeProductName(product: BilingualName, locale: AppLocale): string {
   return locale === "ar" ? product.nameAr : product.nameEn;
@@ -63,6 +87,7 @@ export function localizeCart(rows: CartRowsInput | null, locale: AppLocale): Car
       unitPriceMinor: line.product.priceMinor,
       quantity: line.quantity,
       lineTotalMinor: lineTotalMinor(line.product.priceMinor, line.quantity),
+      availability: availabilityOf(line.quantity, line.product.stock),
     };
   });
 
@@ -82,5 +107,6 @@ export function localizeCart(rows: CartRowsInput | null, locale: AppLocale): Car
     totalQuantity: totalQuantity(lines),
     totalMinor: cartTotalMinor(lines),
     notices,
+    needsAttention: lines.some((line) => line.availability.kind !== "ok"),
   };
 }

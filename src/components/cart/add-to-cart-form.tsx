@@ -16,6 +16,12 @@ type AddToCartFormProps = {
   productName: string;
   /** `card`: one outline button that adds 1. `page`: a quantity control and a large button. */
   variant: "card" | "page";
+  /**
+   * False when the product is out of stock (specs/011-product-inventory FR-007, contracts/ui-stock.md):
+   * the button keeps its size but is disabled and says so, and the page variant has no quantity
+   * control. The form stays, so the layout doesn't jump; the server refuses a post anyway.
+   */
+  available: boolean;
   className?: string;
 };
 
@@ -27,8 +33,9 @@ const subscribeNothing = () => () => {};
  * JavaScript; then the answer is shown inline under the button. Once hydrated, the answer updates
  * the header count and shows a notice instead.
  */
-export function AddToCartForm({ productSlug, productName, variant, className }: AddToCartFormProps) {
+export function AddToCartForm({ productSlug, productName, variant, available, className }: AddToCartFormProps) {
   const t = useTranslations("cart");
+  const tCatalog = useTranslations("catalog");
   const locale = useLocale();
   const { setTotalQuantity, showNotice } = useCart();
   const [state, formAction, isPending] = useActionState<CartActionState, FormData>(
@@ -43,8 +50,10 @@ export function AddToCartForm({ productSlug, productName, variant, className }: 
     handledNonce.current = state.nonce;
     if (state.status === "success") {
       setTotalQuantity(state.totalQuantity);
-      if (state.notice && state.productName) {
-        showNotice({ kind: state.notice === "removed" ? "added" : state.notice, productName: state.productName });
+      if (state.notice === "stockCapped" && state.productName) {
+        showNotice({ kind: "stockCapped", productName: state.productName, available: state.available ?? 0 });
+      } else if (state.notice && state.productName) {
+        showNotice({ kind: state.notice === "addedCapped" ? "addedCapped" : "added", productName: state.productName });
       }
     } else {
       if (state.totalQuantity !== null) setTotalQuantity(state.totalQuantity);
@@ -64,7 +73,7 @@ export function AddToCartForm({ productSlug, productName, variant, className }: 
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
       <div className={cn("flex gap-3", variant === "page" ? "flex-wrap items-end" : "flex-col")}>
-        {variant === "page" ? (
+        {variant === "page" && available ? (
           <QuantityStepper
             defaultValue={1}
             productName={productName}
@@ -77,15 +86,17 @@ export function AddToCartForm({ productSlug, productName, variant, className }: 
           type="submit"
           variant={variant === "page" ? "default" : "outline"}
           size={variant === "page" ? "lg" : "default"}
-          disabled={isPending}
+          disabled={isPending || !available}
+          aria-disabled={!available || undefined}
           aria-busy={isPending || undefined}
           data-slot="add-to-cart-button"
+          data-available={available}
           className={variant === "page" ? "min-w-48 flex-1 sm:flex-none" : "w-full"}
         >
           {isPending ? (
             <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />
           ) : null}
-          {isPending ? t("adding") : t("add")}
+          {!available ? tCatalog("outOfStock") : isPending ? t("adding") : t("add")}
         </Button>
       </div>
       {!hydrated && state.status !== "idle" ? (
@@ -96,9 +107,11 @@ export function AddToCartForm({ productSlug, productName, variant, className }: 
         >
           {state.status === "error"
             ? t(`errors.${state.error}`)
-            : t(state.notice === "addedCapped" ? "toast.addedCapped" : "toast.added", {
-                name: state.productName ?? productName,
-              })}{" "}
+            : state.notice === "stockCapped"
+              ? t("toast.stockCapped", { name: state.productName ?? productName, available: state.available ?? 0 })
+              : t(state.notice === "addedCapped" ? "toast.addedCapped" : "toast.added", {
+                  name: state.productName ?? productName,
+                })}{" "}
           {state.status === "success" ? (
             <Link href="/cart" className="font-medium text-primary underline underline-offset-4">
               {t("toast.viewCart")}

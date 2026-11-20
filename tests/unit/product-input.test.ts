@@ -36,8 +36,16 @@ function valid(overrides: Partial<ProductFormInput> = {}): ProductFormInput {
       { imageId: "image-1", altEn: "Main", altAr: "رئيسية" },
       { fileId: "file-1", altEn: "Detail", altAr: "تفاصيل" },
     ],
+    stock: "20",
     ...overrides,
   };
+}
+
+/** The input without the starting stock, as the edit form sends it. */
+function withoutStock(input: ProductFormInput): ProductFormInput {
+  const copy = { ...input };
+  delete copy.stock;
+  return copy;
 }
 
 function errorsFor(input: ProductFormInput): Record<string, string> {
@@ -231,6 +239,63 @@ describe("productInputSchema", () => {
     expect(schema.parse(valid({ version: "3" })).version).toBe(3);
     expect(errorsFor(valid({ version: "0" }))).toHaveProperty("version");
   });
+
+  // specs/011-product-inventory FR-002, research R8, data-model.md §3.
+  describe("starting stock (new products)", () => {
+    it("takes a whole number from 0 to 9999, in Latin or Arabic-Indic digits", () => {
+      expect(schema.parse(valid({ stock: "0" })).stock).toBe(0);
+      expect(schema.parse(valid({ stock: " 12 " })).stock).toBe(12);
+      expect(schema.parse(valid({ stock: "9999" })).stock).toBe(9999);
+      expect(schema.parse(valid({ stock: "١٢" })).stock).toBe(12);
+      expect(schema.parse(valid({ stock: "۷" })).stock).toBe(7);
+    });
+
+    it("is required and refuses anything else", () => {
+      for (const stock of ["", "-1", "10000", "2.5", "abc", "+3"]) {
+        expect(errorsFor(valid({ stock })), stock).toMatchObject({ stock: "stockInvalid" });
+      }
+      expect(errorsFor(withoutStock(valid()))).toMatchObject({ stock: "stockInvalid" });
+    });
+
+    it("has no stock change on a new product", () => {
+      expect(schema.parse(valid({ stock: "4" })).stockChange).toBe(0);
+    });
+  });
+
+  describe("stock change (edits)", () => {
+    const edit = (stockChange?: string) => {
+      const rest = withoutStock(valid({ version: "3" }));
+      return stockChange === undefined ? rest : { ...rest, stockChange };
+    };
+
+    it("is optional; empty, missing or zero means no change", () => {
+      expect(schema.parse(edit()).stockChange).toBe(0);
+      expect(schema.parse(edit("")).stockChange).toBe(0);
+      expect(schema.parse(edit("  ")).stockChange).toBe(0);
+      expect(schema.parse(edit("0")).stockChange).toBe(0);
+      expect(schema.parse(edit("+٠")).stockChange).toBe(0);
+      expect(schema.parse(edit()).stock).toBeUndefined();
+    });
+
+    it("takes a signed whole number of up to four digits", () => {
+      expect(schema.parse(edit("+12")).stockChange).toBe(12);
+      expect(schema.parse(edit("12")).stockChange).toBe(12);
+      expect(schema.parse(edit("-3")).stockChange).toBe(-3);
+      expect(schema.parse(edit("−3")).stockChange).toBe(-3);
+      expect(schema.parse(edit("٣")).stockChange).toBe(3);
+      expect(schema.parse(edit("-9999")).stockChange).toBe(-9999);
+    });
+
+    it("refuses decimals, double signs, more than four digits and letters", () => {
+      for (const change of ["2.5", "--3", "+-3", "+12345", "abc", "3-"]) {
+        expect(errorsFor(edit(change)), change).toMatchObject({ stockChange: "stockChangeInvalid" });
+      }
+    });
+
+    it("ignores a starting stock sent with an edit", () => {
+      expect(schema.parse({ ...edit("+1"), stock: "500" }).stock).toBeUndefined();
+    });
+  });
 });
 
 describe("readProductForm", () => {
@@ -248,7 +313,10 @@ describe("readProductForm", () => {
     form.set("photos[0].imageId", "i1");
     form.set("photos[0].remove", "on");
     form.set("mainPhoto", "1");
+    form.set("stockChange", "+5");
     const input = readProductForm(form);
+    expect(input.stockChange).toBe("+5");
+    expect(input).not.toHaveProperty("stock");
     expect(input.mainPhoto).toBe("1");
     expect(input).not.toHaveProperty("hoverPhoto");
     expect(input.colors).toEqual(["pink", "white"]);

@@ -3,10 +3,11 @@
 import { LoaderCircleIcon, Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
-import { removeCartItemAction, setCartQuantityAction } from "@/app/[locale]/cart/actions";
+import { fitCartLineAction, removeCartItemAction, setCartQuantityAction } from "@/app/[locale]/cart/actions";
 import { Button } from "@/components/ui/button";
 import { Link, useRouter } from "@/i18n/navigation";
 import { INITIAL_CART_ACTION_STATE, type CartActionState } from "@/lib/cart/action-state";
+import type { LineAvailability } from "@/lib/cart/localize-cart";
 import { cn } from "@/lib/utils";
 import { useCart } from "./cart-provider";
 import { QuantityStepper } from "./quantity-stepper";
@@ -20,6 +21,8 @@ type CartLineShellProps = {
   /** `Price` elements, rendered on the server (constitution Principle VIII). */
   unitPrice: ReactNode;
   lineTotal: ReactNode;
+  /** Short or out of stock (specs/011-product-inventory FR-011, contracts/ui-stock.md "Cart line"). */
+  availability: LineAvailability;
 };
 
 const subscribeNothing = () => () => {};
@@ -55,7 +58,7 @@ function useHandleAnswer(
  * without JavaScript. After a change the page refreshes on the server, so prices and totals always
  * come from the server. While a form is pending the line is busy and dimmed.
  */
-export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTotal }: CartLineShellProps) {
+export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTotal, availability }: CartLineShellProps) {
   const t = useTranslations("cart");
   const locale = useLocale();
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
@@ -68,25 +71,43 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
     removeCartItemAction,
     INITIAL_CART_ACTION_STATE,
   );
+  const [fitState, fitFormAction, fitPending] = useActionState<CartActionState, FormData>(
+    fitCartLineAction,
+    INITIAL_CART_ACTION_STATE,
+  );
   // Quantity errors show in the line; a failed removal also shows a toast.
   useHandleAnswer(setState, hydrated, false);
+  useHandleAnswer(fitState, hydrated, false);
   // The remove action does not refresh the page itself, so this line can show its notice first.
   useHandleAnswer(removeState, hydrated, true, router.refresh);
 
-  const pending = setPending || removePending;
+  const pending = setPending || removePending || fitPending;
   const error =
-    setState.status === "error" ? setState.error : removeState.status === "error" ? removeState.error : null;
+    setState.status === "error"
+      ? setState.error
+      : fitState.status === "error"
+        ? fitState.error
+        : removeState.status === "error"
+          ? removeState.error
+          : null;
+  // A quantity the stock lowered, shown in the line with or without JavaScript (FR-010).
+  const cappedTo =
+    setState.status === "success" && setState.notice === "stockCapped" ? (setState.available ?? null) : null;
   const errorId = `cart-line-error-${slug}`;
+  const stockId = `cart-line-stock-${slug}`;
   const inputId = `cart-quantity-${slug}`;
+  const outOfStock = availability.kind === "outOfStock";
+  const describedBy = [availability.kind === "ok" ? null : stockId, error ? errorId : null].filter(Boolean).join(" ");
 
   return (
     <li
       data-slot="cart-line"
       data-product-slug={slug}
+      data-availability={availability.kind}
       aria-busy={pending || undefined}
       className={cn(
         "flex gap-4 border-b border-border py-5 transition-opacity duration-150 first:pt-0 sm:gap-6",
-        pending && "opacity-60",
+        pending ? "opacity-60" : outOfStock && "opacity-70",
       )}
     >
       {photo}
@@ -106,6 +127,15 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
               <span className="sr-only">{t("line.unitPrice")} </span>
               <span data-slot="cart-unit-price">{unitPrice}</span>
             </p>
+            {availability.kind === "short" ? (
+              <p id={stockId} data-slot="cart-line-stock" className="text-sm font-medium text-warning">
+                {t("line.onlyAvailable", { available: availability.available })}
+              </p>
+            ) : outOfStock ? (
+              <p id={stockId} data-slot="cart-line-stock" className="text-sm font-medium text-foreground">
+                {t("line.outOfStock")}
+              </p>
+            ) : null}
           </div>
           <p className="flex items-baseline gap-2">
             <span className="text-sm text-muted-foreground">{t("line.lineTotal")}</span>
@@ -115,20 +145,47 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <form action={setFormAction} data-slot="cart-quantity-form" aria-describedby={error ? errorId : undefined}>
-            <input type="hidden" name="locale" value={locale} />
-            <input type="hidden" name="productSlug" value={slug} />
-            <QuantityStepper
-              // Remount after each answer so the field shows the saved quantity again.
-              key={`${quantity}-${setState.nonce ?? ""}`}
-              defaultValue={quantity}
-              productName={name}
-              inputId={inputId}
-              submitOnChange
-              disabled={pending}
-              invalid={setState.status === "error" && setState.error === "invalidQuantity"}
-            />
-          </form>
+          {outOfStock ? null : (
+            <div className="flex flex-wrap items-center gap-3">
+              <form action={setFormAction} data-slot="cart-quantity-form" aria-describedby={describedBy || undefined}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="productSlug" value={slug} />
+                <QuantityStepper
+                  // Remount after each answer so the field shows the saved quantity again.
+                  key={`${quantity}-${setState.nonce ?? ""}`}
+                  defaultValue={quantity}
+                  productName={name}
+                  inputId={inputId}
+                  submitOnChange
+                  disabled={pending}
+                  invalid={setState.status === "error" && setState.error === "invalidQuantity"}
+                />
+              </form>
+              {availability.kind === "short" ? (
+                <form action={fitFormAction} data-slot="cart-fit-form">
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="productSlug" value={slug} />
+                  <Button
+                    type="submit"
+                    variant="secondary"
+                    size="sm"
+                    disabled={pending}
+                    aria-describedby={stockId}
+                    data-slot="cart-fit-to-stock"
+                  >
+                    {fitPending ? (
+                      <LoaderCircleIcon
+                        aria-hidden="true"
+                        strokeWidth={1.25}
+                        className="animate-spin motion-reduce:animate-none"
+                      />
+                    ) : null}
+                    {t("line.fitToStock", { available: availability.available })}
+                  </Button>
+                </form>
+              ) : null}
+            </div>
+          )}
           <form action={removeFormAction}>
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="productSlug" value={slug} />
@@ -150,6 +207,11 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
             </Button>
           </form>
         </div>
+        {cappedTo !== null ? (
+          <p role="status" data-slot="cart-line-capped" className="text-sm text-muted-foreground">
+            {t("notices.stockCapped", { available: cappedTo })}
+          </p>
+        ) : null}
         {error ? (
           <p id={errorId} role="alert" data-slot="cart-line-error" className="text-sm text-destructive">
             {t(`errors.${error}`)}

@@ -36,6 +36,14 @@ export const quantitySchema = z
   .transform((value) => (typeof value === "number" ? value : quantityFromText(value)))
   .pipe(z.number().int().min(1).max(MAX_QUANTITY_PER_PRODUCT));
 
+/**
+ * The most of one product a cart may hold: its stock or the per-product limit, whichever is
+ * smaller (specs/011-product-inventory FR-010, research R5). 0 means it can't be added.
+ */
+export function maxCartQuantity(stock: number): number {
+  return Math.max(0, Math.min(stock, MAX_QUANTITY_PER_PRODUCT));
+}
+
 /** Adds to a line's quantity, capped at the per-product limit. `capped` is true when it had to cap. */
 export function addQuantity(current: number, added: number): { quantity: number; capped: boolean } {
   const wanted = current + added;
@@ -105,21 +113,35 @@ function byAddedAt(a: MergeLine, b: MergeLine): number {
  * one cart are kept; quantities of products in both are added and capped at 10, keeping the
  * account line's first-added time; account lines come first, then new guest lines in the order
  * they were added, until the 50-line limit.
+ *
+ * `limitFor` gives each product's limit (`maxCartQuantity(stock)`, specs/011-product-inventory
+ * research R5). Guest quantities are added only up to it, a guest-only product with limit 0 is left
+ * out, and an account line is never lowered: the cart never changes a quantity by itself (FR-013).
+ * `quantityCapped` is set whenever a limit applied.
  */
-export function mergeCartLines(account: readonly MergeLine[], guest: readonly MergeLine[]): MergeResult {
+export function mergeCartLines(
+  account: readonly MergeLine[],
+  guest: readonly MergeLine[],
+  limitFor: (productId: string) => number = () => MAX_QUANTITY_PER_PRODUCT,
+): MergeResult {
   const lines = [...account].sort(byAddedAt).map((line) => ({ ...line }));
   const byProduct = new Map(lines.map((line) => [line.productId, line]));
   let quantityCapped = false;
   let linesDropped = false;
 
   for (const guestLine of [...guest].sort(byAddedAt)) {
+    const limit = Math.min(limitFor(guestLine.productId), MAX_QUANTITY_PER_PRODUCT);
     const existing = byProduct.get(guestLine.productId);
     if (existing) {
-      const added = addQuantity(existing.quantity, guestLine.quantity);
-      existing.quantity = added.quantity;
-      quantityCapped ||= added.capped;
+      const wanted = existing.quantity + guestLine.quantity;
+      const merged = Math.max(existing.quantity, Math.min(wanted, limit));
+      quantityCapped ||= merged < wanted;
+      existing.quantity = merged;
+    } else if (limit <= 0) {
+      quantityCapped = true;
     } else if (lines.length < MAX_CART_LINES) {
-      const copy = { ...guestLine };
+      const copy = { ...guestLine, quantity: Math.min(guestLine.quantity, limit) };
+      quantityCapped ||= copy.quantity < guestLine.quantity;
       lines.push(copy);
       byProduct.set(copy.productId, copy);
     } else {
