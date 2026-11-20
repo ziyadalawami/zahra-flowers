@@ -8,6 +8,7 @@ import { uploadProductPhotoAction, type PhotoUploadError } from "@/app/[locale]/
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { INITIAL_ADMIN_ACTION_STATE } from "@/lib/admin/action-state";
+import { resolveHoverIndex } from "@/lib/admin/photo-roles";
 import {
   ACCEPTED_PHOTO_MIME_TYPES,
   cropBox,
@@ -29,6 +30,10 @@ export type PhotoItemInput = {
   previewUrl: string;
   remove?: boolean;
   position?: string;
+  /** The chosen main photo (an echoed no-JavaScript choice); otherwise the first photo is main. */
+  isMain?: boolean;
+  /** The stored or chosen hover photo (specs/010-product-extras FR-022). */
+  isHover?: boolean;
 };
 
 type PhotoItem = PhotoItemInput & { key: string };
@@ -83,11 +88,23 @@ async function preparePhoto(file: File): Promise<Prepared> {
   }
 }
 
+/** The hover index for a list whose main photo is `mainIndex` (research R2), or -1. */
+function hoverIndexFor(items: readonly PhotoItem[], hoverKey: string | null, mainIndex: number): number {
+  if (items.length < 2) return -1;
+  const chosen = items.findIndex((item) => item.key === hoverKey);
+  if (mainIndex === 0) return resolveHoverIndex(items.length, chosen < 0 ? null : chosen);
+  return chosen >= 0 && chosen !== mainIndex ? chosen : 0;
+}
+
 /**
- * The product's photos (specs/008-admin-panel FR-008, FR-010, contracts/ui-admin.md): ordered
- * cards with previews, text alternatives in both languages, Move up/down and Remove buttons, and
- * "Add photos", which checks, shrinks and uploads each file in turn. Without JavaScript, a
- * `<noscript>` block offers one upload at a time, position numbers and Remove checkboxes.
+ * The product's photos (specs/008-admin-panel FR-008, FR-010, contracts/ui-admin.md; 010 FR-020
+ * to FR-026, research R3): ordered cards with previews, text alternatives in both languages,
+ * Move up/down and Remove buttons, and "Add photos", which checks, shrinks and uploads each file
+ * in turn (up to the photo limit). Each card has native "main" and "hover" radios that work with
+ * and without JavaScript; with it, choosing a main moves that photo to the front, and the hover
+ * moves to the next photo (announced) when its photo becomes the main or is removed. Without
+ * JavaScript, a `<noscript>` block offers one upload at a time, position numbers and Remove
+ * checkboxes, and the server applies the same rules.
  */
 export function PhotoManager({ initial, productId, listError, altErrors, uploadError, uploadNotice }: PhotoManagerProps) {
   const t = useTranslations("admin.photos");
@@ -99,6 +116,16 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
   const [items, setItems] = useState<PhotoItem[]>(() =>
     initial.map((item, index) => ({ ...item, key: `${baseId}-initial-${index}` })),
   );
+  // Without JavaScript the main is whatever the form echoed; with it, always the first photo.
+  // Without JavaScript and no echoed choice, no main radio starts checked, so typed positions
+  // alone decide the order (008 FR-025) until the admin picks a main.
+  const [echoedMain] = useState(() => initial.findIndex((item) => item.isMain === true));
+  const initialMain = Math.max(0, echoedMain);
+  const [hoverKey, setHoverKey] = useState<string | null>(() => {
+    const stored = initial.findIndex((item) => item.isHover === true);
+    const index = stored >= 0 && stored !== initialMain ? stored : initialMain === 0 ? 1 : 0;
+    return index < initial.length ? `${baseId}-initial-${index}` : null;
+  });
   const [uploads, setUploads] = useState<UploadLine[]>([]);
   const [announcement, setAnnouncement] = useState(uploadNotice ?? "");
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -110,28 +137,57 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
     requestAnimationFrame(() => document.getElementById(id)?.focus());
   }
 
+  /** After a change with JavaScript: the hover can't be the main (first) photo or a removed one. */
+  function settleHover(next: readonly PhotoItem[]) {
+    if (next.length < 2) return;
+    if (next.findIndex((item) => item.key === hoverKey) >= 1) return;
+    setHoverKey(next[1].key);
+    setAnnouncement(t("hoverMoved", { n: 2 }));
+  }
+
+  function chooseMain(index: number) {
+    if (index === 0) return;
+    const chosen = items[index];
+    const next = [chosen, ...items.filter((_, position) => position !== index)];
+    setItems(next);
+    settleHover(next);
+    focusLater(`${chosen.key}-main`);
+  }
+
   function move(index: number, step: -1 | 1) {
     const target = index + step;
     if (target < 0 || target >= items.length) return;
     const moved = items[index];
-    setItems((list) => {
-      const next = [...list];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
+    const next = [...items];
+    [next[index], next[target]] = [next[target], next[index]];
+    setItems(next);
+    settleHover(next);
     const edge = (step === -1 && target === 0) || (step === 1 && target === items.length - 1);
     focusLater(`${moved.key}-${edge ? (step === -1 ? "down" : "up") : step === -1 ? "up" : "down"}`);
   }
 
   function remove(index: number) {
     const following = items[index + 1] ?? items[index - 1];
-    setItems((list) => list.filter((_, position) => position !== index));
+    const next = items.filter((_, position) => position !== index);
+    setItems(next);
+    settleHover(next);
     focusLater(following ? `${following.key}-remove` : `${baseId}-add`);
   }
 
   async function addFiles(files: FileList | null) {
     if (!files) return;
-    for (const file of Array.from(files)) {
+    // A product has at most MAX_PRODUCT_IMAGES photos: only the first `free` files are added,
+    // and one line says how many were left out (FR-025).
+    const inProgress = uploads.filter((line) => line.state === "uploading").length;
+    const free = Math.max(0, MAX_PRODUCT_IMAGES - items.length - inProgress);
+    const chosen = Array.from(files);
+    const skipped = chosen.length - Math.min(free, chosen.length);
+    if (skipped > 0) {
+      const message = t("skipped", { count: skipped, max: MAX_PRODUCT_IMAGES });
+      setUploads((lines) => [...lines, { id: nextKey(), name: "", state: "error", message }]);
+      setAnnouncement(message);
+    }
+    for (const file of chosen.slice(0, free)) {
       const id = nextKey();
       setUploads((lines) => [...lines, { id, name: file.name, state: "uploading", message: t("uploading", { name: file.name }) }]);
       setAnnouncement(t("uploading", { name: file.name }));
@@ -166,7 +222,9 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
-  const label = (index: number) => (index === 0 ? t("main") : index === 1 ? t("hover") : null);
+  const mainIndex = hydrated ? 0 : Math.min(initialMain, Math.max(items.length - 1, 0));
+  const hoverIndex = hoverIndexFor(items, hoverKey, mainIndex);
+  const label = (index: number) => (index === mainIndex ? t("main") : index === hoverIndex ? t("hover") : null);
 
   return (
     <div id="product-photos" data-slot="photo-manager" className="flex flex-col gap-4" tabIndex={-1}>
@@ -198,7 +256,11 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
               )}
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium text-foreground">{t("photoNumber", { n })}</span>
-                {tag ? <span className="label-caps text-primary">{tag}</span> : null}
+                {tag ? (
+                  <span className="label-caps text-primary" data-slot="photo-role">
+                    {tag}
+                  </span>
+                ) : null}
               </div>
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-muted">
                 <Image
@@ -250,6 +312,36 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
                   </p>
                 ) : null}
               </div>
+              <fieldset className="flex flex-col" data-slot="photo-roles">
+                <legend className={hydrated ? "sr-only" : "mb-1 text-sm font-medium text-foreground"}>
+                  {t("rolesLegend")}
+                </legend>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-foreground">
+                  <input
+                    type="radio"
+                    id={`${item.key}-main`}
+                    name="mainPhoto"
+                    value={index}
+                    checked={hydrated ? index === 0 : echoedMain >= 0 && index === echoedMain}
+                    onChange={() => chooseMain(index)}
+                    className="size-5 shrink-0 cursor-pointer accent-primary"
+                  />
+                  {t("mainChoice", { n })}
+                </label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-foreground has-disabled:cursor-default has-disabled:text-muted-foreground">
+                  <input
+                    type="radio"
+                    id={`${item.key}-hover`}
+                    name="hoverPhoto"
+                    value={index}
+                    checked={index === hoverIndex}
+                    disabled={hydrated && index === mainIndex}
+                    onChange={() => setHoverKey(item.key)}
+                    className="size-5 shrink-0 cursor-pointer accent-primary disabled:cursor-default"
+                  />
+                  {t("hoverChoice", { n })}
+                </label>
+              </fieldset>
               {hydrated ? (
                 <div className="flex flex-wrap gap-2">
                   <Button

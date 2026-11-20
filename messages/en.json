@@ -197,6 +197,29 @@
     "clearAll": "Clear all",
     "noResults": "No products match these filters. Try removing one, or clear them all."
   },
+  "listing": {
+    "sort": {
+      "label": "Sort by",
+      "apply": "Sort",
+      "options": {
+        "recommended": "Recommended",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "newest": "Newest",
+        "popular": "Most popular"
+      }
+    },
+    "summary": {
+      "range": "Showing {start}–{end} of {total}"
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous page",
+      "next": "Next page",
+      "page": "Page {page}",
+      "current": "Page {page}, current page"
+    }
+  },
   "catalog": {
     "colors": {
       "white": "White",
@@ -215,7 +238,10 @@
     "gallery": {
       "label": "Product photos",
       "showPhoto": "Show photo {number} of {total}",
-      "position": "Photo {current} of {total}"
+      "position": "Photo {current} of {total}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "strip": "Product photos, swipe or use the arrow keys"
     }
   },
   "flowerInfo": {
@@ -481,6 +507,7 @@
       "alerts": "Alerts",
       "cards": "Cards",
       "productCard": "Product card",
+      "listing": "Sorting, pages and gallery",
       "flowerInfo": "Flower facts panel",
       "productColors": "Product colors",
       "sheet": "Side panel",
@@ -1013,7 +1040,7 @@
       "fileLabel": "Photo file",
       "reminder": "Photos show flowers, plants or still life in the shop's one consistent style. Hands or people may appear, but never a face. Photograph bouquets from above.",
       "noScriptSizeHint": "Without JavaScript, a photo can be at most {maxMb} MB. To change the order, type positions; to remove a photo, tick its box.",
-      "countHint": "{min}–{max} photos. Photo 1 is the main photo, photo 2 shows on hover. Photos are cropped to 4:5.",
+      "countHint": "{min}–{max} photos. The main photo comes first and shows on cards; choose another photo to show on hover. Photos are cropped to 4:5.",
       "errors": {
         "photoType": "{name}: use a JPEG, PNG or WebP photo of at most {maxMb} MB and at least {minWidth} × {minHeight} pixels.",
         "photoTooLarge": "{name} is larger than {maxMb} MB. Use a JPEG, PNG or WebP photo of at most {maxMb} MB.",
@@ -1021,7 +1048,12 @@
         "photoUnreadable": "{name} couldn't be read. Use a JPEG, PNG or WebP photo of at most {maxMb} MB.",
         "tooManyPending": "You have {max} uploaded photos that no product uses yet. Save the product first, or try again tomorrow.",
         "uploadFailed": "{name} couldn't be uploaded. Check your connection and try again."
-      }
+      },
+      "mainChoice": "Use photo {n} as the main photo",
+      "hoverChoice": "Use photo {n} as the hover photo",
+      "rolesLegend": "Main and hover photos",
+      "hoverMoved": "Photo {n} is now the hover photo.",
+      "skipped": "{count, plural, one {# photo was not added} other {# photos were not added}}: a product can have at most {max}."
     },
     "errors": {
       "required": "Fill in this field.",

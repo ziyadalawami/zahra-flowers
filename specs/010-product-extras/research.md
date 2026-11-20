@@ -97,7 +97,9 @@ missing.
     (`resolveHoverIndex`), so the hover badge moves before saving (FR-024).
   - A polite announcement says when the hover moved ("Photo 2 is now the hover photo").
 - **Without JavaScript**: the radios appear beside the existing typed positions and Remove boxes
-  in the `<noscript>` layout. The server applies R2.
+  in the `<noscript>` layout. The server applies R2. No main radio starts checked (unless the
+  form echoes a choice), so typed positions alone still decide the order until the admin picks a
+  main photo.
 - **Several files at once** (FR-025): the file input already has `multiple`, and `addFiles`
   already uploads files one after another with their own lines. The change is a cap:
   `free = MAX_PRODUCT_IMAGES − kept photos − uploads in progress`. Only the first `free` files are
@@ -289,7 +291,9 @@ and slices them in memory. Two new pure modules hold the logic:
     chevrons flipped in RTL), the first and last page, and the pages one either side of the
     current one, with gaps shown as "…" (`pageItems`).
   - The current page is a `<span aria-current="page">`.
-  - Numbers are formatted with `useFormatter().number`, so Arabic uses Arabic digits. Every link
+  - Numbers are formatted with the locale formatter and `numberingSystem: "latn"`: Western digits
+    in both languages, the site's existing choice (004 research R3: prices, the footer year, the
+    hero counter). Every link
     shows `PendingLinkIndicator`.
   - On phones, previous and next sit on their own row above the numbers; from `sm` up everything
     is on one row. Every target is at least 44 px.

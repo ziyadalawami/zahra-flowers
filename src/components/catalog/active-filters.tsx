@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { ColorKey } from "@/lib/catalog/colors";
 import type { OccasionView } from "@/lib/catalog/localize";
 import {
+  EMPTY_QUERY,
   isActive,
   toQueryString,
   withoutColor,
@@ -21,7 +22,6 @@ type ActiveFiltersProps = {
   query: ShopQuery;
   /** `/shop` or `/shop/{category}`: where "Clear all" leads. */
   basePath: string;
-  resultCount: number;
   occasions: readonly OccasionView[];
   currency: string;
 };
@@ -32,11 +32,11 @@ const CHIP_CLASSES =
   "relative inline-flex min-h-11 items-center gap-2 rounded-sm border border-border bg-card ps-3 pe-2 text-sm text-foreground transition-colors duration-150 hover:border-primary hover:text-primary";
 
 /**
- * What the shop is showing (specs/005-shop-discovery FR-014, FR-024): the number of matching
- * products, a removable chip for each active choice, and "Clear all". Every chip is a link to
- * the same page without that value, so it works without JavaScript.
+ * The shop's active choices (specs/005-shop-discovery FR-014, FR-024): a removable chip for each,
+ * and "Clear all". Every chip is a link to the same page without that value, so it works without
+ * JavaScript. The result count lives in `ListingSummary` (specs/010-product-extras).
  */
-export async function ActiveFilters({ query, basePath, resultCount, occasions, currency }: ActiveFiltersProps) {
+export async function ActiveFilters({ query, basePath, occasions, currency }: ActiveFiltersProps) {
   if (!isActive(query)) {
     return null;
   }
@@ -69,10 +69,7 @@ export async function ActiveFilters({ query, basePath, resultCount, occasions, c
   }
 
   return (
-    <div data-slot="active-filters" className="flex flex-col gap-3">
-      <p aria-live="polite" className="text-base text-muted-foreground" data-slot="result-count">
-        {t("resultCount", { count: resultCount })}
-      </p>
+    <div data-slot="active-filters">
       <ul className="flex flex-wrap items-center gap-2">
         {chips.map((chip) => (
           <li key={chip.key}>
@@ -86,7 +83,7 @@ export async function ActiveFilters({ query, basePath, resultCount, occasions, c
         ))}
         <li>
           <Link
-            href={basePath}
+            href={hrefFor({ ...EMPTY_QUERY, sort: query.sort })}
             data-slot="filters-clear"
             className="label-caps relative inline-flex min-h-11 items-center rounded-sm px-3 text-primary underline-offset-4 hover:underline"
           >

@@ -14,7 +14,7 @@ import {
 import { CATEGORY_SEEDS } from "./seed-data/categories";
 import { OCCASION_SEEDS } from "./seed-data/occasions";
 import { PRODUCT_SEEDS } from "./seed-data/products";
-import { planSeed } from "./seed-plan";
+import { planSeed, seedImageRows } from "./seed-plan";
 
 /**
  * Loads the four categories, the eight occasions and the sample products with their colors,
@@ -148,9 +148,7 @@ async function main(): Promise<void> {
       // One transaction per product: its row, photos and occasion links change together.
       await prisma.$transaction(async (tx) => {
         const row = await tx.product.create({ data: { slug, ...data } });
-        await tx.productImage.createMany({
-          data: images.map((image) => ({ ...image, productId: row.id })),
-        });
+        await tx.productImage.createMany({ data: seedImageRows(images, row.id) });
         await tx.productOccasion.createMany({
           data: occasionIdsForProduct.map((occasionId) => ({ productId: row.id, occasionId })),
         });

@@ -4,6 +4,9 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Spinner } from "@/components/auth/spinner";
 import { FlowerInfo } from "@/components/catalog/flower-info";
+import { ListingPagination } from "@/components/catalog/listing-pagination";
+import { ListingSort } from "@/components/catalog/listing-sort";
+import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ColorSwatch as ProductColorSwatch } from "@/components/catalog/color-swatch";
 import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
@@ -39,6 +42,8 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { COLOR_KEYS } from "@/lib/catalog/colors";
 import { OCCASION_SLUGS } from "@/lib/catalog/occasions";
 import { localizeFlowerInfo, localizeProductCard } from "@/lib/catalog/localize";
+import { paginate } from "@/lib/catalog/pagination";
+import { EMPTY_QUERY } from "@/lib/catalog/shop-query";
 import {
   COLOR_TOKEN_GROUPS,
   COLOR_TOKENS,
@@ -59,6 +64,9 @@ const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2);
 const CART_SAMPLE = PRODUCT_SEEDS.find((product) => product.slug === "blush-rose-posy") ?? PRODUCT_SEEDS[0];
 
 const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
+/** A static listing state for the sort and page links: page 5 of 10, sorted by price. */
+const LISTING_QUERY = { ...EMPTY_QUERY, sort: "price-asc" as const };
+const LISTING_WINDOW = paginate(240, 5);
 /** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
 const FOCUS_DEMO_CLASSES =
   "border-primary shadow-[0_0_0_4px_rgb(155_59_96/0.15)] outline-2 outline-offset-2 outline-ring";
@@ -78,7 +86,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /**
  * The design system on one page (specs/003-design-system US3, FR-021): colors, typefaces and
  * type scale in both scripts, spacing and radius, buttons, fields, alerts, cards, the
- * logo, occasion photos, and the cart and checkout pieces.
+ * logo, occasion photos, the listing sort, page links and product gallery (specs/010), and the
+ * cart and checkout pieces.
  */
 export default async function StyleGuidePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
@@ -335,6 +344,21 @@ export default async function StyleGuidePage({ params }: PageProps) {
             </li>
           ))}
         </ul>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="listing" title={t("sections.listing")}>
+        <div className="flex flex-col gap-8">
+          <ListingSort query={LISTING_QUERY} basePath="/shop" idPrefix="style-guide" />
+          <ListingPagination basePath="/shop" query={LISTING_QUERY} window={LISTING_WINDOW} />
+          <div className="max-w-md">
+            <ProductGallery
+              images={SAMPLE_PRODUCTS[0].images.map((image) => ({
+                path: image.path,
+                alt: locale === "ar" ? image.altAr : image.altEn,
+              }))}
+            />
+          </div>
+        </div>
       </StyleGuideSection>
 
       <StyleGuideSection id="flower-facts" title={t("sections.flowerInfo")}>

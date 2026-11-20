@@ -66,7 +66,7 @@ As the catalog grows, a customer browsing the shop, a category, search results o
 3. **Given** a customer on page 2, **When** they change the sort, a filter or the search, **Then** they return to page 1 of the new results.
 4. **Given** a customer opens a page number above the last page, **Then** they are taken to the last page. A page value that is not a whole number of 1 or more is treated as page 1.
 5. **Given** a customer moves to another page, **Then** the view starts at the top of the product list, and screen readers hear which page is now shown.
-6. **Given** the Arabic site, **Then** the page navigation reads right to left, with "previous" and "next" pointing in the right direction, and the numbers are formatted for Arabic.
+6. **Given** the Arabic site, **Then** the page navigation reads right to left, with "previous" and "next" pointing in the right direction, and the numbers use the site's Western digits, as prices do.
 7. **Given** JavaScript is turned off, **Then** every page link still works.
 8. **Given** the phone filter sheet, **When** filters are changed, **Then** its "Show N products" count is the total number of matches, not just the current page.
 

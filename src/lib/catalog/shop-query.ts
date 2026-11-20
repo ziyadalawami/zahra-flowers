@@ -3,12 +3,15 @@ import { isColorKey, orderColors, type ColorKey } from "./colors";
 import { isOccasionSlug, orderOccasions, type OccasionSlug } from "./occasions";
 import { PRICE_INPUT_MAX_LENGTH, parseWholeAmount } from "./price-input";
 import { normalizeSearchText } from "./search-text";
+import { DEFAULT_SORT, isShopSort, type ShopSort } from "./shop-sort";
 
 /**
  * The shop's search and filters (specs/005-shop-discovery data-model.md "View and logic types",
  * contracts/routes.md "Shop query string", research R2–R5). Everything here is pure: the server
  * uses it to filter the shop, and the phone filter panel uses the same `matchesShopQuery` for its
- * live "Show N products" count, so the two can never disagree.
+ * live "Show N products" count, so the two can never disagree. The sort is part of the query too
+ * (specs/010-product-extras research R6), so every link built from it keeps the sort; the page
+ * number is not, so every such link returns to page 1 (research R9).
  */
 
 export const SEARCH_MAX_LENGTH = 100;
@@ -29,6 +32,8 @@ export type ShopQuery = {
   problems: { min: boolean; max: boolean };
   /** What the visitor typed into an invalid price field, to show it back for correction. */
   invalidInput: { min: string; max: string };
+  /** The order of the list; not a filter (`isActive` ignores it). */
+  sort: ShopSort;
 };
 
 /** What matching needs to know about one product. */
@@ -63,6 +68,7 @@ export const EMPTY_QUERY: ShopQuery = {
   maxMajor: null,
   problems: { min: false, max: false },
   invalidInput: { min: "", max: "" },
+  sort: DEFAULT_SORT,
 };
 
 export type SearchParamsInput =
@@ -99,6 +105,8 @@ export function parseShopQuery(params: SearchParamsInput): ShopQuery {
   if (minMajor !== null && maxMajor !== null && minMajor > maxMajor) {
     [minMajor, maxMajor] = [maxMajor, minMajor];
   }
+  const sortRaw = getFirst(params, "sort") ?? "";
+  const sort = isShopSort(sortRaw) ? sortRaw : DEFAULT_SORT;
   const minInvalid = min !== null && "invalid" in min;
   const maxInvalid = max !== null && "invalid" in max;
 
@@ -114,12 +122,14 @@ export function parseShopQuery(params: SearchParamsInput): ShopQuery {
       min: minInvalid ? (minRaw ?? "").trim().slice(0, PRICE_INPUT_MAX_LENGTH * 2) : "",
       max: maxInvalid ? (maxRaw ?? "").trim().slice(0, PRICE_INPUT_MAX_LENGTH * 2) : "",
     },
+    sort,
   };
 }
 
 /**
- * The canonical query string for a query: `q, occasion…, color…, min, max`, with occasions and
- * colors in display order and empty values left out, so equal filters give equal addresses.
+ * The canonical query string for a query: `q, occasion…, color…, min, max, sort`, with occasions
+ * and colors in display order and empty or default values left out, so equal queries give equal
+ * addresses.
  */
 export function toSearchParams(query: ShopQuery): URLSearchParams {
   const params = new URLSearchParams();
@@ -138,6 +148,9 @@ export function toSearchParams(query: ShopQuery): URLSearchParams {
   if (query.maxMajor !== null) {
     params.set("max", String(query.maxMajor));
   }
+  if (query.sort !== DEFAULT_SORT) {
+    params.set("sort", query.sort);
+  }
   return params;
 }
 
@@ -147,7 +160,7 @@ export function toQueryString(query: ShopQuery): string {
   return text ? `?${text}` : "";
 }
 
-/** Whether a search or any filter is active (drives the count, chips, "Clear all", noindex). */
+/** Whether a search or any filter is active (drives the count, chips and "Clear all"). The sort is not a filter. */
 export function isActive(query: ShopQuery): boolean {
   return (
     query.q !== "" ||
@@ -165,6 +178,14 @@ export function isActive(query: ShopQuery): boolean {
 export function countActive(query: ShopQuery): number {
   const price = query.minMajor !== null || query.maxMajor !== null ? 1 : 0;
   return query.occasions.length + query.colors.length + price;
+}
+
+/**
+ * Whether search engines should index this view: the plain listing only, with no filter, the
+ * default sort and page 1 (specs/010-product-extras FR-014, research R13).
+ */
+export function isIndexableView(query: ShopQuery, page: number): boolean {
+  return !isActive(query) && query.sort === DEFAULT_SORT && page === 1;
 }
 
 export function toFacets(source: FacetSource): ProductFacets {

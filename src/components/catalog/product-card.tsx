@@ -18,9 +18,10 @@ const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
  * price in one link, then an "Add to cart" button (specs/006-shopping-cart research R11). A button
  * cannot sit inside a link, so the link no longer wraps the whole card.
  *
- * The second photo (the same product from above) opens over the first on hover and on keyboard
- * focus like a bloom, with CSS only (research R9; the motion is in globals.css). It is `display: none` unless the device can hover, so touch devices never
- * download it and a tap goes straight to the product (FR-012).
+ * The hover photo (chosen by staff, specs/010-product-extras FR-022; for the samples the view from
+ * above) opens over the main photo on hover and on keyboard focus like a bloom, with CSS only
+ * (research R9; the motion is in globals.css). It is `display: none` unless the device can
+ * hover, so touch devices never download it and a tap goes straight to the product (FR-012).
  */
 export function ProductCard({ product, eager = false }: ProductCardProps) {
   return (

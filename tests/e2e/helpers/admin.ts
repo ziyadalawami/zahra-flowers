@@ -53,7 +53,7 @@ export async function makePhoto({
   return sharp(Buffer.from(svg)).toFormat(format).toBuffer();
 }
 
-/** A product the admin specs may change and delete: two sample photos, both languages. */
+/** A product the admin specs may change and delete: two sample photos (the second is the hover), both languages. */
 export async function createTempProduct(): Promise<{ id: string; slug: string; nameEn: string; nameAr: string }> {
   const suffix = `${Date.now()}-${randomBytes(4).toString("hex")}`;
   // Shaped like a cuid (lowercase letters and digits), as the admin routes require.
@@ -74,9 +74,9 @@ export async function createTempProduct(): Promise<{ id: string; slug: string; n
   );
   for (const n of [1, 2]) {
     await sql(
-      `insert into product_images (id, product_id, position, path, alt_en, alt_ar)
-       values ($1, $2, $3, $4, $5, $6)`,
-      [`${id}-img-${n}`, id, n, `/images/products/${PRODUCT_SEEDS[0].slug}-${n}.jpg`, `Photo ${n}`, `صورة ${n}`],
+      `insert into product_images (id, product_id, position, path, alt_en, alt_ar, is_hover)
+       values ($1, $2, $3, $4, $5, $6, $7)`,
+      [`${id}-img-${n}`, id, n, `/images/products/${PRODUCT_SEEDS[0].slug}-${n}.jpg`, `Photo ${n}`, `صورة ${n}`, n === 2],
     );
   }
   return { id, slug, nameEn, nameAr };

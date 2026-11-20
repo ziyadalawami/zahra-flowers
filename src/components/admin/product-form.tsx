@@ -29,6 +29,7 @@ import { SLUG_MAX_LENGTH } from "@/lib/catalog/slug";
 import { AdminNotice } from "./admin-notice";
 import { CareTipsFields } from "./care-tips-fields";
 import { PhotoManager, type PhotoItemInput } from "./photo-manager";
+import { parsePhotoChoice } from "@/lib/admin/photo-roles";
 import { SlugField } from "./slug-field";
 import { SubmitButton } from "./submit-button";
 
@@ -229,9 +230,15 @@ export function ProductForm({
     );
   }
 
-  const photoItems: PhotoItemInput[] = values.photos.map((photo) => ({
+  // After an error or a no-JavaScript upload the echoed main and hover choices win over the
+  // stored hover flag (specs/010-product-extras R3).
+  const mainChoice = parsePhotoChoice(values.mainPhoto);
+  const hoverChoice = parsePhotoChoice(values.hoverPhoto);
+  const photoItems: PhotoItemInput[] = values.photos.map((photo, index) => ({
     ...photo,
     previewUrl: photo.imageId ? (imagePaths[photo.imageId] ?? "") : photoFilePath(photo.fileId ?? ""),
+    isMain: mainChoice === index,
+    isHover: hoverChoice === null ? photo.isHover === true : hoverChoice === index,
   }));
   const altErrors = Object.fromEntries(
     Object.entries(fieldErrors)

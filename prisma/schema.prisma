@@ -227,8 +227,9 @@ model Product {
   @@map("products")
 }
 
-/// One photo of a product. Position 1 is the main photo, position 2 the hover photo (FR-034).
-/// A child table so more media can be attached later (research R8).
+/// One photo of a product. Position 1 is the main photo; the hover photo is the row with
+/// `isHover` (specs/010-product-extras research R1). A child table so more media can be attached
+/// later (004 research R8).
 model ProductImage {
   id        String   @id @default(cuid())
   productId String   @map("product_id")
@@ -240,6 +241,11 @@ model ProductImage {
   altAr     String   @map("alt_ar")
   /// Set for photos uploaded in the admin panel; null for the sample photos in `public/`.
   fileId    String?  @unique @map("file_id")
+  /// The card's hover ("view from above") photo (specs/010-product-extras research R1). At most
+  /// one per product (partial unique index `product_images_one_hover`, added by hand to the
+  /// migration) and never the main photo (CHECK `product_images_hover_not_main`:
+  /// NOT (is_hover AND position = 1)). Position 1 is the main photo.
+  isHover   Boolean  @default(false) @map("is_hover")
   createdAt DateTime @default(now()) @map("created_at")
 
   product Product    @relation(fields: [productId], references: [id], onDelete: Cascade)

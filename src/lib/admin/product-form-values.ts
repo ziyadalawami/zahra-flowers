@@ -27,7 +27,12 @@ export function productFormValues(product: AdminProductForm, fractionDigits: num
     lifespanMin: String(product.lifespanMin),
     lifespanMax: String(product.lifespanMax),
     lifespanUnit: product.lifespanUnit,
-    photos: product.photos.map((photo) => ({ imageId: photo.imageId, altEn: photo.altEn, altAr: photo.altAr })),
+    photos: product.photos.map((photo) => ({
+      imageId: photo.imageId,
+      altEn: photo.altEn,
+      altAr: photo.altAr,
+      isHover: photo.isHover,
+    })),
     version: String(product.version),
   };
 }

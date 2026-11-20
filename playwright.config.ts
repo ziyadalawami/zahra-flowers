@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
 
 const BASE_URL = "http://localhost:3000";
-const CATALOG_MUTATING = /(cart-limits|admin-products|admin-catalog-text|admin-no-js)\.spec\.ts/;
+const CATALOG_MUTATING = /(cart-limits|admin-products|admin-catalog-text|admin-no-js|shop-pagination|admin-photos)\.spec\.ts/;
 
 // Use the same database and secret as local development when they exist. Existing variables
 // win, so CI can set its own values.
@@ -39,6 +39,9 @@ export default defineConfig({
       testMatch: CATALOG_MUTATING,
       dependencies: ["chromium"],
       fullyParallel: false,
+      // One worker: `fullyParallel: false` alone still runs separate files at once, and the
+      // listing specs count every product (specs/010-product-extras shop-pagination).
+      workers: 1,
     },
   ],
   webServer: {

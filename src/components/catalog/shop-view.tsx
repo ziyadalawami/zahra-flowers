@@ -1,6 +1,10 @@
 import { getTranslations } from "next-intl/server";
 import { ActiveFilters } from "@/components/catalog/active-filters";
 import { CategoryNav } from "@/components/catalog/category-nav";
+import { ListingPagination } from "@/components/catalog/listing-pagination";
+import { ListingResultsBar } from "@/components/catalog/listing-results-bar";
+import { ListingSort } from "@/components/catalog/listing-sort";
+import { ListingSummary } from "@/components/catalog/listing-summary";
 import { MobileFilters } from "@/components/catalog/mobile-filters";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ShopFilters } from "@/components/catalog/shop-filters";
@@ -8,15 +12,18 @@ import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { CategoryView, OccasionView, ProductCardView } from "@/lib/catalog/localize";
-import { isActive, toQueryString, type ProductFacets, type ShopQuery } from "@/lib/catalog/shop-query";
+import type { PageWindow } from "@/lib/catalog/pagination";
+import { EMPTY_QUERY, isActive, toQueryString, type ProductFacets, type ShopQuery } from "@/lib/catalog/shop-query";
 
 type ShopViewProps = {
   /** The page heading: the shop title, or the category's name. */
   title: string;
   categories: readonly CategoryView[];
   occasions: readonly OccasionView[];
-  /** The products that match the query. */
+  /** The products shown on this page. */
   products: readonly ProductCardView[];
+  /** Which page is shown; `total` counts every match. */
+  window: PageWindow;
   /** `null` when all categories are showing. */
   currentCategorySlug: string | null;
   query: ShopQuery;
@@ -36,6 +43,7 @@ export async function ShopView({
   categories,
   occasions,
   products,
+  window,
   currentCategorySlug,
   query,
   facets,
@@ -86,16 +94,19 @@ export async function ShopView({
         />
       </div>
       <ShopResultsShell controls={controls} className="mt-10 flex flex-col gap-6 sm:mt-12 lg:flex-row lg:gap-10">
-        <div className="flex flex-col gap-8">
-          <ActiveFilters
-            query={query}
-            basePath={basePath}
-            resultCount={products.length}
-            occasions={occasions}
-            currency={currency}
-          />
+        <div id="results" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-8 outline-none">
+          <div className="flex flex-col gap-3">
+            <ListingResultsBar
+              summary={<ListingSummary window={window} active={active} />}
+              sort={window.total > 0 ? <ListingSort query={query} basePath={basePath} idPrefix="shop" /> : null}
+            />
+            <ActiveFilters query={query} basePath={basePath} occasions={occasions} currency={currency} />
+          </div>
           {products.length > 0 ? (
-            <ProductGrid products={products} />
+            <>
+              <ProductGrid products={products} />
+              <ListingPagination basePath={basePath} query={query} window={window} />
+            </>
           ) : active ? (
             <div
               data-slot="shop-no-results"
@@ -105,7 +116,9 @@ export async function ShopView({
                 {query.qDisplay ? tSearch("noResults", { query: query.qDisplay }) : tFilters("noResults")}
               </p>
               <Button asChild variant="outline">
-                <Link href={basePath}>{tFilters("clearAll")}</Link>
+                <Link href={`${basePath}${toQueryString({ ...EMPTY_QUERY, sort: query.sort })}`}>
+                  {tFilters("clearAll")}
+                </Link>
               </Button>
             </div>
           ) : (

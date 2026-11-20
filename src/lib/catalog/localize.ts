@@ -21,7 +21,13 @@ type BilingualOccasion = {
   descriptionAr: string;
 };
 
-type BilingualImage = { path: string; altEn: string; altAr: string };
+type BilingualImage = {
+  path: string;
+  altEn: string;
+  altAr: string;
+  /** The card's hover photo (specs/010-product-extras research R1); absent in detail reads. */
+  isHover?: boolean;
+};
 
 type BilingualProductCard = {
   slug: string;
@@ -60,8 +66,9 @@ export type ProductCardView = {
   slug: string;
   name: string;
   priceMinor: number;
+  /** The first photo by position (specs/010-product-extras clarification Q3). */
   mainImage: ImageView;
-  /** Missing only if a product somehow has one photo; the card then never switches. */
+  /** The photo flagged `isHover`; `null` if none is, and the card then never switches. */
   hoverImage: ImageView | null;
 };
 
@@ -118,7 +125,10 @@ export function localizeProductCard(
   product: BilingualProductCard,
   locale: AppLocale,
 ): ProductCardView {
-  const [main, hover] = product.images;
+  // Images arrive in position order: the first is the main photo. The hover photo is the one
+  // flagged `isHover`, wherever it sits (specs/010-product-extras research R1).
+  const [main] = product.images;
+  const hover = product.images.find((image) => image.isHover === true);
   if (!main) {
     throw new Error(`Product ${product.slug} has no photos`);
   }

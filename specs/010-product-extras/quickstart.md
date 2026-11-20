@@ -30,7 +30,7 @@ afterwards as described in `specs/008-admin-panel/quickstart.md`.
 | 1 | `/en/shop` | "Recommended" is selected; same order as before this feature | US1-1 |
 | 2 | Choose each sort | Prices go up / down; newest first; most popular first, unsold products afterwards in store order | US1-2..5 |
 | 3 | `/en/shop?color=pink`, then choose "Price: high to low" | The same products, reordered; the color chip stays; the address has `color=pink&sort=price-desc` | US1-6, FR-006 |
-| 4 | Switch to Arabic | Same sort and page; select and labels in Arabic, page numbers in Arabic digits | US1-7, US2-6 |
+| 4 | Switch to Arabic | Same sort and page; select and labels in Arabic, page numbers in Western digits, as everywhere on the site | US1-7, US2-6 |
 | 5 | `/en/shop?sort=nonsense` | Default order, no error | US1-9 |
 | 6 | With more than 24 products: page 2 | "Showing 25–48 of N"; no product from page 1; view starts at the results; `noindex, follow` and canonical `/en/shop` in the head | US2-1, FR-014 |
 | 7 | On page 2, change a filter or the sort | Back on page 1 (`page` gone from the address) | US2-3 |

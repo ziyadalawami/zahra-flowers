@@ -52,8 +52,8 @@ describe("productInputSchema", () => {
     expect(result.lifespanMin).toBe(3);
     expect(result.lifespanMax).toBe(7);
     expect(result.photos).toEqual([
-      { imageId: "image-1", altEn: "Main", altAr: "رئيسية" },
-      { fileId: "file-1", altEn: "Detail", altAr: "تفاصيل" },
+      { imageId: "image-1", altEn: "Main", altAr: "رئيسية", isHover: false },
+      { fileId: "file-1", altEn: "Detail", altAr: "تفاصيل", isHover: true },
     ]);
   });
 
@@ -147,6 +147,59 @@ describe("productInputSchema", () => {
     expect(schema.parse(valid({ photos })).photos.map((photo) => photo.fileId)).toEqual(["b", "a", "c"]);
   });
 
+  describe("main and hover photos (specs/010-product-extras FR-021 to FR-026)", () => {
+    const photos = ["a", "b", "c", "d"].map((id) => ({ fileId: id, altEn: id, altAr: id }));
+    const order = (input: ProductFormInput) => schema.parse(input).photos.map((photo) => photo.fileId);
+    const hover = (input: ProductFormInput) =>
+      schema.parse(input).photos.flatMap((photo) => (photo.isHover ? [photo.fileId] : []));
+
+    it("moves the main to the front and marks the chosen hover, in Latin or Arabic-Indic digits", () => {
+      expect(order(valid({ photos, mainPhoto: "2", hoverPhoto: "3" }))).toEqual(["c", "a", "b", "d"]);
+      expect(hover(valid({ photos, mainPhoto: "2", hoverPhoto: "3" }))).toEqual(["d"]);
+      expect(order(valid({ photos, mainPhoto: "٢", hoverPhoto: "٣" }))).toEqual(["c", "a", "b", "d"]);
+      expect(hover(valid({ photos, mainPhoto: "۲", hoverPhoto: "۳" }))).toEqual(["d"]);
+    });
+
+    it("treats invalid choices as missing, without a field error", () => {
+      for (const bad of ["x", "-1", "99", ""]) {
+        expect(errorsFor(valid({ photos, mainPhoto: bad, hoverPhoto: bad }))).toEqual({});
+        expect(order(valid({ photos, mainPhoto: bad, hoverPhoto: bad }))).toEqual(["a", "b", "c", "d"]);
+        expect(hover(valid({ photos, mainPhoto: bad, hoverPhoto: bad }))).toEqual(["b"]);
+      }
+    });
+
+    it("always marks exactly one photo after the first as the hover", () => {
+      for (const main of [undefined, "0", "1", "3"]) {
+        for (const chosen of [undefined, "0", "1", "3"]) {
+          const result = schema.parse(valid({ photos, mainPhoto: main, hoverPhoto: chosen })).photos;
+          expect(result.filter((photo) => photo.isHover)).toHaveLength(1);
+          expect(result[0].isHover).toBe(false);
+        }
+      }
+    });
+
+    it("finds the chosen rows after removals and typed positions", () => {
+      const typed = [
+        { fileId: "a", altEn: "A", altAr: "أ", position: "2" },
+        { fileId: "b", altEn: "B", altAr: "ب", remove: true },
+        { fileId: "c", altEn: "C", altAr: "ج", position: "1" },
+        { fileId: "d", altEn: "D", altAr: "د", position: "3" },
+      ];
+      // Typed order c, a, d; the main (row 3, "d") moves to the front; the hover is row 0 ("a").
+      expect(order(valid({ photos: typed, mainPhoto: "3", hoverPhoto: "0" }))).toEqual(["d", "c", "a"]);
+      expect(hover(valid({ photos: typed, mainPhoto: "3", hoverPhoto: "0" }))).toEqual(["a"]);
+      // The removed row can't be the hover: the photo after the main takes over.
+      expect(hover(valid({ photos: typed, hoverPhoto: "1" }))).toEqual(["a"]);
+    });
+
+    it("keeps the photo count and text errors unchanged", () => {
+      expect(errorsFor(valid({ photos: [photos[0]], mainPhoto: "0" }))).toMatchObject({ photos: "photoCount" });
+      expect(errorsFor(valid({ photos: [photos[0], { ...photos[1], altEn: "" }], hoverPhoto: "1" }))).toMatchObject({
+        "photos.1.altEn": "photoAltRequired",
+      });
+    });
+  });
+
   it("checks the slug and derives it from the English name when empty", () => {
     expect(schema.parse(valid({ slug: "" })).slug).toBe("peony-cloud");
     expect(errorsFor(valid({ slug: "Peony Cloud" }))).toMatchObject({ slug: "slugFormat" });
@@ -194,7 +247,10 @@ describe("readProductForm", () => {
     form.set("photos[1].altEn", "Two");
     form.set("photos[0].imageId", "i1");
     form.set("photos[0].remove", "on");
+    form.set("mainPhoto", "1");
     const input = readProductForm(form);
+    expect(input.mainPhoto).toBe("1");
+    expect(input).not.toHaveProperty("hoverPhoto");
     expect(input.colors).toEqual(["pink", "white"]);
     expect(input.occasionIds).toEqual(["o1"]);
     expect(input.featured).toBe(true);
