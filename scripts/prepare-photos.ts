@@ -6,6 +6,7 @@
  *
  *   npm run photos:prepare            # process every photo that is there
  *   npm run photos:prepare -- --check # only list which photos are still missing
+ *   npm run photos:prepare -- --only=occasions  # one group: hero, gallery, occasions or products
  *
  * Each photo is auto-oriented, cropped to its target ratio around the most interesting area,
  * resized, and saved as a JPEG (quality 82, metadata removed). Missing originals are skipped,
@@ -33,10 +34,7 @@ type Target = {
 };
 
 /** Hand-placed crops (CREDITS.md notes why). */
-const EXTRACTS: Record<string, Target["extract"]> = {
-  // Leaves out a desk calendar and a cosmetics jar with a brand name.
-  "occasions/thank-you": { left: 560, top: 380, width: 920, height: 1150 },
-};
+const EXTRACTS: Record<string, Target["extract"]> = {};
 
 const ROOT = process.cwd();
 const RAW_DIR = path.join(ROOT, "design", "photos-raw");
@@ -104,6 +102,10 @@ const TARGETS: Target[] = [
   ),
 ];
 
+function greatestCommonDivisor(a: number, b: number): number {
+  return b === 0 ? a : greatestCommonDivisor(b, a % b);
+}
+
 function findRaw(target: Target): string | undefined {
   for (const name of [target.raw, ...(target.aliases ?? [])]) {
     for (const extension of EXTENSIONS) {
@@ -124,14 +126,16 @@ async function prepare(source: string, target: Target): Promise<void> {
   const extract = EXTRACTS[`${target.group}/${target.raw}`];
   let image = sharp(source).autoOrient();
   if (extract) image = sharp(await image.extract(extract).toBuffer());
-  // Product photos are never enlarged (it only adds bytes): a smaller original keeps its size,
-  // cropped to the same ratio. The admin minimum (800 x 1000) still applies to what is used.
+  // Cropped photos are never enlarged (it only adds bytes): a smaller original keeps its size,
+  // cropped to the same ratio. The width stays a whole number of ratio units (4 for 4:5, 16 for
+  // 16:9) so the ratio is exact.
   let { width, height } = target;
-  if (target.group === "products") {
+  if (target.fit !== "inside") {
     const sourceWidth = extract?.width ?? meta.width ?? width;
     const sourceHeight = extract?.height ?? meta.height ?? height;
     const scale = Math.min(1, sourceWidth / width, sourceHeight / height);
-    width = Math.floor((width * scale) / 4) * 4; // a multiple of 4 keeps 4:5 exact
+    const unit = target.width / greatestCommonDivisor(target.width, target.height);
+    width = Math.floor((width * scale) / unit) * unit;
     height = Math.round((width * target.height) / target.width);
   }
   await image
@@ -147,9 +151,13 @@ async function prepare(source: string, target: Target): Promise<void> {
 
 async function main(): Promise<void> {
   const checkOnly = process.argv.includes("--check");
+  // `--only=<group>` leaves the other groups alone, so an original that sits in the folder but
+  // is not wanted on the site is not picked up.
+  const only = process.argv.find((arg) => arg.startsWith("--only="))?.slice("--only=".length);
+  const targets = TARGETS.filter((target) => !only || target.group === only);
   const missing: Target[] = [];
   let done = 0;
-  for (const target of TARGETS) {
+  for (const target of targets) {
     const source = findRaw(target);
     if (!source) {
       missing.push(target);
@@ -161,7 +169,7 @@ async function main(): Promise<void> {
     }
     done += 1;
   }
-  console.log(`\n${done} of ${TARGETS.length} photos ${checkOnly ? "found" : "prepared"}.`);
+  console.log(`\n${done} of ${targets.length} photos ${checkOnly ? "found" : "prepared"}.`);
   if (missing.length > 0) {
     console.log("Still missing (the site keeps its stand-in photos for these):");
     for (const target of missing) {

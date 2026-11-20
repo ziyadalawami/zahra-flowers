@@ -20,14 +20,14 @@ still life only, with no people, hands or faces, and no readable brand names.
 | `gallery/chalkboard.jpg` | Fresh flowers at the florist's (Unsplash), Ksenia Makagonova, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fresh_flowers_at_the_florist%27s_(Unsplash).jpg |
 | `gallery/workbench.jpg` | Table at the florist's (Unsplash), rawpixel.com, CC0 1.0, https://commons.wikimedia.org/wiki/File:Table_at_the_florist%27s_(Unsplash).jpg |
 | `gallery/wrapped-on-linen.jpg` | Pink carnation bouquets (Unsplash), Lizzie, CC0 1.0, https://commons.wikimedia.org/wiki/File:Pink_carnation_bouquets_(Unsplash).jpg |
-| `occasions/wedding.jpg` | Rawpixel.com 2017-04-27 (Unsplash FWOGqSKq Cs), rawpixel.com, CC0 1.0, https://commons.wikimedia.org/wiki/File:Rawpixel.com_2017-04-27_(Unsplash_FWOGqSKq_Cs).jpg |
-| `occasions/new-home.jpg` | Roses (Unsplash PwWkzeJeJZE), Julia Janeta, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roses_(Unsplash_PwWkzeJeJZE).jpg |
-| `occasions/graduation.jpg` | Flower Vase (Unsplash), Math, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_Vase_(Unsplash).jpg |
-| `occasions/new-baby.jpg` | Ina Soulis 2017-03-23 (Unsplash), Ina Soulis, CC0 1.0, https://commons.wikimedia.org/wiki/File:Ina_Soulis_2017-03-23_(Unsplash).jpg |
-| `occasions/get-well-soon.jpg` | Annie Spratt 2016-05-06 (Unsplash), Annie Spratt, CC0 1.0, https://commons.wikimedia.org/wiki/File:Annie_Spratt_2016-05-06_(Unsplash).jpg |
-| `occasions/thank-you.jpg` | Flowers 1 (Unsplash), Alexandra Gorn, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flowers_1_(Unsplash).jpg (cropped by hand in `scripts/prepare-photos.ts` to leave out a desk calendar and a cosmetics jar with a brand name) |
-| `occasions/sympathy.jpg` | White peace (Unsplash), Hisu lee, CC0 1.0, https://commons.wikimedia.org/wiki/File:White_peace_(Unsplash).jpg |
-| `occasions/just-because.jpg` | Diverse flower vase (Unsplash), Annie Spratt, CC0 1.0, https://commons.wikimedia.org/wiki/File:Diverse_flower_vase_(Unsplash).jpg |
+| `occasions/wedding.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/new-home.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/graduation.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/new-baby.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/get-well-soon.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
 
 When a photo is replaced, replace its row with the new source (for AI-generated images: the
 tool and the date).
