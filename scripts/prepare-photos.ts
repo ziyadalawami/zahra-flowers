@@ -18,6 +18,8 @@ import sharp from "sharp";
 type Target = {
   /** Name of the original in design/photos-raw/<group>/, without extension. */
   raw: string;
+  /** Other accepted names for the same original (tried after `raw`). */
+  aliases?: string[];
   group: "hero" | "gallery" | "occasions" | "products";
   /** Output file, relative to the repository root. */
   out: string;
@@ -89,10 +91,12 @@ const TARGETS: Target[] = [
     out: `src/assets/images/occasions/${name}.jpg`,
     ...PORTRAIT,
   })),
-  // Photo 1: front view on the studio backdrop. Photo 2: the same product from directly above.
+  // Photo 1: front view on the studio backdrop (`<slug>-1` or `<slug>`). Photo 2: the same
+  // product from directly above (`<slug>-2` or `<slug>-above`).
   ...PRODUCTS.flatMap((slug) =>
     [1, 2].map((n) => ({
       raw: `${slug}-${n}`,
+      aliases: [n === 1 ? slug : `${slug}-above`],
       group: "products" as const,
       out: `public/images/products/${slug}-${n}.jpg`,
       ...PRODUCT,
@@ -101,9 +105,11 @@ const TARGETS: Target[] = [
 ];
 
 function findRaw(target: Target): string | undefined {
-  for (const extension of EXTENSIONS) {
-    const candidate = path.join(RAW_DIR, target.group, target.raw + extension);
-    if (existsSync(candidate)) return candidate;
+  for (const name of [target.raw, ...(target.aliases ?? [])]) {
+    for (const extension of EXTENSIONS) {
+      const candidate = path.join(RAW_DIR, target.group, name + extension);
+      if (existsSync(candidate)) return candidate;
+    }
   }
   return undefined;
 }
@@ -118,8 +124,18 @@ async function prepare(source: string, target: Target): Promise<void> {
   const extract = EXTRACTS[`${target.group}/${target.raw}`];
   let image = sharp(source).autoOrient();
   if (extract) image = sharp(await image.extract(extract).toBuffer());
+  // Product photos are never enlarged (it only adds bytes): a smaller original keeps its size,
+  // cropped to the same ratio. The admin minimum (800 x 1000) still applies to what is used.
+  let { width, height } = target;
+  if (target.group === "products") {
+    const sourceWidth = extract?.width ?? meta.width ?? width;
+    const sourceHeight = extract?.height ?? meta.height ?? height;
+    const scale = Math.min(1, sourceWidth / width, sourceHeight / height);
+    width = Math.floor((width * scale) / 4) * 4; // a multiple of 4 keeps 4:5 exact
+    height = Math.round((width * target.height) / target.width);
+  }
   await image
-    .resize(target.width, target.height, {
+    .resize(width, height, {
       fit: target.fit ?? "cover",
       // Product photos show the whole bouquet centred on the backdrop (photo brief), so they are
       // trimmed evenly; an "interesting area" crop could cut off its paper or stems.
@@ -148,7 +164,10 @@ async function main(): Promise<void> {
   console.log(`\n${done} of ${TARGETS.length} photos ${checkOnly ? "found" : "prepared"}.`);
   if (missing.length > 0) {
     console.log("Still missing (the site keeps its stand-in photos for these):");
-    for (const target of missing) console.log(`  - design/photos-raw/${target.group}/${target.raw}.png`);
+    for (const target of missing) {
+      const names = [target.raw, ...(target.aliases ?? [])].join(" or ");
+      console.log(`  - design/photos-raw/${target.group}/: ${names}`);
+    }
   }
 }
 

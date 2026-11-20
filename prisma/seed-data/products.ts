@@ -60,12 +60,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "tulip-carnival",
       {
-        altEn: "A bouquet of pink, red, white, yellow and violet tulips seen from above",
-        altAr: "باقة من التوليب الوردي والأحمر والأبيض والأصفر والبنفسجي كما تبدو من الأعلى",
+        altEn: "A hand-tied bouquet of pink, red, cream, yellow and violet tulips with a cream ribbon, floating against a warm beige backdrop",
+        altAr: "باقة توليب مربوطة باليد بألوان الوردي والأحمر والكريمي والأصفر والبنفسجي بشريطة كريمية، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of red, pink and white tulip buds among green leaves",
-        altAr: "لقطة قريبة لبراعم توليب حمراء ووردية وبيضاء بين أوراق خضراء",
+        altEn: "The same tulip bouquet seen from directly above, a round dome of colourful blooms",
+        altAr: "باقة التوليب نفسها من الأعلى مباشرة، قبة مستديرة من الأزهار الملونة",
       },
     ),
   },
@@ -102,12 +102,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "coral-garden-rose",
       {
-        altEn: "A single coral rose with red-speckled petals seen from above",
-        altAr: "وردة مرجانية واحدة ببتلات منقطة بالأحمر كما تبدو من الأعلى",
+        altEn: "A single long-stemmed coral rose with red-freckled petals, floating against a warm beige backdrop",
+        altAr: "وردة مرجانية واحدة بساق طويلة وبتلات منقطة بالأحمر، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of the spiral centre of a coral rose",
-        altAr: "لقطة قريبة للقلب الحلزوني لوردة مرجانية",
+        altEn: "Looking straight down into the open coral rose, its freckled petals spiralling to the centre",
+        altAr: "نظرة من الأعلى إلى داخل الوردة المرجانية المتفتحة، وبتلاتها المنقطة تلتف نحو القلب",
       },
     ),
   },
@@ -146,12 +146,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "keepsake-flower-box",
       {
-        altEn: "An open black gift box with two cream wooden flowers and a glass candle on golden paper straw",
-        altAr: "صندوق هدايا أسود مفتوح فيه زهرتان خشبيتان بلون كريمي وشمعة زجاجية فوق قش ورقي ذهبي",
+        altEn: "An open black gift box with two cream wooden flowers and a candle with red wax hearts on golden paper straw, floating against a warm beige backdrop",
+        altAr: "صندوق هدايا أسود مفتوح فيه زهرتان خشبيتان بلون كريمي وشمعة بقلوب شمعية حمراء فوق قش ورقي ذهبي، معلق في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of the cream wooden flowers and the candle with red wax hearts inside the box",
-        altAr: "لقطة قريبة للزهرتين الخشبيتين والشمعة ذات القلوب الشمعية الحمراء داخل الصندوق",
+        altEn: "The same gift box seen from directly above, showing the wooden flowers and the candle inside",
+        altAr: "صندوق الهدايا نفسه من الأعلى مباشرة، تظهر فيه الزهرتان الخشبيتان والشمعة",
       },
     ),
   },
@@ -190,12 +190,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "vintage-rose-garden",
       {
-        altEn: "A bouquet of cream, mauve and blush roses with dried seed pods seen from above",
-        altAr: "باقة من الورود الكريمية والبنفسجية والوردية مع قرون بذور مجففة كما تبدو من الأعلى",
+        altEn: "A hand-tied bouquet of cream, mauve and blush roses with astilbe, wrapped in pale paper with a ribbon, floating against a warm beige backdrop",
+        altAr: "باقة مربوطة باليد من الورود الكريمية والبنفسجية الفاتحة والوردية مع زهور الأستيلبي، ملفوفة بورق فاتح وشريطة، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of an open cream rose with a golden centre among mauve roses",
-        altAr: "لقطة قريبة لوردة كريمية متفتحة بقلب ذهبي بين ورود بنفسجية",
+        altEn: "The same rose bouquet seen from directly above, a round dome of soft-coloured roses",
+        altAr: "باقة الورود نفسها من الأعلى مباشرة، قبة مستديرة من الورود بألوان هادئة",
       },
     ),
   },
@@ -232,12 +232,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "zebra-haworthia-pot",
       {
-        altEn: "A striped zebra haworthia in a terracotta pot topped with pale gravel",
-        altAr: "نبتة هاورثيا مخططة في أصيص فخاري مغطى بحصى فاتح",
+        altEn: "A striped zebra haworthia in a terracotta pot with pale gravel, floating against a warm beige backdrop",
+        altAr: "نبتة هاورثيا مخططة في أصيص فخاري مع حصى فاتح، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of the white-striped leaves of a zebra haworthia",
-        altAr: "لقطة قريبة للأوراق المخططة بالأبيض لنبتة الهاورثيا",
+        altEn: "The haworthia seen from directly above, its striped leaves forming a star over the gravel",
+        altAr: "الهاورثيا من الأعلى مباشرة، وأوراقها المخططة تشكل نجمة فوق الحصى",
       },
     ),
   },
@@ -274,12 +274,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "blush-rose-posy",
       {
-        altEn: "A posy of pale pink roses with silver-grey leaves on a dark background",
-        altAr: "باقة صغيرة من الورود الوردية الفاتحة مع أوراق فضية على خلفية داكنة",
+        altEn: "A small round posy of pale pink roses with silvery leaves and a blush ribbon, floating against a warm beige backdrop",
+        altAr: "باقة صغيرة مستديرة من الورود الوردية الفاتحة مع أوراق فضية وشريطة وردية، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of two pale pink roses and a silver leaf",
-        altAr: "لقطة قريبة لوردتين ورديتين فاتحتين وورقة فضية",
+        altEn: "The same posy seen from directly above, pale pink roses ringed with silver leaves",
+        altAr: "الباقة نفسها من الأعلى مباشرة، ورود وردية فاتحة تحيط بها أوراق فضية",
       },
     ),
   },
@@ -316,12 +316,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "flame-tulip",
       {
-        altEn: "A single orange and gold tulip with green leaves on a dark background",
-        altAr: "زهرة توليب واحدة برتقالية وذهبية بأوراق خضراء على خلفية داكنة",
+        altEn: "A single orange and gold tulip on a long green stem, floating against a warm beige backdrop",
+        altAr: "زهرة توليب واحدة برتقالية وذهبية على ساق خضراء طويلة، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of an orange tulip bloom edged with gold",
-        altAr: "لقطة قريبة لزهرة توليب برتقالية بحواف ذهبية",
+        altEn: "Looking straight down into the orange tulip's cup of petals edged with gold",
+        altAr: "نظرة من الأعلى إلى داخل كأس التوليب البرتقالية ذات الحواف الذهبية",
       },
     ),
   },
@@ -360,12 +360,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "ranunculus-harvest-basket",
       {
-        altEn: "Pink and white ranunculus on top of a wooden harvest basket",
-        altAr: "زهور رانونكيلس وردية وبيضاء فوق سلة حصاد خشبية",
+        altEn: "A round wooden harvest basket full of pink and white ranunculus, floating against a warm beige backdrop",
+        altAr: "سلة حصاد خشبية مستديرة مليئة بزهور الرانونكيلس الوردية والبيضاء، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of pink and white ranunculus blooms",
-        altAr: "لقطة قريبة لزهور رانونكيلس وردية وبيضاء",
+        altEn: "The same basket seen from directly above, a round bed of pink and white ranunculus",
+        altAr: "السلة نفسها من الأعلى مباشرة، دائرة من زهور الرانونكيلس الوردية والبيضاء",
       },
     ),
   },
@@ -404,12 +404,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "evergreen-desk-plant",
       {
-        altEn: "A small green-leaved plant in a clay pot with a green rim, seen from above",
-        altAr: "نبتة صغيرة بأوراق خضراء في أصيص فخاري بحافة خضراء كما تبدو من الأعلى",
+        altEn: "A young glossy-leaved plant in a clay pot with a green rim, floating against a warm beige backdrop",
+        altAr: "نبتة فتية بأوراق لامعة في أصيص فخاري بحافة خضراء، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of the glossy green leaves of a young plant",
-        altAr: "لقطة قريبة للأوراق الخضراء اللامعة لنبتة فتية",
+        altEn: "The same plant seen from directly above, its glossy leaves filling the pot",
+        altAr: "النبتة نفسها من الأعلى مباشرة، وأوراقها اللامعة تملأ الأصيص",
       },
     ),
   },
@@ -446,12 +446,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "sunset-tulips",
       {
-        altEn: "Orange and plum tulips with green leaves lying flat, seen from above",
-        altAr: "زهور توليب برتقالية وبنفسجية داكنة بأوراق خضراء ممددة كما تبدو من الأعلى",
+        altEn: "A loose hand-tied bunch of orange and plum tulips with long leaves, floating against a warm beige backdrop",
+        altAr: "حزمة مربوطة باليد من التوليب البرتقالي والبنفسجي الداكن بأوراق طويلة، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of an orange tulip and a plum tulip side by side",
-        altAr: "لقطة قريبة لزهرة توليب برتقالية وأخرى بنفسجية داكنة جنبًا إلى جنب",
+        altEn: "The same tulips seen from directly above, orange and plum blooms among green leaves",
+        altAr: "التوليب نفسه من الأعلى مباشرة، أزهار برتقالية وبنفسجية داكنة بين أوراق خضراء",
       },
     ),
   },
@@ -488,12 +488,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "ranunculus-stems",
       {
-        altEn: "Cream and plum ranunculus blooms on curving stems against a grey wall",
-        altAr: "أزهار رانونكيلس كريمية وبنفسجية داكنة على سيقان منحنية أمام جدار رمادي",
+        altEn: "Three cream and plum ranunculus on curving stems tied with string, floating against a warm beige backdrop",
+        altAr: "ثلاث زهرات رانونكيلس كريمية وبنفسجية على سيقان منحنية مربوطة بخيط، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of a layered cream ranunculus bloom edged with plum",
-        altAr: "لقطة قريبة لزهرة رانونكيلس كريمية متعددة الطبقات بحواف بنفسجية داكنة",
+        altEn: "Looking straight down into an open ranunculus, its layered cream petals edged with plum",
+        altAr: "نظرة من الأعلى إلى داخل زهرة رانونكيلس متفتحة، بتلاتها الكريمية المتراكبة بحواف بنفسجية",
       },
     ),
   },
@@ -530,12 +530,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "crimson-bloom-basket",
       {
-        altEn: "A woven straw basket of crimson flowers on a white surface",
-        altAr: "سلة من القش المنسوج فيها أزهار قرمزية على سطح أبيض",
+        altEn: "A woven straw basket filled with deep crimson flowers, floating against a warm beige backdrop",
+        altAr: "سلة قش منسوجة مليئة بزهور قرمزية داكنة، معلقة في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of crimson flowers above the rim of a straw basket",
-        altAr: "لقطة قريبة لأزهار قرمزية فوق حافة سلة من القش",
+        altEn: "The same basket seen from directly above, a mound of crimson blooms",
+        altAr: "السلة نفسها من الأعلى مباشرة، كومة من الأزهار القرمزية",
       },
     ),
   },
@@ -572,12 +572,12 @@ export const PRODUCT_SEEDS: readonly ProductSeed[] = [
     images: images(
       "blooming-pincushion-cactus",
       {
-        altEn: "A round white-spined cactus with a pink flower in a white square pot, seen from above",
-        altAr: "صبار كروي بأشواك بيضاء وزهرة وردية في أصيص أبيض مربع كما يبدو من الأعلى",
+        altEn: "A round pincushion cactus with one pink flower in a white ceramic pot, floating against a warm beige backdrop",
+        altAr: "صبار دبوسي مستدير بزهرة وردية واحدة في أصيص خزفي أبيض، معلق في الهواء أمام خلفية بيج دافئة",
       },
       {
-        altEn: "Close view of the pink flower on a white-spined cactus",
-        altAr: "لقطة قريبة للزهرة الوردية على صبار بأشواك بيضاء",
+        altEn: "The cactus seen from directly above, its white spines circling the pink flower",
+        altAr: "الصبار من الأعلى مباشرة، وأشواكه البيضاء تحيط بالزهرة الوردية",
       },
     ),
   },
