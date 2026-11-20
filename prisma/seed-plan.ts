@@ -6,3 +6,14 @@
 export function planSeed({ productCount }: { productCount: number }): { loadProducts: boolean } {
   return { loadProducts: productCount === 0 };
 }
+
+/**
+ * A sample product's photo rows: the second photo (the view from above, constitution VII) is the
+ * hover photo (specs/010-product-extras research R1). Images arrive in position order.
+ */
+export function seedImageRows<T extends { position: number }>(
+  images: readonly T[],
+  productId: string,
+): (T & { productId: string; isHover: boolean })[] {
+  return images.map((image, index) => ({ ...image, productId, isHover: index === 1 }));
+}

@@ -4,12 +4,19 @@ import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { fromColorEnum, orderColors, type ColorKey } from "./colors";
 import { isOccasionSlug, orderOccasions, type OccasionSlug } from "./occasions";
+import { POPULARITY_WINDOW_DAYS, type Popularity } from "./shop-sort";
 
 /**
  * Catalog reads (specs/004-product-catalog data-model.md "Read models"). Each is wrapped in
  * React `cache()` so `generateMetadata` and the page share one query per render. Rows carry
  * both languages; pages turn them into one language with `localize.ts`.
  */
+
+/**
+ * The photos a product card needs: the main photo (position 1) and the hover photo
+ * (specs/010-product-extras research R1).
+ */
+const CARD_IMAGES = { OR: [{ position: 1 }, { isHover: true }] };
 
 /** All categories in their fixed order (FR-003). */
 export const getCategories = cache(async () =>
@@ -22,7 +29,7 @@ export const getProducts = cache(async (categorySlug?: string) =>
     where: categorySlug ? { category: { slug: categorySlug } } : undefined,
     orderBy: { position: "asc" },
     include: {
-      images: { where: { position: { lte: 2 } }, orderBy: { position: "asc" } },
+      images: { where: CARD_IMAGES, orderBy: { position: "asc" } },
     },
   }),
 );
@@ -52,28 +59,6 @@ export const getOccasions = cache(async () =>
   prisma.occasion.findMany({ orderBy: { position: "asc" } }),
 );
 
-/** One occasion, or `null` if the slug is unknown (FR-008). */
-export const getOccasionBySlug = cache(async (slug: string) =>
-  prisma.occasion.findUnique({ where: { slug } }),
-);
-
-/** For `generateStaticParams`. */
-export async function getOccasionSlugs(): Promise<string[]> {
-  const rows = await prisma.occasion.findMany({ select: { slug: true } });
-  return rows.map((row) => row.slug);
-}
-
-/** An occasion's products in the store's display order, with the main and hover photos (FR-006). */
-export const getProductsByOccasion = cache(async (occasionSlug: string) =>
-  prisma.product.findMany({
-    where: { occasions: { some: { occasion: { slug: occasionSlug } } } },
-    orderBy: { position: "asc" },
-    include: {
-      images: { where: { position: { lte: 2 } }, orderBy: { position: "asc" } },
-    },
-  }),
-);
-
 /** Up to `limit` featured products in display order, for the home page (FR-031). */
 export const getFeaturedProducts = cache(async (limit = 4) =>
   prisma.product.findMany({
@@ -81,7 +66,7 @@ export const getFeaturedProducts = cache(async (limit = 4) =>
     orderBy: { position: "asc" },
     take: limit,
     include: {
-      images: { where: { position: { lte: 2 } }, orderBy: { position: "asc" } },
+      images: { where: CARD_IMAGES, orderBy: { position: "asc" } },
     },
   }),
 );
@@ -101,10 +86,12 @@ export type ShopCatalogRow = {
   nameEn: string;
   nameAr: string;
   priceMinor: number;
+  /** `createdAt` in epoch milliseconds, for "Newest" (specs/010-product-extras research R7). */
+  createdAtMs: number;
   categorySlug: string;
   colors: ColorKey[];
   occasionSlugs: OccasionSlug[];
-  images: { position: number; path: string; altEn: string; altAr: string }[];
+  images: { position: number; path: string; altEn: string; altAr: string; isHover: boolean }[];
 };
 
 async function loadShopCatalog(categorySlug: string | null): Promise<ShopCatalogRow[]> {
@@ -118,18 +105,20 @@ async function loadShopCatalog(categorySlug: string | null): Promise<ShopCatalog
       nameEn: true,
       nameAr: true,
       priceMinor: true,
+      createdAt: true,
       colors: true,
       category: { select: { slug: true } },
       occasions: { select: { occasion: { select: { slug: true } } } },
       images: {
-        where: { position: { lte: 2 } },
+        where: CARD_IMAGES,
         orderBy: { position: "asc" },
-        select: { position: true, path: true, altEn: true, altAr: true },
+        select: { position: true, path: true, altEn: true, altAr: true, isHover: true },
       },
     },
   });
-  return rows.map(({ category, occasions, colors, ...row }) => ({
+  return rows.map(({ category, occasions, colors, createdAt, ...row }) => ({
     ...row,
+    createdAtMs: createdAt.getTime(),
     categorySlug: category.slug,
     colors: orderColors(colors.map(fromColorEnum)),
     occasionSlugs: orderOccasions(
@@ -161,6 +150,37 @@ export const getShopOccasions = unstable_cache(
     }),
   ["shop-occasions"],
   CATALOG_CACHE,
+);
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Units ordered per product in non-cancelled orders placed in the last 90 days, for "Most
+ * popular" (specs/010-product-extras FR-004, research R8). Cached for an hour and expired early
+ * when an order is placed or an admin changes a status (tag `popularity`). The counts only order
+ * the list: never pass them to a Client Component or render them.
+ */
+export const getPopularity = unstable_cache(
+  async (): Promise<Popularity> => {
+    const since = new Date(Date.now() - POPULARITY_WINDOW_DAYS * DAY_MS);
+    const groups = await prisma.orderItem.groupBy({
+      by: ["productId"],
+      where: {
+        productId: { not: null },
+        order: { status: { not: "CANCELLED" }, placedAt: { gte: since } },
+      },
+      _sum: { quantity: true },
+    });
+    const popularity: Popularity = {};
+    for (const group of groups) {
+      if (group.productId) {
+        popularity[group.productId] = group._sum.quantity ?? 0;
+      }
+    }
+    return popularity;
+  },
+  ["popularity"],
+  { revalidate: 3600, tags: ["popularity"] },
 );
 
 export type CategoryRow = Awaited<ReturnType<typeof getCategories>>[number];

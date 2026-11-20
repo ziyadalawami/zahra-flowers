@@ -19,6 +19,7 @@ import { toLatinDigits } from "@/lib/catalog/price-input";
 import { LIFESPAN_UNITS, SCENT_LEVELS } from "@/lib/catalog/product-schema";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
 import { parseMoneyInput, type MoneyInputError } from "@/lib/money";
+import { arrangePhotos, parsePhotoChoice } from "./photo-roles";
 import { slugify } from "./slugify";
 
 /**
@@ -35,6 +36,8 @@ export type ProductPhotoInput = {
   /** A typed position (the no-JavaScript reorder), Latin or Arabic-Indic digits. */
   position?: string;
   remove?: boolean;
+  /** The stored hover flag, for the edit form's starting values only (never read from a post). */
+  isHover?: boolean;
 };
 
 /** The raw form values, as `readProductForm` reads them. */
@@ -58,6 +61,10 @@ export type ProductFormInput = {
   lifespanMax: string;
   lifespanUnit: string;
   photos: ProductPhotoInput[];
+  /** The `photos[n]` index chosen as the main photo (specs/010-product-extras FR-021). */
+  mainPhoto?: string;
+  /** The `photos[n]` index chosen as the hover photo (FR-022). */
+  hoverPhoto?: string;
   version?: string;
 };
 
@@ -177,18 +184,24 @@ const photos = z
       context.addIssue({ code: "custom", message: "photoCount", path: [] });
     }
   })
+  // Each kept row keeps the index it was submitted under, so the main and hover choices (radio
+  // values) still find it after removals and the typed-position sort (010 research R2).
   .transform((entries) =>
     entries
-      .filter((photo) => !photo.remove)
       .map((photo, index) => ({ photo, index, position: positionOf(photo) }))
+      .filter(({ photo }) => !photo.remove)
       // Array.prototype.sort is stable, so equal positions keep list order.
       .sort((a, b) => a.position - b.position || a.index - b.index)
-      .map(({ photo }) =>
-        photo.imageId
+      .map(({ photo, index }) => ({
+        submittedIndex: index,
+        value: photo.imageId
           ? { imageId: photo.imageId, altEn: photo.altEn.trim(), altAr: photo.altAr.trim() }
           : { fileId: photo.fileId ?? "", altEn: photo.altEn.trim(), altAr: photo.altAr.trim() },
-      ),
+      })),
   );
+
+/** A main or hover choice: a row index, or `null` when missing or invalid (never an error). */
+const photoChoice = z.string().optional().transform(parsePhotoChoice);
 
 const version = z
   .string()
@@ -245,6 +258,8 @@ export function productInputSchema(fractionDigits: number) {
       lifespanMax: lifespanNumber,
       lifespanUnit: z.enum(LIFESPAN_UNITS, "invalid"),
       photos,
+      mainPhoto: photoChoice,
+      hoverPhoto: photoChoice,
       version,
     })
     // Cross-field rules run even when other fields failed, so every error shows at once (FR-009).
@@ -269,8 +284,11 @@ export function productInputSchema(fractionDigits: number) {
       { when: () => true },
     )
     .transform((input) => {
-      const { price, ...rest } = input;
-      return { ...rest, slug: input.slug === "" ? slugify(input.nameEn) : input.slug, priceMinor: price };
+      const { price, mainPhoto, hoverPhoto, photos: rows, ...rest } = input;
+      // The main photo moves to the front; exactly one other photo is the hover (FR-021–FR-024).
+      const arranged = arrangePhotos(rows, mainPhoto, hoverPhoto);
+      const photos = arranged.photos.map((photo, index) => ({ ...photo, isHover: index === arranged.hoverAt }));
+      return { ...rest, photos, slug: input.slug === "" ? slugify(input.nameEn) : input.slug, priceMinor: price };
     });
 }
 
@@ -337,6 +355,11 @@ function text(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
+function optionalText(formData: FormData, name: "mainPhoto" | "hoverPhoto"): Partial<Record<typeof name, string>> {
+  const value = formData.get(name);
+  return typeof value === "string" ? { [name]: value } : {};
+}
+
 function strings(formData: FormData, name: string): string[] {
   return formData.getAll(name).filter((value): value is string => typeof value === "string");
 }
@@ -364,6 +387,8 @@ export function readProductForm(formData: FormData): ProductFormInput {
     lifespanMax: text(formData, "lifespanMax"),
     lifespanUnit: text(formData, "lifespanUnit"),
     photos: readPhotos(formData),
+    ...optionalText(formData, "mainPhoto"),
+    ...optionalText(formData, "hoverPhoto"),
     ...(typeof versionValue === "string" ? { version: versionValue } : {}),
   };
 }

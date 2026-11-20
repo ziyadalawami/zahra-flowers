@@ -3,6 +3,7 @@ import {
   countActive,
   EMPTY_QUERY,
   isActive,
+  isIndexableView,
   matchesShopQuery,
   parseShopQuery,
   toFacets,
@@ -115,6 +116,40 @@ describe("toSearchParams", () => {
   it("drops a removed value", () => {
     const query = parseShopQuery({ color: ["pink", "green"] });
     expect(toSearchParams(withoutColor(query, "pink")).toString()).toBe("color=green");
+  });
+});
+
+// specs/010-product-extras FR-005, FR-014, research R6, R13.
+describe("sort", () => {
+  it("reads each valid sort", () => {
+    for (const sort of ["price-asc", "price-desc", "newest", "popular"] as const) {
+      expect(parseShopQuery({ sort }).sort).toBe(sort);
+    }
+  });
+
+  it("treats the spelled-out default, other cases and unknown values as the default", () => {
+    for (const sort of ["recommended", "PRICE-ASC", "x", ""]) {
+      expect(parseShopQuery({ sort }).sort, sort).toBe("recommended");
+    }
+  });
+
+  it("writes the sort after max, and leaves the default out", () => {
+    const query = parseShopQuery(new URLSearchParams("sort=newest&max=50&color=red"));
+    expect(toSearchParams(query).toString()).toBe("color=red&max=50&sort=newest");
+    expect(toSearchParams(parseShopQuery({ sort: "recommended" })).toString()).toBe("");
+  });
+
+  it("is not a filter", () => {
+    const query = parseShopQuery({ sort: "price-desc" });
+    expect(isActive(query)).toBe(false);
+    expect(countActive(query)).toBe(0);
+  });
+
+  it("decides which views search engines index", () => {
+    expect(isIndexableView(EMPTY_QUERY, 1)).toBe(true);
+    expect(isIndexableView(parseShopQuery({ sort: "newest" }), 1)).toBe(false);
+    expect(isIndexableView(parseShopQuery({ color: "pink" }), 1)).toBe(false);
+    expect(isIndexableView(EMPTY_QUERY, 2)).toBe(false);
   });
 });
 

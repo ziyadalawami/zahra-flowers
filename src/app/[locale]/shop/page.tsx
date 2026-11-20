@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ShopView } from "@/components/catalog/shop-view";
+import { redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeCategory, localizeOccasion } from "@/lib/catalog/localize";
 import { getShopCategories, getShopOccasions } from "@/lib/catalog/queries";
-import { loadShopPage } from "@/lib/catalog/shop-page";
-import { isActive, parseShopQuery } from "@/lib/catalog/shop-query";
+import { listingRedirectQuery, loadListing } from "@/lib/catalog/shop-page";
+import { parseListingPage } from "@/lib/catalog/pagination";
+import { isIndexableView, parseShopQuery } from "@/lib/catalog/shop-query";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = {
@@ -19,13 +21,15 @@ type PageProps = {
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "shop" });
-  const filtered = isActive(parseShopQuery(await searchParams));
+  const address = await searchParams;
+  const indexable = isIndexableView(parseShopQuery(address), parseListingPage(address));
   return buildPageMetadata({
     title: t("title"),
     description: t("description"),
     href: "/shop",
-    // Filtered and searched views are not separate pages for search engines (FR-029).
-    ...(filtered ? { noIndexFollow: true, canonical: { locale, href: "/shop" } } : {}),
+    // Filtered, searched, sorted and later-page views are not separate pages for search engines
+    // (005 FR-029, 010 FR-014).
+    ...(indexable ? {} : { noIndexFollow: true, canonical: { locale, href: "/shop" } }),
   });
 }
 
@@ -36,8 +40,11 @@ export default async function ShopPage({ params, searchParams }: PageProps) {
   const [categories, occasions, shop] = await Promise.all([
     getShopCategories(),
     getShopOccasions(),
-    loadShopPage(locale, null, await searchParams),
+    loadListing(locale, { kind: "shop", categorySlug: null }, await searchParams),
   ]);
+  if (shop.window.outOfRange) {
+    redirect({ href: { pathname: "/shop", query: listingRedirectQuery(shop) }, locale });
+  }
 
   return (
     <ShopView

@@ -1,6 +1,6 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
@@ -82,6 +82,8 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
       from: input.expectedStatus,
       to: input.newStatus,
     });
+    // A cancelled order stops counting towards "Most popular" (specs/010-product-extras R8).
+    updateTag("popularity");
     // Customer order pages are dynamic and read the row, so only this page needs refreshing.
     refresh();
     return withAdminNonce({ status: "success", data: { currentStatus: input.newStatus } });

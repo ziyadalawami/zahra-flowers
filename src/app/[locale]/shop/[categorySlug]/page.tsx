@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ShopView } from "@/components/catalog/shop-view";
+import { redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeCategory, localizeOccasion } from "@/lib/catalog/localize";
 import { getShopCategories, getShopOccasions } from "@/lib/catalog/queries";
-import { loadShopPage } from "@/lib/catalog/shop-page";
-import { isActive, parseShopQuery } from "@/lib/catalog/shop-query";
+import { listingRedirectQuery, loadListing } from "@/lib/catalog/shop-page";
+import { parseListingPage } from "@/lib/catalog/pagination";
+import { isIndexableView, parseShopQuery } from "@/lib/catalog/shop-query";
 import { isValidSlug } from "@/lib/catalog/slug";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -38,12 +40,13 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const t = await getTranslations({ locale, namespace: "shop" });
   const category = localizeCategory(current, locale);
   const href = `/shop/${category.slug}`;
-  const filtered = isActive(parseShopQuery(await searchParams));
+  const address = await searchParams;
+  const indexable = isIndexableView(parseShopQuery(address), parseListingPage(address));
   return buildPageMetadata({
     title: category.name,
     description: t("categoryDescription", { category: category.name }),
     href,
-    ...(filtered ? { noIndexFollow: true, canonical: { locale, href } } : {}),
+    ...(indexable ? {} : { noIndexFollow: true, canonical: { locale, href } }),
   });
 }
 
@@ -52,8 +55,11 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const { locale, categories, current } = await loadCategory(params);
   const [occasions, shop] = await Promise.all([
     getShopOccasions(),
-    loadShopPage(locale, current.slug, await searchParams),
+    loadListing(locale, { kind: "shop", categorySlug: current.slug }, await searchParams),
   ]);
+  if (shop.window.outOfRange) {
+    redirect({ href: { pathname: `/shop/${current.slug}`, query: listingRedirectQuery(shop) }, locale });
+  }
   const category = localizeCategory(current, locale);
 
   return (

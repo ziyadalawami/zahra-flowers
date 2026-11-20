@@ -51,25 +51,27 @@ test.describe("product page (US2)", () => {
   test("thumbnails change the large photo by click and by keyboard", async ({ page }) => {
     await page.goto(`/en/products/${PRODUCT.slug}`);
     const gallery = page.getByRole("group", { name: "Product photos" });
-    const thumbnails = gallery.getByRole("button");
+    // Thumbnails are links to each slide (specs/010-product-extras research R4).
+    const thumbnails = gallery.locator('[data-slot="product-gallery-thumbnail"]');
     await expect(thumbnails).toHaveCount(PRODUCT.images.length);
-    const photo = gallery.locator(PHOTO);
-    await expect(photo).toHaveAttribute("alt", PRODUCT.images[0].altEn);
+    const current = gallery.locator('figure[data-current="true"] ' + PHOTO);
+    await expect(gallery.locator('[data-slot="product-gallery-next"]')).toBeVisible();
+    await expect(current).toHaveAttribute("alt", PRODUCT.images[0].altEn);
     await expect(thumbnails.first()).toHaveAttribute("aria-current", "true");
 
-    await gallery.getByRole("button", { name: "Show photo 2 of 2" }).click();
-    await expect(photo).toHaveAttribute("alt", PRODUCT.images[1].altEn);
+    await gallery.getByRole("link", { name: "Show photo 2 of 2" }).click();
+    await expect(current).toHaveAttribute("alt", PRODUCT.images[1].altEn);
     await expect(thumbnails.nth(1)).toHaveAttribute("aria-current", "true");
     await expect(thumbnails.first()).not.toHaveAttribute("aria-current", "true");
     await expect(gallery.getByRole("status")).toHaveText("Photo 2 of 2");
 
     await thumbnails.first().focus();
     await page.keyboard.press("Enter");
-    await expect(photo).toHaveAttribute("alt", PRODUCT.images[0].altEn);
+    await expect(current).toHaveAttribute("alt", PRODUCT.images[0].altEn);
     await page.keyboard.press("Tab");
     await expect(thumbnails.nth(1)).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(photo).toHaveAttribute("alt", PRODUCT.images[1].altEn);
+    await expect(current).toHaveAttribute("alt", PRODUCT.images[1].altEn);
   });
 
   test("the category link opens the category", async ({ page }) => {

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { refresh } from "next/cache";
+import { refresh, updateTag } from "next/cache";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -170,6 +170,8 @@ export async function placeOrderAction(
     }
     if (!result.repeated) {
       logCheckoutEvent("order placed", { userId, orderId: result.orderId, orderNumber: result.orderNumber });
+      // The new order counts towards "Most popular" (specs/010-product-extras research R8).
+      updateTag("popularity");
     }
     orderNumber = result.orderNumber;
   } catch (error) {

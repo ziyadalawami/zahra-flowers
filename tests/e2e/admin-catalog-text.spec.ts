@@ -56,7 +56,8 @@ test("the lists show every category and occasion in order with counts, and nothi
 
     await page.goto(`/${locale}/admin/occasions`);
     await expect(page.locator('[data-slot="admin-catalog-row"]')).toHaveCount(8);
-    await expect(page.locator('[data-slot="admin-catalog-row"] svg').first()).toBeAttached();
+    // Each occasion row shows its photo (the illustrations became photos in the Zahra redesign).
+    await expect(page.locator('[data-slot="admin-catalog-row"] img').first()).toBeAttached();
     await expectNoSeriousA11yIssues(page);
   }
   await page.goto(`/en/admin/categories/${categories[0].id}`);

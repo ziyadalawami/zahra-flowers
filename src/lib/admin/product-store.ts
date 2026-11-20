@@ -65,7 +65,7 @@ export async function listAdminProducts(locale: AppLocale): Promise<AdminProduct
   });
 }
 
-export type AdminProductPhoto = { imageId: string; path: string; altEn: string; altAr: string };
+export type AdminProductPhoto = { imageId: string; path: string; altEn: string; altAr: string; isHover: boolean };
 
 /** Every field of one product in both languages, for the edit form. */
 export type AdminProductForm = {
@@ -96,7 +96,7 @@ export async function readAdminProductForm(id: string): Promise<AdminProductForm
   const row = await prisma.product.findUnique({
     where: { id },
     include: {
-      images: { orderBy: { position: "asc" }, select: { id: true, path: true, altEn: true, altAr: true } },
+      images: { orderBy: { position: "asc" }, select: { id: true, path: true, altEn: true, altAr: true, isHover: true } },
       occasions: { select: { occasionId: true } },
     },
   });
@@ -122,7 +122,13 @@ export async function readAdminProductForm(id: string): Promise<AdminProductForm
     lifespanMin: row.lifespanMin,
     lifespanMax: row.lifespanMax,
     lifespanUnit: row.lifespanUnit,
-    photos: row.images.map((image) => ({ imageId: image.id, path: image.path, altEn: image.altEn, altAr: image.altAr })),
+    photos: row.images.map((image) => ({
+      imageId: image.id,
+      path: image.path,
+      altEn: image.altEn,
+      altAr: image.altAr,
+      isHover: image.isHover,
+    })),
   };
 }
 
@@ -156,7 +162,16 @@ export type ProductWriteResult =
   | { result: "invalid"; fieldErrors: Record<string, string> };
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
-type ImageRow = { productId: string; position: number; path: string; altEn: string; altAr: string; fileId: string | null };
+type ImageRow = {
+  productId: string;
+  position: number;
+  path: string;
+  altEn: string;
+  altAr: string;
+  fileId: string | null;
+  /** Exactly one per product, never position 1 (specs/010-product-extras FR-022, data-model §1). */
+  isHover: boolean;
+};
 
 class WriteRefused extends Error {
   constructor(readonly fieldErrors: Record<string, string>) {
@@ -197,7 +212,13 @@ async function imageRows(tx: Tx, productId: string | null, input: ProductInput):
   const seen = new Set<string>();
 
   return input.photos.map((photo, index) => {
-    const base = { productId: productId ?? "", position: index + 1, altEn: photo.altEn, altAr: photo.altAr };
+    const base = {
+      productId: productId ?? "",
+      position: index + 1,
+      altEn: photo.altEn,
+      altAr: photo.altAr,
+      isHover: photo.isHover,
+    };
     if ("imageId" in photo && photo.imageId) {
       const image = byId.get(photo.imageId);
       if (!image || seen.has(image.id)) throw new WriteRefused({ photos: "photoUnavailable" });
@@ -242,7 +263,11 @@ async function replaceChildren(tx: Tx, productId: string, images: ImageRow[], oc
   }
 }
 
-/** Maps a unique violation: the slug if another product has it, otherwise a photo file. */
+/**
+ * Maps a unique violation: the slug if another product has it, otherwise a photo (a photo file
+ * already in use, or a second hover photo, `product_images_one_hover`, which `arrangePhotos`
+ * rules out).
+ */
 async function uniqueViolation(slug: string, productId: string | null): Promise<ProductWriteResult> {
   const owner = await prisma.product.findUnique({ where: { slug }, select: { id: true } });
   if (owner && owner.id !== productId) return { result: "invalid", fieldErrors: { slug: "slugTaken" } };

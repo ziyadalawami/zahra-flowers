@@ -10,6 +10,7 @@ import { COLOR_KEYS, type ColorKey } from "@/lib/catalog/colors";
 import type { OccasionSlug } from "@/lib/catalog/occasions";
 import { PRICE_INPUT_MAX_LENGTH } from "@/lib/catalog/price-input";
 import { parseShopQuery, toQueryString, type ShopQuery } from "@/lib/catalog/shop-query";
+import { DEFAULT_SORT } from "@/lib/catalog/shop-sort";
 import { cn } from "@/lib/utils";
 
 export type FilterOccasion = { slug: OccasionSlug; name: string };
@@ -45,14 +46,18 @@ function stateFrom(query: ShopQuery): FormState {
   };
 }
 
-/** The query the form describes, parsed exactly like the address (one source of truth). */
-function queryFrom(state: FormState, qDisplay: string): ShopQuery {
+/**
+ * The query the form describes, parsed exactly like the address (one source of truth). The
+ * search and the sort come from the page, not the form (specs/010-product-extras research R11).
+ */
+function queryFrom(state: FormState, page: ShopQuery): ShopQuery {
   const params = new URLSearchParams();
-  if (qDisplay) params.set("q", qDisplay);
+  if (page.qDisplay) params.set("q", page.qDisplay);
   for (const occasion of state.occasions) params.append("occasion", occasion);
   for (const color of state.colors) params.append("color", color);
   if (state.min.trim()) params.set("min", state.min);
   if (state.max.trim()) params.set("max", state.max);
+  if (page.sort !== DEFAULT_SORT) params.set("sort", page.sort);
   return parseShopQuery(params);
 }
 
@@ -105,7 +110,7 @@ export function ShopFilters({
   }
 
   function navigate(next: FormState) {
-    const nextQuery = queryFrom(next, query.qDisplay);
+    const nextQuery = queryFrom(next, query);
     startTransition(() => {
       router.push(`${basePath}${toQueryString(nextQuery)}`, { scroll: false });
     });
@@ -114,7 +119,7 @@ export function ShopFilters({
   function update(next: FormState, commit: boolean) {
     setState(next);
     if (mode === "draft") {
-      onDraftChange?.(queryFrom(next, query.qDisplay));
+      onDraftChange?.(queryFrom(next, query));
     } else if (commit && hydrated) {
       navigate(next);
     }
@@ -145,7 +150,7 @@ export function ShopFilters({
     // Without JavaScript the browser submits the form itself; this runs only after hydration.
     event.preventDefault();
     if (mode === "draft") {
-      onApply?.(queryFrom(state, query.qDisplay));
+      onApply?.(queryFrom(state, query));
     } else {
       navigate(state);
     }
@@ -166,6 +171,7 @@ export function ShopFilters({
       className={cn("flex flex-col gap-5", className)}
     >
       {query.qDisplay ? <input type="hidden" name="q" value={query.qDisplay} /> : null}
+      {query.sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={query.sort} /> : null}
 
       <fieldset className={FIELDSET_CLASSES}>
         <legend className={LEGEND_CLASSES}>{t("occasion")}</legend>
