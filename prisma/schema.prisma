@@ -370,21 +370,24 @@ enum PaymentMethod {
 /// Validated delivery details waiting to be confirmed (research R1). One per user; expires 24 h
 /// after its last change; deleted when the order is placed.
 model CheckoutDraft {
-  id               String   @id @default(cuid())
-  userId           String   @unique @map("user_id")
+  id               String           @id @default(cuid())
+  userId           String           @unique @map("user_id")
   /// Random UUID, kept across edits; becomes `Order.checkoutKey` (research R5).
-  checkoutKey      String   @unique @map("checkout_key")
-  recipientName    String   @map("recipient_name")
-  recipientPhone   String   @map("recipient_phone")
-  recipientIsBuyer Boolean  @map("recipient_is_buyer")
-  addressStreet    String   @map("address_street")
-  addressArea      String   @map("address_area")
-  addressCity      String   @map("address_city")
-  addressNotes     String?  @map("address_notes")
-  deliveryDate     DateTime @map("delivery_date") @db.Date
-  giftMessage      String?  @map("gift_message")
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  checkoutKey      String           @unique @map("checkout_key")
+  recipientName    String           @map("recipient_name")
+  recipientPhone   String           @map("recipient_phone")
+  recipientIsBuyer Boolean          @map("recipient_is_buyer")
+  addressStreet    String           @map("address_street")
+  addressArea      String           @map("address_area")
+  addressCity      String           @map("address_city")
+  addressNotes     String?          @map("address_notes")
+  deliveryDate     DateTime         @map("delivery_date") @db.Date
+  /// Null for drafts from before 012 and after a slotUnavailable refusal
+  /// (specs/012-delivery-slots-fee research R5); the review page then sends the customer back.
+  deliverySlot     DeliverySlotKey? @map("delivery_slot")
+  giftMessage      String?          @map("gift_message")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -394,36 +397,46 @@ model CheckoutDraft {
 
 /// A placed order (spec Key Entity "Order").
 model Order {
-  id                String        @id @default(cuid())
+  id                String           @id @default(cuid())
   /// 8 Crockford Base32 characters, no I/L/O/U (research R4). Shown as XXXX-XXXX.
-  orderNumber       String        @unique @map("order_number")
+  orderNumber       String           @unique @map("order_number")
   /// The draft's key; a repeated "Place order" finds this order instead of creating one (FR-020).
-  checkoutKey       String        @unique @map("checkout_key")
-  userId            String        @map("user_id")
-  status            OrderStatus   @default(PENDING)
-  paymentMethod     PaymentMethod @default(CASH_ON_DELIVERY) @map("payment_method")
+  checkoutKey       String           @unique @map("checkout_key")
+  userId            String           @map("user_id")
+  status            OrderStatus      @default(PENDING)
+  paymentMethod     PaymentMethod    @default(CASH_ON_DELIVERY) @map("payment_method")
   /// STORE_CURRENCY when the order was placed (research R9).
   currency          String
-  /// Sum of item unit price × quantity, minor units (FR-016, constitution VIII). CHECK > 0.
-  totalMinor        Int           @map("total_minor")
-  recipientName     String        @map("recipient_name")
-  recipientPhone    String        @map("recipient_phone")
+  /// Subtotal + delivery fee, minor units (constitution VIII). CHECK > 0 and CHECK
+  /// orders_total_parts (specs/012-delivery-slots-fee research R6).
+  totalMinor        Int              @map("total_minor")
+  /// Sum of item unit price × quantity, minor units. Backfilled from total_minor for older orders.
+  subtotalMinor     Int              @map("subtotal_minor")
+  /// Copy of delivery_settings.fee_minor at placement; 0 for orders before 012 (FR-015).
+  deliveryFeeMinor  Int              @default(0) @map("delivery_fee_minor")
+  recipientName     String           @map("recipient_name")
+  recipientPhone    String           @map("recipient_phone")
   /// "I'm the recipient": changes the wording of the cash-on-delivery text only.
-  recipientIsBuyer  Boolean       @map("recipient_is_buyer")
-  addressStreet     String        @map("address_street")
-  addressArea       String        @map("address_area")
-  addressCity       String        @map("address_city")
-  addressNotes      String?       @map("address_notes")
+  recipientIsBuyer  Boolean          @map("recipient_is_buyer")
+  addressStreet     String           @map("address_street")
+  addressArea       String           @map("address_area")
+  addressCity       String           @map("address_city")
+  addressNotes      String?          @map("address_notes")
   /// Calendar date in the store's time zone (research R2).
-  deliveryDate      DateTime      @map("delivery_date") @db.Date
-  giftMessage       String?       @map("gift_message")
-  placedAt          DateTime      @default(now()) @map("placed_at")
+  deliveryDate      DateTime         @map("delivery_date") @db.Date
+  /// The booked slot and a copy of its times at placement (012 research R10). All three are null
+  /// for orders before 012, or all set (CHECK orders_slot_complete).
+  deliverySlot      DeliverySlotKey? @map("delivery_slot")
+  slotStartMinute   Int?             @map("slot_start_minute")
+  slotEndMinute     Int?             @map("slot_end_minute")
+  giftMessage       String?          @map("gift_message")
+  placedAt          DateTime         @default(now()) @map("placed_at")
   /// The store's calendar day at placement, for the daily limit (FR-020a, research R9).
-  placedOnStoreDate DateTime      @map("placed_on_store_date") @db.Date
-  updatedAt         DateTime      @updatedAt @map("updated_at")
+  placedOnStoreDate DateTime         @map("placed_on_store_date") @db.Date
+  updatedAt         DateTime         @updatedAt @map("updated_at")
   /// True while this order's units are out of stock: set at placement, cleared when cancelled from
   /// PENDING, set again when restored (specs/011-product-inventory research R7).
-  stockHeld         Boolean       @default(true) @map("stock_held")
+  stockHeld         Boolean          @default(true) @map("stock_held")
 
   user          User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   items         OrderItem[]
@@ -434,7 +447,50 @@ model Order {
   @@index([userId, placedAt(sort: Desc)])
   @@index([userId, status])
   @@index([userId, placedOnStoreDate])
+  /// Booking counts per date and slot, and the admin date filter (012 research R3).
+  @@index([deliveryDate, deliverySlot, status])
   @@map("orders")
+}
+
+// ---------------------------------------------------------------------------
+// Delivery slots and fee (specs/012-delivery-slots-fee data-model.md)
+// ---------------------------------------------------------------------------
+
+/// The three fixed delivery slots (FR-001). Never added or deleted by the app.
+enum DeliverySlotKey {
+  MORNING
+  AFTERNOON
+  EVENING
+}
+
+/// One delivery slot. Rows are inserted by the migration (research R1), never by the seed.
+model DeliverySlot {
+  key         DeliverySlotKey @id
+  /// Display order, 1–3. Fixed.
+  position    Int
+  /// Minutes after midnight, store time, multiples of 30, 0–1410 (CHECK delivery_slots_time_range).
+  startMinute Int             @map("start_minute")
+  endMinute   Int             @map("end_minute")
+  /// Orders per day, 0–999 (CHECK delivery_slots_capacity_range).
+  capacity    Int
+  /// Off = never available (FR-003).
+  enabled     Boolean
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  @@map("delivery_slots")
+}
+
+/// The store-wide delivery settings: exactly one row (CHECK delivery_settings_single_row).
+model DeliverySettings {
+  id        Int      @id @default(1)
+  /// ≥ 0 (CHECK delivery_settings_fee_range); the 1,000.00 upper limit depends on STORE_CURRENCY
+  /// and is checked in code (research R9).
+  feeMinor  Int      @map("fee_minor")
+  /// Bumped on every save of the admin Delivery page; stale saves are refused (FR-020).
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("delivery_settings")
 }
 
 /// One product in an order, copied at placement (spec Key Entity "Order line").

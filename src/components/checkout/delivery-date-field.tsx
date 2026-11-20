@@ -11,18 +11,22 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { getDirection } from "@/i18n/locale-config";
 import type { AppLocale } from "@/i18n/routing";
 import { isoDateToUtcDate, isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
+import type { DayStatus } from "@/lib/checkout/delivery-slots";
 import { FieldError, type FieldState } from "./field-parts";
 
-/** The allowed dates and the cut-off, from `deliveryWindow` on the server (research R2). */
+/**
+ * The allowed dates, from `deliveryWindow` and the slot bookings on the server (007 research R2,
+ * 012 research R2, R8).
+ */
 export type DeliveryDateOptions = {
   /** First allowed date, `YYYY-MM-DD`. */
   min: string;
   /** Last allowed date, `YYYY-MM-DD`. */
   max: string;
-  /** True before the same-day cut-off. */
-  sameDayOpen: boolean;
-  /** The cut-off time, formatted for the page's language. */
-  cutoffTime: string;
+  /** Each date in the window that has no slot to book: fully booked, or closed (FR-006). */
+  unavailableDays: Partial<Record<IsoDate, Exclude<DayStatus, "available">>>;
+  /** Today's last booking time per slot, or that same-day delivery has closed (FR-003b). */
+  hint: string;
 };
 
 const subscribeNothing = () => () => {};
@@ -44,7 +48,16 @@ function fromLocalDate(date: Date): IsoDate {
  * hydrated, it becomes a button opening a calendar in a popover, with a hidden `deliveryDate`
  * field. The server checks the date again either way.
  */
-export function DeliveryDateField({ field, options }: { field: FieldState; options: DeliveryDateOptions }) {
+export function DeliveryDateField({
+  field,
+  options,
+  onChange,
+}: {
+  field: FieldState;
+  options: DeliveryDateOptions;
+  /** Tells the slot field which date to show availability for (012 research R8). */
+  onChange?: (date: string) => void;
+}) {
   const t = useTranslations("checkout.date");
   const locale = useLocale() as AppLocale;
   const format = useFormatter();
@@ -54,10 +67,9 @@ export function DeliveryDateField({ field, options }: { field: FieldState; optio
 
   const hintId = `${field.id}-hint`;
   const describedBy = [hintId, field.error ? field.errorId : undefined].filter(Boolean).join(" ");
-  const hint = options.sameDayOpen
-    ? t("hintOpen", { time: options.cutoffTime })
-    : t("hintClosed", { time: options.cutoffTime });
+  const hint = options.hint;
   const chosen = isRealIsoDate(value) ? value : null;
+  const dayStatus = (date: Date) => options.unavailableDays[fromLocalDate(date)];
 
   return (
     <div className="flex flex-col gap-2">
@@ -96,13 +108,33 @@ export function DeliveryDateField({ field, options }: { field: FieldState; optio
                 defaultMonth={toLocalDate(chosen ?? options.min)}
                 startMonth={toLocalDate(options.min)}
                 endMonth={toLocalDate(options.max)}
-                disabled={[{ before: toLocalDate(options.min) }, { after: toLocalDate(options.max) }]}
+                disabled={[
+                  { before: toLocalDate(options.min) },
+                  { after: toLocalDate(options.max) },
+                  (date: Date) => dayStatus(date) !== undefined,
+                ]}
+                modifiers={{ full: (date: Date) => dayStatus(date) === "full" }}
+                modifiersClassNames={{ full: "[&>button]:decoration-destructive" }}
                 onSelect={(date) => {
                   if (!date) return;
-                  setValue(fromLocalDate(date));
+                  const iso = fromLocalDate(date);
+                  setValue(iso);
+                  onChange?.(iso);
                   setOpen(false);
                 }}
-                labels={{ grid: t("calendarLabel"), previousMonth: t("previousMonth"), nextMonth: t("nextMonth") }}
+                labels={{
+                  grid: t("calendarLabel"),
+                  previousMonth: t("previousMonth"),
+                  nextMonth: t("nextMonth"),
+                  dayButton: (date) => {
+                    const label = format.dateTime(isoDateToUtcDate(fromLocalDate(date)), {
+                      dateStyle: "full",
+                      timeZone: "UTC",
+                      numberingSystem: "latn",
+                    });
+                    return dayStatus(date) === "full" ? t("fullyBookedDay", { date: label }) : label;
+                  },
+                }}
               />
             </PopoverContent>
           </Popover>

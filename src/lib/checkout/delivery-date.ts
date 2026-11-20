@@ -1,7 +1,10 @@
+import { isTooLate, type SlotConfig, type StoreNow } from "./delivery-slots";
+
 /**
- * Delivery date rules (specs/007-checkout FR-011, FR-012, research R2). Plain functions with the
- * current time passed in, so the server, the date field and the unit tests share one definition.
- * No Next or Prisma imports.
+ * Delivery date rules (specs/007-checkout FR-011, FR-012, research R2; the same-day rule from
+ * specs/012-delivery-slots-fee FR-003a, research R2). Plain functions with the current time
+ * passed in, so the server, the date field and the unit tests share one definition. No Next or
+ * Prisma imports.
  *
  * Dates are calendar dates (`YYYY-MM-DD`) in the store's time zone. Day arithmetic works on the
  * calendar date alone (through `Date.UTC`), so daylight-saving changes can never shift a day.
@@ -10,39 +13,41 @@
 /** A calendar date, `YYYY-MM-DD`. */
 export type IsoDate = string;
 
-/** Orders placed before this hour (store time) can be delivered the same day. */
-export const SAME_DAY_CUTOFF_HOUR = 14;
 /** The latest delivery date is this many days after today, inclusive. */
 export const MAX_DELIVERY_DAYS_AHEAD = 60;
 
 export type DeliveryWindow = {
   /** The store's calendar date now. */
   today: IsoDate;
-  /** The first day a customer can choose: today before the cut-off, tomorrow from it on. */
+  /**
+   * The first day a customer can choose: today while at least one enabled slot can still be
+   * booked for today by time (012 FR-003a), otherwise tomorrow.
+   */
   earliest: IsoDate;
   /** The last day a customer can choose. */
   latest: IsoDate;
-  /** True before the same-day cut-off. */
-  sameDayOpen: boolean;
+  /** Minutes after midnight, store time, now. */
+  nowMinute: number;
 };
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The store's calendar date and hour (0–23) at `now`. */
-export function storeDateTime(now: Date, timeZone: string): { date: IsoDate; hour: number } {
+/** The store's calendar date and the minutes after midnight (0–1439) at `now`. */
+export function storeDateTime(now: Date, timeZone: string): StoreNow {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
     hour: "2-digit",
+    minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
   return {
     date: `${part("year")}-${part("month")}-${part("day")}`,
-    hour: Number.parseInt(part("hour"), 10) % 24,
+    minute: (Number.parseInt(part("hour"), 10) % 24) * 60 + Number.parseInt(part("minute"), 10),
   };
 }
 
@@ -60,16 +65,24 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   return utcDateToIsoDate(new Date(isoDateToUtcDate(date).getTime() + days * DAY_MS));
 }
 
-/** The allowed delivery dates at `now` (FR-011). */
-export function deliveryWindow(now: Date, timeZone: string): DeliveryWindow {
-  const { date: today, hour } = storeDateTime(now, timeZone);
-  const sameDayOpen = hour < SAME_DAY_CUTOFF_HOUR;
+/** The allowed delivery dates at `now` (007 FR-011, 012 FR-003a). Capacity is not considered. */
+export function deliveryWindow(now: Date, timeZone: string, slots: readonly SlotConfig[]): DeliveryWindow {
+  const store = storeDateTime(now, timeZone);
+  const today = store.date;
+  const sameDayOpen = slots.some((slot) => slot.enabled && !isTooLate(slot, today, store));
   return {
     today,
     earliest: sameDayOpen ? today : addDays(today, 1),
     latest: addDays(today, MAX_DELIVERY_DAYS_AHEAD),
-    sameDayOpen,
+    nowMinute: store.minute,
   };
+}
+
+/** Every calendar date from `from` to `to`, inclusive. */
+export function datesBetween(from: IsoDate, to: IsoDate): IsoDate[] {
+  const dates: IsoDate[] = [];
+  for (let date = from; date <= to; date = addDays(date, 1)) dates.push(date);
+  return dates;
 }
 
 /** True when `date` is a real date inside the window (FR-012). ISO dates compare as text. */

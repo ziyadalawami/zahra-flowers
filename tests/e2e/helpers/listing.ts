@@ -56,10 +56,10 @@ export async function createOrderWithLine(
   const orderNumber = generateOrderNumber(randomInt);
   const [order] = await sql<{ id: string }>(
     `insert into orders (id, order_number, checkout_key, user_id, status, payment_method, currency, total_minor,
-       recipient_name, recipient_phone, recipient_is_buyer, address_street, address_area, address_city,
+       subtotal_minor, recipient_name, recipient_phone, recipient_is_buyer, address_street, address_area, address_city,
        delivery_date, placed_on_store_date, placed_at, updated_at)
      values (gen_random_uuid()::text, $1, gen_random_uuid()::text, $2, $3::order_status, 'CASH_ON_DELIVERY', $4,
-       $5, 'Test Recipient', '+966500000000', false, '1 Test Street', 'Test Area', 'Test City',
+       $5, $5, 'Test Recipient', '+966500000000', false, '1 Test Street', 'Test Area', 'Test City',
        (now() - make_interval(days => $6))::date, (now() - make_interval(days => $6))::date,
        now() - make_interval(days => $6), now())
      returning id`,

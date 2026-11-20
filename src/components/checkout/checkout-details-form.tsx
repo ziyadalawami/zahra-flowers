@@ -2,13 +2,14 @@
 
 import { CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveCheckoutDetailsAction } from "@/app/[locale]/checkout/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "./address-fields";
 import { DeliveryDateField, type DeliveryDateOptions } from "./delivery-date-field";
+import { DeliverySlotField, type SlotOption } from "./delivery-slot-field";
 import { useCheckoutFormErrorText, type FieldState } from "./field-parts";
 import { GiftMessageField } from "./gift-message-field";
 import {
@@ -26,6 +27,7 @@ import {
   type CheckoutErrorKey,
   type CheckoutField,
 } from "@/lib/checkout/checkout-schema";
+import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
 
 const MAX_LENGTH: Partial<Record<CheckoutField, number>> = {
   recipientName: RECIPIENT_NAME_MAX,
@@ -45,6 +47,7 @@ const FIELD_ORDER: CheckoutField[] = [
   "addressCity",
   "addressNotes",
   "deliveryDate",
+  "deliverySlot",
   "giftMessage",
 ];
 
@@ -69,8 +72,11 @@ type CheckoutDetailsFormProps = {
   addressSource: "saved" | "new";
   /** Formatted first and last allowed dates, for the range error. */
   dateRange: { earliest: string; latest: string };
-  /** The allowed dates and the cut-off, computed on the server from the store's clock. */
+  /** The allowed dates and the same-day hint, computed on the server from the store's clock. */
   date: DeliveryDateOptions;
+  /** The three slots and every slot's status on every allowed date (specs/012-delivery-slots-fee R8). */
+  slots: SlotOption[];
+  availability: AvailabilityMap;
 };
 
 /**
@@ -80,7 +86,16 @@ type CheckoutDetailsFormProps = {
  * value comes back as the default, so nothing typed is lost, and focus moves to the first invalid
  * field.
  */
-export function CheckoutDetailsForm({ defaults, accountName, accountPhone, addressSource, dateRange, date }: CheckoutDetailsFormProps) {
+export function CheckoutDetailsForm({
+  defaults,
+  accountName,
+  accountPhone,
+  addressSource,
+  dateRange,
+  date,
+  slots,
+  availability,
+}: CheckoutDetailsFormProps) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const [state, formAction] = useActionState<CheckoutActionState, FormData>(
@@ -194,7 +209,13 @@ export function CheckoutDetailsForm({ defaults, accountName, accountPhone, addre
 
       <fieldset className="flex flex-col gap-5">
         <legend className="mb-5 font-display text-2xl text-foreground">{t("date.heading")}</legend>
-        <DeliveryDateField field={field("deliveryDate")} options={date} />
+        <DeliveryFields
+          dateField={field("deliveryDate")}
+          slotField={field("deliverySlot")}
+          options={date}
+          slots={slots}
+          availability={availability}
+        />
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
@@ -204,6 +225,34 @@ export function CheckoutDetailsForm({ defaults, accountName, accountPhone, addre
 
       <SubmitButton label={t("submit")} pendingLabel={t("submitting")} />
     </form>
+  );
+}
+
+/**
+ * The date and slot fields with the chosen date as their own state, so choosing a date re-renders
+ * only these two. A re-render of the whole form would re-apply `defaultValue`s, resetting the
+ * hidden `addressSource` that the saved address picker sets in the DOM.
+ */
+function DeliveryFields({
+  dateField,
+  slotField,
+  options,
+  slots,
+  availability,
+}: {
+  dateField: FieldState;
+  slotField: FieldState;
+  options: DeliveryDateOptions;
+  slots: SlotOption[];
+  availability: AvailabilityMap;
+}) {
+  // The date the slot field shows availability for; follows the picker once hydrated.
+  const [chosenDate, setChosenDate] = useState(dateField.defaultValue);
+  return (
+    <>
+      <DeliveryDateField field={dateField} options={options} onChange={setChosenDate} />
+      <DeliverySlotField field={slotField} slots={slots} availability={availability} date={chosenDate} />
+    </>
   );
 }
 

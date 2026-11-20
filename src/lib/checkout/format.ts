@@ -1,5 +1,5 @@
 import type { useFormatter } from "next-intl";
-import { SAME_DAY_CUTOFF_HOUR, isoDateToUtcDate, type IsoDate } from "./delivery-date";
+import { isoDateToUtcDate, type IsoDate } from "./delivery-date";
 
 /**
  * Display helpers for checkout dates (constitution I: locale-aware formatters only). Works with
@@ -18,14 +18,27 @@ export function formatCalendarDate(
   return format.dateTime(isoDateToUtcDate(date), { dateStyle, timeZone: "UTC", numberingSystem: "latn" });
 }
 
-/** The same-day cut-off time ("2:00 PM", "2:00 م"). */
-export function formatCutoffTime(format: DateFormatter): string {
-  return format.dateTime(new Date(Date.UTC(2000, 0, 1, SAME_DAY_CUTOFF_HOUR)), {
+/**
+ * A time of day stored as minutes after midnight in store time ("4:00 PM", "4:00 م"), for slot
+ * times and same-day hints (specs/012-delivery-slots-fee). Formatted on a fixed UTC day, so the
+ * viewer's time zone never shifts it.
+ */
+export function formatSlotTime(format: DateFormatter, minute: number): string {
+  return format.dateTime(new Date(Date.UTC(2000, 0, 1, Math.floor(minute / 60), minute % 60)), {
     hour: "numeric",
     minute: "2-digit",
     timeZone: "UTC",
     numberingSystem: "latn",
   });
+}
+
+/** A slot's start and end; callers pass them to the `delivery.timeRange` message. */
+export function formatSlotRange(
+  format: DateFormatter,
+  startMinute: number,
+  endMinute: number,
+): { start: string; end: string } {
+  return { start: formatSlotTime(format, startMinute), end: formatSlotTime(format, endMinute) };
 }
 
 /** When an order was placed, as a date in the store's time zone. */

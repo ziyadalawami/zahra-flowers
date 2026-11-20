@@ -4,8 +4,8 @@ import { refresh, updateTag } from "next/cache";
 import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
-import { changeOrderStatus, readOrderStatus } from "@/lib/admin/order-admin-store";
-import { orderStatusInputSchema, stockEffect } from "@/lib/admin/order-status-rules";
+import { changeOrderStatus, readOrderStatus, readSlotLoad } from "@/lib/admin/order-admin-store";
+import { orderStatusInputSchema, slotOverflowOnRestore, stockEffect, type OrderStatusValue } from "@/lib/admin/order-status-rules";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
 import { describeError } from "@/lib/auth/log";
@@ -23,6 +23,11 @@ export type OrderStatusActionData = {
   stockNote?: "stockRelease" | "stockTake" | "stockDeliveredNoRestock";
   /** A refused restore: the products that are short, in the page's language. */
   stockShortProducts?: string;
+  /**
+   * Restoring puts the order's slot over capacity: allowed, but the confirm step warns
+   * (specs/012-delivery-slots-fee FR-022). `booked` excludes this order.
+   */
+  slotOverCapacity?: { booked: number; capacity: number };
 };
 
 type State = AdminActionState<OrderStatusActionData>;
@@ -76,12 +81,20 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
             : order.status === "DELIVERED" && input.newStatus === "CANCELLED"
               ? "stockDeliveredNoRestock"
               : undefined;
+      const overCapacity = await slotOverCapacity(input.orderId, order, input.newStatus);
       return withAdminNonce({
         status: "confirm",
-        data: { newStatus: input.newStatus, ...(stockNote ? { stockNote } : {}) },
+        data: {
+          newStatus: input.newStatus,
+          ...(stockNote ? { stockNote } : {}),
+          ...(overCapacity ? { slotOverCapacity: overCapacity } : {}),
+        },
       });
     }
 
+    // Read before the change, so the count leaves this order out either way (FR-022: no refusal).
+    const before = await readOrderStatus(input.orderId);
+    const overCapacity = before ? await slotOverCapacity(input.orderId, before, input.newStatus) : null;
     const result = await changeOrderStatus({ ...input, adminId: auth.adminId });
     if (result.result === "notFound") return withAdminNonce({ status: "deleted" });
     if (result.result === "stale") {
@@ -114,6 +127,9 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
         productIds: result.productIds,
       });
     }
+    if (overCapacity) {
+      logAdminEvent("order restored over capacity", "success", { adminId: auth.adminId, orderId: input.orderId });
+    }
     logAdminEvent("order status changed", "success", {
       adminId: auth.adminId,
       orderId: input.orderId,
@@ -136,4 +152,15 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
     });
     return withAdminNonce({ status: "error" });
   }
+}
+
+/** The slot's load when this change restores the order into a full slot, otherwise null. */
+async function slotOverCapacity(
+  orderId: string,
+  order: { status: OrderStatusValue; deliveryDate: Date; deliverySlot: Parameters<typeof readSlotLoad>[0]["slot"] | null },
+  to: OrderStatusValue,
+): Promise<{ booked: number; capacity: number } | null> {
+  if (!order.deliverySlot || order.status !== "CANCELLED" || to === "CANCELLED") return null;
+  const load = await readSlotLoad({ deliveryDate: order.deliveryDate, slot: order.deliverySlot, excludeOrderId: orderId });
+  return slotOverflowOnRestore({ from: order.status, to, hasSlot: true, ...load }) ? load : null;
 }

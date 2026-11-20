@@ -18,6 +18,11 @@ type PlaceOrderFormProps = {
   reviewedLines: string;
   /** The confirmation text with the total already formatted. */
   confirmLabel: string;
+  /**
+   * The current delivery fee as text ("Free delivery" at 0), for the "fee changed" sentence: the
+   * page refreshes after a change, so this is the new fee (specs/012-delivery-slots-fee FR-014).
+   */
+  deliveryFeeText: string;
 };
 
 /**
@@ -27,7 +32,7 @@ type PlaceOrderFormProps = {
  * and the reviewed snapshot, which the server compares and never charges. When the summary
  * refreshes with a new total, the form remounts and the box is unticked again.
  */
-export function PlaceOrderForm({ checkoutKey, reviewedLines, confirmLabel }: PlaceOrderFormProps) {
+export function PlaceOrderForm({ checkoutKey, reviewedLines, confirmLabel, deliveryFeeText }: PlaceOrderFormProps) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const format = useFormatter();
@@ -85,6 +90,8 @@ export function PlaceOrderForm({ checkoutKey, reviewedLines, confirmLabel }: Pla
               {changeGroups.map((kind) => (
                 <p key={kind}>{t(`changed.${kind}`, { names: format.list(changes?.[kind] ?? [], { type: "conjunction" }) })}</p>
               ))}
+              {changes?.feeChanged ? <p>{t("changed.fee", { fee: deliveryFeeText })}</p> : null}
+              {changes?.slotTimesChanged ? <p>{t("changed.slotTimes")}</p> : null}
               <p>{t("changed.reviewAgain")}</p>
             </AlertDescription>
           ) : null}

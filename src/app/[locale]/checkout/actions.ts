@@ -19,14 +19,17 @@ import {
   checkoutDetailsSchema,
   type CheckoutAddressNotice,
   type CheckoutDetails,
+  type CheckoutErrorKey,
+  type CheckoutField,
   toCheckoutFieldErrors,
 } from "@/lib/checkout/checkout-schema";
-import { deliveryWindow, isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
+import { isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
+import { dayStatus } from "@/lib/checkout/delivery-slots";
+import { readDeliveryAvailability } from "@/lib/checkout/delivery-store";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { logCheckoutEvent } from "@/lib/checkout/log";
 import { parseReviewedCart } from "@/lib/checkout/order-rules";
-import { placeOrder, saveDraft } from "@/lib/checkout/order-store";
-import { env } from "@/lib/env";
+import { clearDraftSlot, placeOrder, saveDraft } from "@/lib/checkout/order-store";
 
 /**
  * Checkout steps (specs/007-checkout contracts/routes.md "Server Actions", research R1, R5, R7).
@@ -95,11 +98,12 @@ export async function saveCheckoutDetailsAction(
   }
 
   const parsed = checkoutDetailsSchema.safeParse(input);
-  const fieldErrors = parsed.success ? {} : toCheckoutFieldErrors(parsed.error);
+  let fieldErrors: Partial<Record<CheckoutField, CheckoutErrorKey>> = parsed.success ? {} : toCheckoutFieldErrors(parsed.error);
   if (parsed.success) {
-    const window = deliveryWindow(new Date(), env.STORE_TIME_ZONE);
-    if (!isDeliveryDateAllowed(parsed.data.deliveryDate, window)) {
-      fieldErrors.deliveryDate = "dateOutOfRange";
+    try {
+      fieldErrors = await deliveryFieldErrors(parsed.data);
+    } catch (error) {
+      return unexpected("deliveryAvailability", error, userId);
     }
   }
   if (!parsed.success || Object.keys(fieldErrors).length > 0) {
@@ -162,6 +166,18 @@ export async function placeOrderAction(
         return failure({ formError: "unexpected" });
       }
       logCheckoutEvent("order refused", { userId, reason: result.error });
+      if (result.error === "slotUnavailable") {
+        // Back to the form to choose another slot, everything else kept (012 FR-008, research R5).
+        logCheckoutEvent("slot unavailable at placement", { userId, reason: result.reason });
+        try {
+          await clearDraftSlot(userId, checkoutKey.data);
+        } catch (error) {
+          logCheckoutEvent("unexpected error", { userId, reason: `clearDraftSlot:${describeError(error)}` });
+        }
+        const notice = { full: "slotFull", off: "slotOff", tooLate: "slotTooLate" } as const;
+        redirect({ href: { pathname: "/checkout", query: { notice: notice[result.reason] } }, locale });
+        return failure({ formError: "unexpected" });
+      }
       if (result.error === "stockShort") {
         // The cart page shows what no longer fits; the draft is kept (specs/011-product-inventory R4).
         logCheckoutEvent("stock short at placement", { userId, productIds: result.productIds });
@@ -169,6 +185,13 @@ export async function placeOrderAction(
         return failure({ formError: "unexpected" });
       }
       if (result.error === "cartChanged") {
+        if (result.changes.feeChanged || result.changes.slotTimesChanged) {
+          logCheckoutEvent("delivery changed at placement", {
+            userId,
+            feeChanged: result.changes.feeChanged,
+            slotTimesChanged: result.changes.slotTimesChanged,
+          });
+        }
         refresh();
         return failure({ formError: "cartChanged", changes: result.changes });
       }
@@ -191,6 +214,26 @@ export async function placeOrderAction(
 
   redirect({ href: { pathname: `/orders/${orderNumber}`, query: { placed: "1" } }, locale });
   return failure({ formError: "unexpected" });
+}
+
+/**
+ * Whether the chosen date and slot can be booked now (012 FR-006, FR-007): the date must be in the
+ * window and have a slot left, and the chosen slot must be available on it.
+ */
+async function deliveryFieldErrors(details: CheckoutDetails): Promise<Partial<Record<CheckoutField, CheckoutErrorKey>>> {
+  const { window, availability } = await readDeliveryAvailability({ now: new Date(), dates: [details.deliveryDate] });
+  const statuses = availability[details.deliveryDate];
+  if (!isDeliveryDateAllowed(details.deliveryDate, window) || !statuses) {
+    return { deliveryDate: "dateOutOfRange" };
+  }
+  const day = dayStatus(Object.values(statuses));
+  if (day === "full") return { deliveryDate: "dateFull" };
+  if (day === "closed") return { deliveryDate: "dateOutOfRange" };
+  const status = statuses[details.deliverySlot];
+  if (status === "full") return { deliverySlot: "slotFull" };
+  if (status === "off") return { deliverySlot: "slotOff" };
+  if (status === "tooLate") return { deliverySlot: "slotTooLate" };
+  return {};
 }
 
 /** Saves the order's recipient and address to the account; returns the review page's notice. */

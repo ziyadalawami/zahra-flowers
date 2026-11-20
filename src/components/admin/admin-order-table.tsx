@@ -1,11 +1,13 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { Link } from "@/i18n/navigation";
 import type { AdminOrderRow } from "@/lib/admin/order-admin-store";
 import { utcDateToIsoDate } from "@/lib/checkout/delivery-date";
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
+import { orderSlot } from "@/lib/checkout/localize-order";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
 import { env } from "@/lib/env";
 
@@ -36,6 +38,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
     displayNumber: formatOrderNumber(row.orderNumber),
     placed: formatPlacedDate(format, row.placedAt, env.STORE_TIME_ZONE),
     delivery: formatCalendarDate(format, utcDateToIsoDate(row.deliveryDate), "medium"),
+    slot: orderSlot(row),
   }));
 
   const numberLink = (item: (typeof items)[number]) => (
@@ -73,7 +76,10 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
               <dt className="text-muted-foreground">{t("columns.placed")}</dt>
               <dd className="text-foreground">{item.placed}</dd>
               <dt className="text-muted-foreground">{t("columns.delivery")}</dt>
-              <dd className="text-foreground">{item.delivery}</dd>
+              <dd className="flex flex-col text-foreground">
+                <span>{item.delivery}</span>
+                <DeliverySlotText slot={item.slot} className="text-muted-foreground" />
+              </dd>
               <dt className="text-muted-foreground">{t("columns.total")}</dt>
               <dd className="text-foreground">
                 <Price amountMinor={item.totalMinor} currency={item.currency} />
@@ -101,7 +107,12 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
               <tr key={item.id} data-slot="admin-order-row" data-order-number={item.orderNumber}>
                 <td className="px-4 py-1">{numberLink(item)}</td>
                 <td className="px-4 py-3 text-foreground">{item.placed}</td>
-                <td className="px-4 py-3 text-foreground">{item.delivery}</td>
+                <td className="px-4 py-3 text-foreground">
+                  <span className="flex flex-col">
+                    <span>{item.delivery}</span>
+                    <DeliverySlotText slot={item.slot} className="text-sm text-muted-foreground" />
+                  </span>
+                </td>
                 <td className="max-w-56 px-4 py-3 break-words text-foreground">
                   <bdi>{item.recipientName}</bdi>
                 </td>

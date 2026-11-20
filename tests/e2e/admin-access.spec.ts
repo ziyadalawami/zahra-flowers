@@ -19,6 +19,7 @@ async function adminPaths(orderNumber: string): Promise<string[]> {
     "/admin",
     "/admin/orders",
     `/admin/orders/${orderNumber}`,
+    "/admin/delivery",
     "/admin/products",
     "/admin/products/new",
     `/admin/products/${product.id}`,
@@ -97,7 +98,7 @@ test("admins see the panel in both languages and the account menu link (US1-3, U
   await page.getByRole("menuitem", { name: "Admin panel" }).click();
   await expect(page).toHaveURL(/\/en\/admin$/);
   const nav = page.getByRole("navigation", { name: "Admin sections" });
-  for (const name of ["Orders", "Products", "Categories", "Occasions"]) {
+  for (const name of ["Orders", "Delivery", "Products", "Categories", "Occasions"]) {
     await expect(nav.getByRole("link", { name })).toBeVisible();
   }
   await expectNoSeriousA11yIssues(page);

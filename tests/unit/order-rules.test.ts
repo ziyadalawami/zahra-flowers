@@ -5,6 +5,7 @@ import {
   ORDER_NUMBER_ALPHABET,
   ORDER_NUMBER_PATTERN,
   diffReviewedCart,
+  diffReviewedDelivery,
   formatOrderNumber,
   generateOrderNumber,
   orderLimitError,
@@ -58,6 +59,7 @@ const REVIEWED: ReviewedCart = {
     { slug: "peony-cloud", quantity: 1, unitPriceMinor: 7400 },
   ],
   totalMinor: 19000,
+  delivery: { feeMinor: 0, slot: "AFTERNOON", startMinute: 720, endMinute: 960 },
 };
 
 describe("diffReviewedCart", () => {
@@ -72,6 +74,7 @@ describe("diffReviewedCart", () => {
         { slug: "lavender-bundle", quantity: 1, unitPriceMinor: 3900 },
       ],
       totalMinor: 21300,
+      delivery: REVIEWED.delivery,
     };
     expect(diffReviewedCart(REVIEWED, live)).toEqual({
       removed: ["peony-cloud"],
@@ -88,6 +91,7 @@ describe("diffReviewedCart", () => {
         { slug: "peony-cloud", quantity: 1, unitPriceMinor: 7400 },
       ],
       totalMinor: 19400,
+      delivery: REVIEWED.delivery,
     };
     expect(diffReviewedCart(REVIEWED, live)).toEqual({
       removed: [],
@@ -107,6 +111,52 @@ describe("diffReviewedCart", () => {
   });
 });
 
+describe("totals including the delivery fee (specs/012-delivery-slots-fee research R7)", () => {
+  const lines = [{ slug: "blush-rose-posy", quantity: 2, unitPriceMinor: 2000 }];
+  const withFee = (totalMinor: number, feeMinor: number): ReviewedCart => ({
+    lines,
+    totalMinor,
+    delivery: { feeMinor, slot: "MORNING", startMinute: 540, endMinute: 720 },
+  });
+
+  it("matches when both totals include the same fee", () => {
+    expect(diffReviewedCart(withFee(4500, 500), withFee(4500, 500))).toBeNull();
+  });
+
+  it("sees a fee-only change as a changed total with no line groups", () => {
+    expect(diffReviewedCart(withFee(4500, 500), withFee(4700, 700))).toEqual({
+      removed: [],
+      added: [],
+      quantityChanged: [],
+      priceChanged: [],
+    });
+  });
+});
+
+describe("diffReviewedDelivery", () => {
+  const delivery = REVIEWED.delivery;
+
+  it("returns null when the fee and times match", () => {
+    expect(diffReviewedDelivery(delivery, { ...delivery })).toBeNull();
+  });
+
+  it("flags a different fee", () => {
+    expect(diffReviewedDelivery(delivery, { ...delivery, feeMinor: 500 })).toEqual({ feeChanged: true, slotTimesChanged: false });
+  });
+
+  it("flags different slot times", () => {
+    expect(diffReviewedDelivery(delivery, { ...delivery, endMinute: 990 })).toEqual({ feeChanged: false, slotTimesChanged: true });
+    expect(diffReviewedDelivery(delivery, { ...delivery, startMinute: 690 })).toEqual({ feeChanged: false, slotTimesChanged: true });
+  });
+
+  it("flags both", () => {
+    expect(diffReviewedDelivery(delivery, { ...delivery, feeMinor: 1, startMinute: 690 })).toEqual({
+      feeChanged: true,
+      slotTimesChanged: true,
+    });
+  });
+});
+
 describe("parseReviewedCart", () => {
   it("parses the hidden form field", () => {
     expect(parseReviewedCart(JSON.stringify(REVIEWED))).toEqual(REVIEWED);
@@ -116,6 +166,11 @@ describe("parseReviewedCart", () => {
     "",
     "not json",
     "{}",
+    JSON.stringify({ lines: [], totalMinor: 0 }),
+    JSON.stringify({ ...REVIEWED, delivery: { ...REVIEWED.delivery, feeMinor: -1 } }),
+    JSON.stringify({ ...REVIEWED, delivery: { ...REVIEWED.delivery, feeMinor: 1.5 } }),
+    JSON.stringify({ ...REVIEWED, delivery: { ...REVIEWED.delivery, slot: "NIGHT" } }),
+    JSON.stringify({ ...REVIEWED, delivery: { ...REVIEWED.delivery, endMinute: 1500 } }),
     JSON.stringify({ lines: [{ slug: "Bad Slug", quantity: 1, unitPriceMinor: 100 }], totalMinor: 100 }),
     JSON.stringify({ lines: [{ slug: "a", quantity: 11, unitPriceMinor: 100 }], totalMinor: 1100 }),
     JSON.stringify({ lines: [{ slug: "a", quantity: 1, unitPriceMinor: 1.5 }], totalMinor: 2 }),

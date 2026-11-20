@@ -1,5 +1,8 @@
 import "server-only";
+import type { DeliverySlotKey } from "../../../generated/prisma/client";
 import { prisma } from "@/lib/db";
+import { isoDateToUtcDate, type IsoDate } from "@/lib/checkout/delivery-date";
+import { parseSlotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
 import { ORDER_SELECT } from "@/lib/checkout/order-store";
 import { releaseStock, takeStock } from "@/lib/catalog/stock-store";
 import {
@@ -21,11 +24,20 @@ export type AdminOrderListInput = {
   /** A normalized order number (`normalizeOrderNumberInput`), or undefined for all. */
   number?: string;
   page: number;
+  /** Delivery date (specs/012-delivery-slots-fee FR-023). */
+  date?: IsoDate;
+  /** A slot, or `none` for orders without one. */
+  slot?: SlotParam | "none";
 };
 
 /** Every order, newest first, 25 per page (FR-018). A page past the end shows the last one. */
-export async function listAdminOrders({ status, number, page }: AdminOrderListInput) {
-  const where = { ...(status ? { status } : {}), ...(number ? { orderNumber: number } : {}) };
+export async function listAdminOrders({ status, number, page, date, slot }: AdminOrderListInput) {
+  const where = {
+    ...(status ? { status } : {}),
+    ...(number ? { orderNumber: number } : {}),
+    ...(date ? { deliveryDate: isoDateToUtcDate(date) } : {}),
+    ...(slot ? { deliverySlot: slot === "none" ? null : parseSlotParam(slot) } : {}),
+  };
   const total = await prisma.order.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE));
   const current = Math.min(page, pageCount);
@@ -39,6 +51,9 @@ export async function listAdminOrders({ status, number, page }: AdminOrderListIn
       orderNumber: true,
       placedAt: true,
       deliveryDate: true,
+      deliverySlot: true,
+      slotStartMinute: true,
+      slotEndMinute: true,
       recipientName: true,
       totalMinor: true,
       currency: true,
@@ -166,10 +181,35 @@ export async function changeOrderStatus({
   }
 }
 
-/** The order's number, status and whether its units are out of stock, for the confirmation step. */
+/**
+ * The order's number, status, whether its units are out of stock and its delivery date and slot,
+ * for the confirmation step.
+ */
 export async function readOrderStatus(orderId: string) {
   return prisma.order.findUnique({
     where: { id: orderId },
-    select: { orderNumber: true, status: true, stockHeld: true },
+    select: { orderNumber: true, status: true, stockHeld: true, deliveryDate: true, deliverySlot: true },
   });
+}
+
+/**
+ * A slot's capacity and its non-cancelled orders on a date, leaving one order out (the one being
+ * restored), for the over-capacity warning (specs/012-delivery-slots-fee FR-022).
+ */
+export async function readSlotLoad({
+  deliveryDate,
+  slot,
+  excludeOrderId,
+}: {
+  deliveryDate: Date;
+  slot: DeliverySlotKey;
+  excludeOrderId: string;
+}): Promise<{ booked: number; capacity: number }> {
+  const [booked, row] = await Promise.all([
+    prisma.order.count({
+      where: { deliveryDate, deliverySlot: slot, status: { not: "CANCELLED" }, id: { not: excludeOrderId } },
+    }),
+    prisma.deliverySlot.findUnique({ where: { key: slot }, select: { capacity: true } }),
+  ]);
+  return { booked, capacity: row?.capacity ?? 0 };
 }

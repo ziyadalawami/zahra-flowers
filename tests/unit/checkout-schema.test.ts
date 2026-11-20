@@ -4,6 +4,8 @@ import {
   ADDRESS_CITY_MAX,
   ADDRESS_NOTES_MAX,
   ADDRESS_STREET_MAX,
+  CHECKOUT_ERROR_KEYS,
+  CHECKOUT_FIELDS,
   GIFT_MESSAGE_MAX,
   RECIPIENT_NAME_MAX,
   checkoutDetailsSchema,
@@ -24,6 +26,7 @@ const VALID = {
   addressCity: "Riyadh",
   addressNotes: "",
   deliveryDate: "2026-11-20",
+  deliverySlot: "afternoon",
   giftMessage: "",
 };
 
@@ -89,6 +92,7 @@ describe("checkoutDetailsSchema", () => {
       addressCity: "Riyadh",
       addressNotes: null,
       deliveryDate: "2026-11-20",
+      deliverySlot: "AFTERNOON",
       giftMessage: null,
     });
   });
@@ -152,6 +156,29 @@ describe("checkoutDetailsSchema", () => {
     expect(errorFor("deliveryDate", "2026-02-30")).toBe("invalidDate");
     expect(errorFor("deliveryDate", "20/11/2026")).toBe("invalidDate");
     expect(errorFor("deliveryDate", " 2026-11-20 ")).toBeNull();
+  });
+});
+
+describe("deliverySlot (specs/012-delivery-slots-fee FR-005)", () => {
+  it("is a field of the form, after the date", () => {
+    expect(CHECKOUT_FIELDS.indexOf("deliverySlot")).toBe(CHECKOUT_FIELDS.indexOf("deliveryDate") + 1);
+  });
+
+  it.each([
+    ["morning", "MORNING"],
+    ["afternoon", "AFTERNOON"],
+    ["evening", "EVENING"],
+  ])("reads %s as %s", (value, key) => {
+    const result = parse({ deliverySlot: value });
+    expect(result.success && result.data.deliverySlot).toBe(key);
+  });
+
+  it.each(["", null, "night", "MORNING", " morning "])("requires a known slot, not %j", (value) => {
+    expect(errorFor("deliverySlot", value)).toBe("required");
+  });
+
+  it("has error keys for slots that can't be booked", () => {
+    expect(CHECKOUT_ERROR_KEYS).toEqual(expect.arrayContaining(["slotFull", "slotOff", "slotTooLate", "dateFull"]));
   });
 });
 

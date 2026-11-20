@@ -2,18 +2,22 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import type { CartView } from "@/lib/cart/localize-cart";
+import type { OrderTotals } from "@/lib/checkout/order-pricing";
+import { DeliveryCharges } from "./delivery-charges";
 
 type CheckoutCartListProps = {
   cart: Pick<CartView, "lines" | "totalMinor">;
   heading: string;
   headingId: string;
+  /** Subtotal, delivery fee and total (specs/012-delivery-slots-fee FR-012). */
+  totals: OrderTotals;
 };
 
 /**
  * The products being ordered, compact (specs/007-checkout contracts/ui-checkout.md
  * "CheckoutCartList"). Prices and totals come from the server in minor units.
  */
-export async function CheckoutCartList({ cart, heading, headingId }: CheckoutCartListProps) {
+export async function CheckoutCartList({ cart, heading, headingId, totals }: CheckoutCartListProps) {
   const t = await getTranslations("checkout.cart");
   return (
     <section aria-labelledby={headingId} data-slot="checkout-cart" className="flex flex-col gap-4">
@@ -39,12 +43,7 @@ export async function CheckoutCartList({ cart, heading, headingId }: CheckoutCar
           </li>
         ))}
       </ul>
-      <p className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
-        <span className="label-caps text-foreground">{t("total")}</span>
-        <span data-slot="checkout-total" className="text-2xl text-foreground">
-          <Price amountMinor={cart.totalMinor} />
-        </span>
-      </p>
+      <DeliveryCharges totals={totals} totalSlot="checkout-total" />
     </section>
   );
 }

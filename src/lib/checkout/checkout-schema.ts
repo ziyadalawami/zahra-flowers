@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { toLatinDigits } from "@/lib/catalog/price-input";
 import { isRealIsoDate } from "./delivery-date";
+import { parseSlotParam } from "./delivery-slots";
 
 /**
  * The checkout details form's rules (specs/007-checkout FR-005–FR-009, research R8). Plain Zod
@@ -27,6 +28,7 @@ export const CHECKOUT_FIELDS = [
   "addressCity",
   "addressNotes",
   "deliveryDate",
+  "deliverySlot",
   "giftMessage",
 ] as const;
 
@@ -39,6 +41,11 @@ export const CHECKOUT_ERROR_KEYS = [
   "invalidPhone",
   "invalidDate",
   "dateOutOfRange",
+  // specs/012-delivery-slots-fee FR-005, FR-006: set by the action, which knows the bookings.
+  "dateFull",
+  "slotFull",
+  "slotOff",
+  "slotTooLate",
 ] as const;
 
 export type CheckoutErrorKey = (typeof CHECKOUT_ERROR_KEYS)[number];
@@ -146,14 +153,26 @@ export const DELIVERY_ADDRESS_FIELDS = [
 
 export type DeliveryAddressField = (typeof DELIVERY_ADDRESS_FIELDS)[number];
 
+/** A slot radio's value (`morning`) → its key; anything else is "required" (012 FR-005). */
+const deliverySlotSchema = z.unknown().transform((value, ctx) => {
+  const key = parseSlotParam(value);
+  if (!key) {
+    ctx.addIssue({ code: "custom", message: "required" });
+    return z.NEVER;
+  }
+  return key;
+});
+
 /**
- * The details form (FR-005). The delivery date is only checked for shape here; whether it is
- * inside the allowed window depends on the current time and is checked by the action (FR-012).
+ * The details form (FR-005). The delivery date and slot are only checked for shape here; whether
+ * they can be booked depends on the current time and the bookings, and is checked by the action
+ * (FR-012, 012 FR-007).
  */
 export const checkoutDetailsSchema = z.object({
   ...deliveryAddressShape,
   recipientIsBuyer: z.unknown().transform((value) => value === "on"),
   deliveryDate: deliveryDateSchema,
+  deliverySlot: deliverySlotSchema,
   giftMessage: optionalText(GIFT_MESSAGE_MAX),
 });
 

@@ -14,7 +14,9 @@ import { readCartRows } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { requireCustomer } from "@/lib/checkout/access";
 import { parseCheckoutAddressNotice } from "@/lib/checkout/checkout-schema";
-import { deliveryWindow, isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
+import { isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
+import { readDeliveryAvailability } from "@/lib/checkout/delivery-store";
+import { orderTotals } from "@/lib/checkout/order-pricing";
 import type { ReviewedCart } from "@/lib/checkout/order-rules";
 import { readDraft } from "@/lib/checkout/order-store";
 import { env } from "@/lib/env";
@@ -46,6 +48,7 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
   // "Save to my addresses" result (specs/009-user-profile research R6).
   const addressNotice = parseCheckoutAddressNotice((await searchParams).address);
   const t = await getTranslations({ locale, namespace: "checkout" });
+  const tCart = await getTranslations({ locale, namespace: "cart.summary" });
 
   const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
   // A short or sold-out line is fixed on the cart page first (specs/011-product-inventory FR-012).
@@ -54,32 +57,56 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
   }
 
   const draft = await readDraft(userId);
-  if (!draft) {
+  // A draft from before 012, or one whose slot was refused, chooses a slot first (research R5).
+  const slotKey = draft?.deliverySlot;
+  if (!draft || !slotKey) {
     return redirect({ href: "/checkout", locale });
   }
 
-  const window = deliveryWindow(new Date(), env.STORE_TIME_ZONE);
-  const dateAllowed = isDeliveryDateAllowed(draft.deliveryDate, window);
+  const delivery = await readDeliveryAvailability({ now: new Date(), dates: [draft.deliveryDate] });
+  const slot = delivery.config.slots.find((candidate) => candidate.key === slotKey);
+  const statuses = delivery.availability[draft.deliveryDate];
+  // The date left the window (e.g. the day turned over), or the slot can no longer be booked.
+  const problem: "deliveryDateUnavailable" | "slotFull" | "slotOff" | "slotTooLate" | null =
+    !isDeliveryDateAllowed(draft.deliveryDate, delivery.window) || !statuses || !slot
+      ? "deliveryDateUnavailable"
+      : statuses[slotKey] === "full"
+        ? "slotFull"
+        : statuses[slotKey] === "off"
+          ? "slotOff"
+          : statuses[slotKey] === "tooLate"
+            ? "slotTooLate"
+            : null;
+  const dateAllowed = problem === null;
 
   let content: React.ReactNode;
   if (cart.lines.length === 0) {
     content = <CheckoutEmpty />;
   } else {
     const format = await getFormatter({ locale });
-    const total = formatStorePrice(format, cart.totalMinor, env.STORE_CURRENCY);
+    // The total includes the current fee; "Place order" compares it with the live one (012 R7).
+    const totals = orderTotals({ lines: cart.lines, deliveryFeeMinor: delivery.config.feeMinor });
+    const total = formatStorePrice(format, totals.totalMinor, env.STORE_CURRENCY);
+    const slotView = slot ? { key: slot.key, startMinute: slot.startMinute, endMinute: slot.endMinute } : null;
     const reviewed: ReviewedCart = {
       lines: cart.lines.map((line) => ({ slug: line.slug, quantity: line.quantity, unitPriceMinor: line.unitPriceMinor })),
-      totalMinor: cart.totalMinor,
+      totalMinor: totals.totalMinor,
+      delivery: {
+        feeMinor: totals.deliveryFeeMinor,
+        slot: slotKey,
+        startMinute: slot?.startMinute ?? 0,
+        endMinute: slot?.endMinute ?? 0,
+      },
     };
     content = (
       <div className="flex max-w-3xl flex-col gap-10">
         {dateAllowed ? null : (
           <Alert role="alert" variant="destructive" data-slot="date-unavailable">
             <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
-            <AlertDescription>{t("errors.deliveryDateUnavailable")}</AlertDescription>
+            <AlertDescription>{t(`errors.${problem ?? "deliveryDateUnavailable"}`)}</AlertDescription>
           </Alert>
         )}
-        <OrderSummary cart={cart} details={draft} />
+        <OrderSummary cart={cart} details={{ ...draft, slot: slotView }} totals={totals} />
         {dateAllowed ? (
           <div className="border-t border-border pt-8">
             <PlaceOrderForm
@@ -87,6 +114,11 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
               reviewedLines={JSON.stringify(reviewed)}
               confirmLabel={
                 draft.recipientIsBuyer ? t("confirm.buyerPays", { total }) : t("confirm.recipientPays", { total })
+              }
+              deliveryFeeText={
+                totals.deliveryFeeMinor === 0
+                  ? tCart("freeDelivery")
+                  : formatStorePrice(format, totals.deliveryFeeMinor, env.STORE_CURRENCY)
               }
             />
           </div>

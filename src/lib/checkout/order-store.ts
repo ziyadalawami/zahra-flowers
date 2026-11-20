@@ -3,24 +3,27 @@ import { randomInt, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import type { AppLocale } from "@/i18n/routing";
-import { cartTotalMinor } from "@/lib/cart/cart-rules";
 import { takeStock } from "@/lib/catalog/stock-store";
 import type { CheckoutDetails } from "./checkout-schema";
 import {
   deliveryWindow,
   isDeliveryDateAllowed,
   isoDateToUtcDate,
+  storeDateTime,
   utcDateToIsoDate,
   type IsoDate,
 } from "./delivery-date";
+import { slotStatus, type DeliverySlotKeyValue, type SlotStatus } from "./delivery-slots";
 import {
   diffReviewedCart,
+  diffReviewedDelivery,
   generateOrderNumber,
   orderLimitError,
   type OrderLimitError,
   type ReviewedCart,
 } from "./order-rules";
 import type { CheckoutChanges } from "./action-state";
+import { orderTotals } from "./order-pricing";
 
 /**
  * Checkout drafts and orders (specs/007-checkout data-model.md "Store functions", research R1,
@@ -36,9 +39,11 @@ function draftFreshAfter(now = Date.now()): Date {
   return new Date(now - DRAFT_MAX_AGE_MS);
 }
 
-export type CheckoutDraftView = Omit<CheckoutDetails, "deliveryDate"> & {
+export type CheckoutDraftView = Omit<CheckoutDetails, "deliveryDate" | "deliverySlot"> & {
   checkoutKey: string;
   deliveryDate: IsoDate;
+  /** Null for drafts from before 012 or after a slot refusal (research R5): choose one again. */
+  deliverySlot: DeliverySlotKeyValue | null;
 };
 
 /** The user's draft, or null when there is none or it is older than 24 hours. Never writes. */
@@ -57,6 +62,7 @@ export async function readDraft(userId: string): Promise<CheckoutDraftView | nul
     addressCity: draft.addressCity,
     addressNotes: draft.addressNotes,
     deliveryDate: utcDateToIsoDate(draft.deliveryDate),
+    deliverySlot: draft.deliverySlot,
     giftMessage: draft.giftMessage,
   };
 }
@@ -75,6 +81,7 @@ export async function saveDraft(userId: string, details: CheckoutDetails): Promi
     addressCity: details.addressCity,
     addressNotes: details.addressNotes,
     deliveryDate: isoDateToUtcDate(details.deliveryDate),
+    deliverySlot: details.deliverySlot,
     giftMessage: details.giftMessage,
   };
   await prisma.checkoutDraft.upsert({
@@ -91,6 +98,15 @@ export async function saveDraft(userId: string, details: CheckoutDetails): Promi
   if (expired.length > 0) {
     await prisma.checkoutDraft.deleteMany({ where: { id: { in: expired.map((draft) => draft.id) } } });
   }
+}
+
+/**
+ * Forgets the draft's slot after "Place order" found it unavailable, so the details form asks for
+ * another (specs/012-delivery-slots-fee FR-008, research R5). Separate from `placeOrder`, whose
+ * transaction must write nothing when it refuses.
+ */
+export async function clearDraftSlot(userId: string, checkoutKey: string): Promise<void> {
+  await prisma.checkoutDraft.updateMany({ where: { userId, checkoutKey }, data: { deliverySlot: null } });
 }
 
 /** The counts behind the order limits (FR-020a), for the notice shown before the form. */
@@ -120,17 +136,28 @@ export type PlaceOrderResult =
       soldOut: string[];
     }
   | { ok: false; error: "draftMissing" | "deliveryDateUnavailable" | "cartEmpty" | OrderLimitError }
+  /** The slot is full, switched off or too late for today: nothing was written (012 FR-008). */
+  | { ok: false; error: "slotUnavailable"; reason: Exclude<SlotStatus, "available"> }
   /** Too little stock for these products: nothing was written (FR-014, FR-019). */
   | { ok: false; error: "stockShort"; productIds: string[] }
   | { ok: false; error: "cartChanged"; changes: CheckoutChanges };
 
 /**
- * Places the order in one transaction (FR-019, research R5):
- * lock the user row, return an existing order for this checkout key (FR-020), check the draft, the
- * delivery date (FR-012), the limits (FR-020a) and the reviewed cart (FR-018), then create the
- * order with copied names and prices, take its units from stock (specs/011-product-inventory
- * FR-014, research R3: the product rows are locked, so two customers can never buy the same last
- * unit), empty the cart and delete the draft. Any failure writes nothing.
+ * Places the order in one transaction (FR-019, research R5). Any failure writes nothing. In order
+ * (specs/012-delivery-slots-fee contracts/routes-and-actions.md "placeOrder order of checks"):
+ *
+ * 1. lock the user row; return an existing order for this checkout key (FR-020);
+ * 2. the draft, which must have a slot;
+ * 3. the delivery date (FR-012) and 4. the order limits (FR-020a);
+ * 5. lock the delivery settings (`FOR SHARE`) and the slot row (`FOR UPDATE`), so the fee and the
+ *    slot can't change and two customers can't take the slot's last place (012 research R4);
+ * 6. the slot must be available for the date, counted inside the transaction (012 FR-007);
+ * 7. the reviewed cart, total and delivery fee and times (FR-018, 012 FR-014, research R7);
+ * 8. take the units from stock (specs/011-product-inventory research R3, product rows locked);
+ * 9. create the order with copied names, prices, amounts and slot times, empty the cart and
+ *    delete the draft.
+ *
+ * Lock order is always user → settings → slot → products.
  */
 export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }: PlaceOrderInput): Promise<PlaceOrderResult> {
   return prisma.$transaction(async (tx): Promise<PlaceOrderResult> => {
@@ -148,12 +175,19 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
     const draft = await tx.checkoutDraft.findFirst({
       where: { userId, checkoutKey, updatedAt: { gte: draftFreshAfter(now.getTime()) } },
     });
-    if (!draft) {
+    // A draft without a slot (from before 012, or after a refusal) goes back to the form.
+    const slotKey = draft?.deliverySlot;
+    if (!draft || !slotKey) {
       return { ok: false, error: "draftMissing" };
     }
 
-    const window = deliveryWindow(now, env.STORE_TIME_ZONE);
-    if (!isDeliveryDateAllowed(utcDateToIsoDate(draft.deliveryDate), window)) {
+    const slots = await tx.deliverySlot.findMany({
+      orderBy: { position: "asc" },
+      select: { key: true, startMinute: true, endMinute: true, capacity: true, enabled: true },
+    });
+    const window = deliveryWindow(now, env.STORE_TIME_ZONE, slots);
+    const deliveryDate = utcDateToIsoDate(draft.deliveryDate);
+    if (!isDeliveryDateAllowed(deliveryDate, window)) {
       return { ok: false, error: "deliveryDateUnavailable" };
     }
 
@@ -165,6 +199,29 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
     const limit = orderLimitError({ pendingCount, todayCount });
     if (limit) {
       return { ok: false, error: limit };
+    }
+
+    // Parameterized raw SQL (constitution VI): Prisma has no FOR SHARE / FOR UPDATE.
+    const [settings] = await tx.$queryRaw<{ fee_minor: number }[]>`
+      SELECT "fee_minor" FROM "delivery_settings" WHERE "id" = 1 FOR SHARE`;
+    const [slotRow] = await tx.$queryRaw<
+      { start_minute: number; end_minute: number; capacity: number; enabled: boolean }[]
+    >`SELECT "start_minute", "end_minute", "capacity", "enabled" FROM "delivery_slots"
+      WHERE "key" = ${slotKey}::"DeliverySlotKey" FOR UPDATE`;
+    if (!settings || !slotRow) throw new Error("Delivery settings are missing: run the migrations");
+    const slot = {
+      key: slotKey,
+      startMinute: slotRow.start_minute,
+      endMinute: slotRow.end_minute,
+      capacity: slotRow.capacity,
+      enabled: slotRow.enabled,
+    };
+    const booked = await tx.order.count({
+      where: { deliveryDate: draft.deliveryDate, deliverySlot: slotKey, status: { not: "CANCELLED" } },
+    });
+    const status = slotStatus({ date: deliveryDate, slot, now: storeDateTime(now, env.STORE_TIME_ZONE), booked });
+    if (status !== "available") {
+      return { ok: false, error: "slotUnavailable", reason: status };
     }
 
     const cart = await tx.cart.findUnique({
@@ -186,13 +243,24 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
       return { ok: false, error: "cartEmpty" };
     }
 
+    // One calculation for the comparison and the stored amounts, with the locked fee, so both
+    // totals include it (012 research R6, R7).
+    const totals = orderTotals({
+      lines: lines.map((line) => ({ unitPriceMinor: line.product.priceMinor, quantity: line.quantity })),
+      deliveryFeeMinor: settings.fee_minor,
+    });
     const live: ReviewedCart = {
       lines: lines.map((line) => ({ slug: line.product.slug, quantity: line.quantity, unitPriceMinor: line.product.priceMinor })),
-      totalMinor: cartTotalMinor(lines.map((line) => ({ unitPriceMinor: line.product.priceMinor, quantity: line.quantity }))),
+      totalMinor: totals.totalMinor,
+      delivery: { feeMinor: settings.fee_minor, slot: slotKey, startMinute: slot.startMinute, endMinute: slot.endMinute },
     };
     const diff = diffReviewedCart(reviewed, live);
-    if (diff) {
-      return { ok: false, error: "cartChanged", changes: await localizeChanges(tx, diff, locale) };
+    const deliveryDiff = diffReviewedDelivery(reviewed.delivery, live.delivery);
+    if (diff || deliveryDiff) {
+      const changes = diff
+        ? await localizeChanges(tx, diff, locale)
+        : { removed: [], added: [], quantityChanged: [], priceChanged: [] };
+      return { ok: false, error: "cartChanged", changes: { ...changes, ...deliveryDiff } };
     }
 
     const taken = await takeStock(
@@ -210,7 +278,9 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
         checkoutKey,
         userId,
         currency: env.STORE_CURRENCY,
-        totalMinor: live.totalMinor,
+        subtotalMinor: totals.subtotalMinor,
+        deliveryFeeMinor: totals.deliveryFeeMinor,
+        totalMinor: totals.totalMinor,
         recipientName: draft.recipientName,
         recipientPhone: draft.recipientPhone,
         recipientIsBuyer: draft.recipientIsBuyer,
@@ -219,6 +289,9 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
         addressCity: draft.addressCity,
         addressNotes: draft.addressNotes,
         deliveryDate: draft.deliveryDate,
+        deliverySlot: slotKey,
+        slotStartMinute: slot.startMinute,
+        slotEndMinute: slot.endMinute,
         giftMessage: draft.giftMessage,
         placedOnStoreDate: today,
         items: {
@@ -279,6 +352,8 @@ export const ORDER_SELECT = {
   orderNumber: true,
   status: true,
   currency: true,
+  subtotalMinor: true,
+  deliveryFeeMinor: true,
   totalMinor: true,
   recipientName: true,
   recipientPhone: true,
@@ -288,6 +363,9 @@ export const ORDER_SELECT = {
   addressCity: true,
   addressNotes: true,
   deliveryDate: true,
+  deliverySlot: true,
+  slotStartMinute: true,
+  slotEndMinute: true,
   giftMessage: true,
   placedAt: true,
   items: {
@@ -321,7 +399,17 @@ export async function listOrders(userId: string) {
   return prisma.order.findMany({
     where: { userId },
     orderBy: [{ placedAt: "desc" }, { id: "desc" }],
-    select: { orderNumber: true, status: true, currency: true, totalMinor: true, deliveryDate: true, placedAt: true },
+    select: {
+      orderNumber: true,
+      status: true,
+      currency: true,
+      totalMinor: true,
+      deliveryDate: true,
+      deliverySlot: true,
+      slotStartMinute: true,
+      slotEndMinute: true,
+      placedAt: true,
+    },
   });
 }
 
