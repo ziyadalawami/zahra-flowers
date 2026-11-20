@@ -8,17 +8,25 @@ type OccasionGridProps = {
   headingLevel?: 2 | 3;
 };
 
-/** The eight occasion tiles: two columns on phones, four from `lg` (contracts/ui-discovery.md). */
+/**
+ * The eight occasion photos on the overview page: two columns on phones, four from `lg`. Every
+ * other column sits lower, so the grid reads like a gallery wall rather than a table.
+ */
 export function OccasionGrid({ occasions, label, headingLevel = 2 }: OccasionGridProps) {
   return (
     <ul
       data-slot="occasion-grid"
       aria-label={label}
-      className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-14"
     >
       {occasions.map((occasion) => (
-        <li key={occasion.slug} className="min-w-0">
-          <OccasionTile occasion={occasion} headingLevel={headingLevel} />
+        <li key={occasion.slug} className="min-w-0 even:translate-y-8 lg:even:translate-y-14">
+          <OccasionTile
+            occasion={occasion}
+            headingLevel={headingLevel}
+            sizes="(min-width: 1024px) 25vw, 50vw"
+            showDescription
+          />
         </li>
       ))}
     </ul>

@@ -33,7 +33,7 @@ function userLocale(user: object): string | undefined {
  * - A duplicate sign-up returns a fake success, so the sign-up action looks the email up first.
  */
 export const auth = betterAuth({
-  appName: "Flower Store",
+  appName: "Zahra Flowers",
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
   trustedOrigins: [env.BETTER_AUTH_URL],

@@ -1,32 +1,69 @@
-import { OccasionIllustration } from "@/components/decor/occasions/occasion-illustration";
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
+import { cn } from "@/lib/utils";
+import { OccasionBadge } from "./occasion-badge";
+import { OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionTileProps = {
   occasion: OccasionView;
   /** Heading level of the name: 2 on the overview, 3 inside a home page section. */
   headingLevel?: 2 | 3;
+  /** Its place in the list ("01"), shown beside the name in the home gallery. */
+  number?: string;
+  /** Show the one-line description under the name. */
+  showDescription?: boolean;
+  /** `sizes` for the photo, which depends on the layout around the tile. */
+  sizes: string;
+  className?: string;
 };
 
 /**
- * One occasion as a card linking to its page (specs/005-shop-discovery FR-005, FR-032,
- * contracts/ui-discovery.md). The illustration is decorative; the name is the link's
- * accessible name.
+ * One occasion as its own studio photo with the name below, linking to its page
+ * (specs/005-shop-discovery FR-005, FR-032; constitution VII as amended 2026-11-18). The photo
+ * is decorative; the name is the link's accessible name. It slowly zooms on hover or focus.
  */
-export function OccasionTile({ occasion, headingLevel = 2 }: OccasionTileProps) {
+export function OccasionTile({
+  occasion,
+  headingLevel = 2,
+  number,
+  showDescription = false,
+  sizes,
+  className,
+}: OccasionTileProps) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <Link
       href={`/occasions/${occasion.slug}`}
       data-slot="occasion-tile"
-      className="group flex h-full flex-col items-center gap-3 rounded-sm border border-border/70 bg-card px-3 pt-4 pb-5 text-center transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-sm focus-visible:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 motion-reduce:focus-visible:translate-y-0"
+      className={cn("group flex h-full flex-col rounded-sm", className)}
     >
-      <span className="block w-full max-w-40 rounded-sm bg-secondary/40 px-2 py-2 transition-colors duration-200 group-hover:bg-secondary/60">
-        <OccasionIllustration slug={occasion.slug} />
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+        <Image
+          src={OCCASION_PHOTOS[occasion.slug]}
+          alt={""}
+          fill
+          sizes={sizes}
+          placeholder={"blur"}
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+        />
+        <OccasionBadge slug={occasion.slug} className="absolute start-3 bottom-3" />
       </span>
-      <Heading className="text-xl leading-snug text-foreground break-words transition-colors duration-150 group-hover:text-primary sm:text-2xl">
-        {occasion.name}
-      </Heading>
+      <span className={cn("mt-4 flex items-baseline gap-3", !number && "justify-center")}>
+        {number ? (
+          <span aria-hidden="true" className="font-display text-lg text-primary italic tabular-nums">
+            {number}
+          </span>
+        ) : null}
+        <Heading className="text-2xl leading-snug break-words text-foreground transition-colors duration-150 group-hover:text-primary">
+          {occasion.name}
+        </Heading>
+      </span>
+      {showDescription ? (
+        <span className={cn("mt-1.5 block text-base leading-relaxed text-muted-foreground", !number && "text-center")}>
+          {occasion.description}
+        </span>
+      ) : null}
     </Link>
   );
 }

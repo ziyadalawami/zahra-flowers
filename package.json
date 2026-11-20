@@ -17,6 +17,7 @@
     "db:seed": "prisma db seed",
     "admin:grant": "tsx scripts/admin-role.ts grant",
     "admin:revoke": "tsx scripts/admin-role.ts revoke",
+    "photos:prepare": "tsx scripts/prepare-photos.ts",
     "postinstall": "prisma generate",
     "vercel-build": "prisma migrate deploy && next build"
   },

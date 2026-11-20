@@ -4,26 +4,22 @@ import { expect, test, type Page } from "@playwright/test";
 
 const TEXT = {
   en: {
-    heading: "Step into our garden",
-    shop: "Shop flowers",
+    heading: "Flowers, softly said",
+    shop: "Shop bouquets",
     region: "Flower garden photos",
     previous: "Previous photo",
     next: "Next photo",
     dot: (n: number) => `Show photo ${n}`,
-    pause: "Pause slideshow",
-    play: "Play slideshow",
-    position: (n: number) => `${n} of 5`,
+    position: (n: number) => `${n} of 3`,
   },
   ar: {
-    heading: "ادخل إلى حديقتنا",
-    shop: "تسوّق الزهور",
+    heading: "الزهور بلغة رقيقة",
+    shop: "تسوّق الباقات",
     region: "صور حديقة الزهور",
     previous: "الصورة السابقة",
     next: "الصورة التالية",
     dot: (n: number) => `عرض الصورة ${n}`,
-    pause: "إيقاف العرض مؤقتاً",
-    play: "تشغيل العرض",
-    position: (n: number) => `${n} من 5`,
+    position: (n: number) => `${n} من 3`,
   },
 } as const;
 
@@ -64,7 +60,7 @@ async function dragHero(page: Page, locale: Locale, direction: -1 | 1) {
 }
 
 test.describe("home hero (US1)", () => {
-  test("shows the heading, the shop link, and five labelled slides", async ({ page }) => {
+  test("shows the heading, the shop link, and three labelled slides", async ({ page }) => {
     await openHome(page, "en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT.en.heading);
     await expect(page.getByRole("main").getByRole("link", { name: TEXT.en.shop })).toHaveAttribute(
@@ -74,7 +70,7 @@ test.describe("home hero (US1)", () => {
     const region = page.getByRole("region", { name: TEXT.en.region });
     await expect(region).toHaveAttribute("aria-roledescription", "carousel");
     // Slides that are not showing are inert, so count them in the DOM, not by role.
-    for (let n = 1; n <= 5; n++) {
+    for (let n = 1; n <= 3; n++) {
       await expect(
         region.locator(`[aria-roledescription="slide"][aria-label="${TEXT.en.position(n)}"]`),
       ).toHaveCount(1);
@@ -90,7 +86,7 @@ test.describe("home hero (US1)", () => {
     await page.goto("/en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT.en.heading);
     await expect(page.getByRole("main").getByRole("link", { name: TEXT.en.shop })).toBeVisible();
-    const firstPhoto = page.getByRole("img", { name: /moody bouquet/ });
+    const firstPhoto = page.getByRole("img", { name: /sunlit flower studio/ });
     await expect(firstPhoto).toBeInViewport();
     await context.close();
   });
@@ -102,7 +98,7 @@ test.describe("home hero (US1)", () => {
     await page.getByRole("button", { name: TEXT.en.previous }).click();
     await expectCurrent(page, "en", 1);
     await page.getByRole("button", { name: TEXT.en.previous }).click();
-    await expectCurrent(page, "en", 5);
+    await expectCurrent(page, "en", 3);
     await page.getByRole("button", { name: TEXT.en.next }).click();
     await expectCurrent(page, "en", 1);
     await dot(page, "en", 3).click();
@@ -117,8 +113,13 @@ test.describe("home hero (US1)", () => {
     const main = page.getByRole("main");
     await dot(page, "en", 3).click();
     await expectCurrent(page, "en", 3);
-    await expect(main.getByRole("heading", { level: 2, name: "Where every bloom begins" })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Our story" })).toHaveAttribute("href", "/en/about");
+    await expect(
+      main.getByRole("heading", { level: 2, name: "Something to celebrate", exact: true }),
+    ).toBeVisible();
+    await expect(main.getByRole("link", { name: "Shop by occasion", exact: true })).toHaveAttribute(
+      "href",
+      "/en/occasions",
+    );
     // The first slide's button is still in the page, but its slide is inert: it can't be
     // focused or clicked.
     const slides = page.locator('[aria-roledescription="slide"]');
@@ -185,23 +186,32 @@ test.describe("home hero (US1)", () => {
     await expectCurrent(page, "en", 1);
   });
 
-  test("plays on its own, and the pause button stops and resumes it", async ({ page }) => {
+  // Design polish 2026-11-18: no play/pause button; choosing a slide stops the slideshow.
+  test("plays on its own, and choosing a slide stops it for good", async ({ page }) => {
     await openHome(page, "en");
-    const toggle = page.getByRole("button", { name: TEXT.en.pause });
-    await expect(toggle).toBeVisible();
+    await expect(page.getByRole("button", { name: /pause|play/i })).toHaveCount(0);
     await expect(dot(page, "en", 2)).toHaveAttribute("aria-current", "true", { timeout: 10_000 });
 
-    await toggle.click();
-    await expect(page.getByRole("button", { name: TEXT.en.play })).toBeVisible();
-    await page.getByRole("button", { name: TEXT.en.play }).click();
-    await expect(page.getByRole("button", { name: TEXT.en.pause })).toBeVisible();
+    await dot(page, "en", 3).click();
+    await expectCurrent(page, "en", 3);
+    // Move the pointer away so hovering is not what holds it still.
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(8_000);
+    await expectCurrent(page, "en", 3);
+  });
+
+  test("keeps playing while the pointer rests on it", async ({ page }) => {
+    await openHome(page, "en");
+    const box = await page.locator('[data-slot="hero-slider"]').boundingBox();
+    if (!box) throw new Error("hero not found");
+    await page.mouse.move(box.x + 12, box.y + box.height - 12);
+    await expect(dot(page, "en", 2)).toHaveAttribute("aria-current", "true", { timeout: 10_000 });
   });
 
   test("with reduced motion it does not advance by itself", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, reducedMotion: "reduce" });
     const page = await context.newPage();
     await openHome(page, "en");
-    await expect(page.getByRole("button", { name: TEXT.en.play })).toBeVisible();
     await page.waitForTimeout(8_000);
     await expectCurrent(page, "en", 1);
     await context.close();

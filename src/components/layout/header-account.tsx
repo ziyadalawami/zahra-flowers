@@ -12,7 +12,7 @@ import { AccountMenu } from "./account-menu";
 import { useLogOut } from "./use-log-out";
 
 const CONTROL_CLASSES =
-  "label-caps inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary";
+  "label-caps inline-flex min-h-11 whitespace-nowrap items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary";
 
 type HeaderAccountProps = {
   /** `inline`: desktop header; `panel`: inside the mobile menu. */

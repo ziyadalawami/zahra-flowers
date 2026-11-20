@@ -1,16 +1,17 @@
+import { ArrowRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardView } from "@/lib/catalog/localize";
+import { SectionHeading } from "./section-heading";
 
 type FeaturedProductsProps = { products: readonly ProductCardView[] };
 
 /**
  * "Featured bouquets" on the home page (specs/005-shop-discovery FR-031): up to four products
- * the store marks as featured, in display order, then a link to the shop. Left out entirely
- * when nothing is featured.
+ * the store marks as featured, in display order, with a link to the shop beside the heading.
+ * Left out entirely when nothing is featured.
  */
 export async function FeaturedProducts({ products }: FeaturedProductsProps) {
   if (products.length === 0) {
@@ -22,21 +23,29 @@ export async function FeaturedProducts({ products }: FeaturedProductsProps) {
     <section
       data-slot="home-featured"
       aria-labelledby="home-featured-title"
-      className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20"
+      className="reveal mx-auto w-full max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-28"
     >
-      <h2 id="home-featured-title" className="text-center text-3xl leading-tight text-foreground sm:text-4xl">
-        {t("title")}
-      </h2>
-      <div className="mt-8 sm:mt-10">
-        <ProductGrid products={products} />
-      </div>
-      <div className="mt-10 flex justify-center">
-        <Button asChild variant="outline">
-          <Link href="/shop" className="relative">
+      <SectionHeading
+        id="home-featured-title"
+        eyebrow={t("eyebrow")}
+        title={t("title")}
+        action={
+          <Link
+            href="/shop"
+            className="group/all label-caps relative inline-flex min-h-11 items-center gap-2 text-foreground underline decoration-primary/40 underline-offset-8 transition-colors duration-150 hover:text-primary hover:decoration-primary"
+          >
             {t("viewAll")}
+            <ArrowRightIcon
+              aria-hidden="true"
+              strokeWidth={1.25}
+              className="size-4 transition-transform duration-200 group-hover/all:translate-x-1 rtl:-scale-x-100 rtl:group-hover/all:-translate-x-1"
+            />
             <PendingLinkIndicator />
           </Link>
-        </Button>
+        }
+      />
+      <div className="mt-10 sm:mt-12">
+        <ProductGrid products={products} />
       </div>
     </section>
   );

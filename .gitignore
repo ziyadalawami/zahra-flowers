@@ -60,3 +60,6 @@ Thumbs.db
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design working files: photo originals, references and the photo brief (kept locally)
+/design/

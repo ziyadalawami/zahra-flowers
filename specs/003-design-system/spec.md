@@ -196,6 +196,9 @@ button, input, and card in the design system appears there, with translated labe
 - **FR-014**: Slides MAY advance automatically (no faster than one change every 6 seconds), but
   MUST stop on hover, focus, or interaction, MUST offer a visible pause/play control, and MUST
   NOT advance automatically when the visitor prefers reduced motion.
+  *Amended by design polish 2026-11-18/19: no pause/play button and no visible timer; slides keep
+  advancing under the pointer, pause while keyboard focus is inside, and stop for good once the
+  visitor uses a control.*
 - **FR-015**: Screen readers MUST be told the slider's name, the current slide position (for
   example "Slide 2 of 4"), and each control's purpose, all translated.
 - **FR-016**: The first slide MUST be visible and usable before any interactivity loads, and

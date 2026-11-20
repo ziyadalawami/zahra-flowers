@@ -1,4 +1,4 @@
-# Flower Store Constitution
+# Zahra Flowers Constitution
 
 ## Core Principles
 
@@ -104,10 +104,12 @@ or broken access control are the most likely and most damaging failures.
 
 - Religious occasions (for example Christmas, Halloween, Easter, Eid, Ramadan) MUST NOT appear
   in occasions, categories, copy, imagery, or promotions.
-- Occasions are general, non-religious celebrations: new home, graduation, new baby, get well
-  soon, thank you, congratulations, sympathy, just because.
-- Images and illustrations MUST NOT show people. No faces anywhere, including in icons,
-  avatars, placeholders, and stock photos.
+- Occasions are general, non-religious celebrations: wedding, new home, graduation, new baby,
+  get well soon, thank you, sympathy, just because.
+- Images and illustrations MAY show people, from hands alone to full bodies, but MUST NOT show
+  facial details: a face is turned away, cropped out, out of focus, or (in illustrations) drawn
+  without features. This applies everywhere, including icons, avatars, placeholders, and stock
+  photos.
 - Illustrations MUST be delicate and colorful, built from simple shapes, with no detailed
   features.
 
@@ -116,8 +118,11 @@ or broken access control are the most likely and most damaging failures.
 - The mood is soft, elegant, fresh, and delicate; the site MUST feel like entering a garden.
 - Large, professional, real-life flower photos MUST be the main visual element. Illustrations
   support photos; they do not replace them.
-- Product photos MUST share one consistent style, and bouquets MUST be shown in flat-lay
-  (top-down) photos.
+- Product photos MUST share one consistent style: the same studio backdrop, light, and camera
+  angle for every product. The main photo shows the product from the front; the second photo
+  shows the same product from directly above.
+- Occasions are shown with a dedicated photo each (a still life that tells the occasion), not
+  with illustrations.
 - UI components MUST use shadcn/ui, styled to match the theme (the `@theme` colors and fonts),
   not left in their default look.
 - Every page MUST look equally good in English and in Arabic (RTL): spacing, alignment, image
@@ -200,4 +205,4 @@ makes prices read naturally in both languages.
   code review MUST verify compliance. Any deviation MUST be documented with justification in the
   plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: 1.3.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-16
+**Version**: 1.5.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-19

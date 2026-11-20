@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import darkBouquet from "@/assets/images/hero/dark-bouquet.jpg";
+import wrappedBouquet from "@/assets/images/hero/wrapped-bouquet.jpg";
 import { OccasionGrid } from "@/components/occasions/occasion-grid";
 import { OccasionHero } from "@/components/occasions/occasion-hero";
 import { PageSection } from "@/components/page-section";
@@ -35,9 +35,9 @@ export default async function OccasionsPage({ params }: PageProps) {
 
   return (
     <>
-      <OccasionHero src={darkBouquet} alt={t("bannerAlt")} />
+      <OccasionHero src={wrappedBouquet} alt={t("bannerAlt")} />
       <PageSection title={t("title")} body={t("intro")} />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
+      <div className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6 sm:pb-32">
         <OccasionGrid occasions={occasions} label={t("listLabel")} />
       </div>
     </>

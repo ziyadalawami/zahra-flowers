@@ -23,10 +23,10 @@ test.describe("shared layout (US1)", () => {
       await expect(page.getByRole("main")).toBeVisible();
       await expect(page.getByRole("contentinfo")).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      await expect(page).toHaveTitle(/ \| Flower Store$/);
+      await expect(page).toHaveTitle(/ \| Zahra Flowers$/);
 
       await expect(
-        banner.getByRole("link", { name: "Flower Store", exact: true }),
+        banner.getByRole("link", { name: "Zahra Flowers", exact: true }),
       ).toHaveAttribute("href", "/en");
       await expect(banner.getByRole("link", { name: "Cart" })).toHaveAttribute(
         "href",
@@ -70,7 +70,7 @@ test.describe("shared layout (US1)", () => {
     const focused = page.locator(":focus");
     const expectedOrder = [
       "Skip to main content",
-      "Flower Store",
+      "Zahra Flowers",
       "Home",
       "Shop",
       "Occasions",

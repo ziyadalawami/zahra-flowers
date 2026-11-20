@@ -210,3 +210,119 @@
     opacity: 0;
   }
 }
+
+/*
+ * Design polish 2026-11: gentle motion that gives the home page life. Everything below is
+ * decoration only; with reduced motion the page is complete and still.
+ */
+
+/*
+ * Sections drift up and fade in as they enter the viewport, driven by scroll with CSS only
+ * (no JavaScript, nothing hidden before hydration). Browsers without scroll-driven animations
+ * simply show the content.
+ */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* A slow, endless ribbon of flower names. The track holds the list twice, so -50% loops. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* In Arabic the track grows leftwards from the right edge, so it travels right instead. */
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+.marquee-track {
+  animation: marquee 60s linear infinite;
+}
+[dir="rtl"] .marquee-track {
+  animation-name: marquee-rtl;
+}
+
+/* The round studio stamp turns once a minute. */
+@keyframes slow-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/*
+ * The thread joining the home page's steps draws itself in as the section scrolls into view.
+ * Without scroll-driven animations, or with reduced motion, it is simply drawn.
+ */
+@keyframes thread-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .steps-thread {
+      animation: thread-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+
+/*
+ * Product card hover (design polish 2026-11-19): slower than the site's brisk 150–200 ms on
+ * purpose. The view from above opens out from the centre like a bloom while the front photo
+ * drifts a little closer; leaving closes it again, a touch quicker. The selectors match the
+ * card's data-slot names (src/components/catalog/product-card.tsx). With reduced motion the
+ * photo simply appears (the global rule above shortens the timing, this removes it).
+ */
+[data-slot="product-card-main-photo"] {
+  transition: transform 700ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+[data-slot="product-card-hover-photo"] {
+  opacity: 0;
+  clip-path: circle(12% at 50% 50%);
+  transform: scale(1.12);
+  transition:
+    opacity 450ms ease-out,
+    clip-path 650ms cubic-bezier(0.65, 0, 0.35, 1),
+    transform 800ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+[data-slot="product-card-link"]:is(:hover, :focus-visible) [data-slot="product-card-main-photo"] {
+  transform: scale(1.04);
+  transition-duration: 1400ms;
+}
+[data-slot="product-card-link"]:is(:hover, :focus-visible) [data-slot="product-card-hover-photo"] {
+  opacity: 1;
+  clip-path: circle(75% at 50% 50%);
+  transform: scale(1);
+  transition-duration: 600ms, 1100ms, 1400ms;
+  transition-timing-function: ease-out, cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="product-card-main-photo"],
+  [data-slot="product-card-link"] [data-slot="product-card-hover-photo"] {
+    transition: none;
+    transform: none;
+  }
+}

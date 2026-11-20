@@ -5,12 +5,12 @@
  * and the illustration registry.
  */
 export const OCCASION_SLUGS = [
+  "wedding",
   "new-home",
   "graduation",
   "new-baby",
   "get-well-soon",
   "thank-you",
-  "congratulations",
   "sympathy",
   "just-because",
 ] as const;

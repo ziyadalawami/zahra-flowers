@@ -54,7 +54,7 @@ test.describe("switching language (US2)", () => {
 
     const started = Date.now();
     await switchLink.click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ادخل إلى حديقتنا");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("الزهور بلغة رقيقة");
     expect(Date.now() - started).toBeLessThan(1000);
   });
 });

@@ -10,10 +10,11 @@ export async function MainNav({ className }: MainNavProps) {
 
   return (
     <nav aria-label={t("mainNavigation")} className={className}>
-      <ul className="flex items-center gap-1 lg:gap-2">
+      {/* Snug spacing: the header row also holds the logo, search, language and account. */}
+      <ul className="flex items-center">
         {NAV_ITEMS.map((item) => (
           <li key={item.href}>
-            <NavLink href={item.href}>{t(item.labelKey)}</NavLink>
+            <NavLink href={item.href} className="px-2.5">{t(item.labelKey)}</NavLink>
           </li>
         ))}
       </ul>

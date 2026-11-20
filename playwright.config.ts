@@ -54,7 +54,7 @@ export default defineConfig({
       BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
       BETTER_AUTH_URL: BASE_URL,
       EMAIL_TRANSPORT: "file",
-      EMAIL_FROM: "Flower Store <no-reply@localhost>",
+      EMAIL_FROM: "Zahra Flowers <no-reply@localhost>",
       STORE_TIME_ZONE: process.env.STORE_TIME_ZONE,
     },
   },

@@ -1,4 +1,4 @@
-# Flower Store
+# Zahra Flowers
 
 A bilingual (English / Arabic, full right-to-left) flower store built with Next.js App Router,
 TypeScript, Tailwind CSS v4, and next-intl. Project rules live in

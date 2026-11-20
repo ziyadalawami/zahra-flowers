@@ -71,7 +71,7 @@ test.describe("occasions (US1)", () => {
       await expect(hero).toBeVisible();
       const tiles = page.locator('[data-slot="occasion-tile"]');
       await expect(tiles).toHaveCount(8);
-      await expect(tiles).toHaveText(
+      await expect(tiles.getByRole("heading")).toHaveText(
         ORDERED.map((occasion) => (locale === "en" ? occasion.nameEn : occasion.nameAr)),
       );
       for (const [index, occasion] of ORDERED.entries()) {
@@ -79,7 +79,8 @@ test.describe("occasions (US1)", () => {
           "href",
           `/${locale}/occasions/${occasion.slug}`,
         );
-        await expect(tiles.nth(index).locator("svg")).toHaveAttribute("aria-hidden", "true");
+        // Each occasion has its own photo; it is decorative, the name labels the link.
+        await expect(tiles.nth(index).locator("img")).toHaveAttribute("alt", "");
       }
       // The photo comes before the tiles (constitution VII: photos lead).
       const heroBox = await page.locator('[data-slot="occasion-hero"]').boundingBox();
@@ -88,7 +89,7 @@ test.describe("occasions (US1)", () => {
     });
   }
 
-  test("each occasion page lists exactly its products, with the first product's photo on top", async ({
+  test("each occasion page lists exactly its products, under the occasion's own photo", async ({
     page,
   }) => {
     for (const occasion of ORDERED) {
@@ -98,21 +99,19 @@ test.describe("occasions (US1)", () => {
       const expected = productsFor(occasion.slug);
       await expect(page.locator('[data-slot="product-card-link"]')).toHaveCount(expected.length);
       expect(await cardSlugs(page)).toEqual(expected.map((product) => product.slug));
-      await expect(page.locator('[data-slot="occasion-hero"] img')).toHaveAttribute(
-        "alt",
-        expected[0].images[0].altEn,
-      );
+      await expect(page.locator('[data-slot="occasion-hero"] img')).toHaveAttribute("alt", /.+/);
+      await expect(page.locator('[data-slot="occasion-hero"] img')).toBeVisible();
     }
   });
 
   test("a product in two occasions appears on both pages", async ({ page }) => {
     const both = PRODUCT_SEEDS.find(
       (product) =>
-        product.occasionSlugs.includes("thank-you") &&
-        product.occasionSlugs.includes("congratulations"),
+        product.occasionSlugs.includes("wedding") &&
+        product.occasionSlugs.includes("new-baby"),
     );
     expect(both).toBeDefined();
-    for (const slug of ["thank-you", "congratulations"]) {
+    for (const slug of ["wedding", "new-baby"] as const) {
       await page.goto(`/en/occasions/${slug}`);
       expect(await cardSlugs(page)).toContain(both!.slug);
     }
