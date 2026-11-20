@@ -19,6 +19,7 @@ import {
   StyleGuideSubheading,
 } from "@/components/style-guide/style-guide-section";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
@@ -478,6 +479,13 @@ export default async function StyleGuidePage({ params }: PageProps) {
         <div className="max-w-xl">
           <OrderLimitNotice kind="pendingLimit" />
         </div>
+        {/* A zero fee reads "Free delivery" (specs/012-delivery-slots-fee FR-012). */}
+        <div className="max-w-sm">
+          <DeliveryCharges
+            totals={{ subtotalMinor: CART_SAMPLE.priceMinor, deliveryFeeMinor: 0, totalMinor: CART_SAMPLE.priceMinor }}
+            totalSlot="style-guide-total"
+          />
+        </div>
         <StyleGuideSubheading>{t("checkoutSample.summaryNote")}</StyleGuideSubheading>
         {/* Sample props only: the real summary reads the customer's draft and cart. */}
         <div className="max-w-3xl">
@@ -499,6 +507,11 @@ export default async function StyleGuidePage({ params }: PageProps) {
               ],
               totalMinor: CART_SAMPLE.priceMinor * 2,
             }}
+            totals={{
+              subtotalMinor: CART_SAMPLE.priceMinor * 2,
+              deliveryFeeMinor: 1500,
+              totalMinor: CART_SAMPLE.priceMinor * 2 + 1500,
+            }}
             details={{
               recipientName: t("checkoutSample.recipientName"),
               recipientPhone: "+966501234567",
@@ -508,6 +521,7 @@ export default async function StyleGuidePage({ params }: PageProps) {
               addressCity: t("checkoutSample.city"),
               addressNotes: null,
               deliveryDate: "2026-12-24",
+              slot: { key: "AFTERNOON", startMinute: 720, endMinute: 960 },
               giftMessage: t("checkoutSample.giftMessage"),
             }}
           />

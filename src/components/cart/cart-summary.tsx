@@ -1,22 +1,24 @@
 import { getTranslations } from "next-intl/server";
-import { Price } from "@/components/catalog/price";
+import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import type { OrderTotals } from "@/lib/checkout/order-pricing";
 
 /**
- * The cart's item count and total (specs/006-shopping-cart FR-008, contracts/ui-cart.md
- * "CartSummary"). The total is computed on the server in minor units. The Checkout button leads to
- * specs/007-checkout (FR-003); there are no delivery, tax or discount rows.
+ * The cart's item count, subtotal, delivery fee and total (specs/006-shopping-cart FR-008,
+ * contracts/ui-cart.md "CartSummary"; specs/012-delivery-slots-fee FR-012). The amounts come from
+ * `orderTotals` on the server in minor units, with the current fee. The Checkout button leads to
+ * specs/007-checkout (FR-003); there are no tax or discount rows.
  */
 export async function CartSummary({
   totalQuantity,
-  totalMinor,
+  totals,
   needsAttention = false,
 }: {
   totalQuantity: number;
-  totalMinor: number;
+  totals: OrderTotals;
   /** A line is short or out of stock: checkout waits (specs/011-product-inventory FR-012). */
   needsAttention?: boolean;
 }) {
@@ -33,12 +35,7 @@ export async function CartSummary({
       <p data-slot="cart-summary-items" className="text-muted-foreground">
         {t("items", { count: totalQuantity })}
       </p>
-      <p className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
-        <span className="label-caps text-foreground">{t("total")}</span>
-        <span data-slot="cart-total" className="text-2xl text-foreground">
-          <Price amountMinor={totalMinor} />
-        </span>
-      </p>
+      <DeliveryCharges totals={totals} totalSlot="cart-total" />
       {needsAttention ? (
         <>
           <Alert variant="warning" data-slot="cart-needs-attention">

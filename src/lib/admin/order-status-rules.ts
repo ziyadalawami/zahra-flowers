@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
+import { parseSlotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
 
 /**
  * Order status rules for the admin panel (specs/008-admin-panel FR-018, FR-020, data-model.md
@@ -43,6 +45,20 @@ export const orderListQuerySchema = z.object({
     .optional()
     .catch(undefined),
   page: z.coerce.number().int().min(1).catch(1).default(1),
+  /** Delivery date, `YYYY-MM-DD` (specs/012-delivery-slots-fee FR-023). */
+  date: z
+    .string()
+    .refine(isRealIsoDate)
+    .transform((value) => value as IsoDate)
+    .optional()
+    .catch(undefined),
+  /** A slot (`morning`…) or `none` for orders placed before slots existed. */
+  slot: z
+    .string()
+    .refine((value) => value === "none" || parseSlotParam(value) !== null)
+    .transform((value) => value as SlotParam | "none")
+    .optional()
+    .catch(undefined),
 });
 
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
@@ -69,6 +85,27 @@ export function stockEffect({ from, to, stockHeld }: StockTransition): StockEffe
   if (to === "CANCELLED" && from === "PENDING") return stockHeld ? "release" : "none";
   if (from === "CANCELLED" && to !== "CANCELLED") return stockHeld ? "none" : "take";
   return "none";
+}
+
+/**
+ * Whether restoring a cancelled order puts its slot over capacity (specs/012-delivery-slots-fee
+ * FR-022, data-model §6): the restore is allowed, but the confirm step warns. `booked` counts the
+ * slot's other non-cancelled orders on the order's date.
+ */
+export function slotOverflowOnRestore({
+  from,
+  to,
+  hasSlot,
+  booked,
+  capacity,
+}: {
+  from: OrderStatusValue;
+  to: OrderStatusValue;
+  hasSlot: boolean;
+  booked: number;
+  capacity: number;
+}): boolean {
+  return from === "CANCELLED" && to !== "CANCELLED" && hasSlot && booked >= capacity;
 }
 
 /** Whether the units are out of stock after the change. */

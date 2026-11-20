@@ -249,9 +249,12 @@ test.describe("the cart page (US2)", () => {
     ]);
     await expect(page.locator('[data-slot="cart-total"]')).toHaveText(formatPrice(expected));
     await expect(page.locator('[data-slot="cart-summary"]')).toContainText("6 items");
-    // 007-checkout adds the Checkout button; still no delivery, tax or discount rows.
+    // 007-checkout adds the Checkout button; 012 adds the subtotal and delivery fee rows (free by
+    // default in e2e). Still no tax or discount rows.
     await expect(page.locator('[data-slot="cart-checkout"]')).toHaveText("Checkout");
-    await expect(page.locator('[data-slot="cart-summary"]')).not.toContainText(/delivery|tax|discount/i);
+    await expect(page.locator('[data-slot="charges-subtotal"]')).toHaveText(formatPrice(expected));
+    await expect(page.locator('[data-slot="charges-delivery-fee"]')).toHaveText("Free delivery");
+    await expect(page.locator('[data-slot="cart-summary"]')).not.toContainText(/tax|discount/i);
   });
 
   test("changing quantities updates line total, total and count without a full reload", async ({ page }) => {

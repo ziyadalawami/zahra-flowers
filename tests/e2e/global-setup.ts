@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
+import { resetDeliverySettingsWith } from "./helpers/delivery-defaults";
 
 /** Stock given to every product at the start of a run (specs/011-product-inventory tasks T005). */
 const E2E_STOCK = 500;
@@ -13,6 +14,10 @@ const E2E_STOCK = 500;
  * It also restocks every product. Checkout specs order the seeded products on every run, and the
  * seed never changes stock on existing rows, so without this they would run out over repeated
  * runs (specs/011-product-inventory tasks T005).
+ *
+ * And it resets the delivery settings with a capacity of 999 per slot: every checkout spec books
+ * a slot, so the starting capacity of 10 would fill up and fail unrelated specs
+ * (specs/012-delivery-slots-fee research R13).
  */
 export default async function globalSetup(): Promise<void> {
   execSync("npx prisma migrate deploy", { stdio: "inherit", env: process.env });
@@ -21,6 +26,7 @@ export default async function globalSetup(): Promise<void> {
   await client.connect();
   try {
     await client.query("update products set stock = $1", [E2E_STOCK]);
+    await resetDeliverySettingsWith((text, params) => client.query(text, params));
   } finally {
     await client.end();
   }

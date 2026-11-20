@@ -2,6 +2,8 @@ import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Price } from "@/components/catalog/price";
+import { DeliveryCharges } from "@/components/checkout/delivery-charges";
+import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { orderStatusKey, type OrderStatusValue } from "@/lib/admin/order-status-rules";
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
@@ -68,8 +70,9 @@ export async function AdminOrderDetail({ order, customer, history }: AdminOrderD
         </div>
         <div className="flex flex-col gap-1">
           <dt className="label-caps text-muted-foreground">{tOrder("deliveryDate")}</dt>
-          <dd data-slot="order-delivery-date" className="text-foreground">
-            {formatCalendarDate(format, order.deliveryDate)}
+          <dd data-slot="order-delivery-date" className="flex flex-col text-foreground">
+            <span>{formatCalendarDate(format, order.deliveryDate)}</span>
+            <DeliverySlotText slot={order.slot} />
           </dd>
         </div>
       </dl>
@@ -95,12 +98,7 @@ export async function AdminOrderDetail({ order, customer, history }: AdminOrderD
               </li>
             ))}
           </ul>
-          <p className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
-            <span className="label-caps text-foreground">{tOrder("total")}</span>
-            <span data-slot="order-total" className="text-2xl text-foreground">
-              <Price amountMinor={order.totalMinor} currency={order.currency} />
-            </span>
-          </p>
+          <DeliveryCharges totals={order} currency={order.currency} totalSlot="order-total" />
           <dl className="flex flex-wrap gap-x-2 text-sm">
             <dt className="text-muted-foreground">{tOrder("payment")}</dt>
             <dd className="text-foreground">{tSummary("cashOnDelivery")}</dd>

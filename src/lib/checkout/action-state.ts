@@ -19,7 +19,19 @@ export type CheckoutChanges = {
   added: string[];
   quantityChanged: string[];
   priceChanged: string[];
+  /** The delivery fee or the slot's times changed since review (specs/012-delivery-slots-fee R7). */
+  feeChanged?: boolean;
+  slotTimesChanged?: boolean;
 };
+
+/** `/checkout?notice=`: why "Place order" sent the customer back (012 research R5). */
+export const SLOT_NOTICES = ["slotFull", "slotOff", "slotTooLate"] as const;
+
+export type SlotNotice = (typeof SLOT_NOTICES)[number];
+
+export function parseSlotNotice(value: unknown): SlotNotice | null {
+  return typeof value === "string" && (SLOT_NOTICES as readonly string[]).includes(value) ? (value as SlotNotice) : null;
+}
 
 /**
  * Result of the checkout Server Actions (specs/007-checkout contracts/routes.md). Success is a

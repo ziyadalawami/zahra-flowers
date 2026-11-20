@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_CART_LINES, MAX_QUANTITY_PER_PRODUCT } from "@/lib/cart/cart-rules";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
+import { DELIVERY_SLOT_KEYS } from "./delivery-slots";
 
 /**
  * Order rules as plain functions (specs/007-checkout research R4, R6; FR-020a, FR-022): order
@@ -59,10 +60,26 @@ const reviewedLineSchema = z.object({
   unitPriceMinor: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
 });
 
-/** The cart as the customer reviewed it, sent back with "Place order" (research R6). */
+const minuteOfDay = z.number().int().min(0).max(1440);
+
+/** The fee and slot times the customer reviewed (specs/012-delivery-slots-fee research R7). */
+const reviewedDeliverySchema = z.object({
+  feeMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  slot: z.enum(DELIVERY_SLOT_KEYS),
+  startMinute: minuteOfDay,
+  endMinute: minuteOfDay,
+});
+
+export type ReviewedDelivery = z.infer<typeof reviewedDeliverySchema>;
+
+/**
+ * The cart as the customer reviewed it, sent back with "Place order" (research R6). Its
+ * `totalMinor` includes the delivery fee (012 research R7).
+ */
 export const reviewedCartSchema = z.object({
   lines: z.array(reviewedLineSchema).max(MAX_CART_LINES),
   totalMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  delivery: reviewedDeliverySchema,
 });
 
 export type ReviewedCart = z.infer<typeof reviewedCartSchema>;
@@ -92,7 +109,10 @@ export type CartChanges = {
  * slugs in each group. A different total with matching lines is still a change (FR-015a: the
  * confirmation was for that total). The snapshot is only compared, never charged.
  */
-export function diffReviewedCart(reviewed: ReviewedCart, live: ReviewedCart): CartChanges | null {
+export function diffReviewedCart(
+  reviewed: Pick<ReviewedCart, "lines" | "totalMinor">,
+  live: Pick<ReviewedCart, "lines" | "totalMinor">,
+): CartChanges | null {
   const changes: CartChanges = { removed: [], added: [], quantityChanged: [], priceChanged: [] };
   const liveBySlug = new Map(live.lines.map((line) => [line.slug, line]));
   const reviewedSlugs = new Set(reviewed.lines.map((line) => line.slug));
@@ -114,6 +134,18 @@ export function diffReviewedCart(reviewed: ReviewedCart, live: ReviewedCart): Ca
     changes.removed.length + changes.added.length + changes.quantityChanged.length + changes.priceChanged.length > 0 ||
     reviewed.totalMinor !== live.totalMinor;
   return changed ? changes : null;
+}
+
+export type DeliveryChanges = { feeChanged: boolean; slotTimesChanged: boolean };
+
+/**
+ * Compares the reviewed delivery fee and slot times with the live ones (012 FR-014, research R7).
+ * Null when they match. The slot key itself comes from the draft, so it can't differ here.
+ */
+export function diffReviewedDelivery(reviewed: ReviewedDelivery, live: ReviewedDelivery): DeliveryChanges | null {
+  const feeChanged = reviewed.feeMinor !== live.feeMinor;
+  const slotTimesChanged = reviewed.startMinute !== live.startMinute || reviewed.endMinute !== live.endMinute;
+  return feeChanged || slotTimesChanged ? { feeChanged, slotTimesChanged } : null;
 }
 
 export type OrderLimitError = "pendingLimit" | "dailyLimit";

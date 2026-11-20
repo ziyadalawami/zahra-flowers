@@ -32,6 +32,8 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
   const kept: Record<string, string> = {
     ...(query.status ? { status: query.status } : {}),
     ...(query.q ? { q: query.q } : {}),
+    ...(query.date ? { date: query.date } : {}),
+    ...(query.slot ? { slot: query.slot } : {}),
   };
   const search = new URLSearchParams({ ...kept, ...(query.page > 1 ? { page: String(query.page) } : {}) }).toString();
   await requireAdmin(locale, `/admin/orders${search ? `?${search}` : ""}`);
@@ -41,16 +43,22 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
   const invalidNumber = Boolean(query.q) && number === null;
   const result = invalidNumber
     ? { rows: [], page: 1, pageCount: 1, total: 0 }
-    : await listAdminOrders({ status: query.status, number: number ?? undefined, page: query.page });
+    : await listAdminOrders({
+        status: query.status,
+        number: number ?? undefined,
+        page: query.page,
+        date: query.date,
+        slot: query.slot,
+      });
 
   return (
     <>
       <AdminPageHeader title={t("title")} description={t("description")} />
-      <OrderListFilters status={query.status} q={query.q} invalidNumber={invalidNumber} />
+      <OrderListFilters status={query.status} q={query.q} date={query.date} slot={query.slot} invalidNumber={invalidNumber} />
       <p className="text-sm text-muted-foreground" data-slot="admin-order-count">
         {t("count", { count: result.total })}
       </p>
-      <AdminOrderTable rows={result.rows} filtered={Boolean(query.status || query.q)} />
+      <AdminOrderTable rows={result.rows} filtered={Boolean(query.status || query.q || query.date || query.slot)} />
       <PaginationLinks pathname="/admin/orders" page={result.page} pageCount={result.pageCount} query={kept} />
     </>
   );

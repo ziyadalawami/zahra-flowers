@@ -9,6 +9,8 @@ export type CheckoutEvent =
   | "stock taken"
   | "stock short at placement"
   | "place order timing"
+  | "slot unavailable at placement"
+  | "delivery changed at placement"
   | "unexpected error";
 
 type CheckoutLogDetails = {
@@ -19,6 +21,10 @@ type CheckoutLogDetails = {
   lineCount?: number;
   productIds?: string[];
   ms?: number;
+  /** Delivery details (specs/012-delivery-slots-fee): a slot key and flags only. */
+  slot?: string;
+  feeChanged?: boolean;
+  slotTimesChanged?: boolean;
   /** A reason key such as `pendingLimit`, or `describeError` output. */
   reason?: string;
 };

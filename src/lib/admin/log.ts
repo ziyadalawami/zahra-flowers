@@ -20,6 +20,9 @@ export type AdminEvent =
   | "stock released"
   | "stock retaken"
   | "stock short on restore"
+  | "delivery settings saved"
+  | "delivery settings stale"
+  | "order restored over capacity"
   | "access refused"
   | "unexpected error";
 
@@ -37,6 +40,8 @@ type AdminLogFields = {
   delta?: number;
   newStock?: number;
   productIds?: string[];
+  /** Delivery settings version (specs/012-delivery-slots-fee). */
+  version?: number;
   /** A short code such as `photoTooSmall`, or an error's name; never free text. */
   reason?: string;
 };

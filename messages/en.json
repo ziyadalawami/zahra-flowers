@@ -321,7 +321,10 @@
       "total": "Total",
       "checkout": "Checkout",
       "needsAttention": "Some items need your attention before checkout.",
-      "checkoutUnavailable": "Checkout"
+      "checkoutUnavailable": "Checkout",
+      "subtotal": "Subtotal",
+      "deliveryFee": "Delivery fee",
+      "freeDelivery": "Free delivery"
     },
     "empty": {
       "title": "Your cart is empty",
@@ -707,12 +710,14 @@
       "heading": "When",
       "label": "Delivery date",
       "choose": "Choose a date",
-      "hintOpen": "Order before {time} for delivery today.",
-      "hintClosed": "Same-day delivery has closed for today (orders before {time}). The earliest date is tomorrow.",
+      "hintClosed": "Same-day delivery has closed for today. The earliest date is tomorrow.",
       "calendarLabel": "Delivery date calendar",
       "previousMonth": "Previous month",
       "nextMonth": "Next month",
-      "unavailable": "Not available"
+      "unavailable": "Not available",
+      "hintToday": "Order by {list} for delivery today.",
+      "hintTodaySlot": "{time} ({slot})",
+      "fullyBookedDay": "{date}, fully booked"
     },
     "gift": {
       "heading": "Gift card",
@@ -775,7 +780,11 @@
       "chooseNewDate": "Choose a new date",
       "pendingLimit": "You already have {max} orders waiting for delivery. Please contact us if you need to place another one.",
       "dailyLimit": "You have placed {max} orders today, the most for one day. Please contact us if you need another one.",
-      "unexpected": "Something went wrong. Please try again."
+      "unexpected": "Something went wrong. Please try again.",
+      "dateFull": "Every delivery time on this date is fully booked. Please choose another date.",
+      "slotFull": "This time is fully booked on the chosen date. Please choose another.",
+      "slotOff": "This time isn't offered. Please choose another.",
+      "slotTooLate": "It's too late to book this time for today. Please choose a later time or another date."
     },
     "changed": {
       "title": "Your cart changed since you reviewed it",
@@ -783,7 +792,9 @@
       "added": "Added to your cart: {names}.",
       "quantityChanged": "New quantity: {names}.",
       "priceChanged": "New price: {names}.",
-      "reviewAgain": "Please check the updated summary and confirm again."
+      "reviewAgain": "Please check the updated summary and confirm again.",
+      "fee": "The delivery fee is now {fee}.",
+      "slotTimes": "The times of your delivery slot have changed."
     },
     "savedAddresses": {
       "legend": "Deliver to",
@@ -798,7 +809,32 @@
       "notSaved": "The address wasn't saved because you already have {max} saved addresses. Your order details are kept.",
       "saveFailed": "We couldn't save the address to your account. Your order details are kept.",
       "manageLink": "Manage saved addresses"
+    },
+    "slot": {
+      "legend": "Delivery time",
+      "reason": {
+        "full": "Fully booked",
+        "off": "Not available",
+        "tooLate": "Too late for today"
+      },
+      "cleared": "The time you chose isn't available on this date. Please choose another.",
+      "checkedOnSend": "Availability is checked when you continue.",
+      "unavailableEverywhere": "Delivery isn't available right now. Please check back soon or contact us.",
+      "notice": {
+        "slotFull": "The delivery time you chose has just filled up. Please choose another.",
+        "slotOff": "The delivery time you chose is no longer offered. Please choose another.",
+        "slotTooLate": "It's now too late to book the delivery time you chose for today. Please choose another time or date."
+      }
     }
+  },
+  "delivery": {
+    "slots": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening"
+    },
+    "timeRange": "{start} – {end}",
+    "slotWithTime": "{name}, {range}"
   },
   "orders": {
     "title": "My orders",
@@ -851,7 +887,8 @@
       "orders": "Orders",
       "products": "Products",
       "categories": "Categories",
-      "occasions": "Occasions"
+      "occasions": "Occasions",
+      "delivery": "Delivery"
     },
     "home": {
       "title": "Admin panel",
@@ -948,7 +985,14 @@
         "stockRelease": "The items will be returned to stock.",
         "stockTake": "The items will be taken from stock again.",
         "stockDeliveredNoRestock": "The items won't be returned to stock, because this order was delivered.",
-        "stockShort": "There isn't enough stock to restore this order: {products}. Add stock first, then try again. The status hasn't changed."
+        "stockShort": "There isn't enough stock to restore this order: {products}. Add stock first, then try again. The status hasn't changed.",
+        "restoreOverCapacity": "This order's delivery slot already has {booked, number} of {capacity, number} orders on its date. Restoring it will take it over capacity."
+      },
+      "filters": {
+        "date": "Delivery date",
+        "slot": "Time slot",
+        "slotAny": "Any time",
+        "slotNone": "No slot (older orders)"
       }
     },
     "products": {
@@ -1154,6 +1198,37 @@
       "descriptionAr": "Description in Arabic",
       "hint": "Up to {max} characters.",
       "save": "Save"
+    },
+    "delivery": {
+      "title": "Delivery",
+      "description": "Delivery times, how many orders each can take per day, and the delivery fee.",
+      "starts": "Starts",
+      "ends": "Ends",
+      "capacity": "Orders per day",
+      "offered": "Offered to customers",
+      "fee": "Delivery fee",
+      "feeHint": "Charged once per order. 0 shows as \"Free delivery\".",
+      "save": "Save delivery settings",
+      "saved": "Saved. Checkout uses the new settings from now on; placed orders keep theirs.",
+      "stale": "Someone else saved these settings while you were editing. Reload the page to see their changes, then make yours again.",
+      "errors": {
+        "timeFormat": "Choose a time on the half hour.",
+        "timeOrder": "The end must be after the start.",
+        "overlap": "This slot must start no earlier than the previous one ends.",
+        "capacityRange": "Enter a number from 0 to {max}.",
+        "capacityFormat": "Enter a whole number.",
+        "feeFormat": "Enter an amount such as 5 or 7.50.",
+        "feeTooManyDecimals": "Use at most two decimal places.",
+        "feeTooLarge": "The fee can be at most 1,000.",
+        "unexpected": "Something went wrong. Please reload the page and try again."
+      },
+      "bookings": {
+        "caption": "Orders for the next 7 days",
+        "date": "Date",
+        "count": "{booked, number} / {capacity, number}",
+        "full": "Full",
+        "off": "Off"
+      }
     }
   },
   "account": {

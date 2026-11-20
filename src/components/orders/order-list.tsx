@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { env } from "@/lib/env";
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
 import type { OrderListItem } from "@/lib/checkout/localize-order";
+import { DeliverySlotText } from "./delivery-slot-text";
 import { OrderStatusBadge } from "./order-status-badge";
 
 /**
@@ -35,6 +36,7 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
                 <span className="text-sm text-muted-foreground">
                   {t("deliveryOn", { date: formatCalendarDate(format, order.deliveryDate, "medium") })}
                 </span>
+                <DeliverySlotText slot={order.slot} className="text-sm text-muted-foreground" />
               </span>
               <span className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
                 <OrderStatusBadge status={order.status} />

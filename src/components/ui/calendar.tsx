@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ChevronUpIcon } from "lucide-react";
-import { DayPicker, type ChevronProps, type DayPickerProps } from "react-day-picker";
+import { DayPicker, type ChevronProps, type DayPickerProps, type Modifiers } from "react-day-picker";
 import { cn } from "@/lib/utils";
 
 export type CalendarLabels = {
@@ -9,6 +9,11 @@ export type CalendarLabels = {
   grid: string;
   previousMonth: string;
   nextMonth: string;
+  /**
+   * A day button's accessible name, for days that need more than the date (a fully booked day,
+   * specs/012-delivery-slots-fee). Omitted: react-day-picker's formatted date.
+   */
+  dayButton?: (date: Date, modifiers: Modifiers) => string;
 };
 
 /** `Omit` for each member of a union (DayPicker's props differ by `mode`). */
@@ -44,6 +49,7 @@ function Calendar({ labels, className, ...props }: CalendarProps) {
           labelGrid: () => labels.grid,
           labelPrevious: () => labels.previousMonth,
           labelNext: () => labels.nextMonth,
+          ...(labels.dayButton ? { labelDayButton: labels.dayButton } : {}),
         }}
         className={cn("relative", className)}
         classNames={{

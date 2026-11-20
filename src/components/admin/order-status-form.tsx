@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { changeOrderStatusAction, type OrderStatusActionData } from "@/app/[locale]/admin/orders/actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
@@ -95,6 +96,11 @@ function OrderStatusFormSteps({
           <p data-slot="order-status-stock-note" className="text-foreground">
             {t(`statusForm.${state.data.stockNote}`)}
           </p>
+        ) : null}
+        {state.data?.slotOverCapacity ? (
+          <Alert variant="warning" data-slot="order-status-over-capacity">
+            <AlertDescription>{t("statusForm.restoreOverCapacity", state.data.slotOverCapacity)}</AlertDescription>
+          </Alert>
         ) : null}
         <form action={formAction} className="flex flex-wrap gap-3">
           {hidden}

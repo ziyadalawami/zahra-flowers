@@ -2,10 +2,12 @@ import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice, Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { formatCalendarDate } from "@/lib/checkout/format";
 import type { OrderView } from "@/lib/checkout/localize-order";
+import { DeliverySlotText } from "./delivery-slot-text";
 import { OrderStatusBadge } from "./order-status-badge";
 
 /**
@@ -42,8 +44,9 @@ export async function OrderConfirmation({ order, placed }: { order: OrderView; p
           </div>
           <div className="flex flex-col gap-1">
             <dt className="label-caps text-muted-foreground">{t("deliveryDate")}</dt>
-            <dd data-slot="order-delivery-date" className="text-foreground">
-              {formatCalendarDate(format, order.deliveryDate)}
+            <dd data-slot="order-delivery-date" className="flex flex-col text-foreground">
+              <span>{formatCalendarDate(format, order.deliveryDate)}</span>
+              <DeliverySlotText slot={order.slot} />
             </dd>
           </div>
         </dl>
@@ -73,12 +76,8 @@ export async function OrderConfirmation({ order, placed }: { order: OrderView; p
             </li>
           ))}
         </ul>
-        <p className="flex items-baseline justify-between gap-4 border-t border-border pt-4">
-          <span className="label-caps text-foreground">{t("total")}</span>
-          <span data-slot="order-total" className="text-2xl text-foreground">
-            <Price amountMinor={order.totalMinor} currency={order.currency} />
-          </span>
-        </p>
+        {/* The stored amounts, never recalculated (012 FR-013, FR-015). */}
+        <DeliveryCharges totals={order} currency={order.currency} totalSlot="order-total" />
       </section>
 
       <section aria-labelledby="order-deliver-to" className="flex flex-col gap-2">

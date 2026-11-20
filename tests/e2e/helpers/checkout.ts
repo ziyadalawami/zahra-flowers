@@ -3,15 +3,19 @@ import { expect, type Browser, type Page } from "@playwright/test";
 import { addDays, deliveryWindow, type IsoDate } from "../../../src/lib/checkout/delivery-date";
 import { generateOrderNumber } from "../../../src/lib/checkout/order-rules";
 import { addFromProductPage } from "./cart";
+import { DEFAULT_SLOTS } from "./delivery-defaults";
 import { logIn, signUpAndVerify, sql } from "./users";
 
 // specs/007-checkout tasks T018: filling the checkout form, expected dates, and arranging orders.
 
 const STORE_TIME_ZONE = process.env.STORE_TIME_ZONE ?? "Asia/Riyadh";
 
-/** The allowed delivery dates right now, computed exactly like the server does (research R2). */
+/**
+ * The allowed delivery dates right now, computed exactly like the server does (research R2), with
+ * the default slots the global setup restores (specs/012-delivery-slots-fee research R13).
+ */
 export function currentWindow() {
-  return deliveryWindow(new Date(), STORE_TIME_ZONE);
+  return deliveryWindow(new Date(), STORE_TIME_ZONE, DEFAULT_SLOTS);
 }
 
 export function expectedEarliestDate(): IsoDate {
@@ -31,6 +35,8 @@ export type CheckoutDetailsInput = {
   addressCity: string;
   addressNotes: string;
   deliveryDate: IsoDate;
+  /** specs/012-delivery-slots-fee: the slot radio's value. */
+  deliverySlot: "morning" | "afternoon" | "evening";
   giftMessage: string;
 };
 
@@ -42,6 +48,7 @@ export const DEFAULT_DETAILS: CheckoutDetailsInput = {
   addressCity: "Riyadh",
   addressNotes: "Blue door next to the bakery",
   deliveryDate: comfortableDate(),
+  deliverySlot: "afternoon",
   giftMessage: "",
 };
 
@@ -90,8 +97,14 @@ export async function fillCheckoutDetails(page: Page, overrides: Partial<Checkou
   await field(page, "addressCity").fill(details.addressCity);
   await field(page, "addressNotes").fill(details.addressNotes);
   await setDeliveryDate(page, details.deliveryDate);
+  await chooseSlot(page, details.deliverySlot);
   await field(page, "giftMessage").fill(details.giftMessage);
   return details;
+}
+
+/** Checks a delivery slot radio (specs/012-delivery-slots-fee). */
+export async function chooseSlot(page: Page, slot: CheckoutDetailsInput["deliverySlot"]): Promise<void> {
+  await page.locator(`input[name="deliverySlot"][value="${slot}"]`).check();
 }
 
 /** Presses "Continue to summary" and waits for the review page. */
@@ -162,6 +175,11 @@ export type OrderRow = {
   status: string;
   payment_method: string;
   total_minor: number;
+  subtotal_minor: number;
+  delivery_fee_minor: number;
+  delivery_slot: string | null;
+  slot_start_minute: number | null;
+  slot_end_minute: number | null;
   recipient_name: string;
   address_city: string;
   gift_message: string | null;
@@ -171,7 +189,8 @@ export type OrderRow = {
 export async function findOrders(email: string): Promise<OrderRow[]> {
   return sql<OrderRow>(
     `select o.id, o.order_number, o.status::text as status, o.payment_method::text as payment_method,
-            o.total_minor, o.recipient_name, o.address_city, o.gift_message,
+            o.total_minor, o.subtotal_minor, o.delivery_fee_minor, o.delivery_slot::text as delivery_slot,
+            o.slot_start_minute, o.slot_end_minute, o.recipient_name, o.address_city, o.gift_message,
             to_char(o.delivery_date, 'YYYY-MM-DD') as delivery_date
        from orders o join users u on u.id = o.user_id
       where u.email = $1
@@ -194,10 +213,10 @@ export async function createOrdersFor(email: string, { pending = 0, placedToday 
     const orderNumber = generateOrderNumber(randomInt);
     const placedOn = index < pending ? addDays(today, -1 - index) : today;
     await sql(
-      `insert into orders (id, order_number, checkout_key, user_id, status, payment_method, currency, total_minor,
+      `insert into orders (id, order_number, checkout_key, user_id, status, payment_method, currency, total_minor, subtotal_minor,
          recipient_name, recipient_phone, recipient_is_buyer, address_street, address_area, address_city,
          delivery_date, placed_on_store_date, placed_at, updated_at)
-       values (gen_random_uuid()::text, $1, gen_random_uuid()::text, $2, 'PENDING', 'CASH_ON_DELIVERY', $3, 4500,
+       values (gen_random_uuid()::text, $1, gen_random_uuid()::text, $2, 'PENDING', 'CASH_ON_DELIVERY', $3, 4500, 4500,
          'Test Recipient', '+966500000000', false, '1 Test Street', 'Test Area', 'Test City',
          $4::date, $5::date, now(), now())`,
       [orderNumber, user.id, process.env.STORE_CURRENCY ?? "USD", addDays(today, 2), placedOn],

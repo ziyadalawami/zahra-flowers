@@ -2,10 +2,14 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/admin/order-status-rules";
+import { DELIVERY_SLOT_KEYS, slotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
 
 type OrderListFiltersProps = {
   status?: OrderStatusValue;
   q?: string;
+  /** Delivery date and slot filters (specs/012-delivery-slots-fee FR-023). */
+  date?: string;
+  slot?: SlotParam | "none";
   /** True when `q` isn't an order number; the field shows the error. */
   invalidNumber: boolean;
 };
@@ -17,8 +21,9 @@ const RADIO_CLASSES =
  * The order list's status filter and number search (specs/008-admin-panel FR-018, research R12):
  * a plain GET form, so it works without JavaScript and the choice stays in the address.
  */
-export function OrderListFilters({ status, q, invalidNumber }: OrderListFiltersProps) {
+export function OrderListFilters({ status, q, date, slot, invalidNumber }: OrderListFiltersProps) {
   const t = useTranslations("admin.orders");
+  const tSlots = useTranslations("delivery.slots");
   const options: { value: string; label: string }[] = [
     { value: "", label: t("status.all") },
     ...ORDER_STATUSES.map((value) => ({ value, label: t(`status.${orderStatusKey(value)}`) })),
@@ -43,6 +48,33 @@ export function OrderListFilters({ status, q, invalidNumber }: OrderListFiltersP
           ))}
         </div>
       </fieldset>
+      <div className="grid gap-4 sm:grid-cols-2 sm:max-w-xl">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="order-date" className="text-sm font-medium text-foreground">
+            {t("filters.date")}
+          </label>
+          <Input id="order-date" type="date" name="date" defaultValue={date ?? ""} />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="order-slot" className="text-sm font-medium text-foreground">
+            {t("filters.slot")}
+          </label>
+          <select
+            id="order-slot"
+            name="slot"
+            defaultValue={slot ?? ""}
+            className="min-h-11 w-full rounded-sm border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
+          >
+            <option value="">{t("filters.slotAny")}</option>
+            {DELIVERY_SLOT_KEYS.map((key) => (
+              <option key={key} value={slotParam(key)}>
+                {tSlots(slotParam(key))}
+              </option>
+            ))}
+            <option value="none">{t("filters.slotNone")}</option>
+          </select>
+        </div>
+      </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="order-search" className="text-sm font-medium text-foreground">
           {t("search.label")}

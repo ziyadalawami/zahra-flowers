@@ -32,5 +32,7 @@ describe("RTL-safe styling", () => {
     }
 
     expect(violations).toEqual([]);
-  });
+    // Reads every file in src/: alongside the other test files' workers this can pass the
+    // default 5 s, so it gets more time. The check itself is unchanged.
+  }, 30_000);
 });

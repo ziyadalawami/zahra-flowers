@@ -1,17 +1,29 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_DELIVERY_DAYS_AHEAD,
-  SAME_DAY_CUTOFF_HOUR,
   addDays,
-  deliveryWindow,
+  datesBetween,
+  deliveryWindow as windowWithSlots,
   isDeliveryDateAllowed,
   isRealIsoDate,
   storeDateTime,
 } from "@/lib/checkout/delivery-date";
+import type { SlotConfig } from "@/lib/checkout/delivery-slots";
 
 // Asia/Riyadh is UTC+3 all year, so store times are easy to build from UTC instants.
 const RIYADH = "Asia/Riyadh";
 const NEW_YORK = "America/New_York";
+
+/** The starting slots (012 FR-002): Evening starts at 16:00, so today closes after 14:00. */
+const SLOTS: SlotConfig[] = [
+  { key: "MORNING", startMinute: 540, endMinute: 720, capacity: 10, enabled: true },
+  { key: "AFTERNOON", startMinute: 720, endMinute: 960, capacity: 10, enabled: true },
+  { key: "EVENING", startMinute: 960, endMinute: 1200, capacity: 10, enabled: true },
+];
+
+function deliveryWindow(now: Date, timeZone: string, slots: readonly SlotConfig[] = SLOTS) {
+  return windowWithSlots(now, timeZone, slots);
+}
 
 /** A UTC instant for a wall-clock time in Riyadh (UTC+3). */
 function riyadh(date: string, time: string): Date {
@@ -20,20 +32,20 @@ function riyadh(date: string, time: string): Date {
 }
 
 describe("constants", () => {
-  it("uses a 2 pm cut-off and a 60-day window", () => {
-    expect(SAME_DAY_CUTOFF_HOUR).toBe(14);
+  it("uses a 60-day window", () => {
     expect(MAX_DELIVERY_DAYS_AHEAD).toBe(60);
   });
 });
 
 describe("storeDateTime", () => {
-  it("reads the store's date and hour, not UTC's", () => {
+  it("reads the store's date and time, not UTC's", () => {
     // 22:30 UTC on Nov 16 is 01:30 on Nov 17 in Riyadh.
-    expect(storeDateTime(new Date("2026-11-16T22:30:00Z"), RIYADH)).toEqual({ date: "2026-11-17", hour: 1 });
+    expect(storeDateTime(new Date("2026-11-16T22:30:00Z"), RIYADH)).toEqual({ date: "2026-11-17", minute: 90 });
   });
 
-  it("reports midnight as hour 0", () => {
-    expect(storeDateTime(riyadh("2026-11-17", "00:00"), RIYADH)).toEqual({ date: "2026-11-17", hour: 0 });
+  it("reports midnight as minute 0 and the last minute as 1439", () => {
+    expect(storeDateTime(riyadh("2026-11-17", "00:00"), RIYADH)).toEqual({ date: "2026-11-17", minute: 0 });
+    expect(storeDateTime(riyadh("2026-11-17", "23:59"), RIYADH)).toEqual({ date: "2026-11-17", minute: 1439 });
   });
 });
 
@@ -65,30 +77,43 @@ describe("isRealIsoDate", () => {
 });
 
 describe("deliveryWindow", () => {
-  it("allows today before the cut-off", () => {
-    const window = deliveryWindow(riyadh("2026-11-16", "13:59"), RIYADH);
+  it("allows today while a slot can still be booked (2 hours before it starts)", () => {
+    const window = deliveryWindow(riyadh("2026-11-16", "14:00"), RIYADH);
     expect(window).toEqual({
       today: "2026-11-16",
       earliest: "2026-11-16",
       latest: "2027-01-15",
-      sameDayOpen: true,
+      nowMinute: 840,
     });
   });
 
-  it("starts tomorrow from the cut-off on", () => {
-    for (const time of ["14:00", "18:30", "23:59"]) {
+  it("starts tomorrow once the last slot of today has closed", () => {
+    for (const time of ["14:01", "18:30", "23:59"]) {
       const window = deliveryWindow(riyadh("2026-11-16", time), RIYADH);
       expect(window.today).toBe("2026-11-16");
       expect(window.earliest).toBe("2026-11-17");
-      expect(window.sameDayOpen).toBe(false);
     }
+  });
+
+  it("follows a later Evening slot", () => {
+    const late = SLOTS.map((slot) => (slot.key === "EVENING" ? { ...slot, startMinute: 1200, endMinute: 1380 } : slot));
+    expect(deliveryWindow(riyadh("2026-11-16", "17:59"), RIYADH, late).earliest).toBe("2026-11-16");
+    expect(deliveryWindow(riyadh("2026-11-16", "18:01"), RIYADH, late).earliest).toBe("2026-11-17");
+  });
+
+  it("ignores switched-off slots, and starts tomorrow when all are off", () => {
+    const eveningOff = SLOTS.map((slot) => (slot.key === "EVENING" ? { ...slot, enabled: false } : slot));
+    expect(deliveryWindow(riyadh("2026-11-16", "10:00"), RIYADH, eveningOff).earliest).toBe("2026-11-16");
+    expect(deliveryWindow(riyadh("2026-11-16", "10:01"), RIYADH, eveningOff).earliest).toBe("2026-11-17");
+    const allOff = SLOTS.map((slot) => ({ ...slot, enabled: false }));
+    expect(deliveryWindow(riyadh("2026-11-16", "00:00"), RIYADH, allOff).earliest).toBe("2026-11-17");
   });
 
   it("opens the new day at midnight", () => {
     const window = deliveryWindow(riyadh("2026-11-17", "00:00"), RIYADH);
     expect(window.today).toBe("2026-11-17");
     expect(window.earliest).toBe("2026-11-17");
-    expect(window.sameDayOpen).toBe(true);
+    expect(window.nowMinute).toBe(0);
   });
 
   it("uses the store's date when UTC is still on the previous day", () => {
@@ -118,6 +143,14 @@ describe("deliveryWindow", () => {
         expect(days[i]).toBe(addDays(days[i - 1], 1));
       }
     }
+  });
+});
+
+describe("datesBetween", () => {
+  it("lists every date inclusively, across a month end", () => {
+    expect(datesBetween("2026-11-29", "2026-12-02")).toEqual(["2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02"]);
+    expect(datesBetween("2026-11-29", "2026-11-29")).toEqual(["2026-11-29"]);
+    expect(datesBetween("2026-11-30", "2026-11-29")).toEqual([]);
   });
 });
 

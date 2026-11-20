@@ -8,6 +8,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows, resolveCartOwner } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
+import { readDeliveryConfig } from "@/lib/checkout/delivery-store";
+import { orderTotals } from "@/lib/checkout/order-pricing";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = {
@@ -65,7 +67,7 @@ export default async function CartPage({ params, searchParams }: PageProps) {
           <div className="w-full lg:w-80">
             <CartSummary
               totalQuantity={cart.totalQuantity}
-              totalMinor={cart.totalMinor}
+              totals={orderTotals({ lines: cart.lines, deliveryFeeMinor: (await readDeliveryConfig()).feeMinor })}
               needsAttention={cart.needsAttention}
             />
           </div>

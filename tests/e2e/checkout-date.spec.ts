@@ -23,7 +23,9 @@ test("the picker allows only the delivery window and works with the keyboard", a
   const window = currentWindow();
 
   const hint = page.locator('[data-slot="delivery-date-hint"]');
-  await expect(hint).toContainText(window.sameDayOpen ? "for delivery today" : "The earliest date is tomorrow");
+  // Same-day is open while any slot is still bookable today (012 FR-003b).
+  const sameDayOpen = window.earliest === window.today;
+  await expect(hint).toContainText(sameDayOpen ? "for delivery today" : "The earliest date is tomorrow");
 
   const trigger = page.locator('[data-slot="delivery-date-trigger"]');
   await expect(trigger).toContainText("Choose a date");

@@ -3,8 +3,11 @@ import { formatStorePrice } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { CartView } from "@/lib/cart/localize-cart";
+import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
 import { formatCalendarDate } from "@/lib/checkout/format";
+import type { OrderSlotView } from "@/lib/checkout/localize-order";
+import type { OrderTotals } from "@/lib/checkout/order-pricing";
 import { env } from "@/lib/env";
 import { CheckoutCartList } from "./checkout-cart-list";
 
@@ -17,6 +20,8 @@ export type OrderSummaryDetails = {
   addressCity: string;
   addressNotes: string | null;
   deliveryDate: IsoDate;
+  /** The chosen slot with its current times (specs/012-delivery-slots-fee FR-009). */
+  slot: OrderSlotView | null;
   giftMessage: string | null;
 };
 
@@ -26,15 +31,24 @@ export type OrderSummaryDetails = {
  * and how payment works. Text the customer typed keeps its own direction (`<bdi>`, or `dir="auto"`
  * for the gift message) while lines stay aligned with the page.
  */
-export async function OrderSummary({ cart, details }: { cart: Pick<CartView, "lines" | "totalMinor">; details: OrderSummaryDetails }) {
+export async function OrderSummary({
+  cart,
+  details,
+  totals,
+}: {
+  cart: Pick<CartView, "lines" | "totalMinor">;
+  details: OrderSummaryDetails;
+  /** From `orderTotals` with the current fee: the total the recipient pays (012 FR-012). */
+  totals: OrderTotals;
+}) {
   const t = await getTranslations("checkout.summary");
   const tPayment = await getTranslations("checkout.payment");
   const format = await getFormatter();
-  const total = formatStorePrice(format, cart.totalMinor, env.STORE_CURRENCY);
+  const total = formatStorePrice(format, totals.totalMinor, env.STORE_CURRENCY);
 
   return (
     <div data-slot="order-summary" className="flex flex-col gap-8">
-      <CheckoutCartList cart={cart} heading={t("products")} headingId="summary-products" />
+      <CheckoutCartList cart={cart} heading={t("products")} headingId="summary-products" totals={totals} />
 
       <section aria-labelledby="summary-deliver-to" className="flex flex-col gap-2">
         <h2 id="summary-deliver-to" className="font-display text-2xl text-foreground">
@@ -64,6 +78,9 @@ export async function OrderSummary({ cart, details }: { cart: Pick<CartView, "li
         </h2>
         <p data-slot="summary-date" className="text-foreground">
           {formatCalendarDate(format, details.deliveryDate)}
+        </p>
+        <p className="text-foreground">
+          <DeliverySlotText slot={details.slot} />
         </p>
       </section>
 

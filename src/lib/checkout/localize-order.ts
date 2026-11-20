@@ -1,6 +1,7 @@
 import type { AppLocale } from "@/i18n/routing";
 import { lineTotalMinor } from "@/lib/cart/cart-rules";
 import { utcDateToIsoDate, type IsoDate } from "./delivery-date";
+import type { DeliverySlotKeyValue } from "./delivery-slots";
 import { formatOrderNumber } from "./order-rules";
 
 /**
@@ -11,11 +12,28 @@ import { formatOrderNumber } from "./order-rules";
 
 export type OrderStatusValue = "PENDING" | "DELIVERED" | "CANCELLED";
 
-type OrderRowInput = {
+/** The slot an order was booked in, with the times copied at placement (012 research R10). */
+export type OrderSlotView = { key: DeliverySlotKeyValue; startMinute: number; endMinute: number };
+
+type OrderSlotColumns = {
+  deliverySlot: DeliverySlotKeyValue | null;
+  slotStartMinute: number | null;
+  slotEndMinute: number | null;
+};
+
+/** The order's slot, or null for orders from before 012 (CHECK orders_slot_complete). */
+export function orderSlot(row: OrderSlotColumns): OrderSlotView | null {
+  if (row.deliverySlot === null || row.slotStartMinute === null || row.slotEndMinute === null) return null;
+  return { key: row.deliverySlot, startMinute: row.slotStartMinute, endMinute: row.slotEndMinute };
+}
+
+type OrderRowInput = OrderSlotColumns & {
   orderNumber: string;
   status: OrderStatusValue;
   currency: string;
   totalMinor: number;
+  subtotalMinor: number;
+  deliveryFeeMinor: number;
   recipientName: string;
   recipientPhone: string;
   recipientIsBuyer: boolean;
@@ -50,9 +68,12 @@ export type OrderView = {
   displayNumber: string;
   status: OrderStatusValue;
   currency: string;
+  subtotalMinor: number;
+  deliveryFeeMinor: number;
   totalMinor: number;
   placedAt: Date;
   deliveryDate: IsoDate;
+  slot: OrderSlotView | null;
   recipientName: string;
   recipientPhone: string;
   recipientIsBuyer: boolean;
@@ -69,6 +90,7 @@ export type OrderListItem = {
   totalMinor: number;
   placedAt: Date;
   deliveryDate: IsoDate;
+  slot: OrderSlotView | null;
 };
 
 export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView {
@@ -77,9 +99,12 @@ export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView 
     displayNumber: formatOrderNumber(row.orderNumber),
     status: row.status,
     currency: row.currency,
+    subtotalMinor: row.subtotalMinor,
+    deliveryFeeMinor: row.deliveryFeeMinor,
     totalMinor: row.totalMinor,
     placedAt: row.placedAt,
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
+    slot: orderSlot(row),
     recipientName: row.recipientName,
     recipientPhone: row.recipientPhone,
     recipientIsBuyer: row.recipientIsBuyer,
@@ -98,7 +123,7 @@ export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView 
   };
 }
 
-export function localizeOrderListItem(row: {
+export function localizeOrderListItem(row: OrderSlotColumns & {
   orderNumber: string;
   status: OrderStatusValue;
   currency: string;
@@ -114,5 +139,6 @@ export function localizeOrderListItem(row: {
     totalMinor: row.totalMinor,
     placedAt: row.placedAt,
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
+    slot: orderSlot(row),
   };
 }

@@ -1,6 +1,7 @@
 import { addAddressViaUi, insertAddresses, listAddresses, SAMPLE_ADDRESS, setPhone } from "./helpers/account";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
 import {
+  chooseSlot,
   comfortableDate,
   customerWithCart,
   field,
@@ -56,6 +57,7 @@ test("the default address is pre-selected; switching fills only recipient and ad
   await expect(page.getByLabel("Save to my addresses")).toBeHidden();
 
   await setDeliveryDate(page, comfortableDate());
+  await chooseSlot(page, "afternoon");
   await field(page, "giftMessage").fill("For the team");
   await picker(page).getByRole("radio", { name: /Office/ }).check();
   await expect(field(page, "recipientName")).toHaveValue(OFFICE.recipientName);
@@ -82,6 +84,7 @@ test("edits apply to this order only, and later address changes never touch the 
   await waitForHydration(page);
   await field(page, "addressNotes").fill("Ring twice");
   await setDeliveryDate(page, comfortableDate());
+  await chooseSlot(page, "afternoon");
   await submitDetails(page);
   const orderNumber = await placeOrder(page);
 

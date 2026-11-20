@@ -4,12 +4,25 @@ import { CalendarIcon } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useState } from "react";
 import { ar, enUS } from "react-day-picker/locale";
+import { DeliverySlotField, type SlotOption } from "@/components/checkout/delivery-slot-field";
 import { GiftMessageField } from "@/components/checkout/gift-message-field";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getDirection } from "@/i18n/locale-config";
 import type { AppLocale } from "@/i18n/routing";
+import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
+
+/** Sample slots for one fixed date: one open, one fully booked, one switched off (012 T027). */
+const SAMPLE_DATE = "2026-12-24";
+const SAMPLE_SLOTS: SlotOption[] = [
+  { key: "MORNING", startMinute: 540, endMinute: 720, enabled: true },
+  { key: "AFTERNOON", startMinute: 720, endMinute: 960, enabled: true },
+  { key: "EVENING", startMinute: 960, endMinute: 1200, enabled: false },
+];
+const SAMPLE_AVAILABILITY: AvailabilityMap = {
+  [SAMPLE_DATE]: { MORNING: "available", AFTERNOON: "full", EVENING: "off" },
+};
 
 type CheckoutSampleProps = {
   openCalendarLabel: string;
@@ -39,6 +52,12 @@ export function CheckoutSample({ openCalendarLabel, calendarLabels, giftMessage 
           <SampleCalendar locale={locale} selected={selected} onSelect={setSelected} labels={calendarLabels} />
         </PopoverContent>
       </Popover>
+      <DeliverySlotField
+        field={{ id: "style-guide-slot", errorId: "style-guide-slot-error", error: null, defaultValue: "morning" }}
+        slots={SAMPLE_SLOTS}
+        availability={SAMPLE_AVAILABILITY}
+        date={SAMPLE_DATE}
+      />
       <div className="max-w-xl">
         <GiftMessageField
           field={{ id: "style-guide-gift", errorId: "style-guide-gift-error", error: null, defaultValue: giftMessage }}

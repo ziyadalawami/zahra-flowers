@@ -3,6 +3,7 @@ import {
   canChangeStatus,
   ORDER_STATUSES,
   orderListQuerySchema,
+  slotOverflowOnRestore,
   orderStatusInputSchema,
   stockEffect,
   stockHeldAfter,
@@ -79,5 +80,43 @@ describe("stockEffect and stockHeldAfter", () => {
 
   it("never releases units that are not held", () => {
     expect(stockEffect({ from: "PENDING", to: "CANCELLED", stockHeld: false })).toBe("none");
+  });
+});
+
+describe("slotOverflowOnRestore (specs/012-delivery-slots-fee FR-022)", () => {
+  const full = { hasSlot: true, booked: 3, capacity: 3 };
+
+  it("warns when a cancelled order is restored into a full slot", () => {
+    expect(slotOverflowOnRestore({ from: "CANCELLED", to: "PENDING", ...full })).toBe(true);
+    expect(slotOverflowOnRestore({ from: "CANCELLED", to: "DELIVERED", ...full })).toBe(true);
+    expect(slotOverflowOnRestore({ from: "CANCELLED", to: "PENDING", hasSlot: true, booked: 5, capacity: 3 })).toBe(true);
+  });
+
+  it("stays quiet below capacity, without a slot, and for other transitions", () => {
+    expect(slotOverflowOnRestore({ from: "CANCELLED", to: "PENDING", hasSlot: true, booked: 2, capacity: 3 })).toBe(false);
+    expect(slotOverflowOnRestore({ from: "CANCELLED", to: "PENDING", ...full, hasSlot: false })).toBe(false);
+    expect(slotOverflowOnRestore({ from: "PENDING", to: "DELIVERED", ...full })).toBe(false);
+    expect(slotOverflowOnRestore({ from: "PENDING", to: "CANCELLED", ...full })).toBe(false);
+    expect(slotOverflowOnRestore({ from: "DELIVERED", to: "PENDING", ...full })).toBe(false);
+  });
+});
+
+describe("orderListQuerySchema date and slot (specs/012-delivery-slots-fee FR-023)", () => {
+  it("accepts a real date and a slot or none", () => {
+    expect(orderListQuerySchema.parse({ date: "2026-12-01", slot: "morning" })).toMatchObject({
+      date: "2026-12-01",
+      slot: "morning",
+    });
+    for (const slot of ["afternoon", "evening", "none"]) {
+      expect(orderListQuerySchema.parse({ slot }).slot).toBe(slot);
+    }
+  });
+
+  it("ignores impossible dates and unknown slots", () => {
+    for (const date of ["2026-02-30", "abc", "2026-1-5"]) {
+      expect(orderListQuerySchema.parse({ date }).date).toBeUndefined();
+    }
+    expect(orderListQuerySchema.parse({ slot: "night" }).slot).toBeUndefined();
+    expect(orderListQuerySchema.parse({ slot: "MORNING" }).slot).toBeUndefined();
   });
 });
