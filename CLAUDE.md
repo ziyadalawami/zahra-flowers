@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Eight features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Nine features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -20,6 +20,8 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 - **Checkout and orders** (`specs/007-checkout/`): logged-in customers check out with cash on delivery. They enter the recipient (who may be someone else), address, a delivery date from a calendar and an optional gift message, review a summary, tick a cash-on-delivery confirmation and place the order. The order is saved as pending and the cart is emptied. There is an order page and a read-only "My orders" list in the account menu.
 
 - **Admin panel** (`specs/008-admin-panel/`): staff accounts (`isAdmin`, granted by a script) manage orders (list, filter, search by number, change status with a two-step confirmation), products (list, search, add, edit, delete, photos uploaded in the browser), and the names and descriptions of the fixed categories and occasions. Every page works in both languages and without JavaScript.
+
+- **User profile** (`specs/009-user-profile/`): a "My account" page (first item in the account menu) where customers edit their name and an optional phone, keep up to 10 saved addresses (add, edit, delete with confirmation, one default), and change their password (current password required; other devices are logged out and a "password changed" email is sent). At checkout they pick a saved address or enter a new one, optionally saving it. Email changes, account deletion and social login are out of scope.
 
 There is no online payment yet, and no coupons, delivery fees, time slots, stock limits, storefront sorting or pagination, or order cancellation by customers.
 
@@ -72,6 +74,13 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - Photos: the browser crops to 4:5 and scales to at most 1600 x 2000 before uploading. The server checks and re-encodes every file with `sharp` (`photo-processing.ts`: size, format, pixel limit, minimum 800 x 1000, auto-orient, JPEG) and stores it in the `photo_files` table (bytea), served with immutable caching by `src/app/media/products/[file]/route.ts`. Unattached uploads are swept after 24 hours. Without JavaScript, the form uploads one photo at a time (`intent=upload`, at most 4 MB) and takes typed positions and remove boxes.
   - Every catalog write calls `revalidateCatalog()` (`updateTag("catalog")` plus the locale layout path), so the shop shows changes on the next visit. Product, category and occasion text is checked by `content-rules.ts` (no religious occasions, constitution VII).
   - Logs (`src/lib/admin/log.ts`) carry ids only (admin, product, photo, order, category, occasion).
+- **Account** (`src/lib/account/`, `src/components/account/`, contracts in `specs/009-user-profile/`):
+  - Routes: `/account` (sections `#details`, `#addresses`, `#password`), `/account/addresses/new` and `/account/addresses/{id}`. All are dynamic and `noindex`, with no `loading.tsx` (links show `PendingLinkIndicator`). Guests go to `/login?reason=account`; another customer's or an unknown address id is a 404.
+  - `users.phone` is a plain column outside Better Auth (no `additionalFields`), saved with the name in one Prisma update; the header picks up the new name through `useSession().refetch()`.
+  - `saved_addresses`: at most 10 per customer, the first is the default, and a partial unique index (`saved_addresses_one_default`, added by hand to the migration) allows one default per user. Every write runs in a transaction that first locks the user row (`SELECT … FOR UPDATE`, `address-store.ts`); deleting the default makes the newest remaining address the default. A vanished address (another tab, or someone else's id) redirects to `/account?notice=missing#addresses`. Deleting takes two posts (`intent=review|confirm|keep`).
+  - Checkout: `SavedAddressPicker` is its own GET form (`/checkout?address=<id>|new` with "Use this address" without JavaScript; with it, choosing a radio fills the details inputs). `chooseCheckoutAddress` (`src/lib/checkout/saved-address-choice.ts`) sets the precedence: explicit id, `new`, the draft, the default address. A hidden `addressSource` plus the unticked "Save to my addresses" box save a new address after the draft; the review page shows `?address=saved|notSaved|saveFailed`. Orders copy the address, so later edits never change them. "I'm the recipient" also fills the profile phone.
+  - Password: `auth.api.changePassword` with `revokeOtherSessions: true` (Better Auth deletes every session and starts a new one here). Wrong current passwords are throttled per account (`PASSWORD_CHANGE_FAILURE`, 5 per 15 minutes, `decidePasswordChange`). The "password changed" email (with the time in `STORE_TIME_ZONE`) is sent in the page's language, passed directly rather than through `getEmailLocale`.
+  - Logs (`src/lib/account/log.ts`) carry user and address ids only.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -95,6 +104,7 @@ There is no online payment yet, and no coupons, delivery fees, time slots, stock
   - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
   - `src/lib/cart/`: cart rules, store (server-only), guest token, localizing, action state; `src/components/cart/`: provider, add-to-cart form, quantity stepper, cart line, summary, empty state, notices, header cart link
   - `src/lib/checkout/`: delivery dates, the details schema, order rules (numbers, limits, cart comparison), the store (server-only), localizing, access, formatting, logging, action state; `src/components/checkout/`: steps, details form, date and gift fields, cart list, summary, place-order form, empty state, limit notice; `src/components/orders/`: order page, list, empty state, status badge, cart count reset
+  - `src/lib/account/`: profile, address and password schemas, address rules (limit, default, order, checkout matching), the profile and address stores (server-only), notices, logging, action state; `src/components/account/`: account sections, profile form, saved address list, card and form, set-default and two-step delete forms, notices, change-password form
   - `src/lib/admin/`: access checks, action state, order and product stores (server-only), product and catalog-text input schemas, photo rules, processing and storage, slugs, logging; `src/components/admin/`: admin nav, notices, order list, filters and status form, product table, product form (slug, care tips, photo manager), delete form, category and occasion lists and form
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, search normalization, price input; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/email/`: email rendering, templates and transports

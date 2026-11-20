@@ -69,7 +69,7 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
 }
 
 /**
- * Mobile menu version: plain text, a "My orders" link, an "Admin panel" link for admins
+ * Mobile menu version: plain text, "My account" (specs/009-user-profile FR-001) and "My orders" links, an "Admin panel" link for admins
  * (specs/008-admin-panel FR-004) and a "Log out" button, not a nested menu.
  */
 function AccountPanel({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
@@ -85,8 +85,15 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
         {email}
       </span>
       <Link
-        href="/orders"
+        href="/account"
         className="relative mt-2 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {t("account")}
+        <PendingLinkIndicator />
+      </Link>
+      <Link
+        href="/orders"
+        className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
       >
         {t("orders")}
         <PendingLinkIndicator />

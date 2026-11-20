@@ -62,7 +62,7 @@ function normalizeText(value: unknown): string {
   return typeof value === "string" ? value.replace(/\r\n?/g, "\n").trim() : "";
 }
 
-function requiredText(max: number, { singleLine }: { singleLine: boolean }) {
+export function requiredText(max: number, { singleLine }: { singleLine: boolean }) {
   return z
     .unknown()
     .transform(normalizeText)
@@ -73,7 +73,7 @@ function requiredText(max: number, { singleLine }: { singleLine: boolean }) {
     });
 }
 
-function optionalText(max: number) {
+export function optionalText(max: number) {
   return z
     .unknown()
     .transform(normalizeText)
@@ -83,7 +83,7 @@ function optionalText(max: number) {
     .transform((value) => (value === "" ? null : value));
 }
 
-const phoneSchema = z
+export const requiredPhoneSchema = z
   .unknown()
   .transform(normalizeText)
   .transform((value, ctx) => {
@@ -91,6 +91,20 @@ const phoneSchema = z
       ctx.addIssue({ code: "custom", message: "required" });
       return z.NEVER;
     }
+    const phone = normalizePhone(value);
+    if (!phone) {
+      ctx.addIssue({ code: "custom", message: "invalidPhone" });
+      return z.NEVER;
+    }
+    return phone;
+  });
+
+/** A phone that may be left empty (the profile phone, specs/009-user-profile FR-005): empty → null. */
+export const optionalPhoneSchema = z
+  .unknown()
+  .transform(normalizeText)
+  .transform((value, ctx) => {
+    if (value === "") return null;
     const phone = normalizePhone(value);
     if (!phone) {
       ctx.addIssue({ code: "custom", message: "invalidPhone" });
@@ -108,17 +122,37 @@ const deliveryDateSchema = z
   });
 
 /**
- * The details form (FR-005). The delivery date is only checked for shape here; whether it is
- * inside the allowed window depends on the current time and is checked by the action (FR-012).
+ * The recipient and address fields (FR-005, FR-007, FR-008), shared with saved addresses
+ * (specs/009-user-profile research R4) so a saved address is always valid at checkout.
  */
-export const checkoutDetailsSchema = z.object({
+export const deliveryAddressShape = {
   recipientName: requiredText(RECIPIENT_NAME_MAX, { singleLine: true }),
-  recipientPhone: phoneSchema,
-  recipientIsBuyer: z.unknown().transform((value) => value === "on"),
+  recipientPhone: requiredPhoneSchema,
   addressStreet: requiredText(ADDRESS_STREET_MAX, { singleLine: true }),
   addressArea: requiredText(ADDRESS_AREA_MAX, { singleLine: true }),
   addressCity: requiredText(ADDRESS_CITY_MAX, { singleLine: true }),
   addressNotes: optionalText(ADDRESS_NOTES_MAX),
+};
+
+/** The six recipient and address fields, in form order. */
+export const DELIVERY_ADDRESS_FIELDS = [
+  "recipientName",
+  "recipientPhone",
+  "addressStreet",
+  "addressArea",
+  "addressCity",
+  "addressNotes",
+] as const;
+
+export type DeliveryAddressField = (typeof DELIVERY_ADDRESS_FIELDS)[number];
+
+/**
+ * The details form (FR-005). The delivery date is only checked for shape here; whether it is
+ * inside the allowed window depends on the current time and is checked by the action (FR-012).
+ */
+export const checkoutDetailsSchema = z.object({
+  ...deliveryAddressShape,
+  recipientIsBuyer: z.unknown().transform((value) => value === "on"),
   deliveryDate: deliveryDateSchema,
   giftMessage: optionalText(GIFT_MESSAGE_MAX),
 });
@@ -143,4 +177,26 @@ export function toCheckoutFieldErrors(error: z.ZodError): Partial<Record<Checkou
     }
   }
   return result;
+}
+
+/**
+ * `/checkout?address=`: a saved address id chosen without JavaScript, or `new`
+ * (specs/009-user-profile research R6). Anything else is ignored. The page still checks that the
+ * id belongs to the customer.
+ */
+export function parseCheckoutAddressParam(value: unknown): string | "new" | undefined {
+  if (value === "new") return "new";
+  if (typeof value === "string" && value.length > 0 && value.length <= 64 && /^[a-z0-9]+$/.test(value)) return value;
+  return undefined;
+}
+
+/** `/checkout/review?address=`: what happened to "Save to my addresses" (research R6). */
+export const CHECKOUT_ADDRESS_NOTICES = ["saved", "notSaved", "saveFailed"] as const;
+
+export type CheckoutAddressNotice = (typeof CHECKOUT_ADDRESS_NOTICES)[number];
+
+export function parseCheckoutAddressNotice(value: unknown): CheckoutAddressNotice | undefined {
+  return typeof value === "string" && (CHECKOUT_ADDRESS_NOTICES as readonly string[]).includes(value)
+    ? (value as CheckoutAddressNotice)
+    : undefined;
 }

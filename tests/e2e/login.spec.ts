@@ -181,6 +181,7 @@ test.describe("log in (US2)", () => {
     await logIn(page, { email });
     const button = page.getByRole("button", { name: `Account menu for ${name}` });
     const menu = page.getByRole("menu");
+    const myAccount = page.getByRole("menuitem", { name: "My account" });
     const myOrders = page.getByRole("menuitem", { name: "My orders" });
     const logOut = page.getByRole("menuitem", { name: "Log out" });
 
@@ -188,12 +189,15 @@ test.describe("log in (US2)", () => {
     await page.keyboard.press("Enter");
     await expect(button).toHaveAttribute("aria-expanded", "true");
     await expect(menu).toContainText(email);
-    // 007-checkout adds "My orders" as the first item; the arrow keys move between items.
+    // 009-user-profile makes "My account" the first item, before 007's "My orders"; the arrow
+    // keys move between items and wrap around.
+    await expect(myAccount).toBeFocused();
+    await page.keyboard.press("ArrowDown");
     await expect(myOrders).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(logOut).toBeFocused();
     await page.keyboard.press("ArrowDown");
-    await expect(myOrders).toBeFocused();
+    await expect(myAccount).toBeFocused();
     await page.keyboard.press("End");
     await expect(logOut).toBeFocused();
 
@@ -202,7 +206,7 @@ test.describe("log in (US2)", () => {
     await expect(button).toBeFocused();
 
     await page.keyboard.press("ArrowDown");
-    await expect(myOrders).toBeFocused();
+    await expect(myAccount).toBeFocused();
     // Any click outside the menu; the top corner of the page content is always plain space.
     await page.getByRole("main").click({ position: { x: 8, y: 8 } });
     await expect(menu).toBeHidden();

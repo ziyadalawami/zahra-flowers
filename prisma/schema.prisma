@@ -31,6 +31,9 @@ model User {
   /// added: may use the admin panel (specs/008-admin-panel research R1). Better Auth field with
   /// `input: false`; set only by `scripts/admin-role.ts` (FR-005).
   isAdmin                 Boolean   @default(false) @map("is_admin")
+  /// added: profile phone in normalized form ("+" optional, 7–15 Western digits), or null
+  /// (specs/009-user-profile research R1). Not a Better Auth field.
+  phone                   String?   @map("phone")
   createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt               DateTime  @updatedAt @map("updated_at")
 
@@ -41,6 +44,8 @@ model User {
   /// Delivery details waiting to be confirmed (specs/007-checkout research R1).
   checkoutDraft      CheckoutDraft?
   orders             Order[]
+  /// Saved delivery addresses, at most 10 (specs/009-user-profile FR-011).
+  savedAddresses     SavedAddress[]
   /// Photos this admin uploaded, for the pending-upload limit (008 research R7).
   photoUploads       PhotoFile[]
   orderStatusChanges OrderStatusChange[]
@@ -107,6 +112,8 @@ enum AuthThrottleKind {
   LOGIN_FAILURE
   VERIFICATION_EMAIL
   RESET_EMAIL
+  /// A wrong current password on the change-password form (specs/009-user-profile research R9).
+  PASSWORD_CHANGE_FAILURE
 }
 
 /// Events counted by the rate limits (FR-010, FR-015, FR-024; R6). Emails and IPs are stored
@@ -481,4 +488,35 @@ model OrderStatusChange {
 
   @@index([orderId, changedAt(sort: Desc)])
   @@map("order_status_changes")
+}
+
+// Feature 009-user-profile (data-model.md). A customer's reusable delivery destinations. Orders and
+// checkout drafts keep their own copies; nothing links them here (FR-014).
+model SavedAddress {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  /// Optional, single line, ≤ 40 code points (FR-009).
+  label          String?
+  /// Required, single line, ≤ 100 (007 FR-008).
+  recipientName  String   @map("recipient_name")
+  /// Normalized phone (007 FR-007).
+  recipientPhone String   @map("recipient_phone")
+  /// Required, single line, ≤ 200.
+  addressStreet  String   @map("address_street")
+  /// Required, single line, ≤ 100.
+  addressArea    String   @map("address_area")
+  /// Required, single line, ≤ 100.
+  addressCity    String   @map("address_city")
+  /// Optional, ≤ 300, may span lines.
+  addressNotes   String?  @map("address_notes")
+  /// Exactly one per user with addresses (FR-012). At most one is enforced by the partial unique
+  /// index `saved_addresses_one_default` in the migration; at least one by address-store.ts.
+  isDefault      Boolean  @default(false) @map("is_default")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("saved_addresses")
 }

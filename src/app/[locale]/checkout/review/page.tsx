@@ -2,6 +2,7 @@ import { CircleAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice } from "@/components/catalog/price";
+import { CheckoutAddressNotice } from "@/components/checkout/checkout-address-notice";
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { OrderSummary } from "@/components/checkout/order-summary";
@@ -12,13 +13,17 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { requireCustomer } from "@/lib/checkout/access";
+import { parseCheckoutAddressNotice } from "@/lib/checkout/checkout-schema";
 import { deliveryWindow, isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
 import type { ReviewedCart } from "@/lib/checkout/order-rules";
 import { readDraft } from "@/lib/checkout/order-store";
 import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
-type PageProps = { params: Promise<{ locale: string }> };
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 // The summary is read on every request, so it always shows the live cart (FR-013, FR-018).
 export const dynamic = "force-dynamic";
@@ -34,10 +39,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-export default async function CheckoutReviewPage({ params }: PageProps) {
+export default async function CheckoutReviewPage({ params, searchParams }: PageProps) {
   const locale = await resolveLocale(params);
   const session = await requireCustomer(locale, "/checkout/review", "checkout");
   const userId = session.user.id;
+  // "Save to my addresses" result (specs/009-user-profile research R6).
+  const addressNotice = parseCheckoutAddressNotice((await searchParams).address);
   const t = await getTranslations({ locale, namespace: "checkout" });
 
   const draft = await readDraft(userId);
@@ -87,6 +94,7 @@ export default async function CheckoutReviewPage({ params }: PageProps) {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("reviewTitle")}</h1>
       {cart.lines.length > 0 ? <CheckoutSteps current="review" /> : null}
+      {addressNotice ? <CheckoutAddressNotice notice={addressNotice} /> : null}
       {content}
     </div>
   );

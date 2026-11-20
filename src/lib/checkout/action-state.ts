@@ -1,5 +1,8 @@
 import type { CheckoutErrorKey, CheckoutField } from "./checkout-schema";
 
+/** Form values echoed after an error: the details fields plus two saved-address controls. */
+export type CheckoutFormValueKey = CheckoutField | "addressSource" | "saveAddress";
+
 /** Form-level errors, translation keys under `checkout.errors` (contracts/routes.md). */
 export type CheckoutFormError =
   | "cartEmpty"
@@ -30,8 +33,11 @@ export type CheckoutActionState =
       nonce: string;
       formError?: CheckoutFormError;
       fieldErrors?: Partial<Record<CheckoutField, CheckoutErrorKey>>;
-      /** Everything typed, echoed back so nothing is lost (FR-009). */
-      values?: Partial<Record<CheckoutField, string>>;
+      /**
+       * Everything typed, echoed back so nothing is lost (FR-009), including the saved-address
+       * source and "Save to my addresses" (specs/009-user-profile research R6).
+       */
+      values?: Partial<Record<CheckoutFormValueKey, string>>;
       changes?: CheckoutChanges;
     };
 

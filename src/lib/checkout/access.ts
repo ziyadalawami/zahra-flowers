@@ -4,8 +4,11 @@ import type { AppLocale } from "@/i18n/routing";
 import type { LoginReason as AllLoginReasons } from "@/lib/auth/login-reason";
 import { getSession } from "@/lib/auth/session";
 
-/** Why the login page was opened for checkout or orders (spec US2, FR-002). */
-export type LoginReason = Extract<AllLoginReasons, "checkout" | "orders">;
+/**
+ * Why the login page was opened for checkout, orders (spec US2, FR-002) or the account page
+ * (specs/009-user-profile FR-002).
+ */
+export type LoginReason = Extract<AllLoginReasons, "checkout" | "orders" | "account">;
 
 /**
  * The login page with a return path back to `returnPath` (a path without the locale, such as
@@ -17,8 +20,13 @@ export function loginHref(locale: AppLocale, returnPath: string, reason: LoginRe
 }
 
 /** Sends a logged-out visitor to log in and come back; returns the session otherwise. */
-export async function requireCustomer(locale: AppLocale, returnPath: string, reason: LoginReason) {
-  const session = await getSession();
+export async function requireCustomer(
+  locale: AppLocale,
+  returnPath: string,
+  reason: LoginReason,
+  { readActionCookies = false }: { readActionCookies?: boolean } = {},
+) {
+  const session = await getSession({ readActionCookies });
   if (!session) {
     return redirect({ href: loginHref(locale, returnPath, reason), locale });
   }

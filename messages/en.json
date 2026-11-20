@@ -401,7 +401,8 @@
         "checkout": "Please log in to check out. Your cart will be kept.",
         "orders": "Please log in to see your orders.",
         "admin": "Log in with an admin account to open the admin panel.",
-        "adminReauth": "For your security, log in again to keep using the admin panel."
+        "adminReauth": "For your security, log in again to keep using the admin panel.",
+        "account": "Please log in to see your account."
       }
     },
     "forgotPassword": {
@@ -434,7 +435,8 @@
     "logOut": "Log out",
     "loggingOut": "Logging out…",
     "orders": "My orders",
-    "admin": "Admin panel"
+    "admin": "Admin panel",
+    "account": "My account"
   },
   "emails": {
     "common": {
@@ -462,7 +464,8 @@
       "subject": "Your password was changed",
       "intro": "Your password was just changed.",
       "notYou": "If this wasn't you, reset your password now using the link below.",
-      "button": "Reset password"
+      "button": "Reset password",
+      "when": "This happened on {time}."
     }
   },
   "styleGuide": {
@@ -735,6 +738,20 @@
       "quantityChanged": "New quantity: {names}.",
       "priceChanged": "New price: {names}.",
       "reviewAgain": "Please check the updated summary and confirm again."
+    },
+    "savedAddresses": {
+      "legend": "Deliver to",
+      "newAddress": "A new address",
+      "useThis": "Use this address",
+      "default": "Default",
+      "summary": "{recipient} · {street}, {area}, {city}"
+    },
+    "saveAddress": "Save to my addresses",
+    "addressNotice": {
+      "saved": "The address was saved to your account.",
+      "notSaved": "The address wasn't saved because you already have {max} saved addresses. Your order details are kept.",
+      "saveFailed": "We couldn't save the address to your account. Your order details are kept.",
+      "manageLink": "Manage saved addresses"
     }
   },
   "orders": {
@@ -1058,6 +1075,79 @@
       "descriptionAr": "Description in Arabic",
       "hint": "Up to {max} characters.",
       "save": "Save"
+    }
+  },
+  "account": {
+    "title": "My account",
+    "description": "Your details, saved addresses and password.",
+    "details": {
+      "heading": "Personal details",
+      "description": "Your name appears on your account and can fill in the recipient at checkout.",
+      "name": "Name",
+      "email": "Email",
+      "emailHint": "Your email address can't be changed.",
+      "phone": "Phone (optional)",
+      "phoneHint": "Fills in your phone at checkout when you're the recipient. Digits only, with an optional + and country code.",
+      "submit": "Save details",
+      "submitting": "Saving…",
+      "saved": "Your details were saved."
+    },
+    "addresses": {
+      "heading": "Saved addresses",
+      "description": "Keep the addresses you send flowers to, and choose one as your default for checkout.",
+      "empty": "You have no saved addresses yet.",
+      "add": "Add address",
+      "limitReached": "You have {max} saved addresses, the most you can keep. Delete one to add another.",
+      "listLabel": "Your saved addresses",
+      "default": "Default",
+      "setDefault": "Set as default",
+      "setDefaultLabel": "Set {name} as your default address",
+      "setting": "Saving…",
+      "edit": "Edit",
+      "editLabel": "Edit {name}",
+      "delete": "Delete",
+      "deleteLabel": "Delete {name}",
+      "deleteQuestion": "Delete {name}? This can't be undone. Orders already sent to it are not affected.",
+      "deleteConfirm": "Delete",
+      "deleteKeep": "Keep",
+      "deleting": "Deleting…",
+      "areaCity": "{area}, {city}"
+    },
+    "addressForm": {
+      "addTitle": "Add an address",
+      "editTitle": "Edit address",
+      "description": "When you choose this address at checkout, the recipient and address are filled in for you.",
+      "label": "Label (optional)",
+      "labelHint": "A short name to recognise it, such as Home or Mum.",
+      "submit": "Save address",
+      "submitting": "Saving…",
+      "cancel": "Cancel",
+      "back": "Back to my account"
+    },
+    "notices": {
+      "addressAdded": "The address was added.",
+      "addressUpdated": "The address was updated.",
+      "addressDeleted": "The address was deleted.",
+      "addressDeletedNewDefault": "The address was deleted. {name} is now your default address.",
+      "missing": "This address no longer exists. Here are your current saved addresses.",
+      "limit": "You already have {max} saved addresses. Delete one to add another."
+    },
+    "password": {
+      "heading": "Change password",
+      "description": "Enter your current password, then a new one. You'll be logged out on your other devices.",
+      "current": "Current password",
+      "new": "New password",
+      "rules": "At least 8 characters, different from your current password.",
+      "forgotLink": "Forgot your password?",
+      "submit": "Change password",
+      "submitting": "Changing password…",
+      "changed": "Your password was changed. You've been logged out on your other devices."
+    },
+    "errors": {
+      "unexpected": "Something went wrong. Please try again.",
+      "passwordUnchanged": "Choose a password different from your current one.",
+      "currentPasswordWrong": "Your current password is incorrect.",
+      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
     }
   }
 }

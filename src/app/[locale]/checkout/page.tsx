@@ -5,19 +5,27 @@ import { CheckoutDetailsForm } from "@/components/checkout/checkout-details-form
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
+import { SavedAddressPicker, type PickerAddress } from "@/components/checkout/saved-address-picker";
 import { resolveLocale } from "@/i18n/resolve-locale";
+import { addressFormValues } from "@/lib/account/address-rules";
+import { listSavedAddresses } from "@/lib/account/address-store";
+import { readProfile } from "@/lib/account/profile-store";
 import { readCartRows } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { requireCustomer } from "@/lib/checkout/access";
-import type { CheckoutField } from "@/lib/checkout/checkout-schema";
+import { parseCheckoutAddressParam, type CheckoutField } from "@/lib/checkout/checkout-schema";
 import { deliveryWindow } from "@/lib/checkout/delivery-date";
 import { formatCalendarDate, formatCutoffTime } from "@/lib/checkout/format";
 import { orderLimitError } from "@/lib/checkout/order-rules";
+import { chooseCheckoutAddress } from "@/lib/checkout/saved-address-choice";
 import { readDraft, readOrderLimits } from "@/lib/checkout/order-store";
 import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
-type PageProps = { params: Promise<{ locale: string }> };
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
 
 // One customer's checkout: read on every request, never cached or indexed
 // (specs/007-checkout contracts/routes.md "/checkout"). No loading.tsx (research R11).
@@ -29,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return buildPageMetadata({ title: t("title"), description: t("description"), href: "/checkout", noIndex: true });
 }
 
-export default async function CheckoutPage({ params }: PageProps) {
+export default async function CheckoutPage({ params, searchParams }: PageProps) {
   const locale = await resolveLocale(params);
   const session = await requireCustomer(locale, "/checkout", "checkout");
   const userId = session.user.id;
@@ -47,8 +55,12 @@ export default async function CheckoutPage({ params }: PageProps) {
     if (limit) {
       content = <OrderLimitNotice kind={limit} />;
     } else {
-      const draft = await readDraft(userId);
-      const defaults: Partial<Record<CheckoutField, string>> = draft
+      const [draft, addresses, profile] = await Promise.all([
+        readDraft(userId),
+        listSavedAddresses(userId),
+        readProfile(userId),
+      ]);
+      const draftValues: Partial<Record<CheckoutField, string>> | null = draft
         ? {
             recipientName: draft.recipientName,
             recipientPhone: draft.recipientPhone,
@@ -60,13 +72,38 @@ export default async function CheckoutPage({ params }: PageProps) {
             deliveryDate: draft.deliveryDate,
             giftMessage: draft.giftMessage ?? "",
           }
-        : {};
+        : null;
+      // Saved addresses (specs/009-user-profile US3, research R6).
+      const choice = chooseCheckoutAddress({
+        param: parseCheckoutAddressParam((await searchParams).address),
+        draft: draftValues,
+        addresses,
+      });
+      const pickerAddresses: PickerAddress[] = addresses.map((address) => ({
+        id: address.id,
+        name: address.label ?? address.recipientName,
+        summary: t("savedAddresses.summary", {
+          recipient: address.recipientName,
+          street: address.addressStreet,
+          area: address.addressArea,
+          city: address.addressCity,
+        }),
+        isDefault: address.isDefault,
+        values: addressFormValues(address),
+      }));
       content = (
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1">
+            {pickerAddresses.length > 0 ? (
+              <div className="mb-10">
+                <SavedAddressPicker addresses={pickerAddresses} selected={choice.selected} />
+              </div>
+            ) : null}
             <CheckoutDetailsForm
-              defaults={defaults}
+              defaults={choice.defaults}
               accountName={session.user.name}
+              accountPhone={profile.phone}
+              addressSource={choice.addressSource}
               dateRange={{
                 earliest: formatCalendarDate(format, window.earliest, "long"),
                 latest: formatCalendarDate(format, window.latest, "long"),
