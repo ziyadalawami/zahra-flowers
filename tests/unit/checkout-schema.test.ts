@@ -9,6 +9,8 @@ import {
   checkoutDetailsSchema,
   countCodePoints,
   normalizePhone,
+  parseCheckoutAddressNotice,
+  parseCheckoutAddressParam,
   toCheckoutFieldErrors,
   type CheckoutField,
 } from "@/lib/checkout/checkout-schema";
@@ -150,5 +152,24 @@ describe("checkoutDetailsSchema", () => {
     expect(errorFor("deliveryDate", "2026-02-30")).toBe("invalidDate");
     expect(errorFor("deliveryDate", "20/11/2026")).toBe("invalidDate");
     expect(errorFor("deliveryDate", " 2026-11-20 ")).toBeNull();
+  });
+});
+
+describe("saved address choice in the URL (specs/009-user-profile research R6)", () => {
+  it("accepts new and an id-shaped value, and ignores anything else", () => {
+    expect(parseCheckoutAddressParam("new")).toBe("new");
+    expect(parseCheckoutAddressParam("cmhx1y2z30000abcd1234efgh")).toBe("cmhx1y2z30000abcd1234efgh");
+    expect(parseCheckoutAddressParam("")).toBeUndefined();
+    expect(parseCheckoutAddressParam(["new"])).toBeUndefined();
+    expect(parseCheckoutAddressParam("../x")).toBeUndefined();
+    expect(parseCheckoutAddressParam("a".repeat(65))).toBeUndefined();
+  });
+
+  it("reads only the known review notices", () => {
+    expect(parseCheckoutAddressNotice("saved")).toBe("saved");
+    expect(parseCheckoutAddressNotice("notSaved")).toBe("notSaved");
+    expect(parseCheckoutAddressNotice("saveFailed")).toBe("saveFailed");
+    expect(parseCheckoutAddressNotice("other")).toBeUndefined();
+    expect(parseCheckoutAddressNotice(undefined)).toBeUndefined();
   });
 });

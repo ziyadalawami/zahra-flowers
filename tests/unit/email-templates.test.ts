@@ -91,7 +91,8 @@ describe.each(LOCALES)("password reset email (%s)", (locale) => {
 
 describe.each(LOCALES)("password changed email (%s)", (locale) => {
   const forgotPasswordUrl = buildEmailLink(BASE, locale, "/forgot-password");
-  const email = buildPasswordChangedEmail({ locale, name: NASTY_NAME, forgotPasswordUrl });
+  const changedAt = new Date("2026-11-20T09:05:00Z");
+  const email = buildPasswordChangedEmail({ locale, name: NASTY_NAME, forgotPasswordUrl, changedAt, timeZone: "Asia/Riyadh" });
 
   it("has the right direction, a subject and an escaped name", () => {
     commonChecks(email, locale);
@@ -101,5 +102,22 @@ describe.each(LOCALES)("password changed email (%s)", (locale) => {
     expect(email.links).toEqual([forgotPasswordUrl]);
     expect(pathOf(email.links[0])).toBe(`/${locale}/forgot-password`);
     expect(email.html).not.toMatch(/reset-password\/|verify-email\//);
+  });
+
+  it("says when it happened, in the given time zone with its name (specs/009-user-profile R10)", () => {
+    const time = new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      timeZoneName: "short",
+      timeZone: "Asia/Riyadh",
+    }).format(changedAt);
+    const line = locale === "en" ? `This happened on ${time}.` : `حدث ذلك في ${time}.`;
+    expect(email.text).toContain(line);
+    expect(email.html).toContain(time);
+    // 09:05 UTC is 12:05 in Riyadh.
+    if (locale === "en") expect(time).toMatch(/12:05/);
   });
 });

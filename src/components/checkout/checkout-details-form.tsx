@@ -2,18 +2,20 @@
 
 import { CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, type ComponentProps, type Ref } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { saveCheckoutDetailsAction } from "@/app/[locale]/checkout/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import { TextAreaField, TextField } from "./address-fields";
 import { DeliveryDateField, type DeliveryDateOptions } from "./delivery-date-field";
-import { FieldError, useCheckoutFormErrorText, type FieldState } from "./field-parts";
+import { useCheckoutFormErrorText, type FieldState } from "./field-parts";
 import { GiftMessageField } from "./gift-message-field";
-import { INITIAL_CHECKOUT_ACTION_STATE, type CheckoutActionState } from "@/lib/checkout/action-state";
+import {
+  INITIAL_CHECKOUT_ACTION_STATE,
+  type CheckoutActionState,
+  type CheckoutFormValueKey,
+} from "@/lib/checkout/action-state";
 import {
   ADDRESS_AREA_MAX,
   ADDRESS_CITY_MAX,
@@ -50,10 +52,21 @@ export function checkoutFieldId(field: CheckoutField): string {
   return `checkout-${field}`;
 }
 
+/** Ids the saved address picker updates with JavaScript (specs/009-user-profile research R6). */
+export const ADDRESS_SOURCE_INPUT_ID = "checkout-addressSource";
+export const SAVE_ADDRESS_ROW_ID = "checkout-saveAddress-row";
+
 type CheckoutDetailsFormProps = {
   /** The saved draft, as form text; `recipientIsBuyer` is "on" when ticked. */
-  defaults: Partial<Record<CheckoutField, string>>;
+  defaults: Partial<Record<CheckoutFormValueKey, string>>;
   accountName: string;
+  /** The profile phone, filled in with the name by "I'm the recipient" (specs/009-user-profile FR-008). */
+  accountPhone: string | null;
+  /**
+   * Whether the recipient and address came from a saved address or are new; only a new address
+   * can be saved with "Save to my addresses" (specs/009-user-profile FR-017, research R6).
+   */
+  addressSource: "saved" | "new";
   /** Formatted first and last allowed dates, for the range error. */
   dateRange: { earliest: string; latest: string };
   /** The allowed dates and the cut-off, computed on the server from the store's clock. */
@@ -67,7 +80,7 @@ type CheckoutDetailsFormProps = {
  * value comes back as the default, so nothing typed is lost, and focus moves to the first invalid
  * field.
  */
-export function CheckoutDetailsForm({ defaults, accountName, dateRange, date }: CheckoutDetailsFormProps) {
+export function CheckoutDetailsForm({ defaults, accountName, accountPhone, addressSource, dateRange, date }: CheckoutDetailsFormProps) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const [state, formAction] = useActionState<CheckoutActionState, FormData>(
@@ -76,6 +89,7 @@ export function CheckoutDetailsForm({ defaults, accountName, dateRange, date }: 
   );
   const formErrorText = useCheckoutFormErrorText();
   const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
   const formErrorRef = useRef<HTMLDivElement>(null);
 
   const values = state.status === "error" && state.values ? { ...defaults, ...state.values } : defaults;
@@ -140,6 +154,8 @@ export function CheckoutDetailsForm({ defaults, accountName, dateRange, date }: 
             onChange={(event) => {
               const input = nameRef.current;
               if (event.target.checked && input && input.value.trim() === "") input.value = accountName;
+              const phone = phoneRef.current;
+              if (event.target.checked && accountPhone && phone && phone.value.trim() === "") phone.value = accountPhone;
             }}
             className="size-5 shrink-0 accent-primary"
           />
@@ -150,6 +166,7 @@ export function CheckoutDetailsForm({ defaults, accountName, dateRange, date }: 
           label={t("recipient.phone")}
           name="recipientPhone"
           field={field("recipientPhone")}
+          inputRef={phoneRef}
           hint={t("recipient.phoneHint")}
           type="tel"
           inputMode="tel"
@@ -166,6 +183,13 @@ export function CheckoutDetailsForm({ defaults, accountName, dateRange, date }: 
           <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" />
         </div>
         <TextAreaField label={t("address.notes")} name="addressNotes" field={field("addressNotes")} hint={t("address.notesHint")} />
+        <input type="hidden" id={ADDRESS_SOURCE_INPUT_ID} name="addressSource" defaultValue={values.addressSource ?? addressSource} />
+        <div id={SAVE_ADDRESS_ROW_ID} hidden={(values.addressSource ?? addressSource) !== "new"}>
+          <label className="flex min-h-11 items-center gap-3 text-foreground">
+            <input type="checkbox" name="saveAddress" defaultChecked={values.saveAddress === "on"} className="size-5 shrink-0 accent-primary" />
+            {t("saveAddress")}
+          </label>
+        </div>
       </fieldset>
 
       <fieldset className="flex flex-col gap-5">
@@ -190,61 +214,5 @@ function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: st
       {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {pending ? pendingLabel : label}
     </Button>
-  );
-}
-
-type TextFieldProps = {
-  label: string;
-  name: CheckoutField;
-  field: FieldState;
-  hint?: string;
-  inputRef?: Ref<HTMLInputElement>;
-} & Pick<ComponentProps<"input">, "type" | "inputMode" | "autoComplete" | "dir">;
-
-function TextField({ label, name, field, hint, inputRef, ...inputProps }: TextFieldProps) {
-  const hintId = hint ? `${field.id}-hint` : undefined;
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={field.id}>{label}</Label>
-      <Input
-        ref={inputRef}
-        id={field.id}
-        name={name}
-        defaultValue={field.defaultValue}
-        aria-invalid={field.error ? true : undefined}
-        aria-describedby={[hintId, field.error ? field.errorId : undefined].filter(Boolean).join(" ") || undefined}
-        {...inputProps}
-      />
-      {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-      <FieldError id={field.errorId} error={field.error} />
-    </div>
-  );
-}
-
-function TextAreaField({ label, name, field, hint }: { label: string; name: CheckoutField; field: FieldState; hint?: string }) {
-  const hintId = hint ? `${field.id}-hint` : undefined;
-  return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={field.id}>{label}</Label>
-      <Textarea
-        id={field.id}
-        name={name}
-        dir="auto"
-        rows={3}
-        defaultValue={field.defaultValue}
-        aria-invalid={field.error ? true : undefined}
-        aria-describedby={[hintId, field.error ? field.errorId : undefined].filter(Boolean).join(" ") || undefined}
-      />
-      {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-      <FieldError id={field.errorId} error={field.error} />
-    </div>
   );
 }

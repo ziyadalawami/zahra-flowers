@@ -98,7 +98,13 @@ export const auth = betterAuth({
       const forgotPasswordUrl = buildEmailLink(env.BETTER_AUTH_URL, locale, "/forgot-password");
       try {
         await sendEmail({
-          ...buildPasswordChangedEmail({ locale, name: user.name, forgotPasswordUrl }),
+          ...buildPasswordChangedEmail({
+            locale,
+            name: user.name,
+            forgotPasswordUrl,
+            changedAt: new Date(),
+            timeZone: env.STORE_TIME_ZONE,
+          }),
           to: user.email,
           type: "passwordChanged",
           locale,

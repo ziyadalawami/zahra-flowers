@@ -10,12 +10,16 @@ import { describeError } from "@/lib/auth/log";
 import { getSession } from "@/lib/auth/session";
 import { readCartSummary } from "@/lib/cart/cart-store";
 import { loginHref } from "@/lib/checkout/access";
-import type { CheckoutActionState, CheckoutFormError } from "@/lib/checkout/action-state";
+import type { CheckoutActionState, CheckoutFormError, CheckoutFormValueKey } from "@/lib/checkout/action-state";
+import { createSavedAddress } from "@/lib/account/address-store";
+import { logAccountEvent } from "@/lib/account/log";
+import { readProfile } from "@/lib/account/profile-store";
 import {
   CHECKOUT_FIELDS,
   checkoutDetailsSchema,
+  type CheckoutAddressNotice,
+  type CheckoutDetails,
   toCheckoutFieldErrors,
-  type CheckoutField,
 } from "@/lib/checkout/checkout-schema";
 import { deliveryWindow, isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
 import { logCheckoutEvent } from "@/lib/checkout/log";
@@ -36,9 +40,9 @@ function failure(state: Omit<Extract<CheckoutActionState, { status: "error" }>, 
   return { status: "error", nonce: randomUUID(), ...state };
 }
 
-function formValues(formData: FormData): Partial<Record<CheckoutField, string>> {
-  const values: Partial<Record<CheckoutField, string>> = {};
-  for (const field of CHECKOUT_FIELDS) {
+function formValues(formData: FormData): Partial<Record<CheckoutFormValueKey, string>> {
+  const values: Partial<Record<CheckoutFormValueKey, string>> = {};
+  for (const field of [...CHECKOUT_FIELDS, "addressSource", "saveAddress"] as const) {
     const value = formData.get(field);
     if (typeof value === "string") values[field] = value;
   }
@@ -79,6 +83,15 @@ export async function saveCheckoutDetailsAction(
     input.recipientName = session.user.name;
     values.recipientName = session.user.name;
   }
+  // …and an empty phone uses the profile phone (specs/009-user-profile FR-008, research R7).
+  const phone = input.recipientPhone;
+  if (input.recipientIsBuyer === "on" && (typeof phone !== "string" || phone.trim() === "")) {
+    const profilePhone = (await readProfile(userId)).phone;
+    if (profilePhone) {
+      input.recipientPhone = profilePhone;
+      values.recipientPhone = profilePhone;
+    }
+  }
 
   const parsed = checkoutDetailsSchema.safeParse(input);
   const fieldErrors = parsed.success ? {} : toCheckoutFieldErrors(parsed.error);
@@ -101,6 +114,14 @@ export async function saveCheckoutDetailsAction(
   } catch (error) {
     logCheckoutEvent("unexpected error", { userId, reason: `saveDetails:${describeError(error)}` });
     return failure({ formError: "unexpected", values });
+  }
+
+  // "Save to my addresses" (specs/009-user-profile FR-017, research R6): only for a new address,
+  // and never a reason to stop checkout. Anything but `new` saves nothing.
+  if (formData.get("addressSource") === "new" && formData.get("saveAddress") === "on") {
+    const notice = await saveNewAddress(userId, parsed.data);
+    redirect({ href: { pathname: "/checkout/review", query: { address: notice } }, locale });
+    return failure({ formError: "unexpected" });
   }
 
   redirect({ href: "/checkout/review", locale });
@@ -158,6 +179,30 @@ export async function placeOrderAction(
 
   redirect({ href: { pathname: `/orders/${orderNumber}`, query: { placed: "1" } }, locale });
   return failure({ formError: "unexpected" });
+}
+
+/** Saves the order's recipient and address to the account; returns the review page's notice. */
+async function saveNewAddress(userId: string, details: CheckoutDetails): Promise<CheckoutAddressNotice> {
+  try {
+    const result = await createSavedAddress(userId, {
+      label: null,
+      recipientName: details.recipientName,
+      recipientPhone: details.recipientPhone,
+      addressStreet: details.addressStreet,
+      addressArea: details.addressArea,
+      addressCity: details.addressCity,
+      addressNotes: details.addressNotes,
+    });
+    if (!result.ok) {
+      logAccountEvent("address limit", "failure", { userId });
+      return "notSaved";
+    }
+    logAccountEvent("address created", "success", { userId, addressId: result.id });
+    return "saved";
+  } catch (error) {
+    logAccountEvent("unexpected error", "failure", { userId, reason: `checkoutSaveAddress:${describeError(error)}` });
+    return "saveFailed";
+  }
 }
 
 /** `redirect()` works by throwing; let it through the catch block. */

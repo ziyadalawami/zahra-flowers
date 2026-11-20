@@ -6,8 +6,10 @@ import { env } from "@/lib/env";
 import {
   LOGIN_DEVICE_WINDOW_MS,
   LOGIN_EMAIL_WINDOW_MS,
+  PASSWORD_CHANGE_WINDOW_MS,
   decideEmailSend,
   decideLogin,
+  decidePasswordChange,
   type FailureCount,
   type ThrottleDecision,
 } from "./throttle";
@@ -39,12 +41,13 @@ export function getClientIp(headers: Headers): string {
 }
 
 async function countFailures(where: {
+  kind?: AuthThrottleKind;
   deviceKey?: string;
   emailKey?: string;
   since: Date;
 }): Promise<FailureCount> {
   const filter = {
-    kind: AuthThrottleKind.LOGIN_FAILURE,
+    kind: where.kind ?? AuthThrottleKind.LOGIN_FAILURE,
     createdAt: { gt: where.since },
     ...(where.deviceKey ? { deviceKey: where.deviceKey } : { emailKey: where.emailKey }),
   };
@@ -109,6 +112,27 @@ export async function checkEmailSend(
 export async function recordEmailSent(kind: EmailThrottleKind, email: string): Promise<void> {
   await prisma.authThrottleEvent.create({
     data: { kind: AuthThrottleKind[kind], emailKey: emailKey(email) },
+  });
+  await deleteExpiredEvents();
+}
+
+/**
+ * Wrong current passwords on the account page (specs/009-user-profile research R9). Keyed by the
+ * account's email hash; checked before the password is tried, so refused attempts aren't counted.
+ */
+export async function checkPasswordChange(email: string): Promise<ThrottleDecision> {
+  const now = new Date();
+  const failures = await countFailures({
+    kind: AuthThrottleKind.PASSWORD_CHANGE_FAILURE,
+    emailKey: emailKey(email),
+    since: new Date(now.getTime() - PASSWORD_CHANGE_WINDOW_MS),
+  });
+  return decidePasswordChange({ failures, now });
+}
+
+export async function recordPasswordChangeFailure(email: string): Promise<void> {
+  await prisma.authThrottleEvent.create({
+    data: { kind: AuthThrottleKind.PASSWORD_CHANGE_FAILURE, emailKey: emailKey(email) },
   });
   await deleteExpiredEvents();
 }

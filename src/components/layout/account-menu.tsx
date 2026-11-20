@@ -16,8 +16,8 @@ type AccountMenuProps = {
 
 /**
  * Desktop account menu (FR-020–FR-022, contracts/ui-auth.md "Account menu"). The button shows the
- * (truncated) name; the panel shows the full name, the email, "My orders" (specs/007-checkout
- * FR-024a) and "Log out". It opens with Enter, Space or ArrowDown and focuses the first item; the
+ * (truncated) name; the panel shows the full name, the email, "My account" (specs/009-user-profile
+ * FR-001), "My orders" (specs/007-checkout FR-024a) and "Log out". It opens with Enter, Space or ArrowDown and focuses the first item; the
  * arrow keys, Home and End move between items. It closes with Escape, Tab, an outside click or a
  * route change.
  */
@@ -129,9 +129,17 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         </div>
         <Link
           ref={firstItemRef}
-          href="/orders"
+          href="/account"
           role="menuitem"
           className="relative mt-1 flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+        >
+          {t("account")}
+          <PendingLinkIndicator />
+        </Link>
+        <Link
+          href="/orders"
+          role="menuitem"
+          className="relative flex min-h-11 w-full items-center rounded-sm px-3 text-start font-medium text-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
         >
           {t("orders")}
           <PendingLinkIndicator />

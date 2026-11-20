@@ -11,6 +11,9 @@ export const LOGIN_EMAIL_LIMIT = 20;
 export const LOGIN_EMAIL_WINDOW_MS = 60 * MINUTE_MS;
 export const LOGIN_BLOCK_MS = 15 * MINUTE_MS;
 export const EMAIL_RESEND_INTERVAL_MS = MINUTE_MS;
+/** Wrong current passwords when changing the password (specs/009-user-profile research R9). */
+export const PASSWORD_CHANGE_LIMIT = 5;
+export const PASSWORD_CHANGE_WINDOW_MS = 15 * MINUTE_MS;
 
 /** Failures counted for one rule inside its window, and the newest of them. */
 export type FailureCount = {
@@ -49,6 +52,17 @@ export function decideLogin({
     remainingBlockMs(deviceFailures, LOGIN_DEVICE_LIMIT, now),
     remainingBlockMs(emailFailures, LOGIN_EMAIL_LIMIT, now),
   );
+  if (waitMs <= 0) return { allowed: true };
+  return { allowed: false, retryAfterSeconds: secondsUntil(now.getTime() + waitMs, now) };
+}
+
+/**
+ * Changing the password is refused after 5 wrong current passwords for the account within 15
+ * minutes, until 15 minutes after the newest one (specs/009-user-profile research R9, FR-022).
+ * `failures` must be counted over the last 15 minutes.
+ */
+export function decidePasswordChange({ failures, now }: { failures: FailureCount; now: Date }): ThrottleDecision {
+  const waitMs = remainingBlockMs(failures, PASSWORD_CHANGE_LIMIT, now);
   if (waitMs <= 0) return { allowed: true };
   return { allowed: false, retryAfterSeconds: secondsUntil(now.getTime() + waitMs, now) };
 }

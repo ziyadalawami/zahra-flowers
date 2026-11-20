@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   decideEmailSend,
   decideLogin,
+  decidePasswordChange,
   retryAfterMinutes,
   type FailureCount,
 } from "@/lib/auth/throttle";
@@ -98,5 +99,22 @@ describe("retryAfterMinutes", () => {
     expect(retryAfterMinutes(900)).toBe(15);
     expect(retryAfterMinutes(841)).toBe(15);
     expect(retryAfterMinutes(1)).toBe(1);
+  });
+});
+
+describe("decidePasswordChange (specs/009-user-profile research R9)", () => {
+  it("allows 4 wrong current passwords", () => {
+    expect(decidePasswordChange({ failures: { count: 4, newestAt: secondsAgo(5) }, now: NOW })).toEqual({ allowed: true });
+  });
+
+  it("refuses at 5, counting 15 minutes from the newest failure", () => {
+    expect(decidePasswordChange({ failures: { count: 5, newestAt: secondsAgo(60) }, now: NOW })).toEqual({
+      allowed: false,
+      retryAfterSeconds: 840,
+    });
+  });
+
+  it("allows again once 15 minutes have passed", () => {
+    expect(decidePasswordChange({ failures: { count: 5, newestAt: secondsAgo(900) }, now: NOW })).toEqual({ allowed: true });
   });
 });

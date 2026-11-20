@@ -99,14 +99,14 @@ test.describe("log out (US3)", () => {
     await expect(button).toBeVisible();
     await tabTo(page, button);
     await page.keyboard.press("Enter");
-    const myOrders = page.getByRole("menuitem", { name: "My orders" });
+    const myAccount = page.getByRole("menuitem", { name: "My account" });
     const logOut = page.getByRole("menuitem", { name: "Log out" });
-    await expect(myOrders).toBeFocused();
+    await expect(myAccount).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(button).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(myOrders).toBeFocused();
-    await page.keyboard.press("ArrowDown");
+    await expect(myAccount).toBeFocused();
+    await page.keyboard.press("End");
     await expect(logOut).toBeFocused();
     await page.keyboard.press("Enter");
 
