@@ -12,6 +12,7 @@ import { quantitySchema } from "@/lib/cart/cart-rules";
 import {
   addItem,
   dismissNotices,
+  fitItemToStock,
   removeItem,
   resolveCartOwner,
   setItemQuantity,
@@ -64,11 +65,14 @@ function fromWrite(
   if (!result.ok) {
     return failure(result.error);
   }
+  // A quantity lowered by the stock says how many are available (specs/011-product-inventory FR-010).
+  const stockCapped = result.capped && result.available !== null;
   return stamp({
     status: "success",
     totalQuantity: result.totalQuantity,
-    notice,
+    notice: stockCapped ? "stockCapped" : notice,
     productName: localizeProductName(result.product, locale),
+    ...(stockCapped ? { available: result.available ?? 0 } : {}),
   });
 }
 
@@ -148,6 +152,26 @@ export async function setCartQuantityAction(
     return fromWrite(result, locale, null);
   } catch (error) {
     return logUnexpected("setQuantity", error);
+  }
+}
+
+/**
+ * "Change to N" on a short cart line (specs/011-product-inventory FR-011, research R5). Lowers the
+ * line to the stock read now, never to a number sent by the page.
+ */
+export async function fitCartLineAction(_previous: CartActionState, formData: FormData): Promise<CartActionState> {
+  const locale = parseActionLocale(formData.get("locale"));
+  if (!locale) return failure("unexpected");
+
+  const parsed = removeSchema.safeParse({ productSlug: formData.get("productSlug") });
+  if (!parsed.success) return failure("productNotFound");
+
+  try {
+    const result = await fitItemToStock(await resolveCartOwner(), parsed.data.productSlug);
+    if (result.ok) refresh();
+    return fromWrite(result, locale, null);
+  } catch (error) {
+    return logUnexpected("fitToStock", error);
   }
 }
 

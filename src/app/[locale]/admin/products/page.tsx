@@ -29,6 +29,8 @@ const querySchema = z.object({
     .catch("")
     .default(""),
   deleted: z.literal("1").optional().catch(undefined),
+  // specs/011-product-inventory FR-022: low or out of stock only.
+  stock: z.enum(["low", "out"]).optional().catch(undefined),
 });
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -44,6 +46,7 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
   const kept = new URLSearchParams({
     ...(query.q ? { q: query.q } : {}),
     ...(query.category ? { category: query.category } : {}),
+    ...(query.stock ? { stock: query.stock } : {}),
   }).toString();
   await requireAdmin(locale, `/admin/products${kept ? `?${kept}` : ""}`);
   const t = await getTranslations({ locale, namespace: "admin.products" });
@@ -53,6 +56,7 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
   const rows = products.filter(
     (product) =>
       (!query.category || product.categorySlug === query.category) &&
+      (!query.stock || product.stockLevel === query.stock) &&
       (!needle ||
         normalizeSearchText(product.nameEn).includes(needle) ||
         normalizeSearchText(product.nameAr).includes(needle)),
@@ -73,7 +77,13 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
         }
       />
       {query.deleted ? <AdminNotice tone="success">{t("deleted")}</AdminNotice> : null}
-      <AdminProductTable rows={rows} categories={categories} q={query.q} category={query.category} />
+      <AdminProductTable
+        rows={rows}
+        categories={categories}
+        q={query.q}
+        category={query.category}
+        stock={query.stock ?? ""}
+      />
     </>
   );
 }

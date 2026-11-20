@@ -16,6 +16,10 @@ export type AdminEvent =
   | "photo rejected"
   | "order status changed"
   | "order status stale"
+  | "stock adjusted"
+  | "stock released"
+  | "stock retaken"
+  | "stock short on restore"
   | "access refused"
   | "unexpected error";
 
@@ -29,6 +33,10 @@ type AdminLogFields = {
   fileId?: string;
   from?: string;
   to?: string;
+  /** Stock events (specs/011-product-inventory research R12): integers and ids only. */
+  delta?: number;
+  newStock?: number;
+  productIds?: string[];
   /** A short code such as `photoTooSmall`, or an error's name; never free text. */
   reason?: string;
 };

@@ -15,6 +15,7 @@ export function CartLine({ line }: { line: CartLineView }) {
       slug={line.slug}
       name={line.name}
       quantity={line.quantity}
+      availability={line.availability}
       unitPrice={<Price amountMinor={line.unitPriceMinor} />}
       lineTotal={<Price amountMinor={line.lineTotalMinor} />}
       photo={

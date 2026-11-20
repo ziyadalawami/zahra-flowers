@@ -215,6 +215,9 @@ model Product {
   /// Incremented by every admin save; a save based on an older value is refused
   /// (specs/008-admin-panel FR-013, research R9). The seed doesn't change it.
   version  Int            @default(1)
+  /// Units the store can still sell, 0–9999 (CHECK products_stock_range; specs/011-product-inventory
+  /// research R1). Changed by orders (R3, R7) and by signed admin changes (R8), never overwritten.
+  stock    Int            @default(0)
 
   category   Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images     ProductImage[]
@@ -418,6 +421,9 @@ model Order {
   /// The store's calendar day at placement, for the daily limit (FR-020a, research R9).
   placedOnStoreDate DateTime      @map("placed_on_store_date") @db.Date
   updatedAt         DateTime      @updatedAt @map("updated_at")
+  /// True while this order's units are out of stock: set at placement, cleared when cancelled from
+  /// PENDING, set again when restored (specs/011-product-inventory research R7).
+  stockHeld         Boolean       @default(true) @map("stock_held")
 
   user          User                @relation(fields: [userId], references: [id], onDelete: Restrict)
   items         OrderItem[]

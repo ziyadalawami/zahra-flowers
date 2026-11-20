@@ -18,6 +18,7 @@ import type { CartErrorKey } from "@/lib/cart/action-state";
 
 export type CartNoticeInput =
   | { kind: "added" | "addedCapped" | "removed"; productName: string }
+  | { kind: "stockCapped"; productName: string; available: number }
   | { kind: "error"; error: CartErrorKey };
 
 type CartContextValue = {
@@ -139,7 +140,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
                 <ToastTitle>{t(`errors.${notice.error}`)}</ToastTitle>
               ) : (
                 <>
-                  <ToastTitle>{t(`toast.${notice.kind}`, { name: notice.productName })}</ToastTitle>
+                  <ToastTitle>
+                    {notice.kind === "stockCapped"
+                      ? t("toast.stockCapped", { name: notice.productName, available: notice.available })
+                      : t(`toast.${notice.kind}`, { name: notice.productName })}
+                  </ToastTitle>
                   {notice.kind === "removed" ? null : (
                     <ToastDescription asChild>
                       <div>

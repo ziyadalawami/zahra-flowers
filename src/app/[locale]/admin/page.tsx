@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminStockPanel } from "@/components/admin/admin-stock-panel";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
+import { countStockLevels } from "@/lib/admin/product-store";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -25,15 +27,22 @@ const SECTIONS = [
   { href: "/admin/occasions", key: "occasions" },
 ] as const;
 
-/** The panel's home: links to its sections, no statistics (spec US1-4, out of scope). */
+/**
+ * The panel's home: the stock panel (specs/011-product-inventory FR-021) and links to its sections.
+ * Other statistics stay out of scope (008 spec US1-4).
+ */
 export default async function AdminHomePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   await requireAdmin(locale, "/admin");
   const t = await getTranslations({ locale, namespace: "admin" });
+  const stockLevels = await countStockLevels();
 
   return (
     <>
       <AdminPageHeader title={t("home.title")} description={t("home.intro")} />
+      <div className="mb-6">
+        <AdminStockPanel {...stockLevels} />
+      </div>
       <ul className="grid gap-4 sm:grid-cols-2">
         {SECTIONS.map((section) => (
           <li key={section.href}>

@@ -58,4 +58,5 @@ export const EMPTY_PRODUCT_FORM: ProductFormInput = {
   lifespanMax: "",
   lifespanUnit: "DAY",
   photos: [],
+  stock: "",
 };

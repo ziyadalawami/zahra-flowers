@@ -18,6 +18,7 @@ import { findReligiousTerm } from "@/lib/catalog/content-rules";
 import { toLatinDigits } from "@/lib/catalog/price-input";
 import { LIFESPAN_UNITS, SCENT_LEVELS } from "@/lib/catalog/product-schema";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
+import { MAX_STOCK } from "@/lib/catalog/stock-rules";
 import { parseMoneyInput, type MoneyInputError } from "@/lib/money";
 import { arrangePhotos, parsePhotoChoice } from "./photo-roles";
 import { slugify } from "./slugify";
@@ -66,6 +67,10 @@ export type ProductFormInput = {
   /** The `photos[n]` index chosen as the hover photo (FR-022). */
   hoverPhoto?: string;
   version?: string;
+  /** New products only: the starting stock (specs/011-product-inventory FR-002). */
+  stock?: string;
+  /** Edits only: a signed change such as `+12` or `-3`, applied when saving (research R8). */
+  stockChange?: string;
 };
 
 export const PRODUCT_TEXT_FIELDS = [
@@ -215,6 +220,42 @@ const version = z
     return Number.parseInt(raw, 10);
   });
 
+/** Digits only, Latin or Arabic-Indic (specs/011-product-inventory data-model.md §3). */
+const STOCK_TEXT = /^\d{1,4}$/;
+/** An optional sign, then one to four digits; the Unicode minus (U+2212) counts as `-`. */
+const STOCK_CHANGE_TEXT = /^([+-]?)(\d{1,4})$/;
+
+/** A new product's starting stock: required, 0–9999. `undefined` when not sent (an edit). */
+const startingStock = z
+  .string()
+  .optional()
+  .transform((raw, context) => {
+    if (raw === undefined) return undefined;
+    const text = toLatinDigits(raw.trim());
+    const value = STOCK_TEXT.test(text) ? Number.parseInt(text, 10) : Number.NaN;
+    if (!(value >= 0 && value <= MAX_STOCK)) {
+      context.issues.push({ code: "custom", message: "stockInvalid", input: raw });
+      return z.NEVER;
+    }
+    return value;
+  });
+
+/** An edit's stock change: empty or missing means 0 (no change). The range is checked when saving. */
+const stockChange = z
+  .string()
+  .optional()
+  .transform((raw, context) => {
+    const text = toLatinDigits((raw ?? "").trim()).replace(/−/g, "-");
+    if (text === "") return 0;
+    const match = STOCK_CHANGE_TEXT.exec(text);
+    if (!match) {
+      context.issues.push({ code: "custom", message: "stockChangeInvalid", input: raw });
+      return z.NEVER;
+    }
+    const value = Number.parseInt(match[2], 10);
+    return match[1] === "-" ? -value : value;
+  });
+
 /** The product schema for a currency with `fractionDigits` decimals (2 for USD). */
 export function productInputSchema(fractionDigits: number) {
   return z
@@ -261,6 +302,8 @@ export function productInputSchema(fractionDigits: number) {
       mainPhoto: photoChoice,
       hoverPhoto: photoChoice,
       version,
+      stock: startingStock,
+      stockChange,
     })
     // Cross-field rules run even when other fields failed, so every error shows at once (FR-009).
     // Fields that failed their own checks may still hold raw values here, hence the guards.
@@ -280,15 +323,28 @@ export function productInputSchema(fractionDigits: number) {
         if (input.slug === "" && typeof input.nameEn === "string" && slugify(input.nameEn).length < SLUG_MIN_LENGTH) {
           context.addIssue({ code: "custom", message: "slugFromName", path: ["slug"] });
         }
+        // A new product (no version) needs a starting stock (specs/011-product-inventory FR-002).
+        if (input.version === undefined && input.stock === undefined) {
+          context.addIssue({ code: "custom", message: "stockInvalid", path: ["stock"] });
+        }
       },
       { when: () => true },
     )
     .transform((input) => {
-      const { price, mainPhoto, hoverPhoto, photos: rows, ...rest } = input;
+      const { price, mainPhoto, hoverPhoto, photos: rows, stock, stockChange: change, ...rest } = input;
       // The main photo moves to the front; exactly one other photo is the hover (FR-021–FR-024).
       const arranged = arrangePhotos(rows, mainPhoto, hoverPhoto);
       const photos = arranged.photos.map((photo, index) => ({ ...photo, isHover: index === arranged.hoverAt }));
-      return { ...rest, photos, slug: input.slug === "" ? slugify(input.nameEn) : input.slug, priceMinor: price };
+      // A new product sets its stock; an edit only changes it (specs/011-product-inventory R8).
+      const isEdit = rest.version !== undefined;
+      return {
+        ...rest,
+        photos,
+        slug: input.slug === "" ? slugify(input.nameEn) : input.slug,
+        priceMinor: price,
+        stock: isEdit ? undefined : stock,
+        stockChange: isEdit ? change : 0,
+      };
     });
 }
 
@@ -355,7 +411,10 @@ function text(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-function optionalText(formData: FormData, name: "mainPhoto" | "hoverPhoto"): Partial<Record<typeof name, string>> {
+function optionalText(
+  formData: FormData,
+  name: "mainPhoto" | "hoverPhoto" | "stock" | "stockChange",
+): Partial<Record<typeof name, string>> {
   const value = formData.get(name);
   return typeof value === "string" ? { [name]: value } : {};
 }
@@ -389,6 +448,8 @@ export function readProductForm(formData: FormData): ProductFormInput {
     photos: readPhotos(formData),
     ...optionalText(formData, "mainPhoto"),
     ...optionalText(formData, "hoverPhoto"),
+    ...optionalText(formData, "stock"),
+    ...optionalText(formData, "stockChange"),
     ...(typeof versionValue === "string" ? { version: versionValue } : {}),
   };
 }

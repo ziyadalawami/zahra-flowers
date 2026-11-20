@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -12,6 +13,8 @@ type AdminProductTableProps = {
   categories: readonly CatalogOption[];
   q: string;
   category: string;
+  /** `low`, `out` or "" (specs/011-product-inventory FR-022). */
+  stock: string;
 };
 
 const SELECT_CLASSES =
@@ -21,10 +24,29 @@ const SELECT_CLASSES =
  * The product list with its search and category filter (specs/008-admin-panel FR-007, US3-1,
  * research R16). The filter is a plain GET form, so it works without JavaScript.
  */
-export async function AdminProductTable({ rows, categories, q, category }: AdminProductTableProps) {
+export async function AdminProductTable({ rows, categories, q, category, stock }: AdminProductTableProps) {
   const t = await getTranslations("admin.products");
   const tCommon = await getTranslations("admin.common");
-  const filtered = Boolean(q || category);
+  const format = await getFormatter();
+  const filtered = Boolean(q || category || stock);
+
+  // specs/011-product-inventory FR-020: a badge beside the name for low or no stock.
+  const levelBadge = (row: AdminProductRow) =>
+    row.stockLevel === "ok" ? null : (
+      <Badge
+        variant={row.stockLevel === "out" ? "destructive-outline" : "warning"}
+        data-slot="admin-stock-level"
+        data-level={row.stockLevel}
+      >
+        {row.stockLevel === "out" ? t("stock.levelOut") : t("stock.levelLow")}
+      </Badge>
+    );
+
+  const stockCount = (row: AdminProductRow) => (
+    <span data-slot="admin-product-stock" className="tabular-nums">
+      {format.number(row.stock)}
+    </span>
+  );
 
   const thumbnail = (row: AdminProductRow) =>
     row.mainImage ? (
@@ -78,6 +100,16 @@ export async function AdminProductTable({ rows, categories, q, category }: Admin
             ))}
           </select>
         </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="product-stock" className="text-sm font-medium text-foreground">
+            {t("stock.filterLabel")}
+          </label>
+          <select id="product-stock" name="stock" defaultValue={stock} className={SELECT_CLASSES}>
+            <option value="">{t("stock.filterAll")}</option>
+            <option value="low">{t("stock.filterLow")}</option>
+            <option value="out">{t("stock.filterOut")}</option>
+          </select>
+        </div>
         <Button type="submit">{t("search.submit")}</Button>
       </form>
 
@@ -112,10 +144,16 @@ export async function AdminProductTable({ rows, categories, q, category }: Admin
               >
                 {thumbnail(row)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="font-medium break-words text-foreground">{row.name}</span>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-medium break-words text-foreground">{row.name}</span>
+                    {levelBadge(row)}
+                  </span>
                   <span className="text-sm text-muted-foreground">{row.categoryName}</span>
                   <span className="flex flex-wrap gap-x-3 text-sm">
                     <Price amountMinor={row.priceMinor} />
+                    <span data-slot="admin-product-stock-inline" className="text-foreground tabular-nums">
+                      {t("stock.inline", { count: row.stock })}
+                    </span>
                     {featured(row)}
                   </span>
                 </div>
@@ -128,7 +166,15 @@ export async function AdminProductTable({ rows, categories, q, category }: Admin
               <caption className="sr-only">{t("listLabel")}</caption>
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
-                  {(["photo", "name", "category", "price", "featured", "actions"] as const).map((column) => (
+                  {(["photo", "name", "category", "price"] as const).map((column) => (
+                    <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
+                      {t(`columns.${column}`)}
+                    </th>
+                  ))}
+                  <th scope="col" className="label-caps px-4 py-3 text-end font-normal">
+                    {t("stock.column")}
+                  </th>
+                  {(["featured", "actions"] as const).map((column) => (
                     <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
                       {t(`columns.${column}`)}
                     </th>
@@ -139,11 +185,17 @@ export async function AdminProductTable({ rows, categories, q, category }: Admin
                 {rows.map((row) => (
                   <tr key={row.id} data-slot="admin-product-row" data-product-slug={row.slug}>
                     <td className="px-4 py-2">{thumbnail(row)}</td>
-                    <td className="max-w-64 px-4 py-2 font-medium break-words text-foreground">{row.name}</td>
+                    <td className="max-w-64 px-4 py-2 font-medium break-words text-foreground">
+                      <span className="flex flex-wrap items-center gap-2">
+                        {row.name}
+                        {levelBadge(row)}
+                      </span>
+                    </td>
                     <td className="px-4 py-2 text-foreground">{row.categoryName}</td>
                     <td className="px-4 py-2 text-foreground">
                       <Price amountMinor={row.priceMinor} />
                     </td>
+                    <td className="px-4 py-2 text-end text-foreground">{stockCount(row)}</td>
                     <td className="px-4 py-2">{featured(row)}</td>
                     <td className="px-4 py-2">{editLink(row)}</td>
                   </tr>

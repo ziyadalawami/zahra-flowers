@@ -5,7 +5,8 @@ import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
 import { changeOrderStatus, readOrderStatus } from "@/lib/admin/order-admin-store";
-import { orderStatusInputSchema } from "@/lib/admin/order-status-rules";
+import { orderStatusInputSchema, stockEffect } from "@/lib/admin/order-status-rules";
+import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
 import { describeError } from "@/lib/auth/log";
 import { parseOrderNumberParam } from "@/lib/checkout/order-rules";
@@ -15,6 +16,13 @@ export type OrderStatusActionData = {
   newStatus?: string;
   /** The order's status now (after a success or a stale attempt). */
   currentStatus?: string;
+  /**
+   * The confirmation's stock sentence (specs/011-product-inventory contracts/ui-stock.md "Order
+   * status confirmation"); absent when the stock doesn't change.
+   */
+  stockNote?: "stockRelease" | "stockTake" | "stockDeliveredNoRestock";
+  /** A refused restore: the products that are short, in the page's language. */
+  stockShortProducts?: string;
 };
 
 type State = AdminActionState<OrderStatusActionData>;
@@ -59,7 +67,19 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
       if (order.status !== input.expectedStatus) {
         return withAdminNonce({ status: "stale", data: { currentStatus: order.status } });
       }
-      return withAdminNonce({ status: "confirm", data: { newStatus: input.newStatus } });
+      const effect = stockEffect({ from: order.status, to: input.newStatus, stockHeld: order.stockHeld });
+      const stockNote =
+        effect === "release"
+          ? "stockRelease"
+          : effect === "take"
+            ? "stockTake"
+            : order.status === "DELIVERED" && input.newStatus === "CANCELLED"
+              ? "stockDeliveredNoRestock"
+              : undefined;
+      return withAdminNonce({
+        status: "confirm",
+        data: { newStatus: input.newStatus, ...(stockNote ? { stockNote } : {}) },
+      });
     }
 
     const result = await changeOrderStatus({ ...input, adminId: auth.adminId });
@@ -75,6 +95,25 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
       refresh();
       return withAdminNonce({ status: "stale", data: { currentStatus: result.currentStatus } });
     }
+    if (result.result === "stockShort") {
+      logAdminEvent("stock short on restore", "failure", {
+        adminId: auth.adminId,
+        orderId: input.orderId,
+        productIds: result.products.map((product) => product.id),
+      });
+      const names = result.products.map((product) => (locale === "ar" ? product.nameAr : product.nameEn));
+      return withAdminNonce({
+        status: "error",
+        data: { stockShortProducts: new Intl.ListFormat(locale, { type: "conjunction" }).format(names) },
+      });
+    }
+    if (result.stockEffect !== "none") {
+      logAdminEvent(result.stockEffect === "release" ? "stock released" : "stock retaken", "success", {
+        adminId: auth.adminId,
+        orderId: input.orderId,
+        productIds: result.productIds,
+      });
+    }
     logAdminEvent("order status changed", "success", {
       adminId: auth.adminId,
       orderId: input.orderId,
@@ -84,6 +123,8 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
     });
     // A cancelled order stops counting towards "Most popular" (specs/010-product-extras R8).
     updateTag("popularity");
+    // A product that sold out or came back changes the shop's labels (specs/011-product-inventory R10).
+    if (result.availabilityChanged) revalidateCatalog();
     // Customer order pages are dynamic and read the row, so only this page needs refreshing.
     refresh();
     return withAdminNonce({ status: "success", data: { currentStatus: input.newStatus } });

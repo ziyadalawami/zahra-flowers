@@ -3,6 +3,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { isUniqueConstraintError } from "@/lib/auth/error-mapping";
 import type { ColorKey } from "@/lib/catalog/colors";
 import { prisma } from "@/lib/db";
+import { LOW_STOCK_THRESHOLD, MAX_STOCK, stockLevel, type StockLevel } from "@/lib/catalog/stock-rules";
 import { photoFilePath } from "./photo-store";
 import type { ProductInput } from "./product-input";
 
@@ -29,6 +30,9 @@ export type AdminProductRow = {
   featured: boolean;
   position: number;
   mainImage: { path: string; alt: string } | null;
+  /** Units left and their level (specs/011-product-inventory FR-020). */
+  stock: number;
+  stockLevel: StockLevel;
 };
 
 /** Every product in store order (FR-007). */
@@ -43,6 +47,7 @@ export async function listAdminProducts(locale: AppLocale): Promise<AdminProduct
       priceMinor: true,
       featured: true,
       position: true,
+      stock: true,
       category: { select: { slug: true, nameEn: true, nameAr: true } },
       images: { orderBy: { position: "asc" }, take: 1, select: { path: true, altEn: true, altAr: true } },
     },
@@ -61,8 +66,19 @@ export async function listAdminProducts(locale: AppLocale): Promise<AdminProduct
       featured: row.featured,
       position: row.position,
       mainImage: image ? { path: image.path, alt: inLocale(locale, image.altEn, image.altAr) } : null,
+      stock: row.stock,
+      stockLevel: stockLevel(row.stock),
     };
   });
+}
+
+/** How many products are out of stock and how many are low, for the overview (FR-021). */
+export async function countStockLevels(): Promise<{ outOfStock: number; lowStock: number }> {
+  const [outOfStock, lowStock] = await Promise.all([
+    prisma.product.count({ where: { stock: 0 } }),
+    prisma.product.count({ where: { stock: { gte: 1, lte: LOW_STOCK_THRESHOLD } } }),
+  ]);
+  return { outOfStock, lowStock };
 }
 
 export type AdminProductPhoto = { imageId: string; path: string; altEn: string; altAr: string; isHover: boolean };
@@ -90,6 +106,8 @@ export type AdminProductForm = {
   lifespanMax: number;
   lifespanUnit: string;
   photos: AdminProductPhoto[];
+  /** Units left; shown read-only on the edit form (specs/011-product-inventory FR-002). */
+  stock: number;
 };
 
 export async function readAdminProductForm(id: string): Promise<AdminProductForm | null> {
@@ -122,6 +140,7 @@ export async function readAdminProductForm(id: string): Promise<AdminProductForm
     lifespanMin: row.lifespanMin,
     lifespanMax: row.lifespanMax,
     lifespanUnit: row.lifespanUnit,
+    stock: row.stock,
     photos: row.images.map((image) => ({
       imageId: image.id,
       path: image.path,
@@ -157,9 +176,10 @@ export async function readProductName(id: string, locale: AppLocale): Promise<st
 }
 
 export type ProductWriteResult =
-  | { result: "success"; id: string; slug: string }
+  | { result: "success"; id: string; slug: string; stock: number }
   | { result: "stale" | "deleted" }
-  | { result: "invalid"; fieldErrors: Record<string, string> };
+  /** `currentStock` comes with a refused stock change (specs/011-product-inventory R8). */
+  | { result: "invalid"; fieldErrors: Record<string, string>; currentStock?: number };
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
 type ImageRow = {
@@ -174,9 +194,41 @@ type ImageRow = {
 };
 
 class WriteRefused extends Error {
-  constructor(readonly fieldErrors: Record<string, string>) {
+  constructor(
+    readonly fieldErrors: Record<string, string>,
+    readonly currentStock?: number,
+  ) {
     super("write refused");
   }
+}
+
+function refused(error: WriteRefused): ProductWriteResult {
+  return error.currentStock === undefined
+    ? { result: "invalid", fieldErrors: error.fieldErrors }
+    : { result: "invalid", fieldErrors: error.fieldErrors, currentStock: error.currentStock };
+}
+
+/**
+ * Adds a signed change to the stock as it is now (specs/011-product-inventory research R8): one
+ * guarded statement, so orders and other admins' changes in between are never lost, and the
+ * result can never leave 0–9999. Out of range rolls the whole save back with the current stock.
+ */
+async function applyStockChange(tx: Tx, id: string, delta: number): Promise<number> {
+  if (delta === 0) {
+    const row = await tx.product.findUniqueOrThrow({ where: { id }, select: { stock: true } });
+    return row.stock;
+  }
+  // Parameterized raw SQL (constitution VI, plan.md Complexity Tracking): Prisma's `increment`
+  // can't carry the range condition.
+  const rows = await tx.$queryRaw<{ stock: number }[]>`
+    UPDATE "products" SET "stock" = "stock" + ${delta}
+    WHERE "id" = ${id} AND "stock" + ${delta} BETWEEN 0 AND ${MAX_STOCK}
+    RETURNING "stock"`;
+  if (rows.length === 0) {
+    const row = await tx.product.findUniqueOrThrow({ where: { id }, select: { stock: true } });
+    throw new WriteRefused({ stockChange: "stockOutOfRange" }, row.stock);
+  }
+  return rows[0].stock;
 }
 
 /** The category and occasions must exist (data-model.md); checked in the transaction. */
@@ -300,10 +352,12 @@ export async function updateProduct({
       });
       if (count === 0) return { result: "stale" };
       await replaceChildren(tx, id, images, input.occasionIds);
-      return { result: "success", id, slug: input.slug };
+      // Orders never change `version`, so they never make this save stale (FR-003).
+      const stock = await applyStockChange(tx, id, input.stockChange);
+      return { result: "success", id, slug: input.slug, stock };
     });
   } catch (error) {
-    if (error instanceof WriteRefused) return { result: "invalid", fieldErrors: error.fieldErrors };
+    if (error instanceof WriteRefused) return refused(error);
     if (isUniqueConstraintError(error)) return uniqueViolation(input.slug, id);
     throw error;
   }
@@ -317,15 +371,18 @@ export async function createProduct(input: ProductInput): Promise<ProductWriteRe
         await checkReferences(tx, input);
         const images = await imageRows(tx, null, input);
         const last = await tx.product.aggregate({ _max: { position: true } });
+        // The schema requires a starting stock for a new product (FR-002); 0 would only be reached
+        // by a caller that skipped it, which fails safe (research R2).
+        const stock = input.stock ?? 0;
         const product = await tx.product.create({
-          data: { ...productData(input), position: (last._max.position ?? 0) + 1, version: 1 },
+          data: { ...productData(input), stock, position: (last._max.position ?? 0) + 1, version: 1 },
           select: { id: true },
         });
         await replaceChildren(tx, product.id, images, input.occasionIds);
-        return { result: "success", id: product.id, slug: input.slug };
+        return { result: "success", id: product.id, slug: input.slug, stock };
       });
     } catch (error) {
-      if (error instanceof WriteRefused) return { result: "invalid", fieldErrors: error.fieldErrors };
+      if (error instanceof WriteRefused) return refused(error);
       if (isUniqueConstraintError(error)) {
         const mapped = await uniqueViolation(input.slug, null);
         const slugTaken = mapped.result === "invalid" && mapped.fieldErrors.slug === "slugTaken";

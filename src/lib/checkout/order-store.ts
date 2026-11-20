@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import type { AppLocale } from "@/i18n/routing";
 import { cartTotalMinor } from "@/lib/cart/cart-rules";
+import { takeStock } from "@/lib/catalog/stock-store";
 import type { CheckoutDetails } from "./checkout-schema";
 import {
   deliveryWindow,
@@ -110,16 +111,26 @@ export type PlaceOrderInput = {
 };
 
 export type PlaceOrderResult =
-  | { ok: true; orderId: string; orderNumber: string; repeated: boolean }
+  | {
+      ok: true;
+      orderId: string;
+      orderNumber: string;
+      repeated: boolean;
+      /** Products this order sold out (specs/011-product-inventory research R10). */
+      soldOut: string[];
+    }
   | { ok: false; error: "draftMissing" | "deliveryDateUnavailable" | "cartEmpty" | OrderLimitError }
+  /** Too little stock for these products: nothing was written (FR-014, FR-019). */
+  | { ok: false; error: "stockShort"; productIds: string[] }
   | { ok: false; error: "cartChanged"; changes: CheckoutChanges };
 
 /**
  * Places the order in one transaction (FR-019, research R5):
  * lock the user row, return an existing order for this checkout key (FR-020), check the draft, the
  * delivery date (FR-012), the limits (FR-020a) and the reviewed cart (FR-018), then create the
- * order with copied names and prices, empty the cart and delete the draft. Any failure writes
- * nothing.
+ * order with copied names and prices, take its units from stock (specs/011-product-inventory
+ * FR-014, research R3: the product rows are locked, so two customers can never buy the same last
+ * unit), empty the cart and delete the draft. Any failure writes nothing.
  */
 export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }: PlaceOrderInput): Promise<PlaceOrderResult> {
   return prisma.$transaction(async (tx): Promise<PlaceOrderResult> => {
@@ -131,7 +142,7 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
       select: { id: true, orderNumber: true, userId: true },
     });
     if (existing && existing.userId === userId) {
-      return { ok: true, orderId: existing.id, orderNumber: existing.orderNumber, repeated: true };
+      return { ok: true, orderId: existing.id, orderNumber: existing.orderNumber, repeated: true, soldOut: [] };
     }
 
     const draft = await tx.checkoutDraft.findFirst({
@@ -184,6 +195,14 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
       return { ok: false, error: "cartChanged", changes: await localizeChanges(tx, diff, locale) };
     }
 
+    const taken = await takeStock(
+      tx,
+      lines.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
+    );
+    if (!taken.ok) {
+      return { ok: false, error: "stockShort", productIds: taken.productIds };
+    }
+
     const orderNumber = await uniqueOrderNumber(tx);
     const order = await tx.order.create({
       data: {
@@ -221,7 +240,7 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
     await tx.cart.update({ where: { id: cart.id }, data: { pendingNotices: [], updatedAt: now } });
     await tx.checkoutDraft.delete({ where: { id: draft.id } });
 
-    return { ok: true, orderId: order.id, orderNumber: order.orderNumber, repeated: false };
+    return { ok: true, orderId: order.id, orderNumber: order.orderNumber, repeated: false, soldOut: taken.soldOut };
   });
 }
 

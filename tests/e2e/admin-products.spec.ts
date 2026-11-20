@@ -260,6 +260,8 @@ test("an admin adds a product with uploaded photos; it is last in the shop and c
   await page.getByRole("textbox", { name: "Description in English", exact: true }).first().fill("A new bouquet.");
   await page.getByRole("textbox", { name: "Description in Arabic", exact: true }).first().fill("باقة جديدة.");
   await page.getByRole("textbox", { name: /^Price/ }).fill("39.90");
+  // A new product needs a starting stock (specs/011-product-inventory FR-002, tasks T017).
+  await page.getByRole("textbox", { name: "Stock", exact: true }).fill("12");
   await page.getByRole("combobox", { name: "Category", exact: true }).selectOption({ label: "Bouquets" });
   await page.getByRole("checkbox", { name: "Thank you" }).check();
   await page.getByRole("checkbox", { name: "Pink" }).check();
@@ -297,6 +299,7 @@ test("an admin adds a product with uploaded photos; it is last in the shop and c
   const slug = `e2e-added-${suffix}`;
   const created = await productBySlug(slug);
   expect(created?.price_minor).toBe(3990);
+  expect(created?.stock).toBe(12);
   const [{ max }] = await sql<{ max: number }>("select max(position) as max from products");
   const [{ position }] = await sql<{ position: number }>("select position from products where slug = $1", [slug]);
   expect(position).toBe(max);

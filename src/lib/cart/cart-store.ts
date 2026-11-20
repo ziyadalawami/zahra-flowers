@@ -9,7 +9,7 @@ import {
   MAX_CART_LINES,
   MAX_NEW_GUEST_CARTS_PER_HOUR,
   MAX_QUANTITY_PER_PRODUCT,
-  addQuantity,
+  maxCartQuantity,
   mergeCartLines,
 } from "./cart-rules";
 import { hashGuestToken, readGuestToken } from "./guest-token";
@@ -28,13 +28,33 @@ import type { CartRowsInput } from "./localize-cart";
 
 export type CartOwner = { kind: "user"; userId: string } | { kind: "guest"; tokenHash: string } | { kind: "none" };
 
-export type CartError = "productNotFound" | "cartFull" | "tooManyCarts";
+export type CartError = "productNotFound" | "cartFull" | "tooManyCarts" | "outOfStock";
 
 type ProductName = { nameEn: string; nameAr: string };
 
 export type CartWriteResult =
-  | { ok: true; totalQuantity: number; product: ProductName; capped: boolean }
+  | {
+      ok: true;
+      totalQuantity: number;
+      product: ProductName;
+      capped: boolean;
+      /**
+       * Set when the product's stock (not the 10-per-product limit) lowered what was asked for:
+       * the number now available (specs/011-product-inventory FR-009, FR-010).
+       */
+      available: number | null;
+    }
   | { ok: false; error: CartError };
+
+/**
+ * What a write may set a line to (specs/011-product-inventory research R5): `wanted` capped at
+ * `maxCartQuantity(stock)`, and the available number when the stock was the reason.
+ */
+function capToStock(wanted: number, stock: number): { quantity: number; capped: boolean; available: number | null } {
+  const limit = maxCartQuantity(stock);
+  if (wanted <= limit) return { quantity: wanted, capped: false, available: null };
+  return { quantity: limit, capped: true, available: stock < MAX_QUANTITY_PER_PRODUCT ? stock : null };
+}
 
 type Tx = Prisma.TransactionClient;
 
@@ -101,6 +121,7 @@ export async function readCartRows(owner: CartOwner): Promise<CartRowsInput | nu
               nameEn: true,
               nameAr: true,
               priceMinor: true,
+              stock: true,
               images: { orderBy: { position: "asc" }, take: 1, select: { path: true, altEn: true, altAr: true } },
             },
           },
@@ -172,7 +193,9 @@ export type AddItemInput = {
 
 /**
  * Adds a product (FR-001–FR-003, FR-016, FR-019, research R8). One line per product, capped at
- * 10 by a single atomic upsert, so two tabs adding at once can never duplicate or overshoot.
+ * `min(stock, 10)` by a single atomic upsert, so two tabs adding at once can never duplicate or
+ * overshoot. An out-of-stock product is refused before the cart is touched
+ * (specs/011-product-inventory FR-007, FR-010, research R5).
  */
 export async function addItem({ owner, productSlug, quantity, newGuest }: AddItemInput): Promise<
   CartWriteResult & { createdGuestCart?: boolean; previousUpdatedAt?: Date | null }
@@ -180,10 +203,13 @@ export async function addItem({ owner, productSlug, quantity, newGuest }: AddIte
   const result = await prisma.$transaction(async (tx) => {
     const product = await tx.product.findUnique({
       where: { slug: productSlug },
-      select: { id: true, nameEn: true, nameAr: true },
+      select: { id: true, nameEn: true, nameAr: true, stock: true },
     });
     if (!product) {
       return { ok: false as const, error: "productNotFound" as const };
+    }
+    if (product.stock <= 0) {
+      return { ok: false as const, error: "outOfStock" as const };
     }
 
     let cart = await findCartForWrite(tx, owner);
@@ -226,15 +252,17 @@ export async function addItem({ owner, productSlug, quantity, newGuest }: AddIte
         return { ok: false as const, error: "cartFull" as const };
       }
     }
-    const { capped } = addQuantity(existing?.quantity ?? 0, quantity);
-    const added = Math.min(quantity, MAX_QUANTITY_PER_PRODUCT);
+    const limit = maxCartQuantity(product.stock);
+    const { capped, available } = capToStock((existing?.quantity ?? 0) + quantity, product.stock);
+    const added = Math.min(quantity, limit);
 
     // Parameterized raw SQL (constitution VI): Prisma's upsert cannot cap an increment atomically.
+    // GREATEST keeps a line already above the limit as it is: adding never lowers it (FR-013).
     await tx.$executeRaw`
       INSERT INTO "cart_items" ("id", "cart_id", "product_id", "quantity")
       VALUES (${randomUUID()}, ${cart.id}, ${product.id}, ${added})
       ON CONFLICT ("cart_id", "product_id")
-      DO UPDATE SET "quantity" = LEAST("cart_items"."quantity" + EXCLUDED."quantity", ${MAX_QUANTITY_PER_PRODUCT})`;
+      DO UPDATE SET "quantity" = GREATEST("cart_items"."quantity", LEAST("cart_items"."quantity" + EXCLUDED."quantity", ${limit}))`;
     await touchCart(tx, cart.id);
 
     return {
@@ -242,6 +270,7 @@ export async function addItem({ owner, productSlug, quantity, newGuest }: AddIte
       totalQuantity: await sumQuantity(tx, cart.id),
       product: { nameEn: product.nameEn, nameAr: product.nameAr },
       capped,
+      available,
       createdGuestCart,
       previousUpdatedAt,
     };
@@ -253,20 +282,28 @@ export async function addItem({ owner, productSlug, quantity, newGuest }: AddIte
   return result;
 }
 
-/** Sets one line's quantity (FR-009). An unknown line is `productNotFound`; nothing is written. */
+/**
+ * Sets one line's quantity (FR-009), capped at `min(stock, 10)` (specs/011-product-inventory
+ * FR-010). An out-of-stock product can only be removed. An unknown line is `productNotFound`;
+ * nothing is written.
+ */
 export async function setItemQuantity(owner: CartOwner, productSlug: string, quantity: number): Promise<CartWriteResult> {
   return prisma.$transaction(async (tx) => {
     const cart = await findCartForWrite(tx, owner);
     const product = await tx.product.findUnique({
       where: { slug: productSlug },
-      select: { id: true, nameEn: true, nameAr: true },
+      select: { id: true, nameEn: true, nameAr: true, stock: true },
     });
     if (!cart || !product) {
       return { ok: false as const, error: "productNotFound" as const };
     }
+    if (product.stock <= 0) {
+      return { ok: false as const, error: "outOfStock" as const };
+    }
+    const fitted = capToStock(quantity, product.stock);
     const updated = await tx.cartItem.updateMany({
       where: { cartId: cart.id, productId: product.id },
-      data: { quantity: Math.min(quantity, MAX_QUANTITY_PER_PRODUCT) },
+      data: { quantity: fitted.quantity },
     });
     if (updated.count === 0) {
       return { ok: false as const, error: "productNotFound" as const };
@@ -276,7 +313,46 @@ export async function setItemQuantity(owner: CartOwner, productSlug: string, qua
       ok: true as const,
       totalQuantity: await sumQuantity(tx, cart.id),
       product: { nameEn: product.nameEn, nameAr: product.nameAr },
+      capped: fitted.capped,
+      available: fitted.available,
+    };
+  });
+}
+
+/**
+ * "Change to N" (specs/011-product-inventory FR-011, research R5): lowers one line to what is
+ * available now, read in this transaction rather than taken from the page. It never raises a line.
+ * At stock 0 it is `outOfStock` and the line can only be removed.
+ */
+export async function fitItemToStock(owner: CartOwner, productSlug: string): Promise<CartWriteResult> {
+  return prisma.$transaction(async (tx) => {
+    const cart = await findCartForWrite(tx, owner);
+    const product = await tx.product.findUnique({
+      where: { slug: productSlug },
+      select: { id: true, nameEn: true, nameAr: true, stock: true },
+    });
+    if (!cart || !product) {
+      return { ok: false as const, error: "productNotFound" as const };
+    }
+    const where = { cartId_productId: { cartId: cart.id, productId: product.id } };
+    const line = await tx.cartItem.findUnique({ where, select: { quantity: true } });
+    if (!line) {
+      return { ok: false as const, error: "productNotFound" as const };
+    }
+    if (product.stock <= 0) {
+      return { ok: false as const, error: "outOfStock" as const };
+    }
+    const quantity = Math.min(line.quantity, maxCartQuantity(product.stock));
+    if (quantity !== line.quantity) {
+      await tx.cartItem.update({ where, data: { quantity } });
+      await touchCart(tx, cart.id);
+    }
+    return {
+      ok: true as const,
+      totalQuantity: await sumQuantity(tx, cart.id),
+      product: { nameEn: product.nameEn, nameAr: product.nameAr },
       capped: false,
+      available: null,
     };
   });
 }
@@ -302,6 +378,7 @@ export async function removeItem(owner: CartOwner, productSlug: string): Promise
       totalQuantity: await sumQuantity(tx, cart.id),
       product: { nameEn: product.nameEn, nameAr: product.nameAr },
       capped: false,
+      available: null,
     };
   });
 }
@@ -360,7 +437,16 @@ export async function mergeGuestCartIntoAccount(userId: string, guestToken: stri
 
     const toMergeLines = (items: typeof guest.items) =>
       items.flatMap((item) => (item.productId ? [{ productId: item.productId, quantity: item.quantity, addedAt: item.addedAt }] : []));
-    const merged = mergeCartLines(toMergeLines(account.items), toMergeLines(guest.items));
+    // Guest quantities are added only up to each product's stock (specs/011-product-inventory
+    // FR-010, research R5).
+    const productIds = [
+      ...new Set([...account.items, ...guest.items].flatMap((item) => (item.productId ? [item.productId] : []))),
+    ];
+    const stocks = await tx.product.findMany({ where: { id: { in: productIds } }, select: { id: true, stock: true } });
+    const stockById = new Map(stocks.map((product) => [product.id, product.stock]));
+    const merged = mergeCartLines(toMergeLines(account.items), toMergeLines(guest.items), (productId) =>
+      maxCartQuantity(stockById.get(productId) ?? 0),
+    );
 
     await tx.cart.delete({ where: { id: guest.id } });
     await tx.cartItem.deleteMany({ where: { cartId: account.id, productId: { not: null } } });

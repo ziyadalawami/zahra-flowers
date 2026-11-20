@@ -91,6 +91,11 @@ function OrderStatusFormSteps({
             to: statusName(chosen),
           })}
         </p>
+        {state.data?.stockNote ? (
+          <p data-slot="order-status-stock-note" className="text-foreground">
+            {t(`statusForm.${state.data.stockNote}`)}
+          </p>
+        ) : null}
         <form action={formAction} className="flex flex-wrap gap-3">
           {hidden}
           <input type="hidden" name="newStatus" value={chosen} />
@@ -128,7 +133,9 @@ function OrderStatusFormSteps({
       case "forbidden":
         return { tone: "error" as const, text: tCommon("forbidden") };
       case "error":
-        return { tone: "error" as const, text: tCommon("genericError") };
+        return state.data?.stockShortProducts
+          ? { tone: "error" as const, text: t("statusForm.stockShort", { products: state.data.stockShortProducts }) }
+          : { tone: "error" as const, text: tCommon("genericError") };
       default:
         return null;
     }

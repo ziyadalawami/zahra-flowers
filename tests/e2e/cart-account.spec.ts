@@ -94,9 +94,9 @@ test.describe("guest and account carts (US4)", () => {
 
     expect(await cartLines(page)).toEqual([["blush-rose-posy", "10"]]);
     const notices = page.locator('[data-slot="cart-notices"]');
-    await expect(notices).toContainText("Some quantities were lowered to 10");
+    await expect(notices).toContainText("Some quantities were lowered");
     await page.reload();
-    await expect(notices).toContainText("Some quantities were lowered to 10");
+    await expect(notices).toContainText("Some quantities were lowered");
 
     await page.locator('[data-slot="cart-notices-dismiss"]').click();
     await expect(notices).toHaveCount(0);

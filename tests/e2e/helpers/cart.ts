@@ -76,9 +76,9 @@ export async function createTempProduct(): Promise<{ id: string; slug: string }>
   await sql(
     `insert into products (id, slug, category_id, position, name_en, name_ar, description_en, description_ar,
        price_minor, scent_level, meaning_en, meaning_ar, care_tips_en, care_tips_ar, lifespan_min, lifespan_max,
-       lifespan_unit, colors, featured, updated_at)
+       lifespan_unit, colors, featured, stock, updated_at)
      values ($1, $2, $3, $4, $5, $6, 'Temporary.', 'مؤقت.', 1000, 'NONE'::"ScentLevel", 'Test', 'اختبار',
-       array['Water'], array['ماء'], 1, 1, 'WEEK'::"LifespanUnit", array['PINK']::"ProductColor"[], false, now())`,
+       array['Water'], array['ماء'], 1, 1, 'WEEK'::"LifespanUnit", array['PINK']::"ProductColor"[], false, 20, now())`,
     [id, slug, category.id, position, `Temp ${suffix}`, `مؤقت ${suffix}`],
   );
   await sql(
@@ -87,6 +87,17 @@ export async function createTempProduct(): Promise<{ id: string; slug: string }>
     [`${id}-img`, id, `/images/products/${PRODUCT_SEEDS[0].slug}-1.jpg`],
   );
   return { id, slug };
+}
+
+/** Sets a product's stock directly (specs/011-product-inventory tasks T004). */
+export async function setStock(productIdValue: string, stock: number): Promise<void> {
+  await sql("update products set stock = $2 where id = $1", [productIdValue, stock]);
+}
+
+/** A product's current stock. */
+export async function readStock(productIdValue: string): Promise<number> {
+  const [row] = await sql<{ stock: number }>("select stock from products where id = $1", [productIdValue]);
+  return row.stock;
 }
 
 export async function deleteTempProducts(ids: readonly string[]): Promise<void> {

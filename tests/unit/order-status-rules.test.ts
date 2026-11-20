@@ -4,6 +4,8 @@ import {
   ORDER_STATUSES,
   orderListQuerySchema,
   orderStatusInputSchema,
+  stockEffect,
+  stockHeldAfter,
 } from "@/lib/admin/order-status-rules";
 
 // specs/008-admin-panel FR-018, FR-020, research R12, R13 (FR-028: status changes are tested).
@@ -52,5 +54,30 @@ describe("orderListQuerySchema", () => {
     expect(orderListQuerySchema.parse({ status: "SHIPPED" }).status).toBeUndefined();
     expect(orderListQuerySchema.parse({ q: "x".repeat(21) }).q).toBeUndefined();
     expect(orderListQuerySchema.parse({ q: "   " }).q).toBeUndefined();
+  });
+});
+
+// specs/011-product-inventory FR-016–FR-018, research R7, data-model §4.
+describe("stockEffect and stockHeldAfter", () => {
+  const rows = [
+    { from: "PENDING", to: "CANCELLED", stockHeld: true, effect: "release", heldAfter: false },
+    { from: "DELIVERED", to: "CANCELLED", stockHeld: true, effect: "none", heldAfter: true },
+    { from: "CANCELLED", to: "PENDING", stockHeld: false, effect: "take", heldAfter: true },
+    { from: "CANCELLED", to: "DELIVERED", stockHeld: false, effect: "take", heldAfter: true },
+    { from: "CANCELLED", to: "PENDING", stockHeld: true, effect: "none", heldAfter: true },
+    { from: "CANCELLED", to: "DELIVERED", stockHeld: true, effect: "none", heldAfter: true },
+    { from: "PENDING", to: "DELIVERED", stockHeld: true, effect: "none", heldAfter: true },
+    { from: "DELIVERED", to: "PENDING", stockHeld: true, effect: "none", heldAfter: true },
+  ] as const;
+
+  for (const row of rows) {
+    it(`${row.from} → ${row.to} (held: ${row.stockHeld}) is ${row.effect}`, () => {
+      expect(stockEffect(row)).toBe(row.effect);
+      expect(stockHeldAfter(row)).toBe(row.heldAfter);
+    });
+  }
+
+  it("never releases units that are not held", () => {
+    expect(stockEffect({ from: "PENDING", to: "CANCELLED", stockHeld: false })).toBe("none");
   });
 });

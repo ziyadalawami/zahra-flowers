@@ -76,6 +76,7 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
         occasions={occasions}
         currency={env.STORE_CURRENCY}
         maxPrice={format.number(MAX_PRICE_MAJOR)}
+        currentStock={product.stock}
       />
       <DeleteProductForm productId={product.id} />
     </>

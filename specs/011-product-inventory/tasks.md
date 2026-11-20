@@ -64,10 +64,10 @@ in RTL.
 
 **Purpose**: The schema change, the seed and test fixtures that every story depends on.
 
-- [ ] T001 Update `prisma/schema.prisma` per data-model.md §1:
+- [X] T001 Update `prisma/schema.prisma` per data-model.md §1:
   - Add `stock Int @default(0)` to `Product`, with the `///` comment "Units the store can still sell, 0–9999 (CHECK products_stock_range; specs/011-product-inventory research R1). Changed by orders (R3, R7) and by signed admin changes (R8), never overwritten."
   - Add `stockHeld Boolean @default(true) @map("stock_held")` to `Order`, with the comment "True while this order's units are out of stock: set at placement, cleared when cancelled from PENDING, set again when restored (011 research R7)."
-- [ ] T002 Create the migration with `npx prisma migrate dev --create-only --name product_stock` and edit `prisma/migrations/<timestamp>_product_stock/migration.sql` so it runs, in this order (research R2):
+- [X] T002 Create the migration with `npx prisma migrate dev --create-only --name product_stock` and edit `prisma/migrations/<timestamp>_product_stock/migration.sql` so it runs, in this order (research R2):
   1. `ALTER TABLE "products" ADD COLUMN "stock" INTEGER NOT NULL DEFAULT 20;`
   2. `ALTER TABLE "products" ALTER COLUMN "stock" SET DEFAULT 0;`
   3. `ALTER TABLE "products" ADD CONSTRAINT "products_stock_range" CHECK ("stock" >= 0 AND "stock" <= 9999);`
@@ -75,12 +75,12 @@ in RTL.
   5. `UPDATE "orders" SET "stock_held" = ("status" <> 'CANCELLED');`
 
   Then run `npm run db:migrate`. Confirm `npx prisma migrate dev` reports no drift, and that `UPDATE products SET stock = -1 …` fails with `products_stock_range`.
-- [ ] T003 [P] In `prisma/seed.ts`, add `const SEED_STOCK = 20;` and set `stock: SEED_STOCK` only in the **create** data of sample products. Never touch stock in an update path: the seed stays create-only (008 research R15). Extend `tests/unit/seed-plan.test.ts` or `catalog-seed.test.ts` if they assert the created product shape.
-- [ ] T004 [P] Give every temporary e2e product stock, because after T002 the column defaults to 0 (out of stock):
+- [X] T003 [P] In `prisma/seed.ts`, add `const SEED_STOCK = 20;` and set `stock: SEED_STOCK` only in the **create** data of sample products. Never touch stock in an update path: the seed stays create-only (008 research R15). Extend `tests/unit/seed-plan.test.ts` or `catalog-seed.test.ts` if they assert the created product shape.
+- [X] T004 [P] Give every temporary e2e product stock, because after T002 the column defaults to 0 (out of stock):
   - add `stock` with the value `20` to the insert column lists in `createTempProduct` in `tests/e2e/helpers/admin.ts` and `tests/e2e/helpers/cart.ts` (`cart-limits.spec.ts` needs ≥ 10);
   - add `export async function setStock(productIdValue: string, stock: number): Promise<void>` and `export async function readStock(productIdValue: string): Promise<number>` to `tests/e2e/helpers/cart.ts`, both via `sql`.
-- [ ] T005 [P] In `tests/e2e/global-setup.ts`, after `db:seed`, run `UPDATE products SET stock = 500` through the `sql` helper from `helpers/users.ts`. Seeded products would otherwise run out across repeated e2e runs, because every checkout spec orders them. Add a comment citing 011 tasks T005.
-- [ ] T006 [P] Add `src/components/ui/badge.tsx`, the shadcn/ui `Badge` copy (cva, `data-slot="badge"`, `rounded-sm`, `label-caps`). Its variants:
+- [X] T005 [P] In `tests/e2e/global-setup.ts`, after `db:seed`, run `UPDATE products SET stock = 500` through the `sql` helper from `helpers/users.ts`. Seeded products would otherwise run out across repeated e2e runs, because every checkout spec orders them. Add a comment citing 011 tasks T005.
+- [X] T006 [P] Add `src/components/ui/badge.tsx`, the shadcn/ui `Badge` copy (cva, `data-slot="badge"`, `rounded-sm`, `label-caps`). Its variants:
   - `muted`: `bg-muted text-muted-foreground`
   - `warning`: warning token text on a light background built from the theme tokens
   - `destructive-outline`: `border-destructive text-destructive`
@@ -97,7 +97,7 @@ in RTL.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T007 [P] Write `tests/unit/stock-rules.test.ts` first (it must fail before T008). It covers:
+- [X] T007 [P] Write `tests/unit/stock-rules.test.ts` first (it must fail before T008). It covers:
   - `stockLevel(0) === "out"`, `stockLevel(1) === "low"`, `stockLevel(5) === "low"`, `stockLevel(6) === "ok"`;
   - `isOutOfStock`;
   - `findStockShortages(lines, stockById)`:
@@ -106,15 +106,15 @@ in RTL.
     - it returns an empty array when all fit;
     - equal quantity and stock fits;
   - the constants `LOW_STOCK_THRESHOLD === 5` and `MAX_STOCK === 9999`.
-- [ ] T008 [P] Create `src/lib/catalog/stock-rules.ts`: pure, with no Next or Prisma imports, and a header comment citing 011 research R1, R3. It exports:
+- [X] T008 [P] Create `src/lib/catalog/stock-rules.ts`: pure, with no Next or Prisma imports, and a header comment citing 011 research R1, R3. It exports:
   - `LOW_STOCK_THRESHOLD = 5`, `MAX_STOCK = 9999`
   - `type StockLevel = "ok" | "low" | "out"`
   - `stockLevel(stock: number): StockLevel` — "out when stock is 0, low when stock is from 1 to 5"
   - `isOutOfStock(stock: number): boolean`
   - `findStockShortages(lines: readonly { productId: string; quantity: number }[], stockById: ReadonlyMap<string, number>): string[]`
-- [ ] T009 Add `stock: true` to every card and detail select in `src/lib/catalog/queries.ts`: the cached shop catalog read used by `loadListing`, the featured list, and the product detail read. Keep `CARD_IMAGES` unchanged.
-- [ ] T010 In `src/lib/catalog/localize.ts`, add `inStock: boolean` (`!isOutOfStock(stock)`) to `ProductCardView` and to the product detail view. The input types gain `stock: number`, and the number is **not** copied into any view (FR-009). Update `tests/unit/localize-card.test.ts` with an in-stock and an out-of-stock case. Assert that the view has no `stock` key.
-- [ ] T011 [P] Add stock events to `src/lib/admin/log.ts` (`stockAdjusted` with adminId, productId, delta, newStock; `stockReleased` and `stockRetaken` with adminId, orderId; `stockShortOnRestore` with adminId, orderId, productIds) and to `src/lib/checkout/log.ts` (`stockTaken` with orderId and line count; `stockShortAtPlacement` with userId and productIds), following each file's existing helper shape. Use ids and integers only.
+- [X] T009 Add `stock: true` to every card and detail select in `src/lib/catalog/queries.ts`: the cached shop catalog read used by `loadListing`, the featured list, and the product detail read. Keep `CARD_IMAGES` unchanged.
+- [X] T010 In `src/lib/catalog/localize.ts`, add `inStock: boolean` (`!isOutOfStock(stock)`) to `ProductCardView` and to the product detail view. The input types gain `stock: number`, and the number is **not** copied into any view (FR-009). Update `tests/unit/localize-card.test.ts` with an in-stock and an out-of-stock case. Assert that the view has no `stock` key.
+- [X] T011 [P] Add stock events to `src/lib/admin/log.ts` (`stockAdjusted` with adminId, productId, delta, newStock; `stockReleased` and `stockRetaken` with adminId, orderId; `stockShortOnRestore` with adminId, orderId, productIds) and to `src/lib/checkout/log.ts` (`stockTaken` with orderId and line count; `stockShortAtPlacement` with userId and productIds), following each file's existing helper shape. Use ids and integers only.
 
 **Checkpoint**: `npx vitest run tests/unit/stock-rules.test.ts tests/unit/localize-card.test.ts` passes; the shop renders unchanged.
 
@@ -128,10 +128,10 @@ in RTL.
 
 ### Tests for User Story 1
 
-- [ ] T012 [P] [US1] Extend `tests/unit/product-input.test.ts` (write it before T013):
+- [X] T012 [P] [US1] Extend `tests/unit/product-input.test.ts` (write it before T013):
   - `stock` on create: required; "whole number 0–9999; Latin or Arabic-Indic digits"; `-1`, `10000`, `2.5`, `abc` and empty fail with `stockInvalid`.
   - `stockChange` on edit: "optional; `^[+\-−]?\d{1,4}$` after digit normalization; empty or 0 means no change". So `+12` → 12, `12` → 12, `-3` → −3, `−3` (U+2212) → −3, `٣` → 3, `+٠` → 0 (no change), and `2.5`, `--3`, `+12345`, `abc` fail with `stockChangeInvalid`.
-- [ ] T013 [P] [US1] Create `tests/e2e/admin-stock.spec.ts` (add `admin-stock` to `CATALOG_MUTATING` in `playwright.config.ts`). It covers:
+- [X] T013 [P] [US1] Create `tests/e2e/admin-stock.spec.ts` (add `admin-stock` to `CATALOG_MUTATING` in `playwright.config.ts`). It covers:
   - A new product without stock shows the required error; with `7` it saves with stock 7.
   - Edit "In stock: 20" with `+5` → reload shows 25. `-30` → a field error mentioning 25, other typed fields kept. `abc` → an error.
   - An order placed by SQL (`update products set stock = stock - 2`) between opening the form and saving `+5` → final 23 (no stale error).
@@ -141,8 +141,8 @@ in RTL.
 
 ### Implementation for User Story 1
 
-- [ ] T014 [US1] In `src/lib/admin/product-input.ts`, add `stockSchema` (create: required, 0–`MAX_STOCK`, digits normalized with `toLatinDigits`, error key `stockInvalid`) and `stockChangeSchema` (edit: optional, regex `^[+\-−]?\d{1,4}$` after normalizing digits and replacing U+2212 with `-`, empty or 0 → `0`, error key `stockChangeInvalid`). Wire them into the create and edit input parsers, so the create input has `stock: number` and the edit input has `stockChange: number`. Extend `product-form-values.ts` so typed values come back after an error.
-- [ ] T015 [US1] In `src/lib/admin/product-store.ts`:
+- [X] T014 [US1] In `src/lib/admin/product-input.ts`, add `stockSchema` (create: required, 0–`MAX_STOCK`, digits normalized with `toLatinDigits`, error key `stockInvalid`) and `stockChangeSchema` (edit: optional, regex `^[+\-−]?\d{1,4}$` after normalizing digits and replacing U+2212 with `-`, empty or 0 → `0`, error key `stockChangeInvalid`). Wire them into the create and edit input parsers, so the create input has `stock: number` and the edit input has `stockChange: number`. Extend `product-form-values.ts` so typed values come back after an error.
+- [X] T015 [US1] In `src/lib/admin/product-store.ts`:
   - **`createProduct`**: writes `stock`.
   - **`readAdminProductForm`**: returns `stock`.
   - **`updateProduct`**, after the version-guarded `updateMany` succeeds and only when `stockChange !== 0`, in the same transaction:
@@ -152,18 +152,18 @@ in RTL.
     - return `newStock` on success.
 
   Orders never change `version` (FR-003).
-- [ ] T016 [US1] In `src/app/[locale]/admin/products/actions.ts`:
+- [X] T016 [US1] In `src/app/[locale]/admin/products/actions.ts`:
   - map `stockOutOfRange` to the field error `stockOutOfRange` with `{ current }` in `AdminActionState`;
   - log `stockAdjusted` when the change is non-zero;
   - keep calling `revalidateCatalog()` on success (SC-005).
-- [ ] T017 [US1] In `src/components/admin/product-form.tsx`, add a "Stock" fieldset after the price fields (contracts/ui-stock.md "Admin product form"):
+- [X] T017 [US1] In `src/components/admin/product-form.tsx`, add a "Stock" fieldset after the price fields (contracts/ui-stock.md "Admin product form"):
   - **create**: a required `Input name="stock" inputMode="numeric"` with a hint;
   - **edit**: read-only "In stock: N" (formatted) and `Input name="stockChange" inputMode="text"` with a hint;
   - field errors are linked by `aria-describedby`, and the current stock is shown in the error.
   - It must work without JavaScript.
 
   In the same change, update the one existing e2e test that creates a product through this form: the "Add product" test in `tests/e2e/admin-products.spec.ts` (it opens `/en/admin/products/new` from the "Add product" link). Fill the new required "Stock" field (for example `getByRole("textbox", { name: /^Stock/ }).fill("12")`), and assert that the created row has `stock = 12` via `productBySlug`. Edit-only tests (`admin-products`, `admin-no-js`, `admin-photos`) need no change, because `stockChange` is optional. The `/ar/admin/products/new` axe check in the same file stays as it is.
-- [ ] T018 [P] [US1] Add the message keys to `messages/en.json` and `messages/ar.json`: `admin.products.stock.{current,changeLabel,changeHint,startLabel,startHint}` and `admin.products.errors.{stockInvalid,stockChangeInvalid,stockOutOfRange}` (`{current, number}`).
+- [X] T018 [P] [US1] Add the message keys to `messages/en.json` and `messages/ar.json`: `admin.products.stock.{current,changeLabel,changeHint,startLabel,startHint}` and `admin.products.errors.{stockInvalid,stockChangeInvalid,stockOutOfRange}` (`{current, number}`).
 
 **Checkpoint**: US1 is fully functional. Staff can manage stock; nothing customer-facing changes yet.
 
@@ -177,7 +177,7 @@ in RTL.
 
 ### Tests for User Story 2
 
-- [ ] T019 [P] [US2] Create `tests/e2e/stock-availability.spec.ts` (add `stock-availability` to `CATALOG_MUTATING`). With a temp product set to stock 0 via `setStock` and `refreshCatalogCache`, it checks:
+- [X] T019 [P] [US2] Create `tests/e2e/stock-availability.spec.ts` (add `stock-availability` to `CATALOG_MUTATING`). With a temp product set to stock 0 via `setStock` and `refreshCatalogCache`, it checks:
   - The label is on its card on `/en/shop`, `/ar/shop`, its category, `?q=` search and the product page, and the add button is `aria-disabled`.
   - The card's position in `?sort=price-asc` and the result count are the same as with stock 20.
   - A no-JavaScript context posts the card form and gets the out-of-stock notice; `cartCount` is unchanged.
@@ -186,21 +186,21 @@ in RTL.
 
 ### Implementation for User Story 2
 
-- [ ] T020 [US2] In `src/lib/cart/cart-store.ts` `addItem`, select `stock` with the product. At `stock === 0`, return `{ ok: false, error: "outOfStock" }` before touching the cart. Add `"outOfStock"` to `CartError`. (The capping half comes in US3, T030.)
-- [ ] T021 [US2] In `src/app/[locale]/cart/actions.ts` `addToCartAction`, map `outOfStock` to the translated error `cart.errors.outOfStock` in `CartActionState`, the same with or without JavaScript. Extend `src/lib/cart/action-state.ts` types if the error union is listed there.
-- [ ] T022 [P] [US2] Create `src/components/catalog/stock-badge.tsx` (Server Component): a `Badge variant="muted"` with `t("catalog.outOfStock")`. Export also a visually hidden `StockSuffix` for the card's link text (contracts/ui-stock.md "Out-of-stock badge").
-- [ ] T023 [US2] In `src/components/cart/add-to-cart-form.tsx`, add the prop `available: boolean`. When false:
+- [X] T020 [US2] In `src/lib/cart/cart-store.ts` `addItem`, select `stock` with the product. At `stock === 0`, return `{ ok: false, error: "outOfStock" }` before touching the cart. Add `"outOfStock"` to `CartError`. (The capping half comes in US3, T030.)
+- [X] T021 [US2] In `src/app/[locale]/cart/actions.ts` `addToCartAction`, map `outOfStock` to the translated error `cart.errors.outOfStock` in `CartActionState`, the same with or without JavaScript. Extend `src/lib/cart/action-state.ts` types if the error union is listed there.
+- [X] T022 [P] [US2] Create `src/components/catalog/stock-badge.tsx` (Server Component): a `Badge variant="muted"` with `t("catalog.outOfStock")`. Export also a visually hidden `StockSuffix` for the card's link text (contracts/ui-stock.md "Out-of-stock badge").
+- [X] T023 [US2] In `src/components/cart/add-to-cart-form.tsx`, add the prop `available: boolean`. When false:
   - render the same-size button with the text "Out of stock", `disabled` and `aria-disabled="true"`;
   - on the `page` variant, don't render `QuantityStepper`;
   - keep the `<form>` element.
 
   When true, nothing changes.
-- [ ] T024 [US2] In `src/components/catalog/product-card.tsx`:
+- [X] T024 [US2] In `src/components/catalog/product-card.tsx`:
   - when `!product.inStock`, place `StockBadge` over the photo's top-start corner (`start-2 top-2`) and add `StockSuffix` inside the product link;
   - pass `available={product.inStock}` to `AddToCartForm`.
-- [ ] T025 [US2] In `src/app/[locale]/products/[productSlug]/page.tsx`, show `StockBadge` next to the price when `!product.inStock` and pass `available={product.inStock}` to `AddToCartForm`.
-- [ ] T026 [P] [US2] Add the message keys `catalog.outOfStock`, `catalog.outOfStockSuffix` (", out of stock") and `cart.errors.outOfStock` to both message files.
-- [ ] T027 [P] [US2] Add a "Stock" section to the style guide (`src/components/style-guide/` and both message files): `Badge` in all three variants, and a product card in its out-of-stock state.
+- [X] T025 [US2] In `src/app/[locale]/products/[productSlug]/page.tsx`, show `StockBadge` next to the price when `!product.inStock` and pass `available={product.inStock}` to `AddToCartForm`.
+- [X] T026 [P] [US2] Add the message keys `catalog.outOfStock`, `catalog.outOfStockSuffix` (", out of stock") and `cart.errors.outOfStock` to both message files.
+- [X] T027 [P] [US2] Add a "Stock" section to the style guide (`src/components/style-guide/` and both message files): `Badge` in all three variants, and a product card in its out-of-stock state.
 
 **Checkpoint**: US1 + US2 work. Customers can't add sold-out products.
 
@@ -214,7 +214,7 @@ in RTL.
 
 ### Tests for User Story 3
 
-- [ ] T028 [P] [US3] Extend `tests/unit/cart-rules.test.ts` (before T031). It covers:
+- [X] T028 [P] [US3] Extend `tests/unit/cart-rules.test.ts` (before T031). It covers:
   - `maxCartQuantity(stock)` = `min(stock, 10)`, including 0, 3 and 50;
   - `mergeCartLines(account, guest, limitFor)`:
     - guest added only up to the limit;
@@ -222,12 +222,12 @@ in RTL.
     - a guest-only product with limit 0 not added;
     - `quantityCapped` true in each limited case;
     - existing 50-line behaviour unchanged.
-- [ ] T029 [P] [US3] Create `tests/unit/localize-cart.test.ts`:
+- [X] T029 [P] [US3] Create `tests/unit/localize-cart.test.ts`:
   - `availability` is `{ kind: "ok" }` when quantity ≤ stock, `{ kind: "short", available: n }` when quantity > stock > 0, and `{ kind: "outOfStock" }` when stock is 0;
   - `needsAttention` is true iff any line isn't ok;
   - ok lines carry no `available`;
   - totals are unchanged (they use the cart as it is).
-- [ ] T030 [P] [US3] Create `tests/e2e/cart-stock.spec.ts` (add `cart-stock` to `CATALOG_MUTATING`) covering quickstart scenarios 8–13:
+- [X] T030 [P] [US3] Create `tests/e2e/cart-stock.spec.ts` (add `cart-stock` to `CATALOG_MUTATING`) covering quickstart scenarios 8–13:
   - the capped add notice;
   - the short line with reload unchanged and the `cart_items` row unchanged by SQL;
   - "Change to N" with and without JavaScript;
@@ -238,35 +238,35 @@ in RTL.
 
 ### Implementation for User Story 3
 
-- [ ] T031 [US3] In `src/lib/cart/cart-rules.ts`:
+- [X] T031 [US3] In `src/lib/cart/cart-rules.ts`:
   - add `maxCartQuantity(stock: number): number`;
   - change `mergeCartLines(account, guest, limitFor: (productId: string) => number)` so that:
     - a guest quantity is added up to `limitFor(id)`;
     - an account line's quantity is never lowered;
     - a guest-only product with limit 0 is skipped;
     - `quantityCapped` is set whenever a limit applied (research R5).
-- [ ] T032 [US3] In `src/lib/cart/cart-store.ts`:
+- [X] T032 [US3] In `src/lib/cart/cart-store.ts`:
   - **`addItem`**: cap with `LEAST(… , ${maxCartQuantity(stock)})` in the upsert, and return `capped` together with `available` when the stock (not the 10 limit) was the reason. Building on T020.
   - **`setItemQuantity`**: read `stock`; at 0 return `outOfStock`; otherwise cap at `maxCartQuantity(stock)` and report `capped` and `available`.
   - **New `fitItemToStock(owner, productSlug)`**: in one transaction, read the line and the stock, then set `quantity = min(quantity, maxCartQuantity(stock))`. It never raises, returns `outOfStock` at 0, and returns `productNotFound` for an unknown line.
   - **`mergeGuestCartIntoAccount`**: read `stock` for both carts' product ids and pass `limitFor`.
   - **`readCartRows`**: select `product.stock`. It still never writes.
-- [ ] T033 [US3] In `src/lib/cart/localize-cart.ts`:
+- [X] T033 [US3] In `src/lib/cart/localize-cart.ts`:
   - add `stock: number` to the row input;
   - add `availability: { kind: "ok" } | { kind: "short"; available: number } | { kind: "outOfStock" }` to `CartLineView`;
   - add `needsAttention: boolean` to `CartView` (with `false` in `EMPTY_CART_VIEW`).
   - Don't copy `stock` into the view.
-- [ ] T034 [US3] In `src/app/[locale]/cart/actions.ts`:
+- [X] T034 [US3] In `src/app/[locale]/cart/actions.ts`:
   - **`setCartQuantityAction`**: map `outOfStock` and the capped result to the `cart.notices.stockCapped` notice (`{available}`); **`addToCartAction`** maps the capped result the same way.
   - **New `fitCartLineAction(previous, formData)`**: fields `locale` and `productSlug`. It validates with the existing schemas, resolves the owner with `resolveCartOwner`, calls `fitItemToStock`, and returns `CartActionState` the same way as `setCartQuantityAction`. It is exported for `useActionState` and never bound.
-- [ ] T035 [US3] In `src/components/cart/cart-line.tsx` (and `cart-line-shell.tsx` if the layout lives there), render the line's availability (contracts/ui-stock.md "Cart line"):
+- [X] T035 [US3] In `src/components/cart/cart-line.tsx` (and `cart-line-shell.tsx` if the layout lives there), render the line's availability (contracts/ui-stock.md "Cart line"):
   - **`short`**: "Only N available" plus a "Change to N" small secondary `Button` in a form posting `fitCartLineAction` with hidden `locale` and `productSlug`;
   - **`outOfStock`**: an "Out of stock" text, the stepper hidden, Remove kept, and `opacity-70`;
   - the message is linked by `aria-describedby`, and the result is announced through the existing live region.
   - **Loading state** (constitution III): "Change to N" is a small client form using `useActionState(fitCartLineAction, …)` directly. While `isPending`, the button is `disabled`, shows the same `LoaderCircleIcon` spinner as `AddToCartForm`, and the line gets `aria-busy="true"`.
-- [ ] T036 [US3] In `src/components/cart/cart-summary.tsx`, when `needsAttention` is true, show an `Alert` (`cart.summary.needsAttention`) and replace the Checkout link with an `aria-disabled` `Button` (`cart.summary.checkoutUnavailable`). In `src/app/[locale]/cart/page.tsx`, read `searchParams.notice`; only `stockChanged` shows the top warning `Alert` (`cart.notices.stockChanged`). The page stays free of writes.
-- [ ] T037 [US3] In `src/app/[locale]/checkout/page.tsx` and `src/app/[locale]/checkout/review/page.tsx`, after the login check and the cart read, `redirect({ href: "/cart", locale })` when `cart.needsAttention` is true (FR-012). The review page checks this before the draft check.
-- [ ] T038 [P] [US3] Add the message keys to both files:
+- [X] T036 [US3] In `src/components/cart/cart-summary.tsx`, when `needsAttention` is true, show an `Alert` (`cart.summary.needsAttention`) and replace the Checkout link with an `aria-disabled` `Button` (`cart.summary.checkoutUnavailable`). In `src/app/[locale]/cart/page.tsx`, read `searchParams.notice`; only `stockChanged` shows the top warning `Alert` (`cart.notices.stockChanged`). The page stays free of writes.
+- [X] T037 [US3] In `src/app/[locale]/checkout/page.tsx` and `src/app/[locale]/checkout/review/page.tsx`, after the login check and the cart read, `redirect({ href: "/cart", locale })` when `cart.needsAttention` is true (FR-012). The review page checks this before the draft check.
+- [X] T038 [P] [US3] Add the message keys to both files:
   - `cart.notices.stockCapped` (`{available, number}`)
   - `cart.notices.stockChanged`
   - `cart.line.onlyAvailable`, `cart.line.fitToStock` (both `{available, number}`)
@@ -292,14 +292,14 @@ in RTL.
 
 ### Tests for User Story 4
 
-- [ ] T039 [P] [US4] Extend `tests/unit/order-status-rules.test.ts` with the full `stockEffect` table from research R7 / data-model §4:
+- [X] T039 [P] [US4] Extend `tests/unit/order-status-rules.test.ts` with the full `stockEffect` table from research R7 / data-model §4:
   - PENDING→CANCELLED held → `release`
   - DELIVERED→CANCELLED held → `none`
   - CANCELLED→PENDING and CANCELLED→DELIVERED not held → `take`
   - CANCELLED→PENDING and CANCELLED→DELIVERED held → `none`
   - PENDING↔DELIVERED → `none`
   - plus `stockHeldAfter` for each row.
-- [ ] T040 [P] [US4] Create `tests/e2e/stock-orders.spec.ts` (add `stock-orders` to `CATALOG_MUTATING`). It covers:
+- [X] T040 [P] [US4] Create `tests/e2e/stock-orders.spec.ts` (add `stock-orders` to `CATALOG_MUTATING`). It covers:
   - placement decrements (`readStock`);
   - a shortage between review and "Place order" → URL `/en/cart?notice=stockChanged`, no new order (`findOrders`), stock unchanged, the alert visible, and "Checkout" after fixing returns to a filled details form;
   - a double submit (`submitPlaceOrder(page, 2)`) takes stock once;
@@ -313,18 +313,18 @@ in RTL.
 
 ### Implementation for User Story 4
 
-- [ ] T041 [US4] In `src/lib/admin/order-status-rules.ts`, add `type StockEffect = "release" | "take" | "none"`, `stockEffect({ from, to, stockHeld }): StockEffect` and `stockHeldAfter({ from, to, stockHeld }): boolean`, per the research R7 table. Keep the file pure.
-- [ ] T042 [US4] In `src/lib/checkout/order-store.ts` `placeOrder`, after `diffReviewedCart` passes and before `order.create` (research R3):
+- [X] T041 [US4] In `src/lib/admin/order-status-rules.ts`, add `type StockEffect = "release" | "take" | "none"`, `stockEffect({ from, to, stockHeld }): StockEffect` and `stockHeldAfter({ from, to, stockHeld }): boolean`, per the research R7 table. Keep the file pure.
+- [X] T042 [US4] In `src/lib/checkout/order-store.ts` `placeOrder`, after `diffReviewedCart` passes and before `order.create` (research R3):
   1. Run `tx.$queryRaw\`SELECT "id", "stock" FROM "products" WHERE "id" = ANY(${ids}) ORDER BY "id" FOR UPDATE\``.
   2. Call `findStockShortages`. If it returns ids, return the new error `{ ok: false, error: "stockShort", productIds }` with nothing written.
   3. Otherwise run `tx.product.update({ where: { id }, data: { stock: { decrement: quantity } } })` per line.
 
   Collect `soldOut` (the ids now at 0) and return it on success, as `{ ok: true, …, soldOut }`. A repeated `checkoutKey` returns `soldOut: []`. Extend `PlaceOrderResult` accordingly. Log `stockTaken` and `stockShortAtPlacement`.
-- [ ] T043 [US4] In `src/app/[locale]/checkout/actions.ts` `placeOrderAction`:
+- [X] T043 [US4] In `src/app/[locale]/checkout/actions.ts` `placeOrderAction`:
   - on `stockShort`, `redirect({ href: { pathname: "/cart", query: { notice: "stockChanged" } }, locale })` and keep the draft (R4);
   - on success with `soldOut.length > 0`, call `revalidateCatalog()` (from `src/lib/admin/revalidate-catalog.ts`) next to the existing `updateTag("popularity")`;
   - make sure the redirect is rethrown past the existing catch block.
-- [ ] T044 [US4] In `src/lib/admin/order-admin-store.ts` `changeOrderStatus`, inside the existing transaction and after the guarded `updateMany` succeeds:
+- [X] T044 [US4] In `src/lib/admin/order-admin-store.ts` `changeOrderStatus`, inside the existing transaction and after the guarded `updateMany` succeeds:
   1. Read `stockHeld` and the items (`productId`, `quantity`).
   2. Compute `stockEffect`.
   3. For `take`: lock the product rows as in T042, call `findStockShortages`, and on a shortage throw `StockShortError { productIds }`.
@@ -333,13 +333,13 @@ in RTL.
   6. Return `availabilityChanged` (any product crossing 0 in either direction).
 
   Catch `StockShortError` outside the transaction, so the status update rolls back too, and return `{ result: "stockShort", productNames }` (localized names read afterwards). `readOrderStatus` also returns `stockHeld`.
-- [ ] T045 [US4] In `src/app/[locale]/admin/orders/actions.ts` `changeOrderStatusAction`:
+- [X] T045 [US4] In `src/app/[locale]/admin/orders/actions.ts` `changeOrderStatusAction`:
   - for `intent=review`, add `stockEffect` and `deliveredNoRestock` (from DELIVERED to CANCELLED) to the `confirm` state;
   - for `intent=confirm`, map `stockShort` to the error `admin.orders.errors.stockShort` with the product names;
   - on success, call `revalidateCatalog()` when `availabilityChanged`, keeping `updateTag("popularity")`;
   - log `stockReleased`, `stockRetaken` and `stockShortOnRestore`.
-- [ ] T046 [US4] In `src/components/admin/order-status-form.tsx`, show the stock sentence in the confirm step (`stockRelease` / `stockTake` / `stockDeliveredNoRestock`; nothing for `none`), and a destructive `Alert` for `stockShort`. It must work without JavaScript, as today. The confirm button keeps the form's existing pending state (`SubmitButton` from `src/components/admin/submit-button.tsx`), so a slow restore that locks products shows a spinner and can't be pressed twice.
-- [ ] T047 [P] [US4] Add the message keys `admin.orders.confirm.{stockRelease,stockTake,stockDeliveredNoRestock}` and `admin.orders.errors.stockShort` (`{products}`) to both files.
+- [X] T046 [US4] In `src/components/admin/order-status-form.tsx`, show the stock sentence in the confirm step (`stockRelease` / `stockTake` / `stockDeliveredNoRestock`; nothing for `none`), and a destructive `Alert` for `stockShort`. It must work without JavaScript, as today. The confirm button keeps the form's existing pending state (`SubmitButton` from `src/components/admin/submit-button.tsx`), so a slow restore that locks products shows a spinner and can't be pressed twice.
+- [X] T047 [P] [US4] Add the message keys `admin.orders.confirm.{stockRelease,stockTake,stockDeliveredNoRestock}` and `admin.orders.errors.stockShort` (`{products}`) to both files.
 
 **Checkpoint**: All P1 stories work. Stock stays true through orders, cancellations and restores.
 
@@ -353,7 +353,7 @@ in RTL.
 
 ### Tests for User Story 5
 
-- [ ] T048 [P] [US5] Create `tests/e2e/admin-stock-overview.spec.ts` (add `admin-stock-overview` to `CATALOG_MUTATING`). It computes the expected counts by SQL (`stock = 0`; `stock between 1 and 5`) and checks:
+- [X] T048 [P] [US5] Create `tests/e2e/admin-stock-overview.spec.ts` (add `admin-stock-overview` to `CATALOG_MUTATING`). It computes the expected counts by SQL (`stock = 0`; `stock between 1 and 5`) and checks:
   - the overview text and links;
   - the filtered lists' rows, stock column and level badges;
   - the filter with `q`;
@@ -363,19 +363,19 @@ in RTL.
 
 ### Implementation for User Story 5
 
-- [ ] T049 [US5] In `src/lib/admin/product-store.ts`:
+- [X] T049 [US5] In `src/lib/admin/product-store.ts`:
   - `listAdminProducts` selects `stock` and adds `stock` and `stockLevel` (via `stockLevel()`) to `AdminProductRow`;
   - add `countStockLevels(): Promise<{ outOfStock: number; lowStock: number }>`: two `prisma.product.count` calls with `{ stock: 0 }` and `{ stock: { gte: 1, lte: LOW_STOCK_THRESHOLD } }`.
-- [ ] T050 [US5] In `src/app/[locale]/admin/products/page.tsx`:
+- [X] T050 [US5] In `src/app/[locale]/admin/products/page.tsx`:
   - add `stock: z.enum(["low", "out"]).optional().catch(undefined)` to `querySchema`;
   - include it in `kept` (the return path) and in the in-memory filter (`row.stockLevel === query.stock`);
   - pass it to `AdminProductTable`.
-- [ ] T051 [US5] In `src/components/admin/admin-product-table.tsx`:
+- [X] T051 [US5] In `src/components/admin/admin-product-table.tsx`:
   - add an end-aligned "Stock" column (formatted number), and a `Badge` beside the name for `low` (`warning`) and `out` (`destructive-outline`) with translated text;
   - add a native `<select name="stock">` (All / Low stock / Out of stock) to the existing filter form, styled with theme tokens like the category select. The form's existing submit button and its pending state are kept (constitution III), and links from the overview panel show `PendingLinkIndicator` (T052).
-- [ ] T052 [P] [US5] Create `src/components/admin/admin-stock-panel.tsx` (Server Component): a `Card` with "N out of stock" → `/admin/products?stock=out` and "N low stock" → `/admin/products?stock=low` (ICU plurals, `PendingLinkIndicator`), or "All products are in stock" when both are 0.
-- [ ] T053 [US5] In `src/app/[locale]/admin/page.tsx`, call `countStockLevels()` and render `AdminStockPanel` above the section links. Update the "no statistics (out of scope)" comment to cite 011 FR-021.
-- [ ] T054 [P] [US5] Add the message keys `admin.home.stock.{title,outOfStock,lowStock,allInStock}` (plurals) and `admin.products.stock.{column,filterLabel,filterAll,filterLow,filterOut,levelLow,levelOut}` to both files.
+- [X] T052 [P] [US5] Create `src/components/admin/admin-stock-panel.tsx` (Server Component): a `Card` with "N out of stock" → `/admin/products?stock=out` and "N low stock" → `/admin/products?stock=low` (ICU plurals, `PendingLinkIndicator`), or "All products are in stock" when both are 0.
+- [X] T053 [US5] In `src/app/[locale]/admin/page.tsx`, call `countStockLevels()` and render `AdminStockPanel` above the section links. Update the "no statistics (out of scope)" comment to cite 011 FR-021.
+- [X] T054 [P] [US5] Add the message keys `admin.home.stock.{title,outOfStock,lowStock,allInStock}` (plurals) and `admin.products.stock.{column,filterLabel,filterAll,filterLow,filterOut,levelLow,levelOut}` to both files.
 
 **Checkpoint**: All five stories work independently.
 
@@ -383,7 +383,7 @@ in RTL.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T055 [P] Update `CLAUDE.md`:
+- [X] T055 [P] Update `CLAUDE.md`:
   - add feature 011 to the Project Overview;
   - remove "stock limits" from the "There is no…" sentence;
   - **Catalog**: `products.stock`, `stock-rules.ts`, and `inStock` only on customer views;
@@ -391,8 +391,8 @@ in RTL.
   - **Checkout**: product-row locks, and `stockShort` → `/cart?notice=stockChanged`;
   - **Admin panel**: signed `stockChange`, `orders.stock_held` and `stockEffect`, the overview panel and the `stock` filter;
   - **Folders**: `src/lib/catalog/stock-rules.ts`, `src/components/ui/badge.tsx`, `admin-stock-panel.tsx`.
-- [ ] T056 [P] Check `tests/e2e/cart-limits.spec.ts`, `checkout*.spec.ts`, `admin-products.spec.ts`, `admin-orders.spec.ts`, `admin-no-js.spec.ts` and `home.spec.ts`. Update only selectors or fixtures that the stock UI changed (for example, the status confirmation text now has an extra sentence), without weakening what they check.
-- [ ] T057 Run `npm run typecheck`, `npm run lint` and `npm run test`. All must pass, including `messages-parity` and `no-physical-direction-classes`.
+- [X] T056 [P] Check `tests/e2e/cart-limits.spec.ts`, `checkout*.spec.ts`, `admin-products.spec.ts`, `admin-orders.spec.ts`, `admin-no-js.spec.ts` and `home.spec.ts`. Update only selectors or fixtures that the stock UI changed (for example, the status confirmation text now has an extra sentence), without weakening what they check.
+- [X] T057 Run `npm run typecheck`, `npm run lint` and `npm run test`. All must pass, including `messages-parity` and `no-physical-direction-classes`.
 - [ ] T058 Run `npm run test:e2e` (full suite, with the `catalog-mutating` project last). All must pass. Afterwards stop any server left on port 3000.
 - [ ] T059 Walk through `specs/011-product-inventory/quickstart.md` scenarios 1–24 by hand in `/en` and `/ar`, including the SC-002 invariant query, and check every new UI piece on `/en/style-guide` and `/ar/style-guide`.
 - [ ] T060 Measure SC-006 (placement no more than 10% slower).

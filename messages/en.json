@@ -230,7 +230,9 @@
       "purple": "Purple",
       "blue": "Blue",
       "green": "Green"
-    }
+    },
+    "outOfStock": "Out of stock",
+    "outOfStockSuffix": ", out of stock"
   },
   "product": {
     "backToCategory": "Back to {category}",
@@ -294,7 +296,8 @@
       "viewCart": "View cart",
       "close": "Close",
       "region": "Cart notices ({hotkey})",
-      "announcement": "Cart notice"
+      "announcement": "Cart notice",
+      "stockCapped": "Only {available, number} of {name} available. Your cart now has {available, number}."
     },
     "quantity": {
       "visibleLabel": "Quantity",
@@ -307,13 +310,18 @@
       "removeShort": "Remove",
       "unitPrice": "Price",
       "lineTotal": "Total",
-      "listLabel": "Products in your cart"
+      "listLabel": "Products in your cart",
+      "onlyAvailable": "Only {available, number} available",
+      "fitToStock": "Change to {available, number}",
+      "outOfStock": "Out of stock. Remove it to check out."
     },
     "summary": {
       "title": "Summary",
       "items": "{count, plural, one {# item} other {# items}}",
       "total": "Total",
-      "checkout": "Checkout"
+      "checkout": "Checkout",
+      "needsAttention": "Some items need your attention before checkout.",
+      "checkoutUnavailable": "Checkout"
     },
     "empty": {
       "title": "Your cart is empty",
@@ -323,16 +331,19 @@
     "notices": {
       "title": "About your cart",
       "productsRemoved": "{count, plural, one {A product in your cart is no longer available, so it was taken out.} other {# products in your cart are no longer available, so they were taken out.}}",
-      "mergeQuantityCapped": "We combined your cart with the one saved in your account. Some quantities were lowered to 10, the most you can have of one product.",
+      "mergeQuantityCapped": "We combined your cart with the one saved in your account. Some quantities were lowered to what we have in stock, or to 10, the most you can have of one product.",
       "mergeLinesDropped": "We combined your cart with the one saved in your account. Some products didn't fit, because a cart holds up to 50 different products.",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "stockCapped": "Only {available, number} available. Your cart now has {available, number}.",
+      "stockChanged": "Some items sold out or ran low while you were checking out. Please review your cart."
     },
     "errors": {
       "invalidQuantity": "Choose a whole number from 1 to 10.",
       "productNotFound": "This product is no longer available.",
       "cartFull": "Your cart can hold up to 50 different products. Remove one to add another.",
       "tooManyCarts": "Too many new carts were started from this connection. Please try again in an hour.",
-      "unexpected": "Something went wrong and your cart was not changed. Please try again."
+      "unexpected": "Something went wrong and your cart was not changed. Please try again.",
+      "outOfStock": "This product is out of stock, so it can't be added right now."
     }
   },
   "notFound": {
@@ -513,7 +524,8 @@
       "sheet": "Side panel",
       "cart": "Cart",
       "checkout": "Checkout",
-      "brand": "Logo"
+      "brand": "Logo",
+      "stock": "Stock"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -657,7 +669,14 @@
       "giftMessage": "Thinking of you today!\nWith love from all of us"
     },
     "brandNote": "The line-drawn sprig and the engraved wordmark. The small flower stands alone in tight spaces such as the header.",
-    "occasionPhotos": "Occasion photos"
+    "occasionPhotos": "Occasion photos",
+    "stockSample": {
+      "badgesNote": "Badges: muted for sold-out products, warning for low stock, destructive outline for out of stock in the admin panel.",
+      "low": "Low stock",
+      "out": "Out of stock",
+      "alertNote": "The warning alert, used on the cart when items need attention.",
+      "cardNote": "The second product card above shows the out-of-stock state."
+    }
   },
   "checkout": {
     "title": "Checkout",
@@ -840,7 +859,13 @@
       "ordersDescription": "See every order and change its status.",
       "productsDescription": "Add, edit and delete products and their photos.",
       "categoriesDescription": "Edit the names of the four categories.",
-      "occasionsDescription": "Edit the names and descriptions of the eight occasions."
+      "occasionsDescription": "Edit the names and descriptions of the eight occasions.",
+      "stock": {
+        "title": "Stock",
+        "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}",
+        "lowStock": "{count, plural, one {# product low on stock} other {# products low on stock}}",
+        "allInStock": "All products are in stock."
+      }
     },
     "common": {
       "save": "Save",
@@ -919,7 +944,11 @@
         "success": "The status is now {status}. The customer's order page shows it.",
         "stale": "Someone changed this order while you were looking: it is now {current}. Check it before trying again.",
         "unchanged": "The order already has that status.",
-        "chooseStatus": "Choose a new status."
+        "chooseStatus": "Choose a new status.",
+        "stockRelease": "The items will be returned to stock.",
+        "stockTake": "The items will be taken from stock again.",
+        "stockDeliveredNoRestock": "The items won't be returned to stock, because this order was delivered.",
+        "stockShort": "There isn't enough stock to restore this order: {products}. Add stock first, then try again. The status hasn't changed."
       }
     },
     "products": {
@@ -1019,6 +1048,21 @@
         "confirmTitle": "Delete the product?",
         "confirmBody": "Delete {name}? This can't be undone.",
         "confirm": "Yes, delete it"
+      },
+      "stock": {
+        "startLabel": "Stock",
+        "startHint": "How many you can sell now, from 0 to {max, number}.",
+        "current": "In stock: {count, number}",
+        "changeLabel": "Change stock by",
+        "changeHint": "For example +{example} after a delivery, or -3 for wilted flowers. Leave empty to keep the stock as it is.",
+        "column": "Stock",
+        "filterLabel": "Stock",
+        "filterAll": "All",
+        "filterLow": "Low stock",
+        "filterOut": "Out of stock",
+        "levelLow": "Low stock",
+        "levelOut": "Out of stock",
+        "inline": "Stock: {count, number}"
       }
     },
     "photos": {
@@ -1078,7 +1122,10 @@
       "photoAltRequired": "Describe this photo.",
       "photoSource": "A photo is missing its file. Upload it again.",
       "photoUnavailable": "One of the photos is no longer available. Upload it again.",
-      "religiousOccasion": "This text names an occasion the store doesn't feature, such as a religious holiday. Change it."
+      "religiousOccasion": "This text names an occasion the store doesn't feature, such as a religious holiday. Change it.",
+      "stockInvalid": "Enter a whole number from 0 to {max, number}.",
+      "stockChangeInvalid": "Enter a whole number with an optional + or −, such as +12 or -3 (up to {max, number}).",
+      "stockOutOfRange": "That change would take the stock outside 0–{max, number}. There are {current, number} in stock now."
     },
     "categories": {
       "title": "Categories",

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { AddToCartForm } from "@/components/cart/add-to-cart-form";
 import { Price } from "@/components/catalog/price";
+import { CardStockBadge, StockSuffix } from "@/components/catalog/stock-badge";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardView } from "@/lib/catalog/localize";
 
@@ -56,15 +57,24 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
             className="hidden object-cover [@media(hover:hover)]:block"
           />
         ) : null}
+        {/* specs/011-product-inventory FR-007: the label stays visible; the link text says it too. */}
+        {product.inStock ? null : <CardStockBadge />}
       </div>
       <div className="flex flex-col gap-1 px-1 pb-1 text-start">
         <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-300 group-hover:text-primary sm:text-2xl">
           {product.name}
+          {product.inStock ? null : <StockSuffix />}
         </h2>
         <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />
       </div>
     </Link>
-    <AddToCartForm variant="card" productSlug={product.slug} productName={product.name} className="mt-auto" />
+    <AddToCartForm
+      variant="card"
+      productSlug={product.slug}
+      productName={product.name}
+      available={product.inStock}
+      className="mt-auto"
+    />
     </article>
   );
 }

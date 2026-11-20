@@ -10,11 +10,12 @@ const photo = (n: number, isHover = false) => ({
   isHover,
 });
 
-const product = (images: ReturnType<typeof photo>[]) => ({
+const product = (images: ReturnType<typeof photo>[], stock = 20) => ({
   slug: "p",
   nameEn: "Peony",
   nameAr: "فاوانيا",
   priceMinor: 4500,
+  stock,
   images,
 });
 
@@ -35,5 +36,24 @@ describe("localizeProductCard photos", () => {
     const card = localizeProductCard(product([photo(1), photo(2, true)]), "en");
     expect(card.mainImage.path).toBe("/images/products/p-1.jpg");
     expect(card.hoverImage?.path).toBe("/images/products/p-2.jpg");
+  });
+});
+
+// specs/011-product-inventory FR-006, FR-009: the view says only whether the product is in stock.
+describe("localizeProductCard stock", () => {
+  it("is in stock above 0", () => {
+    const card = localizeProductCard(product([photo(1), photo(2, true)], 3), "en");
+    expect(card.inStock).toBe(true);
+  });
+
+  it("is out of stock at 0", () => {
+    const card = localizeProductCard(product([photo(1), photo(2, true)], 0), "ar");
+    expect(card.inStock).toBe(false);
+  });
+
+  it("never carries the stock number", () => {
+    const card = localizeProductCard(product([photo(1), photo(2, true)], 7), "en");
+    expect(card).not.toHaveProperty("stock");
+    expect(JSON.stringify(card)).not.toContain("7");
   });
 });

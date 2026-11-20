@@ -25,7 +25,9 @@ import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { CartSample } from "@/components/style-guide/cart-sample";
 import { CheckoutSample } from "@/components/style-guide/checkout-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
+import { StockBadge } from "@/components/catalog/stock-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -59,8 +61,11 @@ type PageProps = { params: Promise<{ locale: string }> };
 
 const BUTTON_VARIANTS = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
 const BUTTON_SIZES = ["sm", "default", "lg"] as const;
-/** Sample products for the catalog pieces: static seed data, so this page reads no database. */
-const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2);
+/**
+ * Sample products for the catalog pieces: static seed data, so this page reads no database. The
+ * second one is shown out of stock (specs/011-product-inventory tasks T027).
+ */
+const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2).map((product, index) => ({ ...product, stock: index === 1 ? 0 : 20 }));
 const CART_SAMPLE = PRODUCT_SEEDS.find((product) => product.slug === "blush-rose-posy") ?? PRODUCT_SEEDS[0];
 
 const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
@@ -92,6 +97,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function StyleGuidePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "styleGuide" });
+  const tCart = await getTranslations({ locale, namespace: "cart" });
   const tOccasions = await getTranslations({ locale, namespace: "occasions" });
   const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
@@ -346,6 +352,21 @@ export default async function StyleGuidePage({ params }: PageProps) {
         </ul>
       </StyleGuideSection>
 
+      {/* specs/011-product-inventory contracts/ui-stock.md */}
+      <StyleGuideSection id="stock" title={t("sections.stock")}>
+        <StyleGuideSubheading>{t("stockSample.badgesNote")}</StyleGuideSubheading>
+        <div className="flex flex-wrap items-center gap-3">
+          <StockBadge />
+          <Badge variant="warning">{t("stockSample.low")}</Badge>
+          <Badge variant="destructive-outline">{t("stockSample.out")}</Badge>
+        </div>
+        <StyleGuideSubheading>{t("stockSample.alertNote")}</StyleGuideSubheading>
+        <Alert variant="warning" className="max-w-xl">
+          <AlertDescription>{tCart("summary.needsAttention")}</AlertDescription>
+        </Alert>
+        <p className="text-muted-foreground">{t("stockSample.cardNote")}</p>
+      </StyleGuideSection>
+
       <StyleGuideSection id="listing" title={t("sections.listing")}>
         <div className="flex flex-col gap-8">
           <ListingSort query={LISTING_QUERY} basePath="/shop" idPrefix="style-guide" />
@@ -473,6 +494,7 @@ export default async function StyleGuidePage({ params }: PageProps) {
                   unitPriceMinor: CART_SAMPLE.priceMinor,
                   quantity: 2,
                   lineTotalMinor: CART_SAMPLE.priceMinor * 2,
+                  availability: { kind: "ok" },
                 },
               ],
               totalMinor: CART_SAMPLE.priceMinor * 2,

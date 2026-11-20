@@ -6,6 +6,7 @@ import {
   cartTotalMinor,
   formatBadgeCount,
   lineTotalMinor,
+  maxCartQuantity,
   mergeCartLines,
   quantitySchema,
   totalQuantity,
@@ -177,5 +178,56 @@ describe("mergeCartLines", () => {
     mergeCartLines(account, guest);
     expect(account).toEqual([line("b", 3, 1)]);
     expect(guest).toEqual([line("b", 1, 2)]);
+  });
+});
+
+// specs/011-product-inventory FR-010, FR-013, research R5.
+describe("maxCartQuantity", () => {
+  it("is the smaller of the stock and the per-product limit", () => {
+    expect(maxCartQuantity(0)).toBe(0);
+    expect(maxCartQuantity(3)).toBe(3);
+    expect(maxCartQuantity(10)).toBe(10);
+    expect(maxCartQuantity(50)).toBe(MAX_QUANTITY_PER_PRODUCT);
+  });
+});
+
+describe("mergeCartLines with stock limits", () => {
+  const limits = (map: Record<string, number>) => (productId: string) => map[productId] ?? MAX_QUANTITY_PER_PRODUCT;
+
+  it("adds guest quantities only up to the product's limit", () => {
+    const result = mergeCartLines([line("a", 2, 1)], [line("a", 4, 2)], limits({ a: 3 }));
+    expect(result.lines).toEqual([line("a", 3, 1)]);
+    expect(result.quantityCapped).toBe(true);
+  });
+
+  it("never lowers an account line that is already above the limit", () => {
+    const result = mergeCartLines([line("a", 5, 1)], [line("a", 1, 2)], limits({ a: 2 }));
+    expect(result.lines).toEqual([line("a", 5, 1)]);
+    expect(result.quantityCapped).toBe(true);
+  });
+
+  it("caps a guest-only line at the limit", () => {
+    const result = mergeCartLines([], [line("a", 4, 1)], limits({ a: 2 }));
+    expect(result.lines).toEqual([line("a", 2, 1)]);
+    expect(result.quantityCapped).toBe(true);
+  });
+
+  it("leaves out a guest-only product that is out of stock", () => {
+    const result = mergeCartLines([line("b", 1, 1)], [line("a", 1, 2)], limits({ a: 0 }));
+    expect(result.lines).toEqual([line("b", 1, 1)]);
+    expect(result.quantityCapped).toBe(true);
+    expect(result.linesDropped).toBe(false);
+  });
+
+  it("keeps the account line of an out-of-stock product as it is", () => {
+    const result = mergeCartLines([line("a", 2, 1)], [line("a", 1, 2)], limits({ a: 0 }));
+    expect(result.lines).toEqual([line("a", 2, 1)]);
+    expect(result.quantityCapped).toBe(true);
+  });
+
+  it("reports nothing when every line fits", () => {
+    const result = mergeCartLines([line("a", 1, 1)], [line("a", 1, 2), line("b", 2, 3)], limits({ a: 5, b: 5 }));
+    expect(result.lines).toEqual([line("a", 2, 1), line("b", 2, 3)]);
+    expect(result.quantityCapped).toBe(false);
   });
 });

@@ -3,6 +3,12 @@
  * into a store that has none, so it never undoes an admin's edits or brings back a deleted
  * product. Pure, so it is unit-tested.
  */
+/**
+ * The stock each sample product starts with when the seed creates it (specs/011-product-inventory
+ * research R2). Only set on create: the seed never changes stock staff have set.
+ */
+export const SEED_STOCK = 20;
+
 export function planSeed({ productCount }: { productCount: number }): { loadProducts: boolean } {
   return { loadProducts: productCount === 0 };
 }

@@ -6,6 +6,7 @@ import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
 import { SavedAddressPicker, type PickerAddress } from "@/components/checkout/saved-address-picker";
+import { redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { addressFormValues } from "@/lib/account/address-rules";
 import { listSavedAddresses } from "@/lib/account/address-store";
@@ -45,6 +46,10 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
   const format = await getFormatter({ locale });
 
   const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
+  // A short or sold-out line is fixed on the cart page first (specs/011-product-inventory FR-012).
+  if (cart.needsAttention) {
+    return redirect({ href: "/cart", locale });
+  }
   const window = deliveryWindow(new Date(), env.STORE_TIME_ZONE);
 
   let content: React.ReactNode;

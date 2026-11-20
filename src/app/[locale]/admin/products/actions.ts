@@ -34,6 +34,11 @@ export type ProductActionData = {
   photoError?: PhotoUploadError;
   /** The product's name, for the delete confirmation. */
   productName?: string;
+  /**
+   * The stock at the moment a stock change was refused, so the form can show it
+   * (specs/011-product-inventory FR-002, research R8).
+   */
+  currentStock?: number;
 };
 
 type State = AdminActionState<ProductActionData>;
@@ -125,9 +130,23 @@ async function save(form: ProductFormInput, productId: string | null, adminId: s
     case "success":
       revalidateCatalog();
       logAdminEvent(productId ? "product updated" : "product created", "success", { adminId, productId: result.id });
+      if (productId && input.stockChange !== 0) {
+        logAdminEvent("stock adjusted", "success", {
+          adminId,
+          productId: result.id,
+          delta: input.stockChange,
+          newStock: result.stock,
+        });
+      }
       return { redirectTo: `/admin/products/${result.id}?saved=1${productId ? "" : "&created=1"}` };
     case "invalid":
-      return { state: withAdminNonce({ status: "invalid", fieldErrors: result.fieldErrors, data: { form } }) };
+      return {
+        state: withAdminNonce({
+          status: "invalid",
+          fieldErrors: result.fieldErrors,
+          data: result.currentStock === undefined ? { form } : { form, currentStock: result.currentStock },
+        }),
+      };
     case "stale":
     case "deleted":
       return { state: withAdminNonce({ status: result.result, data: { form } }) };
