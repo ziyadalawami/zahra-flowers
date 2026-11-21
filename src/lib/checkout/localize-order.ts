@@ -3,14 +3,13 @@ import { lineTotalMinor } from "@/lib/cart/cart-rules";
 import { utcDateToIsoDate, type IsoDate } from "./delivery-date";
 import type { DeliverySlotKeyValue } from "./delivery-slots";
 import { formatOrderNumber } from "./order-rules";
+import { buildOrderTimeline, type OrderStatusValue, type OrderTimeline, type RecordedStatusChange } from "./order-status";
 
 /**
  * Turns stored orders into one-language views (specs/007-checkout data-model.md "Read models").
  * The only order code that reads `nameEn`/`nameAr` and image alt texts, with no fallback to the
  * other language. Structural input types, so this file has no server-only import.
  */
-
-export type OrderStatusValue = "PENDING" | "DELIVERED" | "CANCELLED";
 
 /** The slot an order was booked in, with the times copied at placement (012 research R10). */
 export type OrderSlotView = { key: DeliverySlotKeyValue; startMinute: number; endMinute: number };
@@ -121,6 +120,20 @@ export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView 
       };
     }),
   };
+}
+
+/**
+ * The customer timeline (specs/013-order-tracking-cancel FR-006–FR-009). Separate from
+ * `localizeOrder` because the admin order page reads orders without their status history.
+ * Times stay `Date`s; `OrderTimeline` formats them in the store's time zone. Customers only learn
+ * whether they or the store cancelled, never which admin.
+ */
+export function localizeOrderTimeline(row: {
+  placedAt: Date;
+  status: OrderStatusValue;
+  statusChanges: readonly RecordedStatusChange[];
+}): OrderTimeline {
+  return buildOrderTimeline({ placedAt: row.placedAt, status: row.status, changes: row.statusChanges });
 }
 
 export function localizeOrderListItem(row: OrderSlotColumns & {

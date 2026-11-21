@@ -5,7 +5,7 @@ import { Price } from "@/components/catalog/price";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
-import { orderStatusKey, type OrderStatusValue } from "@/lib/admin/order-status-rules";
+import { orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
 import type { OrderView } from "@/lib/checkout/localize-order";
 import { env } from "@/lib/env";
@@ -15,6 +15,8 @@ type HistoryEntry = {
   fromStatus: OrderStatusValue;
   toStatus: OrderStatusValue;
   changedAt: Date;
+  /** STAFF changes show the admin's name; CUSTOMER ones "by the customer" (specs/013 FR-011). */
+  actor: "STAFF" | "CUSTOMER";
   adminName: string | null;
 };
 
@@ -169,7 +171,11 @@ export async function AdminOrderDetail({ order, customer, history }: AdminOrderD
                   {t("detail.historyEntry", { from: statusName(entry.fromStatus), to: statusName(entry.toStatus) })}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {entry.adminName ? t("detail.changedBy", { name: entry.adminName }) : t("detail.changedByUnknown")}
+                  {entry.actor === "CUSTOMER"
+                    ? t("detail.changedByCustomer")
+                    : entry.adminName
+                      ? t("detail.changedBy", { name: entry.adminName })
+                      : t("detail.changedByUnknown")}
                 </span>
               </li>
             ))}

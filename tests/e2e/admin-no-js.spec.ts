@@ -105,6 +105,21 @@ test("an order's status changes with the two-step confirmation without JavaScrip
   await page.context().close();
 });
 
+test("an order moves to Out for delivery without JavaScript (specs/013 US1)", async ({ browser, baseURL }) => {
+  const { page, email } = await noJsAdmin(browser, baseURL);
+  const [orderNumber] = await createOrdersFor(email, { pending: 1 });
+  await page.goto(`/en/admin/orders/${orderNumber}`);
+  const form = page.locator('[data-slot="order-status-form"]');
+  await form.getByRole("radio", { name: "Out for delivery", exact: true }).check();
+  await form.getByRole("button", { name: "Change status" }).click();
+  const confirm = page.locator('[data-slot="order-status-confirm"]');
+  await confirm.getByRole("button", { name: "Yes, change it" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "The status is now Out for delivery" })).toBeVisible();
+  const [row] = await sql<{ status: string }>("select status::text as status from orders where order_number = $1", [orderNumber]);
+  expect(row.status).toBe("OUT_FOR_DELIVERY");
+  await page.context().close();
+});
+
 test("a logged-out post to an admin form goes to the login page and changes nothing", async ({ browser, baseURL }) => {
   const product = await createTempProduct();
   createdIds.push(product.id);

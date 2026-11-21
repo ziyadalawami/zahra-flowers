@@ -473,6 +473,8 @@ export default async function StyleGuidePage({ params }: PageProps) {
         <StyleGuideSubheading>{t("checkoutSample.statusNote")}</StyleGuideSubheading>
         <div className="flex flex-wrap gap-3">
           <OrderStatusBadge status="PENDING" />
+          <OrderStatusBadge status="PREPARING" />
+          <OrderStatusBadge status="OUT_FOR_DELIVERY" />
           <OrderStatusBadge status="DELIVERED" />
           <OrderStatusBadge status="CANCELLED" />
         </div>

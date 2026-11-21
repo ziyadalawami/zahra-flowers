@@ -41,6 +41,11 @@ export function formatSlotRange(
   return { start: formatSlotTime(format, startMinute), end: formatSlotTime(format, endMinute) };
 }
 
+/** When an order reached a status, as a date and time in the store's time zone (specs/013 FR-007). */
+export function formatStatusTime(format: DateFormatter, at: Date, timeZone: string): string {
+  return format.dateTime(at, { dateStyle: "medium", timeStyle: "short", timeZone, numberingSystem: "latn" });
+}
+
 /** When an order was placed, as a date in the store's time zone. */
 export function formatPlacedDate(format: DateFormatter, placedAt: Date, timeZone: string): string {
   return format.dateTime(placedAt, { dateStyle: "medium", timeZone, numberingSystem: "latn" });

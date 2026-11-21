@@ -1,14 +1,13 @@
 import { z } from "zod";
 import { isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
 import { parseSlotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
+import { ORDER_STATUSES, type OrderStatusValue } from "@/lib/checkout/order-status";
 
 /**
  * Order status rules for the admin panel (specs/008-admin-panel FR-018, FR-020, data-model.md
- * "Order status transitions", research R12, R13). Pure.
+ * "Order status transitions", research R12, R13). Pure. The statuses and their stock rules are shared
+ * with the storefront in `@/lib/checkout/order-status` (specs/013-order-tracking-cancel R3).
  */
-
-export const ORDER_STATUSES = ["PENDING", "DELIVERED", "CANCELLED"] as const;
-export type OrderStatusValue = (typeof ORDER_STATUSES)[number];
 
 export const ORDERS_PER_PAGE = 25;
 const MAX_ORDER_QUERY_LENGTH = 20;
@@ -63,30 +62,6 @@ export const orderListQuerySchema = z.object({
 
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
 
-/** The message key for a status (`admin.orders.status.pending`). */
-export function orderStatusKey(status: OrderStatusValue): Lowercase<OrderStatusValue> {
-  return status.toLowerCase() as Lowercase<OrderStatusValue>;
-}
-
-/**
- * What a status change does to stock (specs/011-product-inventory FR-016–FR-018, research R7,
- * data-model §4). `stockHeld` says whether the order's units are out of stock now.
- *
- * - Pending → Cancelled returns them (`release`).
- * - Delivered → Cancelled doesn't: the flowers left the shop (clarified Q1).
- * - Cancelled → Pending or Delivered takes them again (`take`) unless they were never returned.
- * - Pending ↔ Delivered changes nothing.
- */
-export type StockEffect = "release" | "take" | "none";
-
-type StockTransition = { from: OrderStatusValue; to: OrderStatusValue; stockHeld: boolean };
-
-export function stockEffect({ from, to, stockHeld }: StockTransition): StockEffect {
-  if (to === "CANCELLED" && from === "PENDING") return stockHeld ? "release" : "none";
-  if (from === "CANCELLED" && to !== "CANCELLED") return stockHeld ? "none" : "take";
-  return "none";
-}
-
 /**
  * Whether restoring a cancelled order puts its slot over capacity (specs/012-delivery-slots-fee
  * FR-022, data-model §6): the restore is allowed, but the confirm step warns. `booked` counts the
@@ -106,12 +81,4 @@ export function slotOverflowOnRestore({
   capacity: number;
 }): boolean {
   return from === "CANCELLED" && to !== "CANCELLED" && hasSlot && booked >= capacity;
-}
-
-/** Whether the units are out of stock after the change. */
-export function stockHeldAfter(transition: StockTransition): boolean {
-  const effect = stockEffect(transition);
-  if (effect === "release") return false;
-  if (effect === "take") return true;
-  return transition.stockHeld;
 }

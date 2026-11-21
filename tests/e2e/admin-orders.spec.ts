@@ -35,12 +35,12 @@ function formatted(orderNumber: string): string {
   return `${orderNumber.slice(0, 4)}-${orderNumber.slice(4)}`;
 }
 
-type StatusName = "Pending" | "Delivered" | "Cancelled";
+type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "Cancelled";
 
 /** Step 1: choose the status and review it; the confirmation takes focus. */
 async function reviewStatus(page: Page, to: StatusName): Promise<void> {
   const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: to }).check();
+  await form.getByRole("radio", { name: to, exact: true }).check();
   await form.getByRole("button", { name: "Change status" }).click();
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await expect(confirm.getByRole("heading", { name: "Change the status?" })).toBeFocused();
@@ -254,5 +254,66 @@ test("the status can be changed with the keyboard alone (FR-026)", async ({ page
   await admin.keyboard.press("Enter");
   await expect(admin.getByRole("status").filter({ hasText: "The status is now Delivered" })).toBeFocused();
   expect(await statusOf(orderNumber)).toBe("DELIVERED");
+  await admin.context().close();
+});
+
+// specs/013-order-tracking-cancel US1 (FR-001, FR-003–FR-005).
+test("staff move an order through all five statuses, forward and back, and filter by each (013 US1)", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const customer = await customerWithCart(page, []);
+  const [orderNumber] = await createOrdersFor(customer.email, { pending: 1 });
+  const admin = await adminWindow(browser, baseURL ?? "");
+  await admin.goto(`/en/admin/orders/${orderNumber}`);
+
+  // The other four statuses, in progress order.
+  const radios = admin.locator('[data-slot="order-status-form"] input[name="newStatus"]');
+  await expect(radios).toHaveCount(4);
+  expect(await radios.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))).toEqual([
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED",
+    "CANCELLED",
+  ]);
+
+  const path: [StatusName, string][] = [
+    ["Preparing", "PREPARING"],
+    ["Out for delivery", "OUT_FOR_DELIVERY"],
+    ["Delivered", "DELIVERED"],
+    // Backward moves are allowed (clarification: any status to any other).
+    ["Preparing", "PREPARING"],
+  ];
+  for (const [name, value] of path) {
+    await changeStatus(admin, name);
+    await expect(admin.getByRole("status").filter({ hasText: `The status is now ${name}` })).toBeVisible();
+    expect(await statusOf(orderNumber)).toBe(value);
+    await expect(admin.locator('[data-slot="admin-order-status"] [data-slot="order-status"]')).toHaveAttribute("data-status", value);
+  }
+  await expectNoSeriousA11yIssues(admin);
+
+  // The customer sees the new status by name in both languages.
+  for (const [locale, word] of [
+    ["en", "Preparing"],
+    ["ar", "قيد التحضير"],
+  ] as const) {
+    await page.goto(`/${locale}/orders`);
+    const badge = page.locator(`[data-slot="order-status"][data-status="PREPARING"]`).first();
+    await expect(badge).toContainText(word);
+  }
+
+  // The list filters by each new status.
+  for (const status of ["PREPARING", "OUT_FOR_DELIVERY"]) {
+    await admin.goto(`/en/admin/orders?status=${status}`);
+    const badges = admin.locator('table [data-slot="order-status"]');
+    for (const badge of await badges.all()) {
+      await expect(badge).toHaveAttribute("data-status", status);
+    }
+  }
+  await admin.goto(`/en/admin/orders?status=PREPARING&q=${orderNumber}`);
+  await expect(admin.locator('table [data-slot="admin-order-row"]')).toHaveCount(1);
+  await admin.goto(`/en/admin/orders?status=OUT_FOR_DELIVERY&q=${orderNumber}`);
+  await expect(admin.getByText("No orders match this search.").first()).toBeVisible();
   await admin.context().close();
 });

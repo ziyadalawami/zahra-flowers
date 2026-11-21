@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
-import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/admin/order-status-rules";
+import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
 import { AdminNotice } from "./admin-notice";
 import { SubmitButton } from "./submit-button";
 
@@ -94,7 +94,9 @@ function OrderStatusFormSteps({
         </p>
         {state.data?.stockNote ? (
           <p data-slot="order-status-stock-note" className="text-foreground">
-            {t(`statusForm.${state.data.stockNote}`)}
+            {state.data.stockNote === "stockNoRestock"
+              ? t("statusForm.stockNoRestock", { from: statusName(status) })
+              : t(`statusForm.${state.data.stockNote}`)}
           </p>
         ) : null}
         {state.data?.slotOverCapacity ? (

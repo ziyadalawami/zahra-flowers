@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   canChangeStatus,
-  ORDER_STATUSES,
   orderListQuerySchema,
   slotOverflowOnRestore,
   orderStatusInputSchema,
-  stockEffect,
-  stockHeldAfter,
 } from "@/lib/admin/order-status-rules";
+import { ORDER_STATUSES } from "@/lib/checkout/order-status";
 
 // specs/008-admin-panel FR-018, FR-020, research R12, R13 (FR-028: status changes are tested).
+// The shared stock rules are tested in order-status.test.ts (specs/013-order-tracking-cancel).
 
 describe("canChangeStatus", () => {
-  it("allows every change between two different statuses", () => {
+  it("allows every change between two different statuses, all five included (specs/013 FR-003)", () => {
+    expect(ORDER_STATUSES).toHaveLength(5);
+    expect(canChangeStatus("DELIVERED", "PREPARING")).toBe(true);
     for (const from of ORDER_STATUSES) {
       for (const to of ORDER_STATUSES) {
         expect(canChangeStatus(from, to), `${from} → ${to}`).toBe(from !== to);
@@ -29,6 +30,13 @@ describe("orderStatusInputSchema", () => {
     expect(orderStatusInputSchema.safeParse({ ...valid, intent: "confirm" }).success).toBe(true);
   });
 
+  it("accepts the new statuses (specs/013 FR-001)", () => {
+    for (const status of ["PREPARING", "OUT_FOR_DELIVERY"]) {
+      expect(orderStatusInputSchema.safeParse({ ...valid, newStatus: status }).success, status).toBe(true);
+      expect(orderStatusInputSchema.safeParse({ ...valid, expectedStatus: status }).success, status).toBe(true);
+    }
+  });
+
   it("refuses the same status, unknown statuses and unknown intents", () => {
     expect(orderStatusInputSchema.safeParse({ ...valid, newStatus: "PENDING" }).success).toBe(false);
     expect(orderStatusInputSchema.safeParse({ ...valid, newStatus: "SHIPPED" }).success).toBe(false);
@@ -39,6 +47,12 @@ describe("orderStatusInputSchema", () => {
 });
 
 describe("orderListQuerySchema", () => {
+  it("reads every status, including the new ones (specs/013 FR-004)", () => {
+    for (const status of ORDER_STATUSES) {
+      expect(orderListQuerySchema.parse({ status }).status).toBe(status);
+    }
+  });
+
   it("reads a valid query", () => {
     expect(orderListQuerySchema.parse({ status: "DELIVERED", q: "k7mq-4t9d", page: "3" })).toEqual({
       status: "DELIVERED",
@@ -53,33 +67,9 @@ describe("orderListQuerySchema", () => {
       expect(orderListQuerySchema.parse({ page }).page, String(page)).toBe(1);
     }
     expect(orderListQuerySchema.parse({ status: "SHIPPED" }).status).toBeUndefined();
+    expect(orderListQuerySchema.parse({ status: "preparing" }).status).toBeUndefined();
     expect(orderListQuerySchema.parse({ q: "x".repeat(21) }).q).toBeUndefined();
     expect(orderListQuerySchema.parse({ q: "   " }).q).toBeUndefined();
-  });
-});
-
-// specs/011-product-inventory FR-016–FR-018, research R7, data-model §4.
-describe("stockEffect and stockHeldAfter", () => {
-  const rows = [
-    { from: "PENDING", to: "CANCELLED", stockHeld: true, effect: "release", heldAfter: false },
-    { from: "DELIVERED", to: "CANCELLED", stockHeld: true, effect: "none", heldAfter: true },
-    { from: "CANCELLED", to: "PENDING", stockHeld: false, effect: "take", heldAfter: true },
-    { from: "CANCELLED", to: "DELIVERED", stockHeld: false, effect: "take", heldAfter: true },
-    { from: "CANCELLED", to: "PENDING", stockHeld: true, effect: "none", heldAfter: true },
-    { from: "CANCELLED", to: "DELIVERED", stockHeld: true, effect: "none", heldAfter: true },
-    { from: "PENDING", to: "DELIVERED", stockHeld: true, effect: "none", heldAfter: true },
-    { from: "DELIVERED", to: "PENDING", stockHeld: true, effect: "none", heldAfter: true },
-  ] as const;
-
-  for (const row of rows) {
-    it(`${row.from} → ${row.to} (held: ${row.stockHeld}) is ${row.effect}`, () => {
-      expect(stockEffect(row)).toBe(row.effect);
-      expect(stockHeldAfter(row)).toBe(row.heldAfter);
-    });
-  }
-
-  it("never releases units that are not held", () => {
-    expect(stockEffect({ from: "PENDING", to: "CANCELLED", stockHeld: false })).toBe("none");
   });
 });
 

@@ -851,8 +851,40 @@
     "status": {
       "label": "Status",
       "pending": "Pending",
+      "preparing": "Preparing",
+      "outForDelivery": "Out for delivery",
       "delivered": "Delivered",
       "cancelled": "Cancelled"
+    },
+    "timeline": {
+      "heading": "Order progress",
+      "placed": "Placed",
+      "preparing": "Preparing",
+      "outForDelivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "stateDone": "Done",
+      "stateCurrent": "Current step",
+      "stateUpcoming": "Not yet",
+      "cancelledByYou": "Cancelled by you",
+      "cancelledByStore": "Cancelled by the store"
+    },
+    "cancel": {
+      "button": "Cancel order",
+      "confirmTitle": "Cancel this order?",
+      "confirmBody": "Order <number>{orderNumber}</number>, for delivery on {date}{hasSlot, select, yes {, {slot}} other {}}, will be cancelled. You can't restore it yourself afterwards.",
+      "confirm": "Yes, cancel order",
+      "keep": "Keep order",
+      "pending": "Cancelling…",
+      "error": "Something went wrong and your order wasn't cancelled. Please try again.",
+      "tooLatePreparing": "We're already preparing this order, so it can no longer be cancelled online.",
+      "tooLateOnTheWay": "This order is on its way, so it can no longer be cancelled online.",
+      "contactLink": "Contact us"
+    },
+    "notice": {
+      "cancelled": "Your order has been cancelled.",
+      "alreadyCancelled": "This order is already cancelled.",
+      "notCancellable": "This order can no longer be cancelled online: it's now {status}. Please contact us."
     },
     "confirmation": {
       "placedTitle": "Thank you, your order is placed",
@@ -942,6 +974,8 @@
         "legend": "Status",
         "all": "All",
         "pending": "Pending",
+        "preparing": "Preparing",
+        "outForDelivery": "Out for delivery",
         "delivered": "Delivered",
         "cancelled": "Cancelled"
       },
@@ -969,7 +1003,8 @@
         "historyEmpty": "The status hasn't been changed yet.",
         "historyEntry": "{from} → {to}",
         "changedBy": "by {name}",
-        "changedByUnknown": "by a removed account"
+        "changedByUnknown": "by a removed account",
+        "changedByCustomer": "by the customer"
       },
       "statusForm": {
         "legend": "Change status to",
@@ -984,7 +1019,7 @@
         "chooseStatus": "Choose a new status.",
         "stockRelease": "The items will be returned to stock.",
         "stockTake": "The items will be taken from stock again.",
-        "stockDeliveredNoRestock": "The items won't be returned to stock, because this order was delivered.",
+        "stockNoRestock": "This order is {from}: its items will not go back to stock.",
         "stockShort": "There isn't enough stock to restore this order: {products}. Add stock first, then try again. The status hasn't changed.",
         "restoreOverCapacity": "This order's delivery slot already has {booked, number} of {capacity, number} orders on its date. Restoring it will take it over capacity."
       },

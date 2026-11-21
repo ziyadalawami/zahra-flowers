@@ -94,14 +94,19 @@ test("a signed change is added to the stock, and out-of-range or malformed chang
 
   for (const bad of ["2.5", "abc"]) {
     await changeField(page).fill(bad);
+    // Both refusals show the same text, so wait for this save's own answer: a late answer would
+    // remount the form and overwrite the next value typed.
+    const answered = page.waitForResponse((response) => response.request().method() === "POST");
     await save(page);
+    await answered;
     await expect(form(page)).toContainText("Enter a whole number with an optional + or −");
   }
 
   // The Unicode minus and an unsigned number both work.
   await changeField(page).fill("−4");
   await save(page);
-  await expect(page).toHaveURL(/\?saved=1$/);
+  // The URL already ends in ?saved=1 from the first save, so wait for the new stock instead.
+  await expect(form(page).locator('[data-slot="current-stock"]')).toHaveText("In stock: 21");
   expect(await readStock(product.id)).toBe(21);
 });
 

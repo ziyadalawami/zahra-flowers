@@ -355,10 +355,20 @@ model CartItem {
 /// frees the customer's pending limit (research R9).
 enum OrderStatus {
   PENDING
+  PREPARING
+  OUT_FOR_DELIVERY
   DELIVERED
   CANCELLED
 
   @@map("order_status")
+}
+
+/// Who made an order status change (specs/013-order-tracking-cancel research R2).
+enum StatusChangeActor {
+  STAFF
+  CUSTOMER
+
+  @@map("status_change_actor")
 }
 
 enum PaymentMethod {
@@ -550,6 +560,9 @@ model OrderStatusChange {
   /// Nullable so a later account-deletion feature isn't blocked.
   changedById String?     @map("changed_by_id")
   changedAt   DateTime    @default(now()) @map("changed_at")
+  /// Who made the change (specs/013-order-tracking-cancel research R2). `changedById` is the admin
+  /// for STAFF and the order's customer for CUSTOMER.
+  actor       StatusChangeActor
 
   order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
   changedBy User? @relation(fields: [changedById], references: [id], onDelete: SetNull)

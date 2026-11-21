@@ -14,8 +14,11 @@ export const ORDER_NUMBER_LENGTH = 8;
 /** Kept in step with the `orders_number_format` CHECK in the migration. */
 export const ORDER_NUMBER_PATTERN = /^[0-9A-HJKMNP-TV-Z]{8}$/;
 
-/** At most this many orders with status PENDING per account (FR-020a). */
-export const MAX_PENDING_ORDERS = 5;
+/**
+ * At most this many open orders (Pending, Preparing or Out for delivery) per account
+ * (specs/007-checkout FR-020a; specs/013-order-tracking-cancel clarification, FR-022).
+ */
+export const MAX_OPEN_ORDERS = 5;
 /** At most this many orders per account per store calendar day (FR-020a). */
 export const MAX_ORDERS_PER_DAY = 10;
 
@@ -150,15 +153,18 @@ export function diffReviewedDelivery(reviewed: ReviewedDelivery, live: ReviewedD
 
 export type OrderLimitError = "pendingLimit" | "dailyLimit";
 
-/** Which limit, if any, stops another order (FR-020a). The pending limit is reported first. */
+/**
+ * Which limit, if any, stops another order (FR-020a). The open-orders limit (reason `pendingLimit`,
+ * kept from 007) is reported first.
+ */
 export function orderLimitError({
-  pendingCount,
+  openCount,
   todayCount,
 }: {
-  pendingCount: number;
+  openCount: number;
   todayCount: number;
 }): OrderLimitError | null {
-  if (pendingCount >= MAX_PENDING_ORDERS) return "pendingLimit";
+  if (openCount >= MAX_OPEN_ORDERS) return "pendingLimit";
   if (todayCount >= MAX_ORDERS_PER_DAY) return "dailyLimit";
   return null;
 }

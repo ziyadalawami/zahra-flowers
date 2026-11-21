@@ -11,6 +11,9 @@ export type CheckoutEvent =
   | "place order timing"
   | "slot unavailable at placement"
   | "delivery changed at placement"
+  | "order cancelled by customer"
+  | "order cancel refused"
+  | "stock released"
   | "unexpected error";
 
 type CheckoutLogDetails = {
@@ -25,13 +28,21 @@ type CheckoutLogDetails = {
   slot?: string;
   feeChanged?: boolean;
   slotTimesChanged?: boolean;
+  /** An order status (specs/013-order-tracking-cancel: why a cancellation was refused). */
+  status?: string;
   /** A reason key such as `pendingLimit`, or `describeError` output. */
   reason?: string;
 };
 
 export function logCheckoutEvent(event: CheckoutEvent, details: CheckoutLogDetails = {}): void {
   const line = JSON.stringify({ scope: "checkout", event, ...details });
-  if (event === "order placed" || event === "stock taken" || event === "place order timing") {
+  if (
+    event === "order placed" ||
+    event === "stock taken" ||
+    event === "place order timing" ||
+    event === "order cancelled by customer" ||
+    event === "stock released"
+  ) {
     console.info(line);
   } else {
     console.warn(line);
