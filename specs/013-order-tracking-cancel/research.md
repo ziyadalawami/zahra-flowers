@@ -85,6 +85,8 @@ Hidden fields are `locale` and `orderNumber` only. The user comes from the sessi
 
 **Rationale**: A redirect after confirming gives a fully re-rendered page (badge, timeline, notice, no cancel form) with or without JavaScript, and makes a refresh harmless (it doesn't re-post). The review step also re-checks the status, so a stale tab finds out before confirming, and confirm checks again in the transaction.
 
+**Framework check (T001)**: the Next 16 docs (`01-getting-started/07-mutating-data.md`, `09-revalidating.md`) match how `checkout/actions.ts` already works: `redirect` throws a control-flow exception, so it goes outside `try/catch`, and `updateTag` (Server Actions only) is called before it.
+
 **Alternatives considered**:
 - A Radix `AlertDialog`: it needs JavaScript and would need a no-JS fallback anyway. The inline two-step panel works everywhere and matches the admin and address flows.
 - Returning state plus `refresh()` instead of redirecting: the stale "Pending" page body would flash until the refresh lands, and the no-JS path needs a full render anyway.

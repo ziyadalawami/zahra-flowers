@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import type { AppLocale } from "@/i18n/routing";
 import { takeStock } from "@/lib/catalog/stock-store";
 import type { CheckoutDetails } from "./checkout-schema";
+import { OPEN_ORDER_STATUSES } from "./order-status";
 import {
   deliveryWindow,
   isDeliveryDateAllowed,
@@ -110,12 +111,12 @@ export async function clearDraftSlot(userId: string, checkoutKey: string): Promi
 }
 
 /** The counts behind the order limits (FR-020a), for the notice shown before the form. */
-export async function readOrderLimits(userId: string, today: IsoDate): Promise<{ pendingCount: number; todayCount: number }> {
-  const [pendingCount, todayCount] = await Promise.all([
-    prisma.order.count({ where: { userId, status: "PENDING" } }),
+export async function readOrderLimits(userId: string, today: IsoDate): Promise<{ openCount: number; todayCount: number }> {
+  const [openCount, todayCount] = await Promise.all([
+    prisma.order.count({ where: { userId, status: { in: [...OPEN_ORDER_STATUSES] } } }),
     prisma.order.count({ where: { userId, placedOnStoreDate: isoDateToUtcDate(today) } }),
   ]);
-  return { pendingCount, todayCount };
+  return { openCount, todayCount };
 }
 
 export type PlaceOrderInput = {
@@ -143,6 +144,14 @@ export type PlaceOrderResult =
   | { ok: false; error: "cartChanged"; changes: CheckoutChanges };
 
 /**
+ * Every order for one slot waits on that slot's row lock (step 5), so placements of the same slot
+ * run one after another. Prisma's defaults (2 s to get a connection, 5 s in all) fail the later
+ * ones of a busy moment with P2028 although nothing is wrong; these limits let them queue and still
+ * end a stuck transaction (011 SC-001: ten customers on the last unit).
+ */
+const PLACE_ORDER_TRANSACTION = { maxWait: 10_000, timeout: 30_000 } as const;
+
+/**
  * Places the order in one transaction (FR-019, research R5). Any failure writes nothing. In order
  * (specs/012-delivery-slots-fee contracts/routes-and-actions.md "placeOrder order of checks"):
  *
@@ -160,161 +169,165 @@ export type PlaceOrderResult =
  * Lock order is always user → settings → slot → products.
  */
 export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }: PlaceOrderInput): Promise<PlaceOrderResult> {
-  return prisma.$transaction(async (tx): Promise<PlaceOrderResult> => {
-    // Parameterized raw SQL (constitution VI): Prisma has no SELECT … FOR UPDATE.
-    await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
+  return prisma.$transaction(
+    async (tx): Promise<PlaceOrderResult> => {
+      // Parameterized raw SQL (constitution VI): Prisma has no SELECT … FOR UPDATE.
+      await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE`;
 
-    const existing = await tx.order.findUnique({
-      where: { checkoutKey },
-      select: { id: true, orderNumber: true, userId: true },
-    });
-    if (existing && existing.userId === userId) {
-      return { ok: true, orderId: existing.id, orderNumber: existing.orderNumber, repeated: true, soldOut: [] };
-    }
+      const existing = await tx.order.findUnique({
+        where: { checkoutKey },
+        select: { id: true, orderNumber: true, userId: true },
+      });
+      if (existing && existing.userId === userId) {
+        return { ok: true, orderId: existing.id, orderNumber: existing.orderNumber, repeated: true, soldOut: [] };
+      }
 
-    const draft = await tx.checkoutDraft.findFirst({
-      where: { userId, checkoutKey, updatedAt: { gte: draftFreshAfter(now.getTime()) } },
-    });
-    // A draft without a slot (from before 012, or after a refusal) goes back to the form.
-    const slotKey = draft?.deliverySlot;
-    if (!draft || !slotKey) {
-      return { ok: false, error: "draftMissing" };
-    }
+      const draft = await tx.checkoutDraft.findFirst({
+        where: { userId, checkoutKey, updatedAt: { gte: draftFreshAfter(now.getTime()) } },
+      });
+      // A draft without a slot (from before 012, or after a refusal) goes back to the form.
+      const slotKey = draft?.deliverySlot;
+      if (!draft || !slotKey) {
+        return { ok: false, error: "draftMissing" };
+      }
 
-    const slots = await tx.deliverySlot.findMany({
-      orderBy: { position: "asc" },
-      select: { key: true, startMinute: true, endMinute: true, capacity: true, enabled: true },
-    });
-    const window = deliveryWindow(now, env.STORE_TIME_ZONE, slots);
-    const deliveryDate = utcDateToIsoDate(draft.deliveryDate);
-    if (!isDeliveryDateAllowed(deliveryDate, window)) {
-      return { ok: false, error: "deliveryDateUnavailable" };
-    }
+      const slots = await tx.deliverySlot.findMany({
+        orderBy: { position: "asc" },
+        select: { key: true, startMinute: true, endMinute: true, capacity: true, enabled: true },
+      });
+      const window = deliveryWindow(now, env.STORE_TIME_ZONE, slots);
+      const deliveryDate = utcDateToIsoDate(draft.deliveryDate);
+      if (!isDeliveryDateAllowed(deliveryDate, window)) {
+        return { ok: false, error: "deliveryDateUnavailable" };
+      }
 
-    const today = isoDateToUtcDate(window.today);
-    const [pendingCount, todayCount] = await Promise.all([
-      tx.order.count({ where: { userId, status: "PENDING" } }),
-      tx.order.count({ where: { userId, placedOnStoreDate: today } }),
-    ]);
-    const limit = orderLimitError({ pendingCount, todayCount });
-    if (limit) {
-      return { ok: false, error: limit };
-    }
+      const today = isoDateToUtcDate(window.today);
+      // Open orders: Pending, Preparing and Out for delivery (specs/013-order-tracking-cancel FR-022).
+      const [openCount, todayCount] = await Promise.all([
+        tx.order.count({ where: { userId, status: { in: [...OPEN_ORDER_STATUSES] } } }),
+        tx.order.count({ where: { userId, placedOnStoreDate: today } }),
+      ]);
+      const limit = orderLimitError({ openCount, todayCount });
+      if (limit) {
+        return { ok: false, error: limit };
+      }
 
-    // Parameterized raw SQL (constitution VI): Prisma has no FOR SHARE / FOR UPDATE.
-    const [settings] = await tx.$queryRaw<{ fee_minor: number }[]>`
-      SELECT "fee_minor" FROM "delivery_settings" WHERE "id" = 1 FOR SHARE`;
-    const [slotRow] = await tx.$queryRaw<
-      { start_minute: number; end_minute: number; capacity: number; enabled: boolean }[]
-    >`SELECT "start_minute", "end_minute", "capacity", "enabled" FROM "delivery_slots"
-      WHERE "key" = ${slotKey}::"DeliverySlotKey" FOR UPDATE`;
-    if (!settings || !slotRow) throw new Error("Delivery settings are missing: run the migrations");
-    const slot = {
-      key: slotKey,
-      startMinute: slotRow.start_minute,
-      endMinute: slotRow.end_minute,
-      capacity: slotRow.capacity,
-      enabled: slotRow.enabled,
-    };
-    const booked = await tx.order.count({
-      where: { deliveryDate: draft.deliveryDate, deliverySlot: slotKey, status: { not: "CANCELLED" } },
-    });
-    const status = slotStatus({ date: deliveryDate, slot, now: storeDateTime(now, env.STORE_TIME_ZONE), booked });
-    if (status !== "available") {
-      return { ok: false, error: "slotUnavailable", reason: status };
-    }
+      // Parameterized raw SQL (constitution VI): Prisma has no FOR SHARE / FOR UPDATE.
+      const [settings] = await tx.$queryRaw<{ fee_minor: number }[]>`
+        SELECT "fee_minor" FROM "delivery_settings" WHERE "id" = 1 FOR SHARE`;
+      const [slotRow] = await tx.$queryRaw<
+        { start_minute: number; end_minute: number; capacity: number; enabled: boolean }[]
+      >`SELECT "start_minute", "end_minute", "capacity", "enabled" FROM "delivery_slots"
+        WHERE "key" = ${slotKey}::"DeliverySlotKey" FOR UPDATE`;
+      if (!settings || !slotRow) throw new Error("Delivery settings are missing: run the migrations");
+      const slot = {
+        key: slotKey,
+        startMinute: slotRow.start_minute,
+        endMinute: slotRow.end_minute,
+        capacity: slotRow.capacity,
+        enabled: slotRow.enabled,
+      };
+      const booked = await tx.order.count({
+        where: { deliveryDate: draft.deliveryDate, deliverySlot: slotKey, status: { not: "CANCELLED" } },
+      });
+      const status = slotStatus({ date: deliveryDate, slot, now: storeDateTime(now, env.STORE_TIME_ZONE), booked });
+      if (status !== "available") {
+        return { ok: false, error: "slotUnavailable", reason: status };
+      }
 
-    const cart = await tx.cart.findUnique({
-      where: { userId },
-      select: {
-        id: true,
-        items: {
-          where: { productId: { not: null } },
-          orderBy: [{ addedAt: "asc" }, { id: "asc" }],
-          select: {
-            quantity: true,
-            product: { select: { id: true, slug: true, nameEn: true, nameAr: true, priceMinor: true } },
+      const cart = await tx.cart.findUnique({
+        where: { userId },
+        select: {
+          id: true,
+          items: {
+            where: { productId: { not: null } },
+            orderBy: [{ addedAt: "asc" }, { id: "asc" }],
+            select: {
+              quantity: true,
+              product: { select: { id: true, slug: true, nameEn: true, nameAr: true, priceMinor: true } },
+            },
           },
         },
-      },
-    });
-    const lines = (cart?.items ?? []).flatMap((item) => (item.product ? [{ quantity: item.quantity, product: item.product }] : []));
-    if (!cart || lines.length === 0) {
-      return { ok: false, error: "cartEmpty" };
-    }
+      });
+      const lines = (cart?.items ?? []).flatMap((item) => (item.product ? [{ quantity: item.quantity, product: item.product }] : []));
+      if (!cart || lines.length === 0) {
+        return { ok: false, error: "cartEmpty" };
+      }
 
-    // One calculation for the comparison and the stored amounts, with the locked fee, so both
-    // totals include it (012 research R6, R7).
-    const totals = orderTotals({
-      lines: lines.map((line) => ({ unitPriceMinor: line.product.priceMinor, quantity: line.quantity })),
-      deliveryFeeMinor: settings.fee_minor,
-    });
-    const live: ReviewedCart = {
-      lines: lines.map((line) => ({ slug: line.product.slug, quantity: line.quantity, unitPriceMinor: line.product.priceMinor })),
-      totalMinor: totals.totalMinor,
-      delivery: { feeMinor: settings.fee_minor, slot: slotKey, startMinute: slot.startMinute, endMinute: slot.endMinute },
-    };
-    const diff = diffReviewedCart(reviewed, live);
-    const deliveryDiff = diffReviewedDelivery(reviewed.delivery, live.delivery);
-    if (diff || deliveryDiff) {
-      const changes = diff
-        ? await localizeChanges(tx, diff, locale)
-        : { removed: [], added: [], quantityChanged: [], priceChanged: [] };
-      return { ok: false, error: "cartChanged", changes: { ...changes, ...deliveryDiff } };
-    }
-
-    const taken = await takeStock(
-      tx,
-      lines.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
-    );
-    if (!taken.ok) {
-      return { ok: false, error: "stockShort", productIds: taken.productIds };
-    }
-
-    const orderNumber = await uniqueOrderNumber(tx);
-    const order = await tx.order.create({
-      data: {
-        orderNumber,
-        checkoutKey,
-        userId,
-        currency: env.STORE_CURRENCY,
-        subtotalMinor: totals.subtotalMinor,
-        deliveryFeeMinor: totals.deliveryFeeMinor,
+      // One calculation for the comparison and the stored amounts, with the locked fee, so both
+      // totals include it (012 research R6, R7).
+      const totals = orderTotals({
+        lines: lines.map((line) => ({ unitPriceMinor: line.product.priceMinor, quantity: line.quantity })),
+        deliveryFeeMinor: settings.fee_minor,
+      });
+      const live: ReviewedCart = {
+        lines: lines.map((line) => ({ slug: line.product.slug, quantity: line.quantity, unitPriceMinor: line.product.priceMinor })),
         totalMinor: totals.totalMinor,
-        recipientName: draft.recipientName,
-        recipientPhone: draft.recipientPhone,
-        recipientIsBuyer: draft.recipientIsBuyer,
-        addressStreet: draft.addressStreet,
-        addressArea: draft.addressArea,
-        addressCity: draft.addressCity,
-        addressNotes: draft.addressNotes,
-        deliveryDate: draft.deliveryDate,
-        deliverySlot: slotKey,
-        slotStartMinute: slot.startMinute,
-        slotEndMinute: slot.endMinute,
-        giftMessage: draft.giftMessage,
-        placedOnStoreDate: today,
-        items: {
-          create: lines.map((line, index) => ({
-            productId: line.product.id,
-            nameEn: line.product.nameEn,
-            nameAr: line.product.nameAr,
-            unitPriceMinor: line.product.priceMinor,
-            quantity: line.quantity,
-            position: index + 1,
-          })),
+        delivery: { feeMinor: settings.fee_minor, slot: slotKey, startMinute: slot.startMinute, endMinute: slot.endMinute },
+      };
+      const diff = diffReviewedCart(reviewed, live);
+      const deliveryDiff = diffReviewedDelivery(reviewed.delivery, live.delivery);
+      if (diff || deliveryDiff) {
+        const changes = diff
+          ? await localizeChanges(tx, diff, locale)
+          : { removed: [], added: [], quantityChanged: [], priceChanged: [] };
+        return { ok: false, error: "cartChanged", changes: { ...changes, ...deliveryDiff } };
+      }
+
+      const taken = await takeStock(
+        tx,
+        lines.map((line) => ({ productId: line.product.id, quantity: line.quantity })),
+      );
+      if (!taken.ok) {
+        return { ok: false, error: "stockShort", productIds: taken.productIds };
+      }
+
+      const orderNumber = await uniqueOrderNumber(tx);
+      const order = await tx.order.create({
+        data: {
+          orderNumber,
+          checkoutKey,
+          userId,
+          currency: env.STORE_CURRENCY,
+          subtotalMinor: totals.subtotalMinor,
+          deliveryFeeMinor: totals.deliveryFeeMinor,
+          totalMinor: totals.totalMinor,
+          recipientName: draft.recipientName,
+          recipientPhone: draft.recipientPhone,
+          recipientIsBuyer: draft.recipientIsBuyer,
+          addressStreet: draft.addressStreet,
+          addressArea: draft.addressArea,
+          addressCity: draft.addressCity,
+          addressNotes: draft.addressNotes,
+          deliveryDate: draft.deliveryDate,
+          deliverySlot: slotKey,
+          slotStartMinute: slot.startMinute,
+          slotEndMinute: slot.endMinute,
+          giftMessage: draft.giftMessage,
+          placedOnStoreDate: today,
+          items: {
+            create: lines.map((line, index) => ({
+              productId: line.product.id,
+              nameEn: line.product.nameEn,
+              nameAr: line.product.nameAr,
+              unitPriceMinor: line.product.priceMinor,
+              quantity: line.quantity,
+              position: index + 1,
+            })),
+          },
         },
-      },
-      select: { id: true, orderNumber: true },
-    });
+        select: { id: true, orderNumber: true },
+      });
 
-    // Empty the cart, including lines whose product has gone, and its notices.
-    await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
-    await tx.cart.update({ where: { id: cart.id }, data: { pendingNotices: [], updatedAt: now } });
-    await tx.checkoutDraft.delete({ where: { id: draft.id } });
+      // Empty the cart, including lines whose product has gone, and its notices.
+      await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+      await tx.cart.update({ where: { id: cart.id }, data: { pendingNotices: [], updatedAt: now } });
+      await tx.checkoutDraft.delete({ where: { id: draft.id } });
 
-    return { ok: true, orderId: order.id, orderNumber: order.orderNumber, repeated: false, soldOut: taken.soldOut };
-  });
+      return { ok: true, orderId: order.id, orderNumber: order.orderNumber, repeated: false, soldOut: taken.soldOut };
+    },
+    PLACE_ORDER_TRANSACTION,
+  );
 }
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
@@ -384,8 +397,22 @@ export const ORDER_SELECT = {
 
 export type OrderRow = NonNullable<Awaited<ReturnType<typeof findOrder>>>;
 
+/**
+ * The customer's read also loads the status history for the timeline
+ * (specs/013-order-tracking-cancel FR-006, research R5); the admin page reads it separately.
+ */
 function findOrder(orderNumber: string) {
-  return prisma.order.findUnique({ where: { orderNumber }, select: { ...ORDER_SELECT, userId: true } });
+  return prisma.order.findUnique({
+    where: { orderNumber },
+    select: {
+      ...ORDER_SELECT,
+      userId: true,
+      statusChanges: {
+        orderBy: { changedAt: "asc" },
+        select: { fromStatus: true, toStatus: true, changedAt: true, actor: true },
+      },
+    },
+  });
 }
 
 /** The order if it belongs to this user, otherwise null, so pages can 404 alike (FR-024). */

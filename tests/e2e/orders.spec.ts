@@ -35,12 +35,14 @@ test("My orders lists the orders newest first, from the desktop and phone menus"
   await expect(cards.nth(0).locator('[data-slot="order-status"]')).toHaveText("Pending");
   await expect(cards.nth(0).locator('[data-slot="price"]')).toBeVisible();
 
-  // Read-only: no cancel, edit or reorder controls.
+  // The list is read-only: no cancel, edit or reorder controls.
   await expect(page.locator("main").getByRole("button")).toHaveCount(0);
   await cards.nth(0).click();
   await expect(page).toHaveURL(new RegExp(`/en/orders/${newer}$`));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Order ${newer.slice(0, 4)}-${newer.slice(4)}`);
-  await expect(page.locator("main").getByRole("button")).toHaveCount(0);
+  // A Pending order's page offers only "Cancel order" (specs/013-order-tracking-cancel FR-012); no edit or reorder.
+  await expect(page.locator("main").getByRole("button")).toHaveCount(1);
+  await expect(page.locator("main").getByRole("button", { name: "Cancel order" })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/en");

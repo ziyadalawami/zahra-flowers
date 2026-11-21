@@ -5,7 +5,8 @@ import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
 import { changeOrderStatus, readOrderStatus, readSlotLoad } from "@/lib/admin/order-admin-store";
-import { orderStatusInputSchema, slotOverflowOnRestore, stockEffect, type OrderStatusValue } from "@/lib/admin/order-status-rules";
+import { orderStatusInputSchema, slotOverflowOnRestore } from "@/lib/admin/order-status-rules";
+import { cancelStockNote, type OrderStatusValue, type StockNote } from "@/lib/checkout/order-status";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
 import { describeError } from "@/lib/auth/log";
@@ -20,7 +21,7 @@ export type OrderStatusActionData = {
    * The confirmation's stock sentence (specs/011-product-inventory contracts/ui-stock.md "Order
    * status confirmation"); absent when the stock doesn't change.
    */
-  stockNote?: "stockRelease" | "stockTake" | "stockDeliveredNoRestock";
+  stockNote?: StockNote;
   /** A refused restore: the products that are short, in the page's language. */
   stockShortProducts?: string;
   /**
@@ -72,15 +73,8 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
       if (order.status !== input.expectedStatus) {
         return withAdminNonce({ status: "stale", data: { currentStatus: order.status } });
       }
-      const effect = stockEffect({ from: order.status, to: input.newStatus, stockHeld: order.stockHeld });
-      const stockNote =
-        effect === "release"
-          ? "stockRelease"
-          : effect === "take"
-            ? "stockTake"
-            : order.status === "DELIVERED" && input.newStatus === "CANCELLED"
-              ? "stockDeliveredNoRestock"
-              : undefined;
+      // specs/011-product-inventory R7; specs/013-order-tracking-cancel FR-019.
+      const stockNote = cancelStockNote({ from: order.status, to: input.newStatus, stockHeld: order.stockHeld });
       const overCapacity = await slotOverCapacity(input.orderId, order, input.newStatus);
       return withAdminNonce({
         status: "confirm",

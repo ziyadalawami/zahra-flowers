@@ -3,28 +3,72 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice, Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { formatCalendarDate } from "@/lib/checkout/format";
+import type { CancelOrderNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
+import type { SlotParam } from "@/lib/checkout/delivery-slots";
+import { formatCalendarDate, formatSlotRange } from "@/lib/checkout/format";
 import type { OrderView } from "@/lib/checkout/localize-order";
+import { canCustomerCancel, orderStatusKey, type OrderTimeline as OrderTimelineView } from "@/lib/checkout/order-status";
+import { CancelOrderForm } from "./cancel-order-form";
 import { DeliverySlotText } from "./delivery-slot-text";
 import { OrderStatusBadge } from "./order-status-badge";
+import { OrderTimeline } from "./order-timeline";
 
 /**
  * One order, read-only (specs/007-checkout FR-022–FR-024, contracts/ui-checkout.md
  * "OrderConfirmation"). Names and prices are the copies saved with the order, so later catalog
  * changes never alter it (FR-027).
  */
-export async function OrderConfirmation({ order, placed }: { order: OrderView; placed: boolean }) {
+export async function OrderConfirmation({
+  order,
+  placed,
+  timeline,
+  notice,
+}: {
+  order: OrderView;
+  placed: boolean;
+  /** The customer's status timeline (specs/013-order-tracking-cancel FR-006). */
+  timeline: OrderTimelineView;
+  /** The answer to a cancellation, from `?notice=` (contracts/routes-and-actions.md). */
+  notice: CancelOrderNotice | null;
+}) {
   const t = await getTranslations("orders.confirmation");
+  const tCancel = await getTranslations("orders.cancel");
+  const tNotice = await getTranslations("orders.notice");
+  const tStatus = await getTranslations("orders.status");
+  const tDelivery = await getTranslations("delivery");
   const tLine = await getTranslations("orders.line");
   const tPayment = await getTranslations("checkout.payment");
   const tSummary = await getTranslations("checkout.summary");
   const format = await getFormatter();
   const total = formatStorePrice(format, order.totalMinor, order.currency);
+  const slotText = order.slot
+    ? tDelivery("slotWithTime", {
+        name: tDelivery(`slots.${order.slot.key.toLowerCase() as SlotParam}`),
+        range: tDelivery("timeRange", formatSlotRange(format, order.slot.startMinute, order.slot.endMinute)),
+      })
+    : null;
+  const tooLate =
+    order.status === "PREPARING" ? tCancel("tooLatePreparing") : order.status === "OUT_FOR_DELIVERY" ? tCancel("tooLateOnTheWay") : null;
 
   return (
     <div data-slot="order-confirmation" className="flex max-w-3xl flex-col gap-10">
+      {notice ? (
+        <Alert
+          role="status"
+          data-slot="order-notice"
+          data-notice={notice}
+          variant={notice === "cancelled" ? "success" : notice === "notCancellable" ? "warning" : "default"}
+        >
+          <AlertDescription className="text-foreground">
+            {notice === "notCancellable"
+              ? tNotice("notCancellable", { status: tStatus(orderStatusKey(order.status)) })
+              : tNotice(notice)}
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <header className="flex flex-col gap-4">
         <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">
           {placed ? t("placedTitle") : t("title", { number: order.displayNumber })}
@@ -52,6 +96,25 @@ export async function OrderConfirmation({ order, placed }: { order: OrderView; p
         </dl>
         {placed ? <p className="text-muted-foreground">{t("numberHint")}</p> : null}
       </header>
+
+      <OrderTimeline timeline={timeline} />
+
+      {canCustomerCancel(order.status) ? (
+        <CancelOrderForm
+          orderNumber={order.orderNumber}
+          displayNumber={order.displayNumber}
+          deliveryDate={formatCalendarDate(format, order.deliveryDate)}
+          slot={slotText}
+        />
+      ) : null}
+      {tooLate ? (
+        <p data-slot="order-cancel-too-late" className="text-muted-foreground">
+          {tooLate}{" "}
+          <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">
+            {tCancel("contactLink")}
+          </Link>
+        </p>
+      ) : null}
 
       <section aria-labelledby="order-products" className="flex flex-col gap-4">
         <h2 id="order-products" className="font-display text-2xl text-foreground">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_ORDERS_PER_DAY,
-  MAX_PENDING_ORDERS,
+  MAX_OPEN_ORDERS,
   ORDER_NUMBER_ALPHABET,
   ORDER_NUMBER_PATTERN,
   diffReviewedCart,
@@ -188,24 +188,24 @@ describe("parseReviewedCart", () => {
 });
 
 describe("orderLimitError", () => {
-  it("uses 5 pending and 10 per day (FR-020a)", () => {
-    expect(MAX_PENDING_ORDERS).toBe(5);
+  it("uses 5 open orders and 10 per day (FR-020a, specs/013 FR-022)", () => {
+    expect(MAX_OPEN_ORDERS).toBe(5);
     expect(MAX_ORDERS_PER_DAY).toBe(10);
   });
 
   it("allows an order below both limits", () => {
-    expect(orderLimitError({ pendingCount: 4, todayCount: 9 })).toBeNull();
+    expect(orderLimitError({ openCount: 4, todayCount: 9 })).toBeNull();
   });
 
-  it("refuses at 5 pending orders", () => {
-    expect(orderLimitError({ pendingCount: 5, todayCount: 0 })).toBe("pendingLimit");
+  it("refuses at 5 open orders", () => {
+    expect(orderLimitError({ openCount: 5, todayCount: 0 })).toBe("pendingLimit");
   });
 
   it("refuses at 10 orders today", () => {
-    expect(orderLimitError({ pendingCount: 0, todayCount: 10 })).toBe("dailyLimit");
+    expect(orderLimitError({ openCount: 0, todayCount: 10 })).toBe("dailyLimit");
   });
 
-  it("reports the pending limit first when both are reached", () => {
-    expect(orderLimitError({ pendingCount: 5, todayCount: 10 })).toBe("pendingLimit");
+  it("reports the open-orders limit first when both are reached", () => {
+    expect(orderLimitError({ openCount: 5, todayCount: 10 })).toBe("pendingLimit");
   });
 });

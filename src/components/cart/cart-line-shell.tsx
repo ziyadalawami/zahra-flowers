@@ -107,10 +107,11 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
       aria-busy={pending || undefined}
       className={cn(
         "flex gap-4 border-b border-border py-5 transition-opacity duration-150 first:pt-0 sm:gap-6",
-        pending ? "opacity-60" : outOfStock && "opacity-70",
+        pending && "opacity-60",
       )}
     >
-      {photo}
+      {/* A sold-out line dims only its photo: dimming the text would break WCAG AA contrast. */}
+      <div className={cn("shrink-0 self-start transition-opacity duration-150", outOfStock && !pending && "opacity-70")}>{photo}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
           <div className="flex min-w-0 flex-col gap-1">

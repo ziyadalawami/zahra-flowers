@@ -851,8 +851,40 @@
     "status": {
       "label": "الحالة",
       "pending": "قيد الانتظار",
+      "preparing": "قيد التحضير",
+      "outForDelivery": "خرج للتوصيل",
       "delivered": "تم التوصيل",
       "cancelled": "ملغى"
+    },
+    "timeline": {
+      "heading": "مراحل الطلب",
+      "placed": "تم الطلب",
+      "preparing": "قيد التحضير",
+      "outForDelivery": "خرج للتوصيل",
+      "delivered": "تم التوصيل",
+      "cancelled": "ملغى",
+      "stateDone": "مكتملة",
+      "stateCurrent": "المرحلة الحالية",
+      "stateUpcoming": "لم تبدأ بعد",
+      "cancelledByYou": "ألغيته أنت",
+      "cancelledByStore": "ألغاه المتجر"
+    },
+    "cancel": {
+      "button": "إلغاء الطلب",
+      "confirmTitle": "هل تريد إلغاء هذا الطلب؟",
+      "confirmBody": "سيُلغى الطلب <number>{orderNumber}</number> المقرر توصيله في {date}{hasSlot, select, yes {، {slot}} other {}}. لن تتمكن من استعادته بنفسك بعد ذلك.",
+      "confirm": "نعم، ألغِ الطلب",
+      "keep": "الإبقاء على الطلب",
+      "pending": "جارٍ الإلغاء…",
+      "error": "حدث خطأ ولم يُلغَ طلبك. يُرجى المحاولة مرة أخرى.",
+      "tooLatePreparing": "بدأنا تحضير هذا الطلب، لذا لم يعد بالإمكان إلغاؤه عبر الموقع.",
+      "tooLateOnTheWay": "هذا الطلب في الطريق إليك، لذا لم يعد بالإمكان إلغاؤه عبر الموقع.",
+      "contactLink": "تواصل معنا"
+    },
+    "notice": {
+      "cancelled": "تم إلغاء طلبك.",
+      "alreadyCancelled": "هذا الطلب ملغى بالفعل.",
+      "notCancellable": "لم يعد بالإمكان إلغاء هذا الطلب عبر الموقع، فحالته الآن: {status}. يُرجى التواصل معنا."
     },
     "confirmation": {
       "placedTitle": "شكرًا لك، تم تقديم طلبك",
@@ -942,6 +974,8 @@
         "legend": "الحالة",
         "all": "الكل",
         "pending": "قيد الانتظار",
+        "preparing": "قيد التحضير",
+        "outForDelivery": "خرج للتوصيل",
         "delivered": "تم التوصيل",
         "cancelled": "ملغى"
       },
@@ -969,7 +1003,8 @@
         "historyEmpty": "لم تتغير الحالة بعد.",
         "historyEntry": "{from} ← {to}",
         "changedBy": "بواسطة {name}",
-        "changedByUnknown": "بواسطة حساب محذوف"
+        "changedByUnknown": "بواسطة حساب محذوف",
+        "changedByCustomer": "بواسطة العميل"
       },
       "statusForm": {
         "legend": "تغيير الحالة إلى",
@@ -984,7 +1019,7 @@
         "chooseStatus": "اختر حالة جديدة.",
         "stockRelease": "ستُعاد المنتجات إلى المخزون.",
         "stockTake": "ستُخصم المنتجات من المخزون مرة أخرى.",
-        "stockDeliveredNoRestock": "لن تُعاد المنتجات إلى المخزون، لأن هذا الطلب سُلّم.",
+        "stockNoRestock": "حالة هذا الطلب: {from}، لذا لن تُعاد منتجاته إلى المخزون.",
         "stockShort": "لا يوجد مخزون كافٍ لاستعادة هذا الطلب: {products}. أضف إلى المخزون أولًا، ثم حاول مجددًا. لم تتغير الحالة.",
         "restoreOverCapacity": "فترة التوصيل لهذا الطلب فيها بالفعل {booked, number} من {capacity, number} طلبات في تاريخه. استعادته ستتجاوز السعة."
       },

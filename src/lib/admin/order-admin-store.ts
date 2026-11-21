@@ -4,14 +4,9 @@ import { prisma } from "@/lib/db";
 import { isoDateToUtcDate, type IsoDate } from "@/lib/checkout/delivery-date";
 import { parseSlotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
 import { ORDER_SELECT } from "@/lib/checkout/order-store";
-import { releaseStock, takeStock } from "@/lib/catalog/stock-store";
-import {
-  ORDERS_PER_PAGE,
-  stockEffect,
-  stockHeldAfter,
-  type OrderStatusValue,
-  type StockEffect,
-} from "./order-status-rules";
+import { applyStatusChange, StockShortError } from "@/lib/checkout/order-status-store";
+import type { OrderStatusValue, StockEffect } from "@/lib/checkout/order-status";
+import { ORDERS_PER_PAGE } from "./order-status-rules";
 
 /**
  * Orders as the admin panel reads and changes them (specs/008-admin-panel FR-018–FR-022,
@@ -79,7 +74,7 @@ export async function readAdminOrder(orderNumber: string) {
       user: { select: { name: true, email: true } },
       statusChanges: {
         orderBy: { changedAt: "desc" },
-        select: { id: true, fromStatus: true, toStatus: true, changedAt: true, changedBy: { select: { name: true } } },
+        select: { id: true, fromStatus: true, toStatus: true, changedAt: true, actor: true, changedBy: { select: { name: true } } },
       },
     },
   });
@@ -101,22 +96,14 @@ export type ChangeOrderStatusResult =
   | { result: "stockShort"; products: { id: string; nameEn: string; nameAr: string }[] }
   | { result: "notFound" };
 
-/** Thrown inside the transaction so the status update rolls back with it. */
-class StockShortError extends Error {
-  constructor(readonly productIds: string[]) {
-    super("stock short");
-  }
-}
-
 /**
  * Changes the status only if it is still the one the admin saw, and records the change, in one
- * transaction (research R13). A count of 0 means another admin changed it first: nothing is
- * written and the current status comes back.
+ * transaction (research R13). A count of 0 means someone else (another admin, or the customer
+ * cancelling: specs/013-order-tracking-cancel) changed it first: nothing is written and the
+ * current status comes back.
  *
- * Stock moves in the same transaction (specs/011-product-inventory FR-016–FR-018, research R7):
- * cancelling a pending order returns its units, restoring a cancelled one takes them again (or
- * is refused when there are too few), and a delivered order's units never come back. Lines whose
- * product was deleted are skipped.
+ * The guarded write and the stock move are shared with the customer's cancellation
+ * (`applyStatusChange`, specs/013 research R4; stock rules in specs/011-product-inventory R7).
  */
 export async function changeOrderStatus({
   orderId,
@@ -131,43 +118,25 @@ export async function changeOrderStatus({
 }): Promise<ChangeOrderStatusResult> {
   try {
     return await prisma.$transaction(async (tx): Promise<ChangeOrderStatusResult> => {
-      const { count } = await tx.order.updateMany({
-        where: { id: orderId, status: expectedStatus },
-        data: { status: newStatus },
-      });
-      const order = await tx.order.findUnique({
-        where: { id: orderId },
-        select: { status: true, orderNumber: true, stockHeld: true, items: { select: { productId: true, quantity: true } } },
-      });
+      const order = await tx.order.findUnique({ where: { id: orderId }, select: { orderNumber: true } });
       if (!order) return { result: "notFound" };
-      if (count === 0) return { result: "stale", currentStatus: order.status, orderNumber: order.orderNumber };
-
-      const transition = { from: expectedStatus, to: newStatus, stockHeld: order.stockHeld };
-      const effect = stockEffect(transition);
-      const lines = order.items.flatMap((item) =>
-        item.productId ? [{ productId: item.productId, quantity: item.quantity }] : [],
-      );
-      let changed: string[] = [];
-      if (effect === "take") {
-        const taken = await takeStock(tx, lines);
-        if (!taken.ok) throw new StockShortError(taken.productIds);
-        changed = taken.soldOut;
-      } else if (effect === "release") {
-        changed = (await releaseStock(tx, lines)).restocked;
-      }
-      if (effect !== "none") {
-        await tx.order.update({ where: { id: orderId }, data: { stockHeld: stockHeldAfter(transition) } });
-      }
-
-      await tx.orderStatusChange.create({
-        data: { orderId, fromStatus: expectedStatus, toStatus: newStatus, changedById: adminId },
+      const applied = await applyStatusChange(tx, {
+        orderId,
+        from: expectedStatus,
+        to: newStatus,
+        actor: "STAFF",
+        changedById: adminId,
       });
+      if (applied.result === "stale") {
+        const current = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { status: true } });
+        return { result: "stale", currentStatus: current.status, orderNumber: order.orderNumber };
+      }
       return {
         result: "success",
         orderNumber: order.orderNumber,
-        stockEffect: effect,
-        availabilityChanged: changed.length > 0,
-        productIds: lines.map((line) => line.productId),
+        stockEffect: applied.stockEffect,
+        availabilityChanged: applied.availabilityChanged,
+        productIds: applied.productIds,
       };
     });
   } catch (error) {

@@ -67,6 +67,7 @@ export default async function AdminOrderPage({ params }: PageProps) {
           fromStatus: change.fromStatus,
           toStatus: change.toStatus,
           changedAt: change.changedAt,
+          actor: change.actor,
           adminName: change.changedBy?.name ?? null,
         }))}
       />

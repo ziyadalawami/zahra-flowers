@@ -11,6 +11,7 @@ import {
   submitPlaceOrder,
   waitForHydration,
 } from "./helpers/checkout";
+import { cancelAsCustomer } from "./helpers/orders";
 import { expect, logIn, randomIp, signUpAndVerify, sql, test } from "./helpers/users";
 
 // specs/011-product-inventory US4 (FR-014–FR-019, SC-001, SC-002, research R3, R4, R7, tasks T040;
@@ -49,19 +50,21 @@ async function checkOut(page: Page): Promise<string> {
   return placeOrder(page);
 }
 
-type StatusName = "Pending" | "Delivered" | "Cancelled";
+type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "Cancelled";
 
 /** Changes an order's status in the admin panel; returns the confirmation's stock sentence. */
 async function changeStatus(orderNumber: string, to: StatusName): Promise<string | null> {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to }).check();
+  await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to, exact: true }).check();
   await admin.getByRole("button", { name: "Change status" }).click();
   const confirm = admin.locator('[data-slot="order-status-confirm"]');
   await expect(confirm).toBeVisible();
   const note = confirm.locator('[data-slot="order-status-stock-note"]');
   const sentence = (await note.count()) > 0 ? await note.textContent() : null;
   await confirm.getByRole("button", { name: "Yes, change it" }).click();
+  // Wait for the answer (success or refusal replaces the panel), so the next step reads committed data.
+  await expect(confirm).toHaveCount(0);
   return sentence;
 }
 
@@ -188,7 +191,7 @@ test("cancelling returns stock, restoring takes it, and delivered orders don't r
   expect(await readStock(product.id)).toBe(3);
   await changeStatus(second, "Delivered");
   expect(await changeStatus(second, "Cancelled")).toBe(
-    "The items won't be returned to stock, because this order was delivered.",
+    "This order is Delivered: its items will not go back to stock.",
   );
   await expect(admin.getByText("The status is now Cancelled")).toBeVisible();
   expect(await readStock(product.id)).toBe(3);
@@ -255,4 +258,74 @@ test("stock always equals the start, plus admin changes, minus units held by ord
   adminSum -= 1;
   await expectInvariant();
   expect(await readStock(product.id)).toBe(start + 4 - 3);
+});
+
+// specs/013-order-tracking-cancel US4 (FR-019–FR-021, data-model §4).
+test("cancelling after Pending never returns stock, and the confirmation says so (US4-1–US4-4)", async ({ page }) => {
+  const product = await tempProduct(10);
+  await customerWithCart(page, [[product.slug, 3]]);
+  const orderNumber = await checkOut(page);
+  expect(await readStock(product.id)).toBe(7);
+
+  // Moving forward among the open statuses never touches stock.
+  expect(await changeStatus(orderNumber, "Preparing")).toBeNull();
+  await expect(admin.getByText("The status is now Preparing")).toBeVisible();
+  expect(await readStock(product.id)).toBe(7);
+
+  expect(await changeStatus(orderNumber, "Cancelled")).toBe("This order is Preparing: its items will not go back to stock.");
+  await expect(admin.getByText("The status is now Cancelled")).toBeVisible();
+  expect(await readStock(product.id)).toBe(7);
+
+  // Nothing was returned, so restoring takes nothing either.
+  expect(await changeStatus(orderNumber, "Pending")).toBeNull();
+  await expect(admin.getByText("The status is now Pending")).toBeVisible();
+  expect(await readStock(product.id)).toBe(7);
+
+  expect(await changeStatus(orderNumber, "Out for delivery")).toBeNull();
+  await expect(admin.getByText("The status is now Out for delivery")).toBeVisible();
+  expect(await changeStatus(orderNumber, "Cancelled")).toBe(
+    "This order is Out for delivery: its items will not go back to stock.",
+  );
+  await expect(admin.getByText("The status is now Cancelled")).toBeVisible();
+  expect(await readStock(product.id)).toBe(7);
+});
+
+test("stock matches the SC-003 formula after a mixed sequence of placements, changes and restores", async ({ page }) => {
+  const start = 20;
+  const product = await tempProduct(start);
+  const { email } = await signUpAndVerify(page);
+  await logIn(page, { email });
+
+  let adminSum = 0;
+  await adminChange(product.id, "+4");
+  adminSum += 4;
+
+  await addFromProductPage(page, product.slug, 3);
+  const a = await checkOut(page);
+  await addFromProductPage(page, product.slug, 2);
+  const b = await checkOut(page);
+  await addFromProductPage(page, product.slug, 1);
+  const c = await checkOut(page);
+
+  // A: Preparing, then cancelled by staff (not returned).
+  await changeStatus(a, "Preparing");
+  await expect(admin.getByText("The status is now Preparing")).toBeVisible();
+  await changeStatus(a, "Cancelled");
+  await expect(admin.getByText("The status is now Cancelled")).toBeVisible();
+  // B: cancelled by the customer from Pending (returned), then restored by staff (taken again).
+  await cancelAsCustomer(page, b);
+  await changeStatus(b, "Pending");
+  await expect(admin.getByText("The status is now Pending")).toBeVisible();
+  // C: delivered, then cancelled (not returned).
+  await changeStatus(c, "Delivered");
+  await expect(admin.getByText("The status is now Delivered")).toBeVisible();
+  await changeStatus(c, "Cancelled");
+  await expect(admin.getByText("The status is now Cancelled")).toBeVisible();
+
+  await adminChange(product.id, "-2");
+  adminSum -= 2;
+
+  // start + staff changes − units in non-cancelled orders (B: 2) − units in orders cancelled from a
+  // status other than Pending (A: 3, C: 1).
+  expect(await readStock(product.id)).toBe(start + adminSum - 2 - 3 - 1);
 });
