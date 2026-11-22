@@ -21,6 +21,8 @@ export async function readOrderForEmail(orderId: string): Promise<OrderEmailRow 
       recipientName: true,
       recipientPhone: true,
       recipientIsBuyer: true,
+      paymentMethod: true,
+      paymentStatus: true,
       addressStreet: true,
       addressArea: true,
       addressCity: true,

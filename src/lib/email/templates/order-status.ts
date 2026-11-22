@@ -32,12 +32,24 @@ export function buildOrderStatusEmail(
     ...(delivered ? [{ label: t("orderStatus.recipientLabel"), value: view.recipient.name }] : []),
     { label: t("orderStatus.dateLabel"), value: deliveryDate },
     ...(slotText ? [{ label: t("orderStatus.slotLabel"), value: slotText }] : []),
+    // Card orders say whether the money arrived; cash orders stay as they were (015 research R13).
+    ...(view.payment.method === "CARD"
+      ? [
+          {
+            label: t("orderStatus.paymentLabel"),
+            value: view.payment.status === "PAID" ? t("orderStatus.paymentPaid") : t("orderStatus.paymentNotReceived"),
+          },
+        ]
+      : []),
   ];
+  // A paid order that is cancelled is refunded by hand (specs/015-card-payments FR-018).
+  const refund = change.to === "CANCELLED" && view.payment.status === "PAID" && view.payment.method === "CARD";
 
   const blocks: EmailBlock[] = [
     { kind: "paragraph", text: t("common.greeting", { name: isolate(view.customerName) }) },
     { kind: "paragraph", text: t(`orderStatus.${kind}.body`, values) },
     { kind: "details", rows },
+    ...(refund ? [{ kind: "paragraph" as const, text: t("orderStatus.refundNote") }] : []),
     ...(kind === "cancelledByStore"
       ? [{ kind: "paragraph" as const, text: t("orderStatus.contact"), link: { label: t("common.contactUs"), url: `${baseUrl.replace(/\/+$/, "")}/${view.locale}/contact` } }]
       : []),

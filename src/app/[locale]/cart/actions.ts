@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { describeError } from "@/lib/auth/log";
 import { deviceKey, getClientIp } from "@/lib/auth/throttle-store";
 import type { CartActionState } from "@/lib/cart/action-state";
@@ -93,6 +94,8 @@ export async function addToCartAction(
   }
 
   try {
+    // Release lapsed card-order holds first (specs/015-card-payments research R9).
+    await sweepOverduePayments("action");
     const owner = await resolveCartOwner();
     // A visitor without a cart gets a new token; it is only set as a cookie if the add succeeds.
     const newToken = owner.kind === "none" ? createGuestToken() : null;
@@ -147,6 +150,7 @@ export async function setCartQuantityAction(
   }
 
   try {
+    await sweepOverduePayments("action");
     const result = await setItemQuantity(await resolveCartOwner(), parsed.data.productSlug, parsed.data.quantity);
     if (result.ok) refresh();
     return fromWrite(result, locale, null);
@@ -167,6 +171,7 @@ export async function fitCartLineAction(_previous: CartActionState, formData: Fo
   if (!parsed.success) return failure("productNotFound");
 
   try {
+    await sweepOverduePayments("action");
     const result = await fitItemToStock(await resolveCartOwner(), parsed.data.productSlug);
     if (result.ok) refresh();
     return fromWrite(result, locale, null);

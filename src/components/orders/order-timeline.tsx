@@ -106,7 +106,11 @@ export async function OrderTimeline({ timeline }: { timeline: OrderTimelineView 
               {timeline.cancelled.at ? time(timeline.cancelled.at) : null}
               {timeline.cancelled.by ? (
                 <span data-slot="order-cancelled-by" className="text-sm text-muted-foreground">
-                  {timeline.cancelled.by === "customer" ? t("cancelledByYou") : t("cancelledByStore")}
+                  {timeline.cancelled.by === "customer"
+                    ? t("cancelledByYou")
+                    : timeline.cancelled.by === "unpaid"
+                      ? t("cancelledUnpaid")
+                      : t("cancelledByStore")}
                 </span>
               ) : null}
             </div>

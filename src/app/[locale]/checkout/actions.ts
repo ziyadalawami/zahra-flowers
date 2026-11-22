@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
+import { redirect as redirectOutside } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
@@ -32,6 +33,8 @@ import { logCheckoutEvent } from "@/lib/checkout/log";
 import { parseReviewedCart } from "@/lib/checkout/order-rules";
 import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
 import { clearDraftSlot, placeOrder, saveDraft } from "@/lib/checkout/order-store";
+import { startPaymentAttempt } from "@/lib/payments/payment-store";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 
 /**
  * Checkout steps (specs/007-checkout contracts/routes.md "Server Actions", research R1, R5, R7).
@@ -146,8 +149,13 @@ export async function placeOrderAction(
   const session = await requireSessionFor(locale, "/checkout/review");
   if (!session) return failure({ formError: "unexpected" });
   const userId = session.user.id;
+  // Lapsed card orders stop counting towards the open-order limit and free their units and slot
+  // before this order is checked (specs/015-card-payments research R9).
+  await sweepOverduePayments("action", { userId });
 
-  if (formData.get("codConfirmed") !== "on") {
+  // Card or cash on delivery (specs/015-card-payments FR-001); the cash box is required only for cash.
+  const paymentMethod = paymentMethodSchema.parse(formData.get("paymentMethod") ?? undefined);
+  if (paymentMethod === "CASH_ON_DELIVERY" && formData.get("codConfirmed") !== "on") {
     return failure({ formError: "confirmationRequired" });
   }
 
@@ -160,8 +168,9 @@ export async function placeOrderAction(
   }
 
   let orderNumber: string;
+  let cardOrderId: string | null = null;
   try {
-    const result = await placeOrder({ userId, locale, checkoutKey: checkoutKey.data, reviewed, now: new Date() });
+    const result = await placeOrder({ userId, locale, checkoutKey: checkoutKey.data, reviewed, now: new Date(), paymentMethod });
     if (!result.ok) {
       if (result.error === "draftMissing") {
         redirect({ href: "/checkout", locale });
@@ -209,18 +218,39 @@ export async function placeOrderAction(
       if (result.soldOut.length > 0) revalidateCatalog();
       // The confirmation email goes once the response is sent, so placing the order never waits
       // for it, and a repeated "Place order" sends nothing (specs/014-order-emails FR-001, R1).
+      // A card order gets it when it is paid instead (specs/015-card-payments clarification Q3).
       const orderId = result.orderId;
-      after(() => sendOrderConfirmationEmail(orderId));
+      if (result.paymentMethod === "CASH_ON_DELIVERY") after(() => sendOrderConfirmationEmail(orderId));
     }
     orderNumber = result.orderNumber;
+    if (result.paymentMethod === "CARD") cardOrderId = result.orderId;
   } catch (error) {
     if (isRedirect(error)) throw error;
     return unexpected("placeOrder", error, userId);
   }
 
+  if (cardOrderId) {
+    // On to the provider's payment page (specs/015-card-payments research R3, R10). A repeated
+    // "Place order" reuses the open session instead of starting another one.
+    const started = await startPaymentAttempt({ orderId: cardOrderId, userId, locale });
+    if (started.result === "redirect") {
+      // An outside address: `@/i18n/navigation` only builds the store's own localized paths.
+      redirectOutside(started.url);
+    }
+    const payment = started.result === "alreadyPaid" ? "alreadyPaid" : started.result === "expired" ? "expired" : "unavailable";
+    if (started.result === "alreadyPaid" && started.becamePaid) {
+      const paidOrderId = started.orderId;
+      after(() => sendOrderConfirmationEmail(paidOrderId));
+    }
+    redirect({ href: { pathname: `/orders/${orderNumber}`, query: { payment } }, locale });
+    return failure({ formError: "unexpected" });
+  }
+
   redirect({ href: { pathname: `/orders/${orderNumber}`, query: { placed: "1" } }, locale });
   return failure({ formError: "unexpected" });
 }
+
+const paymentMethodSchema = z.enum(["CASH_ON_DELIVERY", "CARD"]).catch("CASH_ON_DELIVERY");
 
 /**
  * Whether the chosen date and slot can be booked now (012 FR-006, FR-007): the date must be in the

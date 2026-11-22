@@ -60,7 +60,9 @@ export default async function AdminOrderPage({ params }: PageProps) {
         status={row.status}
       />
       <AdminOrderDetail
+        orderId={row.id}
         order={order}
+        attempts={row.paymentAttempts}
         customer={row.user}
         history={row.statusChanges.map((change) => ({
           id: change.id,

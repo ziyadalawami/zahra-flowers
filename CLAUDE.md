@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Fourteen features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Fifteen features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -33,7 +33,9 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 
 - **Order emails** (`specs/014-order-emails/`): a confirmation email when an order is placed (items, prices, fee, total, cash on delivery, recipient, address, date and slot, gift message) and one email per status change, worded per status and by who cancelled. Emails use the language of the page the order was placed from. Staff can untick "Notify the customer by email" when changing a status. Every store email, including the three account emails, shares one branded layout with the Zahra logo. SMS, newsletters, marketing emails and retries are out of scope.
 
-There is no online payment yet, and no coupons.
+- **Card payments** (`specs/015-card-payments/`): at checkout customers choose card (test mode only) or cash on delivery. A card order is saved Unpaid and held for 30 minutes while the customer pays on the provider's page; a failed or cancelled payment can be retried, or switched to cash; an unpaid order is cancelled automatically when the time runs out. Orders have a payment status (Unpaid, Paid, Failed); a cash order becomes Paid when delivered. A paid card order tells the recipient nothing is due on delivery, and its confirmation email is sent once it is paid. Staff see the method, status and attempts, filter by payment, and mark refunds made by hand on paid orders that were cancelled. Real money, saved cards, wallets and automatic refunds are out of scope.
+
+There are no coupons yet.
 
 ## Architecture
 
@@ -113,6 +115,15 @@ There is no online payment yet, and no coupons.
   - `statusEmailKind` (`order-status.ts`) picks the wording: cancelled by the customer or the store, `reopened` (out of Cancelled), `backToPending` (to Pending otherwise), or the new status. Status emails show the change time from the `order_status_changes` row, which `applyStatusChange` now returns.
   - The admin status confirmation has a native `notifyCustomer` checkbox (ticked by default; a justified deviation from shadcn, see the 014 plan); customer cancellations always email.
   - The `file` transport also writes `meta` (`orderNumber`, `status`). E2E tests wait for order emails with `waitForEmail(to, type, { orderNumber, status })` and count them with `countEmails`.
+- **Payments** (`src/lib/payments/`, contracts in `specs/015-card-payments/`):
+  - Gateway seam (`gateway.ts`): `PAYMENT_PROVIDER` is `stripe` (Stripe Checkout, test keys only; `env.ts` refuses live keys and three-decimal currencies) or `fake` (`fake-gateway.ts`, refused when `VERCEL_ENV=production`). The fake gateway's sessions are `payment_attempts` rows, its page is `/{locale}/payments/test-gateway/{sessionId}`, and its buttons send HMAC-signed events (`fake-signature.ts`) to the real webhook, so tests run the same path as Stripe. Stripe Checkout has no Arabic, so `ar` maps to `auto`.
+  - Order first, then payment: `placeOrder` saves a card order `UNPAID` with `payment_deadline` 30 minutes ahead; `placeOrderAction` then calls `startPaymentAttempt` (`payment-store.ts`), which ends any live session (one that turns out paid wins) and opens a new one; partial unique indexes allow one `OPEN` and one `SUCCEEDED` attempt per order.
+  - Signals: `POST /api/payments/webhook` (raw body, signature checked, 400 otherwise) and the return page (`?payment=returned` reconciles with `retrieveSession`; `?payment=cancelled` expires the session) both go through `applyProviderEvent`: the event id is recorded once in `payment_events` (purged after 90 days), the order row is locked, and the pure rules in `payment-rules.ts`/`payment-signal.ts` decide (`PAID` is final, a success must match the stored total and currency, a late success on a cancelled order needs a refund). The card confirmation email is sent once, when the order becomes paid.
+  - Expiry (`payment-expiry.ts`): the opportunistic sweeps (`sweepOverduePayments`) are the main way orders expire. They run on the checkout, order, My orders, cart, admin overview and admin orders list pages and in the cart and place-order actions. A once-a-day backstop, `GET /api/payments/expire` (bearer `CRON_SECRET`, `vercel.json`), catches orders nobody looks at. Both cancel overdue card orders with the `SYSTEM` actor (stock and slot returned, "not paid in time" on the timeline, the store's cancellation email). `updateTag` only works in actions and `revalidateTag` only in routes, so page-render sweeps leave caches to their 300-second revalidation.
+  - Status side effects live in `applyStatusChange`: a cash order is `PAID` exactly while Delivered; a paid card order that is cancelled gets `refund_state = NEEDED` until staff use "Mark as refunded"; restoring a card order that holds no money (unpaid, failed or refunded) turns it into cash on delivery (FR-017a). The admin status confirmation warns about both.
+  - Customers can retry or switch to cash from the order page (`retryPaymentAction`, two-step `switchToCashAction`) while the order is Pending and within its window. These and `placeOrderAction` redirect to the provider with `redirect` from `next/navigation`: the one allowed exception, because `@/i18n/navigation` can't point at an outside address.
+  - Logs (`log.ts`) carry ids, order numbers and provider ids only, never card details.
+  - **Hosting limit:** on Vercel's Hobby plan a cron job that runs more than once a day makes the deployment fail, so the `vercel.json` expiry cron runs daily (`0 3 * * *`, 03:00 UTC). Don't make it more frequent unless the project moves to Vercel Pro. Any new page or action that reads stock, slots or a customer's orders should call `sweepOverduePayments` first, because between cron runs only the sweeps cancel overdue orders and release their held stock and slots.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -139,6 +150,7 @@ There is no online payment yet, and no coupons.
   - `src/lib/account/`: profile, address and password schemas, address rules (limit, default, order, checkout matching), the profile and address stores (server-only), notices, logging, action state; `src/components/account/`: account sections, profile form, saved address list, card and form, set-default and two-step delete forms, notices, change-password form
   - `src/lib/admin/`: access checks, action state, order and product stores (server-only), product, catalog-text and delivery settings input schemas, the delivery settings store, photo rules, roles (main and hover), processing and storage, slugs, logging; `src/components/admin/`: admin nav, notices, stock panel, delivery settings form and bookings table, order list, filters and status form, product table, product form (slug, care tips, photo manager), delete form, category and occasion lists and form
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, sorting, pagination, the listing loader, search normalization, price input, stock rules and the stock store; `src/lib/money.ts` (minor-unit helpers)
+  - `src/lib/payments/`: payment env checks, pure state rules and signal mapping, the gateway seam (Stripe and fake), fake signatures, the payment store and the expiry sweep (server-only), logging; `src/components/orders/` also has the payment section, status badge and retry/switch forms; `src/components/admin/` the payment panel and refund form; `src/components/payments/` the fake gateway form
   - `src/lib/email/`: the branded layout (`render.ts`), theme (`email-theme.ts`), templates (account and order emails) and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
   - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
@@ -157,11 +169,12 @@ There is no online payment yet, and no coupons.
   - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`); the delivery date `Calendar` uses react-day-picker 10.0.2 (pinned exactly; its v10 API differs from the v9 one the shadcn template targets, see 007 research R3).
 - **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
 - **Images:** `sharp` 0.35.5 (pinned exactly) checks and re-encodes admin photo uploads on the server
+- **Payments:** `stripe` 23.2.0 (pinned exactly), API version 2026-11-18, used only in `src/lib/payments/stripe-gateway.ts`
 - **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e) plus `@axe-core/playwright` for accessibility checks (`tests/e2e/helpers/axe.ts`), ESLint 9 with `eslint-config-next`
 
 ## Environment
 
-Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, `RESEND_API_KEY` when the transport is `resend`, `STORE_CURRENCY` (a three-letter ISO code, default `USD`), and `STORE_TIME_ZONE` (required, an IANA zone such as `Asia/Riyadh`: the store's clock for delivery dates and the same-day cut-off; the build fails without it). Production must use `resend`. `BETTER_AUTH_URL` is also the site origin used for link preview image URLs.
+Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, `RESEND_API_KEY` when the transport is `resend`, `STORE_CURRENCY` (a three-letter ISO code, default `USD`), and `STORE_TIME_ZONE` (required, an IANA zone such as `Asia/Riyadh`: the store's clock for delivery dates and the same-day cut-off; the build fails without it). Production must use `resend`. Payments (015): `PAYMENT_PROVIDER` (`stripe` | `fake`), with `STRIPE_SECRET_KEY` (`sk_test_`/`rk_test_` only) and `STRIPE_WEBHOOK_SECRET` (`whsec_`) for Stripe or `PAYMENT_WEBHOOK_SECRET` (32+ characters) for the fake gateway; `CRON_SECRET` (32+ characters) is required whenever `VERCEL_ENV` is set. `BETTER_AUTH_URL` is also the site origin used for link preview image URLs.
 
 - `log` prints emails (with their links) to the server console, for local development.
 - `file` writes each email as JSON to `.outbox/`; the e2e tests read it.
@@ -189,7 +202,7 @@ npx playwright test tests/e2e/routing.spec.ts       # one e2e file
 npx playwright install chromium                     # one-time e2e setup
 ```
 
-Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build. A reused server must have been started with `EMAIL_TRANSPORT=file`, or the email tests can't read the outbox. The e2e run migrates and seeds the database before the build, and its global setup does the same again, clears `.outbox/` and resets the delivery settings (every slot at capacity 999, no fee; specs that change them run in the serial `catalog-mutating` project); each test uses fresh accounts and its own `X-Forwarded-For` IP, so tests never throttle each other.
+Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build. A reused server must have been started with `EMAIL_TRANSPORT=file` and `PAYMENT_PROVIDER=fake` (with the e2e `PAYMENT_WEBHOOK_SECRET` and `CRON_SECRET` from `tests/e2e/helpers/payment-secrets.ts`), or the email and payment tests fail. The e2e run migrates and seeds the database before the build, and its global setup does the same again, clears `.outbox/` and resets the delivery settings (every slot at capacity 999, no fee; specs that change them run in the serial `catalog-mutating` project); each test uses fresh accounts and its own `X-Forwarded-For` IP, so tests never throttle each other.
 
 ## Conventions
 
@@ -228,7 +241,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - Don't use left/right classes such as `ml-`, `pr-`, `left-` or `text-right`. `no-physical-direction-classes.test.ts` fails.
 - Don't use `any`. It's a lint error; use `unknown` and narrow it.
 - Don't let the browser language choose the locale, and don't write the locale cookie anywhere except the language switch.
-- Don't build future-phase features (payments, delivery time slots, reviews, coupons, bouquet builder) or placeholder UI for them until they have their own spec.
+- Don't build future-phase features (reviews, coupons, bouquet builder) or placeholder UI for them until they have their own spec.
 - Don't let the seed overwrite existing rows; admins edit the catalog in the panel.
 - Don't add a runtime dependency unless a plan justifies it.
 - Don't create backup copies of files or folders (such as `.next-old` or `*.bak`). Git is the

@@ -2,6 +2,14 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { releaseStock, takeStock } from "@/lib/catalog/stock-store";
 import {
+  cashPaymentStatusAfter,
+  refundStateAfter,
+  restoreAsCash,
+  type PaymentMethodValue,
+  type PaymentStatusValue,
+  type RefundStateValue,
+} from "@/lib/payments/payment-rules";
+import {
   stockEffect,
   stockHeldAfter,
   type OrderStatusValue,
@@ -33,6 +41,8 @@ export type AppliedStatusChange =
       productIds: string[];
       /** When the change was recorded, as the timeline shows it (specs/014-order-emails). */
       changedAt: Date;
+      /** The order's payment after the change (specs/015-card-payments research R8, R12). */
+      payment: { method: PaymentMethodValue; status: PaymentStatusValue; refundState: RefundStateValue };
     };
 
 /**
@@ -59,7 +69,8 @@ export async function applyStatusChange(
     from: OrderStatusValue;
     to: OrderStatusValue;
     actor: StatusChangeActorValue;
-    changedById: string;
+    /** The admin or the customer; null for SYSTEM (specs/015-card-payments). */
+    changedById: string | null;
     scope?: { userId: string };
   },
 ): Promise<AppliedStatusChange> {
@@ -71,7 +82,13 @@ export async function applyStatusChange(
 
   const order = await tx.order.findUniqueOrThrow({
     where: { id: orderId },
-    select: { stockHeld: true, items: { select: { productId: true, quantity: true } } },
+    select: {
+      stockHeld: true,
+      paymentMethod: true,
+      paymentStatus: true,
+      refundState: true,
+      items: { select: { productId: true, quantity: true } },
+    },
   });
   const transition = { from, to, stockHeld: order.stockHeld };
   const effect = stockEffect(transition);
@@ -94,13 +111,72 @@ export async function applyStatusChange(
     data: { orderId, fromStatus: from, toStatus: to, actor, changedById },
     select: { changedAt: true },
   });
+  const payment = await applyPaymentSideEffects(tx, orderId, { from, to, order, changedAt: recorded.changedAt });
   return {
     result: "success",
     changedAt: recorded.changedAt,
+    payment,
     stockEffect: effect,
     availabilityChanged: changed.length > 0,
     productIds: lines.map((line) => line.productId),
   };
+}
+
+/**
+ * What a status change means for the payment, in the same transaction (specs/015-card-payments):
+ * a cash order is paid exactly while Delivered (research R8); a paid card order that is cancelled
+ * needs a refund, and restoring one clears it (R12); restoring a card order that holds no money
+ * makes it a cash-on-delivery order, so the expiry can't cancel it again (FR-017a).
+ */
+async function applyPaymentSideEffects(
+  tx: Tx,
+  orderId: string,
+  {
+    from,
+    to,
+    order,
+    changedAt,
+  }: {
+    from: OrderStatusValue;
+    to: OrderStatusValue;
+    order: { paymentMethod: PaymentMethodValue; paymentStatus: PaymentStatusValue; refundState: RefundStateValue };
+    changedAt: Date;
+  },
+): Promise<{ method: PaymentMethodValue; status: PaymentStatusValue; refundState: RefundStateValue }> {
+  const current = { method: order.paymentMethod, status: order.paymentStatus, refundState: order.refundState };
+
+  if (order.paymentMethod === "CASH_ON_DELIVERY") {
+    const status = cashPaymentStatusAfter(from, to);
+    if (status === null || status === order.paymentStatus) return current;
+    await tx.order.update({
+      where: { id: orderId },
+      data: { paymentStatus: status, paidAt: status === "PAID" ? changedAt : null },
+    });
+    return { ...current, status };
+  }
+
+  if (restoreAsCash({ ...order, from, to })) {
+    // A restored cash order may be Delivered straight away; the cash rule then applies.
+    const status = cashPaymentStatusAfter("CANCELLED", to) ?? "UNPAID";
+    await tx.order.update({
+      where: { id: orderId },
+      data: {
+        paymentMethod: "CASH_ON_DELIVERY",
+        paymentStatus: status,
+        paidAt: status === "PAID" ? changedAt : null,
+        paymentReference: null,
+        paymentDeadline: null,
+        refundState: "NONE",
+        refundedAt: null,
+      },
+    });
+    return { method: "CASH_ON_DELIVERY", status, refundState: "NONE" };
+  }
+
+  const refundState = refundStateAfter({ ...order, from, to });
+  if (refundState === order.refundState) return current;
+  await tx.order.update({ where: { id: orderId }, data: { refundState } });
+  return { ...current, refundState };
 }
 
 export type CustomerCancelResult =

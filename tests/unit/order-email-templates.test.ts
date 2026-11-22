@@ -40,6 +40,7 @@ function view(locale: AppLocale, overrides: Partial<OrderEmailView> = {}): Order
     deliveryDate: "2026-11-25",
     slot: { key: "AFTERNOON", startMinute: 720, endMinute: 960 },
     giftMessage: "Congratulations!",
+    payment: { method: "CASH_ON_DELIVERY", status: "UNPAID" },
     ...overrides,
   };
 }
@@ -89,6 +90,14 @@ describe.each(LOCALES)("order confirmation (%s)", (locale) => {
     expect(buyer.text).toContain(m.checkout.payment.buyerPays.split("{total}")[0]);
   });
 
+  it("says a paid card order has nothing to pay on delivery (specs/015-card-payments R13)", () => {
+    const paid = buildOrderConfirmationEmail(view(locale, { payment: { method: "CARD", status: "PAID" } }), OPTIONS);
+    expect(paid.text).toContain(m.emails.orderConfirmation.paidOnline);
+    expect(paid.text).not.toContain(m.checkout.payment.recipientPays.split("{total}")[0]);
+    expect(paid.text).not.toContain(m.checkout.payment.buyerPays.split("{total}")[0]);
+    expect(email.text).not.toContain(m.emails.orderConfirmation.paidOnline);
+  });
+
   it("links only to the order, the store and the contact page (FR-016, FR-024)", () => {
     expect(email.links).toEqual([`${BASE}/${locale}/orders/K7MQ4T9D`]);
     const hrefs = [...email.html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
@@ -130,6 +139,25 @@ describe.each(LOCALES)("order status emails (%s)", (locale) => {
   const m = MESSAGES[locale];
   const changedAt = new Date("2026-11-23T08:15:00Z");
   const time = formatStatusTime(createFormatter({ locale, timeZone: TIME_ZONE }), changedAt, TIME_ZONE);
+
+  it("card orders show whether the payment arrived; cash orders show nothing (specs/015-card-payments R13)", () => {
+    const paid = buildOrderStatusEmail(view(locale, { payment: { method: "CARD", status: "PAID" } }), { kind: "preparing", to: "PREPARING", changedAt }, OPTIONS);
+    expect(paid.text).toContain(m.emails.orderStatus.paymentPaid);
+    const unpaid = buildOrderStatusEmail(view(locale, { payment: { method: "CARD", status: "UNPAID" } }), { kind: "preparing", to: "PREPARING", changedAt }, OPTIONS);
+    expect(unpaid.text).toContain(m.emails.orderStatus.paymentNotReceived);
+    const cash = buildOrderStatusEmail(view(locale), { kind: "preparing", to: "PREPARING", changedAt }, OPTIONS);
+    expect(cash.text).not.toContain(m.emails.orderStatus.paymentLabel + ":");
+    expect(cash.text).not.toContain(m.emails.orderStatus.paymentPaid);
+    expect(cash.text).not.toContain(m.emails.orderStatus.paymentNotReceived);
+  });
+
+  it("a cancelled paid card order promises a refund by hand (FR-018)", () => {
+    const paidCard = view(locale, { payment: { method: "CARD", status: "PAID" } });
+    const cancelled = buildOrderStatusEmail(paidCard, { kind: "cancelledByCustomer", to: "CANCELLED", changedAt }, OPTIONS);
+    expect(cancelled.text).toContain(m.emails.orderStatus.refundNote);
+    const unpaid = buildOrderStatusEmail(view(locale, { payment: { method: "CARD", status: "UNPAID" } }), { kind: "cancelledByStore", to: "CANCELLED", changedAt }, OPTIONS);
+    expect(unpaid.text).not.toContain(m.emails.orderStatus.refundNote);
+  });
 
   it.each(KINDS)("$kind names the order, the new status and the change time (FR-006, FR-007)", ({ kind, to }) => {
     const email = buildOrderStatusEmail(view(locale), { kind, to, changedAt }, OPTIONS);

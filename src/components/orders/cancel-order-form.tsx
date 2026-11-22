@@ -13,6 +13,8 @@ type CancelOrderFormProps = {
   /** The delivery date and slot, already formatted by the page for the confirmation text. */
   deliveryDate: string;
   slot: string | null;
+  /** A paid card order: the confirmation promises a refund by hand (specs/015-card-payments FR-018). */
+  paid?: boolean;
 };
 
 /**
@@ -24,6 +26,7 @@ type CancelOrderFormProps = {
  */
 export function CancelOrderForm(props: CancelOrderFormProps) {
   const t = useTranslations("orders.cancel");
+  const tPayment = useTranslations("orders.payment");
   const locale = useLocale();
   const [state, formAction] = useActionState<CancelOrderState, FormData>(cancelOrderAction, INITIAL_STATE);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -67,6 +70,11 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
             slot: props.slot ?? "",
           })}
         </p>
+        {props.paid ? (
+          <p data-slot="cancel-refund-note" className="text-foreground">
+            {tPayment("refundNote")}
+          </p>
+        ) : null}
         <div className="flex flex-col gap-2 sm:flex-row">
           <AccountSubmitButton
             label={t("confirm")}

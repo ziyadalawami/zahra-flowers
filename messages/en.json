@@ -526,7 +526,8 @@
       "paymentTitle": "Cash on delivery",
       "giftTitle": "Your gift message",
       "viewOrder": "View your order",
-      "reason": "You're receiving this because you placed order {orderNumber} at {storeName}."
+      "reason": "You're receiving this because you placed order {orderNumber} at {storeName}.",
+      "paidOnline": "Paid online by card. Nothing to pay on delivery."
     },
     "orderStatus": {
       "orderLabel": "Order number",
@@ -579,7 +580,11 @@
         "preheader": "Your order's status is now {status}.",
         "heading": "Your order was updated",
         "body": "The status of your order {orderNumber} was updated. It is now: {status}."
-      }
+      },
+      "paymentLabel": "Payment",
+      "paymentPaid": "Paid online",
+      "paymentNotReceived": "Not received yet",
+      "refundNote": "We'll refund your card payment. Refunds are made by hand and can take a few days."
     }
   },
   "styleGuide": {
@@ -819,7 +824,13 @@
     },
     "payment": {
       "recipientPays": "The recipient pays {total} in cash to the courier when the flowers arrive.",
-      "buyerPays": "You pay {total} in cash to the courier when the flowers arrive."
+      "buyerPays": "You pay {total} in cash to the courier when the flowers arrive.",
+      "testModeNotice": "Test mode: no real money is taken. Use a test card.",
+      "methodLegend": "How would you like to pay?",
+      "card": "Pay now by card",
+      "cashOption": "Cash on delivery",
+      "cardNote": "You'll pay {total} now on a secure payment page.",
+      "recipientPaysNothing": "The recipient pays nothing on delivery."
     },
     "confirm": {
       "recipientPays": "I understand the recipient will be asked to pay {total} in cash on delivery.",
@@ -899,7 +910,8 @@
         "slotOff": "The delivery time you chose is no longer offered. Please choose another.",
         "slotTooLate": "It's now too late to book the delivery time you chose for today. Please choose another time or date."
       }
-    }
+    },
+    "placeOrderAndPay": "Place order and pay"
   },
   "delivery": {
     "slots": {
@@ -941,7 +953,8 @@
       "stateCurrent": "Current step",
       "stateUpcoming": "Not yet",
       "cancelledByYou": "Cancelled by you",
-      "cancelledByStore": "Cancelled by the store"
+      "cancelledByStore": "Cancelled by the store",
+      "cancelledUnpaid": "Cancelled because the payment wasn't completed in time"
     },
     "cancel": {
       "button": "Cancel order",
@@ -979,6 +992,53 @@
     },
     "line": {
       "quantity": "Quantity: {count}"
+    },
+    "payment": {
+      "title": "Payment",
+      "method": {
+        "card": "Card",
+        "cashOnDelivery": "Cash on delivery"
+      },
+      "status": {
+        "unpaid": "Waiting for payment",
+        "cashDue": "Pay on delivery",
+        "paid": "Paid",
+        "failed": "Payment failed"
+      },
+      "declineReason": {
+        "cardDeclined": "Your card was declined.",
+        "insufficientFunds": "The card doesn't have enough funds.",
+        "expiredCard": "The card has expired.",
+        "incorrectCvc": "The card's security code was incorrect.",
+        "processingError": "The card couldn't be processed. Please try again.",
+        "generic": "The payment didn't go through."
+      },
+      "paidOnline": "Paid online on {date}. Nothing to pay on delivery.",
+      "payWithin": "Pay within {minutes, plural, one {# minute} other {# minutes}} (by {time}) or the order will be cancelled.",
+      "confirming": "We're confirming your payment. This can take a moment.",
+      "checkAgain": "Check again",
+      "retry": "Try paying again",
+      "retrying": "Opening the payment page…",
+      "actionError": "Something went wrong. Please try again.",
+      "payNow": "Pay now",
+      "switch": {
+        "button": "Pay cash on delivery instead",
+        "confirmTitle": "Pay cash on delivery instead?",
+        "confirm": "Yes, pay cash on delivery",
+        "pending": "Switching…",
+        "keep": "Keep paying by card",
+        "error": "Something went wrong. Please try again."
+      },
+      "notice": {
+        "returnedPaid": "Thank you, your payment was received.",
+        "cancelled": "Payment not completed. You can try again or pay cash on delivery.",
+        "unavailable": "Online payment isn't available right now. Try again in a moment or pay cash on delivery.",
+        "alreadyPaid": "This order is already paid.",
+        "expired": "The time to pay has ended and the order was cancelled.",
+        "switchedToCash": "You'll pay {total} in cash on delivery."
+      },
+      "refundNote": "We'll refund your card payment. Refunds are made by hand and can take a few days.",
+      "refundedOn": "Your card payment was refunded on {date}."
     }
   },
   "admin": {
@@ -1042,7 +1102,8 @@
         "delivery": "Delivery",
         "recipient": "Recipient",
         "total": "Total",
-        "status": "Status"
+        "status": "Status",
+        "payment": "Payment"
       },
       "status": {
         "legend": "Status",
@@ -1078,7 +1139,8 @@
         "historyEntry": "{from} → {to}",
         "changedBy": "by {name}",
         "changedByUnknown": "by a removed account",
-        "changedByCustomer": "by the customer"
+        "changedByCustomer": "by the customer",
+        "changedBySystem": "automatically: not paid in time"
       },
       "statusForm": {
         "legend": "Change status to",
@@ -1099,13 +1161,59 @@
         "notifyCustomer": "Notify the customer by email",
         "notifyCustomerHint": "Untick to change the status without emailing the customer, for example when correcting a mistake.",
         "emailed": "The customer was emailed.",
-        "notEmailed": "No email was sent."
+        "notEmailed": "No email was sent.",
+        "unpaidCardWarning": "This order hasn't been paid online yet.",
+        "restoreAsCashWarning": "This order wasn't paid online. Restoring it makes it a cash-on-delivery order, and the courier collects {total}."
       },
       "filters": {
         "date": "Delivery date",
         "slot": "Time slot",
         "slotAny": "Any time",
-        "slotNone": "No slot (older orders)"
+        "slotNone": "No slot (older orders)",
+        "payment": "Payment",
+        "paymentAny": "Any"
+      },
+      "payment": {
+        "title": "Payment",
+        "methodLabel": "Method",
+        "statusLabel": "Status",
+        "method": {
+          "card": "Card",
+          "cashOnDelivery": "Cash on delivery"
+        },
+        "status": {
+          "paid": "Paid",
+          "unpaid": "Unpaid",
+          "failed": "Failed"
+        },
+        "paidAt": "Paid at",
+        "reference": "Payment reference",
+        "deadline": "Pay by",
+        "refundNeeded": "Refund needed",
+        "refundNeededAlert": "Paid but cancelled: refund needed. Refund the card payment in the payment provider's dashboard, then mark it here.",
+        "refundedOn": "Refunded by hand on {date}.",
+        "amountMismatch": "A payment was received that doesn't match the order total, so the order wasn't marked paid. Check it in the payment provider's dashboard.",
+        "refund": {
+          "button": "Mark as refunded",
+          "confirmTitle": "Mark this order as refunded?",
+          "confirmBody": "Confirm that {total} has been refunded to the customer's card. This can't be undone.",
+          "confirm": "Yes, it's refunded",
+          "stale": "This refund was already recorded or is no longer needed."
+        },
+        "attempts": {
+          "title": "Payment attempts",
+          "started": "Started",
+          "outcome": "Outcome",
+          "amount": "Amount",
+          "declineCode": "Decline code",
+          "status": {
+            "open": "Open",
+            "succeeded": "Succeeded",
+            "failed": "Declined",
+            "expired": "Expired",
+            "cancelled": "Cancelled"
+          }
+        }
       }
     },
     "products": {
@@ -1342,7 +1450,8 @@
         "full": "Full",
         "off": "Off"
       }
-    }
+    },
+    "refundsNeeded": "{count, plural, one {# refund needed} other {# refunds needed}}"
   },
   "account": {
     "title": "My account",
@@ -1415,6 +1524,23 @@
       "passwordUnchanged": "Choose a password different from your current one.",
       "currentPasswordWrong": "Your current password is incorrect.",
       "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+    }
+  },
+  "payments": {
+    "productName": "Zahra Flowers order {orderNumber}",
+    "testGateway": {
+      "title": "Test payment",
+      "description": "The store's test payment page.",
+      "banner": "Test mode: no real money is taken.",
+      "orderLabel": "Order",
+      "amountLabel": "Amount",
+      "pay": "Pay (test success)",
+      "decline": "Decline (test)",
+      "cancel": "Cancel",
+      "declined": "Card declined. Try again or cancel.",
+      "ended": "This payment session has ended.",
+      "error": "Something went wrong. Please try again.",
+      "backToOrder": "Back to your order"
     }
   }
 }

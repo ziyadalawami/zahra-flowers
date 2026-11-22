@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { CartCountReset } from "@/components/orders/cart-count-reset";
 import { OrderConfirmation } from "@/components/orders/order-confirmation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { getSession } from "@/lib/auth/session";
-import type { CancelOrderNotice } from "./actions";
+import type { CancelOrderNotice, PaymentNotice } from "./actions";
 import { localizeOrder, localizeOrderTimeline } from "@/lib/checkout/localize-order";
 import { formatOrderNumber, parseOrderNumberParam } from "@/lib/checkout/order-rules";
+import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
 import { readOrderForOwner } from "@/lib/checkout/order-store";
+import { describeError, logPaymentEvent } from "@/lib/payments/log";
+import { cancelOpenAttempt, reconcileOpenAttempt } from "@/lib/payments/payment-store";
+import { isPaymentOverdue } from "@/lib/payments/payment-rules";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = {
@@ -21,6 +27,28 @@ type PageProps = {
 export const dynamic = "force-dynamic";
 
 const CANCEL_NOTICES: ReadonlySet<string> = new Set<CancelOrderNotice>(["cancelled", "alreadyCancelled", "notCancellable"]);
+const PAYMENT_NOTICES: ReadonlySet<string> = new Set<PaymentNotice>([
+  "returned",
+  "cancelled",
+  "unavailable",
+  "alreadyPaid",
+  "expired",
+  "switchedToCash",
+]);
+
+/**
+ * Back from the payment page (specs/015-card-payments research R6): ask the provider about the
+ * open session, or end it after "Cancel". Never trusts the query itself, and never breaks the page:
+ * a provider error leaves the order as it is, and the webhook still arrives.
+ */
+async function settleReturn(orderId: string, payment: "returned" | "cancelled"): Promise<void> {
+  try {
+    const { becamePaid } = payment === "returned" ? await reconcileOpenAttempt(orderId) : await cancelOpenAttempt(orderId);
+    if (becamePaid) after(() => sendOrderConfirmationEmail(orderId));
+  } catch (error) {
+    logPaymentEvent("payment provider unavailable", { orderId, reason: `${payment}:${describeError(error)}` });
+  }
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -43,10 +71,24 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
   if (!parsed) notFound();
   const session = await getSession();
   if (!session) notFound();
-  const row = await readOrderForOwner(session.user.id, parsed);
+  let row = await readOrderForOwner(session.user.id, parsed);
   if (!row) notFound();
+  // A lapsed card order is cancelled before it is shown (specs/015-card-payments research R9).
+  if (row.paymentMethod === "CARD" && isPaymentOverdue(row, new Date()) && row.status === "PENDING") {
+    await sweepOverduePayments("render", { orderId: row.id });
+    row = (await readOrderForOwner(session.user.id, parsed)) ?? row;
+  }
 
-  const { placed, notice } = await searchParams;
+  const { placed, notice, payment } = await searchParams;
+  const paymentNotice = typeof payment === "string" && PAYMENT_NOTICES.has(payment) ? (payment as PaymentNotice) : null;
+  if (
+    (paymentNotice === "returned" || paymentNotice === "cancelled") &&
+    row.paymentMethod === "CARD" &&
+    row.paymentStatus !== "PAID"
+  ) {
+    await settleReturn(row.id, paymentNotice);
+    row = (await readOrderForOwner(session.user.id, parsed)) ?? row;
+  }
   const justPlaced = placed === "1";
   // Only the known answers to a cancellation (specs/013-order-tracking-cancel contracts/routes-and-actions.md).
   const cancelNotice = typeof notice === "string" && CANCEL_NOTICES.has(notice) ? (notice as CancelOrderNotice) : null;
@@ -59,6 +101,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
         placed={justPlaced}
         timeline={localizeOrderTimeline(row)}
         notice={cancelNotice}
+        paymentNotice={paymentNotice}
       />
     </div>
   );

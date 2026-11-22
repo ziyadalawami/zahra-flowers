@@ -3,6 +3,8 @@ import { Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { PaymentStatusBadge } from "@/components/orders/payment-status-badge";
+import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { AdminOrderRow } from "@/lib/admin/order-admin-store";
 import { utcDateToIsoDate } from "@/lib/checkout/delivery-date";
@@ -40,6 +42,19 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
     delivery: formatCalendarDate(format, utcDateToIsoDate(row.deliveryDate), "medium"),
     slot: orderSlot(row),
   }));
+
+  // The method, its status and a refund still owed (specs/015-card-payments FR-021, FR-022).
+  const payment = (item: (typeof items)[number]) => (
+    <span data-slot="admin-order-payment" className="flex flex-wrap items-center gap-2">
+      <span className="text-foreground">{item.paymentMethod === "CARD" ? t("payment.method.card") : t("payment.method.cashOnDelivery")}</span>
+      <PaymentStatusBadge method={item.paymentMethod} status={item.paymentStatus} />
+      {item.refundState === "NEEDED" ? (
+        <Badge variant="destructive-outline" data-slot="refund-needed">
+          {t("payment.refundNeeded")}
+        </Badge>
+      ) : null}
+    </span>
+  );
 
   const numberLink = (item: (typeof items)[number]) => (
     <Link
@@ -84,6 +99,8 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
               <dd className="text-foreground">
                 <Price amountMinor={item.totalMinor} currency={item.currency} />
               </dd>
+              <dt className="text-muted-foreground">{t("columns.payment")}</dt>
+              <dd>{payment(item)}</dd>
             </dl>
           </li>
         ))}
@@ -95,7 +112,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
           <caption className="sr-only">{t("listLabel")}</caption>
           <thead className="border-b border-border text-muted-foreground">
             <tr>
-              {(["number", "placed", "delivery", "recipient", "total", "status"] as const).map((column) => (
+              {(["number", "placed", "delivery", "recipient", "total", "payment", "status"] as const).map((column) => (
                 <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
                   {t(`columns.${column}`)}
                 </th>
@@ -119,6 +136,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
                 <td className="px-4 py-3 text-foreground">
                   <Price amountMinor={item.totalMinor} currency={item.currency} />
                 </td>
+                <td className="px-4 py-3">{payment(item)}</td>
                 <td className="px-4 py-3">
                   <OrderStatusBadge status={item.status} />
                 </td>

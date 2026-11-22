@@ -1,11 +1,13 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { z } from "zod";
+import { getFormatter } from "next-intl/server";
 import { after } from "next/server";
 import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
-import { changeOrderStatus, readOrderStatus, readSlotLoad } from "@/lib/admin/order-admin-store";
+import { changeOrderStatus, markOrderRefunded, readOrderStatus, readSlotLoad } from "@/lib/admin/order-admin-store";
 import { orderStatusInputSchema, slotOverflowOnRestore } from "@/lib/admin/order-status-rules";
 import { logOrderEmailEvent } from "@/lib/checkout/log";
 import { sendOrderStatusEmail } from "@/lib/checkout/order-email";
@@ -14,6 +16,9 @@ import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
 import { describeError } from "@/lib/auth/log";
 import { parseOrderNumberParam } from "@/lib/checkout/order-rules";
+import { formatStorePrice } from "@/lib/money";
+import { restoreAsCash } from "@/lib/payments/payment-rules";
+import { closeSessionsAfterCancel } from "@/lib/payments/payment-store";
 
 export type OrderStatusActionData = {
   /** The status the admin chose, for the confirmation step. */
@@ -34,7 +39,13 @@ export type OrderStatusActionData = {
   slotOverCapacity?: { booked: number; capacity: number };
   /** After a success: whether the customer is being emailed (specs/014-order-emails FR-005a). */
   emailed?: boolean;
+  /** Moving an unpaid card order on: it hasn't been paid online (specs/015-card-payments FR-024). */
+  unpaidCardWarning?: boolean;
+  /** Restoring a card order that holds no money makes it cash on delivery, for this total (FR-017a). */
+  restoreAsCashTotal?: string;
 };
+
+const FULFILMENT_STATUSES: ReadonlySet<OrderStatusValue> = new Set(["PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]);
 
 type State = AdminActionState<OrderStatusActionData>;
 
@@ -82,12 +93,24 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
       // specs/011-product-inventory R7; specs/013-order-tracking-cancel FR-019.
       const stockNote = cancelStockNote({ from: order.status, to: input.newStatus, stockHeld: order.stockHeld });
       const overCapacity = await slotOverCapacity(input.orderId, order, input.newStatus);
+      // specs/015-card-payments research R12, R16.
+      const asCash = restoreAsCash({ ...order, from: order.status, to: input.newStatus });
+      const unpaidCard =
+        !asCash &&
+        order.paymentMethod === "CARD" &&
+        order.paymentStatus !== "PAID" &&
+        FULFILMENT_STATUSES.has(input.newStatus);
+      const restoreAsCashTotal = asCash
+        ? formatStorePrice(await getFormatter({ locale }), order.totalMinor, order.currency)
+        : null;
       return withAdminNonce({
         status: "confirm",
         data: {
           newStatus: input.newStatus,
           ...(stockNote ? { stockNote } : {}),
           ...(overCapacity ? { slotOverCapacity: overCapacity } : {}),
+          ...(unpaidCard ? { unpaidCardWarning: true } : {}),
+          ...(restoreAsCashTotal ? { restoreAsCashTotal } : {}),
         },
       });
     }
@@ -144,6 +167,11 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
     // Customer order pages are dynamic and read the row, so only this page needs refreshing.
     // The customer's email goes once the response is sent, so the change never waits for it
     // (specs/014-order-emails FR-005, FR-021, research R1). Staff may skip it (FR-005a).
+    if (input.newStatus === "CANCELLED") {
+      // An unpaid card order can't be paid any more (specs/015-card-payments research R10).
+      const cancelledId = input.orderId;
+      after(() => closeSessionsAfterCancel(cancelledId));
+    }
     const emailed = input.notifyCustomer === "1";
     if (emailed) {
       const { orderId, expectedStatus: from, newStatus: to } = input;
@@ -178,4 +206,35 @@ async function slotOverCapacity(
   if (!order.deliverySlot || order.status !== "CANCELLED" || to === "CANCELLED") return null;
   const load = await readSlotLoad({ deliveryDate: order.deliveryDate, slot: order.deliverySlot, excludeOrderId: orderId });
   return slotOverflowOnRestore({ from: order.status, to, hasSlot: true, ...load }) ? load : null;
+}
+
+const markRefundedSchema = z.object({ orderId: z.string().min(1).max(64), intent: z.enum(["review", "confirm"]) });
+
+/**
+ * "Mark as refunded" on a paid order that was cancelled (specs/015-card-payments FR-022,
+ * research R12): `review` asks, `confirm` records the refund made by hand. Only while one is
+ * needed, so a repeat or another admin's save is `stale` and changes nothing.
+ */
+export async function markRefundedAction(_previous: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const locale = parseActionLocale(formData.get("locale"));
+  if (!locale) return withAdminNonce({ status: "error" });
+  const orderNumber = parseOrderNumberParam(fieldText(formData, "orderNumber"));
+  const auth = await authorizeAdminAction(locale, orderNumber ? `/admin/orders/${orderNumber}` : "/admin/orders");
+  if (!auth.ok) return withAdminNonce({ status: auth.status });
+
+  const parsed = markRefundedSchema.safeParse({ orderId: fieldText(formData, "orderId"), intent: fieldText(formData, "intent") });
+  if (!parsed.success) return withAdminNonce({ status: "error" });
+  if (parsed.data.intent === "review") return withAdminNonce({ status: "confirm" });
+
+  try {
+    const result = await markOrderRefunded(parsed.data.orderId, new Date());
+    if (result === "success") {
+      logAdminEvent("payment refund recorded", "success", { adminId: auth.adminId, orderId: parsed.data.orderId });
+      refresh();
+    }
+    return withAdminNonce({ status: result });
+  } catch (error) {
+    logAdminEvent("unexpected error", "failure", { adminId: auth.adminId, orderId: parsed.data.orderId, reason: describeError(error) });
+    return withAdminNonce({ status: "error" });
+  }
 }

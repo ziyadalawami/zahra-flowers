@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
+import { paymentDeadline, type PaymentMethodValue } from "@/lib/payments/payment-rules";
 import { env } from "@/lib/env";
 import type { AppLocale } from "@/i18n/routing";
 import { takeStock } from "@/lib/catalog/stock-store";
@@ -125,6 +126,8 @@ export type PlaceOrderInput = {
   checkoutKey: string;
   reviewed: ReviewedCart;
   now: Date;
+  /** Chosen on the review page (specs/015-card-payments FR-001). A repeat keeps the first choice. */
+  paymentMethod: PaymentMethodValue;
 };
 
 export type PlaceOrderResult =
@@ -133,6 +136,8 @@ export type PlaceOrderResult =
       orderId: string;
       orderNumber: string;
       repeated: boolean;
+      /** The saved order's method: a repeated "Place order" returns the first one's. */
+      paymentMethod: PaymentMethodValue;
       /** Products this order sold out (specs/011-product-inventory research R10). */
       soldOut: string[];
     }
@@ -168,7 +173,14 @@ const PLACE_ORDER_TRANSACTION = { maxWait: 10_000, timeout: 30_000 } as const;
  *
  * Lock order is always user → settings → slot → products.
  */
-export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }: PlaceOrderInput): Promise<PlaceOrderResult> {
+export async function placeOrder({
+  userId,
+  locale,
+  checkoutKey,
+  reviewed,
+  now,
+  paymentMethod,
+}: PlaceOrderInput): Promise<PlaceOrderResult> {
   return prisma.$transaction(
     async (tx): Promise<PlaceOrderResult> => {
       // Parameterized raw SQL (constitution VI): Prisma has no SELECT … FOR UPDATE.
@@ -176,10 +188,17 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
 
       const existing = await tx.order.findUnique({
         where: { checkoutKey },
-        select: { id: true, orderNumber: true, userId: true },
+        select: { id: true, orderNumber: true, userId: true, paymentMethod: true },
       });
       if (existing && existing.userId === userId) {
-        return { ok: true, orderId: existing.id, orderNumber: existing.orderNumber, repeated: true, soldOut: [] };
+        return {
+          ok: true,
+          orderId: existing.id,
+          orderNumber: existing.orderNumber,
+          repeated: true,
+          paymentMethod: existing.paymentMethod,
+          soldOut: [],
+        };
       }
 
       const draft = await tx.checkoutDraft.findFirst({
@@ -306,7 +325,13 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
           giftMessage: draft.giftMessage,
           // The review page's language, for every email about this order (014 FR-008).
           locale,
+          placedAt: now,
           placedOnStoreDate: today,
+          // A card order is placed Unpaid and held for 30 minutes (specs/015-card-payments FR-004,
+          // FR-014, clarification Q1); a cash order has no deadline.
+          paymentMethod,
+          paymentStatus: "UNPAID",
+          paymentDeadline: paymentMethod === "CARD" ? paymentDeadline(now) : null,
           items: {
             create: lines.map((line, index) => ({
               productId: line.product.id,
@@ -326,7 +351,14 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
       await tx.cart.update({ where: { id: cart.id }, data: { pendingNotices: [], updatedAt: now } });
       await tx.checkoutDraft.delete({ where: { id: draft.id } });
 
-      return { ok: true, orderId: order.id, orderNumber: order.orderNumber, repeated: false, soldOut: taken.soldOut };
+      return {
+        ok: true,
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        repeated: false,
+        paymentMethod,
+        soldOut: taken.soldOut,
+      };
     },
     PLACE_ORDER_TRANSACTION,
   );
@@ -383,6 +415,20 @@ export const ORDER_SELECT = {
   slotEndMinute: true,
   giftMessage: true,
   placedAt: true,
+  // specs/015-card-payments data-model.md: the payment, and the latest decline for its reason.
+  paymentMethod: true,
+  paymentStatus: true,
+  paidAt: true,
+  paymentDeadline: true,
+  paymentReference: true,
+  refundState: true,
+  refundedAt: true,
+  paymentAttempts: {
+    where: { status: "FAILED" },
+    orderBy: { updatedAt: "desc" },
+    take: 1,
+    select: { failureCode: true },
+  },
   items: {
     orderBy: { position: "asc" },
     select: {
@@ -438,6 +484,9 @@ export async function listOrders(userId: string) {
       slotStartMinute: true,
       slotEndMinute: true,
       placedAt: true,
+      paymentMethod: true,
+      paymentStatus: true,
+      paymentDeadline: true,
     },
   });
 }

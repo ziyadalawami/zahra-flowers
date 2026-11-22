@@ -226,3 +226,19 @@ describe("statusEmailKind over every pair and actor (specs/014-order-emails data
     expect(statusEmailKind({ from: "CANCELLED", to: "PENDING", actor: "STAFF" })).toBe("reopened");
   });
 });
+
+describe("SYSTEM cancellations (specs/015-card-payments FR-014)", () => {
+  it("use the store's email wording", () => {
+    expect(statusEmailKind({ from: "PENDING", to: "CANCELLED", actor: "SYSTEM" })).toBe("cancelledByStore");
+  });
+
+  it("show the customer that the payment wasn't made in time", () => {
+    const placedAt = new Date("2026-11-22T10:00:00Z");
+    const timeline = buildOrderTimeline({
+      placedAt,
+      status: "CANCELLED",
+      changes: [{ fromStatus: "PENDING", toStatus: "CANCELLED", changedAt: new Date("2026-11-22T10:31:00Z"), actor: "SYSTEM" }],
+    });
+    expect(timeline.cancelled).toEqual({ at: new Date("2026-11-22T10:31:00Z"), by: "unpaid" });
+  });
+});

@@ -38,6 +38,8 @@ export const SAMPLE_ROW: OrderEmailRow = {
   slotEndMinute: 960,
   giftMessage: "Congratulations!",
   placedAt: new Date("2026-11-22T09:30:00Z"),
+  paymentMethod: "CASH_ON_DELIVERY",
+  paymentStatus: "UNPAID",
   items: [
     { nameEn: "Peony Cloud", nameAr: "سحابة الفاوانيا", unitPriceMinor: 2500, quantity: 2, position: 2 },
     { nameEn: "White Roses", nameAr: "ورود بيضاء", unitPriceMinor: 4000, quantity: 1, position: 1 },
@@ -58,6 +60,7 @@ describe("buildOrderEmailView", () => {
     expect(view.totalMinor).toBe(9000);
     expect(view.deliveryDate).toBe("2026-11-25");
     expect(view.slot).toEqual({ key: "AFTERNOON", startMinute: 720, endMinute: 960 });
+    expect(view.payment).toEqual({ method: "CASH_ON_DELIVERY", status: "UNPAID" });
   });
 
   it("falls back to the sign-up language and English names for older orders", () => {

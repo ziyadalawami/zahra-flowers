@@ -75,7 +75,8 @@ export function canCustomerCancel(status: OrderStatusValue): boolean {
   return status === "PENDING";
 }
 
-export type StatusChangeActorValue = "STAFF" | "CUSTOMER";
+/** SYSTEM: the store cancelling an unpaid card order at its deadline (specs/015-card-payments R9). */
+export type StatusChangeActorValue = "STAFF" | "CUSTOMER" | "SYSTEM";
 
 export type RecordedStatusChange = {
   fromStatus: OrderStatusValue;
@@ -88,7 +89,8 @@ export type TimelineStepState = "done" | "current" | "upcoming";
 
 export type OrderTimeline = {
   steps: { status: TimelineStepStatus; state: TimelineStepState; at: Date | null }[];
-  cancelled: null | { at: Date | null; by: "customer" | "store" | null };
+  /** `unpaid`: cancelled automatically because the card payment wasn't made in time (015 FR-014). */
+  cancelled: null | { at: Date | null; by: "customer" | "store" | "unpaid" | null };
 };
 
 function isTimelineStep(status: OrderStatusValue): status is TimelineStepStatus {
@@ -137,7 +139,13 @@ export function buildOrderTimeline({
     status === "CANCELLED"
       ? {
           at: cancelChange?.changedAt ?? null,
-          by: cancelChange ? (cancelChange.actor === "CUSTOMER" ? "customer" : "store") : null,
+          by: cancelChange
+            ? cancelChange.actor === "CUSTOMER"
+              ? "customer"
+              : cancelChange.actor === "SYSTEM"
+                ? "unpaid"
+                : "store"
+            : null,
         }
       : null;
 
@@ -171,6 +179,7 @@ export function statusEmailKind({
   to: OrderStatusValue;
   actor: StatusChangeActorValue;
 }): StatusEmailKind {
+  // SYSTEM (an unpaid card order at its deadline) uses the store wording (015 FR-014).
   if (to === "CANCELLED") return actor === "CUSTOMER" ? "cancelledByCustomer" : "cancelledByStore";
   if (from === "CANCELLED") return "reopened";
   switch (to) {

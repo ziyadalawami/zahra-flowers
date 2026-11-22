@@ -1,4 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
+import type { PaymentMethodValue, PaymentStatusValue, RefundStateValue } from "@/lib/payments/payment-rules";
 import { lineTotalMinor } from "@/lib/cart/cart-rules";
 import { utcDateToIsoDate, type IsoDate } from "./delivery-date";
 import type { DeliverySlotKeyValue } from "./delivery-slots";
@@ -43,6 +44,14 @@ type OrderRowInput = OrderSlotColumns & {
   deliveryDate: Date;
   giftMessage: string | null;
   placedAt: Date;
+  paymentMethod: PaymentMethodValue;
+  paymentStatus: PaymentStatusValue;
+  paidAt: Date | null;
+  paymentDeadline: Date | null;
+  paymentReference: string | null;
+  refundState: RefundStateValue;
+  refundedAt: Date | null;
+  paymentAttempts: readonly { failureCode: string | null }[];
   items: readonly {
     nameEn: string;
     nameAr: string;
@@ -79,6 +88,20 @@ export type OrderView = {
   address: { street: string; area: string; city: string; notes: string | null };
   giftMessage: string | null;
   lines: OrderLineView[];
+  payment: OrderPaymentView;
+};
+
+/** specs/015-card-payments contracts/ui.md "Customer order page" and "Admin order page". */
+export type OrderPaymentView = {
+  method: PaymentMethodValue;
+  status: PaymentStatusValue;
+  paidAt: Date | null;
+  deadline: Date | null;
+  reference: string | null;
+  refundState: RefundStateValue;
+  refundedAt: Date | null;
+  /** The latest decline's code, for the reason shown to the customer. */
+  failureCode: string | null;
 };
 
 export type OrderListItem = {
@@ -90,6 +113,7 @@ export type OrderListItem = {
   placedAt: Date;
   deliveryDate: IsoDate;
   slot: OrderSlotView | null;
+  payment: { method: PaymentMethodValue; status: PaymentStatusValue; deadline: Date | null };
 };
 
 export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView {
@@ -109,6 +133,16 @@ export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView 
     recipientIsBuyer: row.recipientIsBuyer,
     address: { street: row.addressStreet, area: row.addressArea, city: row.addressCity, notes: row.addressNotes },
     giftMessage: row.giftMessage,
+    payment: {
+      method: row.paymentMethod,
+      status: row.paymentStatus,
+      paidAt: row.paidAt,
+      deadline: row.paymentDeadline,
+      reference: row.paymentReference,
+      refundState: row.refundState,
+      refundedAt: row.refundedAt,
+      failureCode: row.paymentAttempts[0]?.failureCode ?? null,
+    },
     lines: row.items.map((item) => {
       const image = item.product?.images[0];
       return {
@@ -143,6 +177,9 @@ export function localizeOrderListItem(row: OrderSlotColumns & {
   totalMinor: number;
   placedAt: Date;
   deliveryDate: Date;
+  paymentMethod: PaymentMethodValue;
+  paymentStatus: PaymentStatusValue;
+  paymentDeadline: Date | null;
 }): OrderListItem {
   return {
     orderNumber: row.orderNumber,
@@ -153,5 +190,6 @@ export function localizeOrderListItem(row: OrderSlotColumns & {
     placedAt: row.placedAt,
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
     slot: orderSlot(row),
+    payment: { method: row.paymentMethod, status: row.paymentStatus, deadline: row.paymentDeadline },
   };
 }
