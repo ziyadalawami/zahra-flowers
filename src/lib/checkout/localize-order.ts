@@ -57,7 +57,7 @@ type OrderRowInput = OrderSlotColumns & {
     nameAr: string;
     unitPriceMinor: number;
     quantity: number;
-    product: { images: readonly { path: string; altEn: string; altAr: string }[] } | null;
+    product: { id?: string; slug?: string; images: readonly { path: string; altEn: string; altAr: string }[] } | null;
   }[];
 };
 
@@ -68,6 +68,8 @@ export type OrderLineView = {
   lineTotalMinor: number;
   /** Null when the product has been deleted or has no photo. */
   mainImage: { path: string; alt: string } | null;
+  /** The product, while it still exists (specs/017-product-reviews: review links). */
+  product: { id: string; slug: string } | null;
 };
 
 export type OrderView = {
@@ -151,6 +153,7 @@ export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView 
         unitPriceMinor: item.unitPriceMinor,
         lineTotalMinor: lineTotalMinor(item.unitPriceMinor, item.quantity),
         mainImage: image ? { path: image.path, alt: locale === "ar" ? image.altAr : image.altEn } : null,
+        product: item.product?.id && item.product.slug ? { id: item.product.id, slug: item.product.slug } : null,
       };
     }),
   };

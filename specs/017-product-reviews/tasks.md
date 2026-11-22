@@ -48,7 +48,7 @@ These come from CLAUDE.md and the constitution:
 
 **Purpose**: The schema, the migration and the shadcn `Dialog`.
 
-- [ ] T001 Add the review enums and models to `prisma/schema.prisma`, exactly as in data-model.md:
+- [X] T001 Add the review enums and models to `prisma/schema.prisma`, exactly as in data-model.md:
   - **Enums** (each with `@@map`): `ReviewStatus` (`PENDING`, `PUBLISHED`, `REJECTED`) →
     `review_status`; `ReviewPhotoState` (`PENDING`, `APPROVED`, `REJECTED`) →
     `review_photo_state`; `ReviewRejectReason` (`CONTENT_RULES`, `NOT_ABOUT_PRODUCT`,
@@ -78,7 +78,7 @@ These come from CLAUDE.md and the constitution:
   - **`User`**: `reviews`, `reviewSubmissions`, `reviewModerationEvents` back-relations (name the
     admin relation explicitly).
   - snake_case `@map` on every multi-word field.
-- [ ] T002 Generate the migration with `npx prisma migrate dev --create-only --name product_reviews`,
+- [X] T002 Generate the migration with `npx prisma migrate dev --create-only --name product_reviews`,
   then append these CHECKs by hand to `prisma/migrations/<ts>_product_reviews/migration.sql` and
   apply with `npm run db:migrate`:
   - `reviews_rating_range`: `rating BETWEEN 1 AND 5`
@@ -89,7 +89,7 @@ These come from CLAUDE.md and the constitution:
   - `review_moderation_events_reason`: `(action IN ('REJECTED','TAKEN_DOWN')) = (reason IS NOT NULL)`
   - `products_rating_valid`: `rating_count >= 0 AND rating_sum BETWEEN rating_count AND 5 * rating_count`
   Confirm the client in `generated/` was regenerated.
-- [ ] T003 [P] Add the shadcn `Dialog` in `src/components/ui/dialog.tsx` on the existing
+- [X] T003 [P] Add the shadcn `Dialog` in `src/components/ui/dialog.tsx` on the existing
   `radix-ui` package (no new dependency), themed with the `@theme` tokens (`card`, `border`,
   `ring`, `rounded-sm`, 150–200 ms transitions), logical utilities only, and the close button's
   label passed in as a prop (no literal text). Show it on `src/components/style-guide/` so it can
@@ -106,7 +106,7 @@ media route, the rating on product reads, the star components, messages and the 
 
 ### Pure rules and their tests
 
-- [ ] T004 [P] Create `src/lib/reviews/review-rules.ts` (pure, research R2, R11, R12):
+- [X] T004 [P] Create `src/lib/reviews/review-rules.ts` (pure, research R2, R11, R12):
   - `MIN_REVIEW_BODY = 10`, `MAX_REVIEW_BODY = 2000`, `MAX_REVIEW_SUBMISSIONS_PER_HOUR = 10`,
     `REVIEW_SUBMISSION_WINDOW_MS = 60 * 60 * 1000`, `REVIEWS_PER_PAGE = 10`.
   - `normalizeReviewBody(text)`: trim + NFC; `reviewBodyLength(text)`: code points (`[...text].length`).
@@ -119,7 +119,7 @@ media route, the rating on product reads, the star components, messages and the 
     `" "` + first grapheme of the last word (`Intl.Segmenter`) + `"."`.
   - `decideReviewSubmission(countInWindow)` → `{ ok: true }` or `{ ok: false, error: "tooManySubmissions" }`
     (refuses when `countInWindow >= 10`).
-- [ ] T005 [P] Create `src/lib/reviews/review-status.ts` (pure, data-model.md "State
+- [X] T005 [P] Create `src/lib/reviews/review-status.ts` (pure, data-model.md "State
   transitions", research R10): `REVIEW_STATUSES`, `reviewStatusKey` (camelCase message keys
   `pending|published|rejected`), `REJECT_REASONS` with `rejectReasonKey`, type
   `ModerationIntent = "publish" | "reject" | "takeDown" | "updatePhotos"`, and
@@ -129,14 +129,14 @@ media route, the rating on product reads, the star components, messages and the 
   or `REJECTED` and every photo decided; reject from `PENDING` with a reason; takeDown from
   `PUBLISHED` with a reason; updatePhotos only on `PUBLISHED`. Also `afterCustomerEdit(status)` →
   `{ nextStatus: "PENDING", wasPublished }`.
-- [ ] T006 [P] Create `src/lib/reviews/review-photo-rules.ts` (pure, research R8):
+- [X] T006 [P] Create `src/lib/reviews/review-photo-rules.ts` (pure, research R8):
   `MAX_REVIEW_PHOTOS = 4`, `MAX_REVIEW_PHOTO_BYTES = 8 * 1024 * 1024`, `MAX_REVIEW_PHOTO_MB = 8`,
   `MAX_NO_SCRIPT_REVIEW_PHOTOS_MB = 4`, `MIN_REVIEW_PHOTO_SHORT_SIDE = 600`,
   `REVIEW_PHOTO_MAX_LONG_SIDE = 1600`, `REVIEW_THUMB_MAX_LONG_SIDE = 480`,
   `fitLongSide(width, height, max)` (keeps aspect ratio, never enlarges), and
   `reviewPhotoPath(id, { thumb })` → `/media/reviews/{id}.jpg` or `/media/reviews/{id}-thumb.jpg`.
   Re-export `ACCEPTED_PHOTO_FORMATS` and `ACCEPTED_PHOTO_MIME_TYPES` from `@/lib/admin/photo-rules`.
-- [ ] T007 [P] Create `src/lib/reviews/review-json-ld.ts` (pure, research R13):
+- [X] T007 [P] Create `src/lib/reviews/review-json-ld.ts` (pure, research R13):
   `buildProductJsonLd({ product, url, imageUrls, currency, summary, reviews })` returning a
   schema.org `Product` object (`name`, `image`, `description`, `sku` = slug, `offers` with `price`
   as a decimal string from `src/lib/money.ts`, `priceCurrency`, `availability` InStock/OutOfStock)
@@ -144,30 +144,30 @@ media route, the rating on product reads, the star components, messages and the 
   `bestRating: 5`, `worstRating: 1`) and `review[]` (`reviewRating`, `reviewBody`,
   `author: { "@type": "Person", name }`, `datePublished` as `YYYY-MM-DD`) only when `summary` is
   not null; and `serializeJsonLd(value)` that escapes `<` as `<`.
-- [ ] T008 [P] Unit tests in `tests/unit/review-rules.test.ts`: `ratingSummary` (0 → null; 5,4,4 →
+- [X] T008 [P] Unit tests in `tests/unit/review-rules.test.ts`: `ratingSummary` (0 → null; 5,4,4 →
   4.3 and 4.5 stars; 17/4 → 4.3; 1 review of 1 → 1.0), body normalization and code-point length
   with Arabic and emoji, `canReview` all cases, `reviewerDisplayName` ("Layla Hassan" → "Layla
   H.", "ليلى حسن" → "ليلى ح.", single word, extra spaces), `decideReviewSubmission` (9 ok, 10
   refused).
-- [ ] T009 [P] Unit tests in `tests/unit/review-status.test.ts`: every intent from every status,
+- [X] T009 [P] Unit tests in `tests/unit/review-status.test.ts`: every intent from every status,
   missing photo decisions, missing reason, `publishedChanged` true exactly when publication
   changes, `afterCustomerEdit` from each status.
-- [ ] T010 [P] Unit tests in `tests/unit/review-photo-rules.test.ts` (`fitLongSide` portrait,
+- [X] T010 [P] Unit tests in `tests/unit/review-photo-rules.test.ts` (`fitLongSide` portrait,
   landscape, small images not enlarged; paths) and `tests/unit/review-json-ld.test.ts` (no
   `aggregateRating`/`review` when summary is null; values equal the input view; `<` escaped).
 
 ### Server pieces shared by every story
 
-- [ ] T011 [P] Create `src/lib/reviews/log.ts` (ids only: user, review, product, photo, admin;
+- [X] T011 [P] Create `src/lib/reviews/log.ts` (ids only: user, review, product, photo, admin;
   event names such as `review.saved`, `review.refused`, `review.deleted`, `review.moderated`),
   following `src/lib/wishlist/log.ts`.
-- [ ] T012 [P] Create `src/lib/reviews/action-state.ts`: `ReviewErrorKey` (`ratingRequired`,
+- [X] T012 [P] Create `src/lib/reviews/action-state.ts`: `ReviewErrorKey` (`ratingRequired`,
   `bodyTooShort`, `bodyTooLong`, `tooManyPhotos`, `photoType`, `photoTooLarge`, `photoTooSmall`,
   `photoUnreadable`, `notEligible`, `tooManySubmissions`, `reviewChanged`, `saveFailed`),
   `ReviewActionState` (idle | error with `fieldErrors`, `photoErrors: { number, key }[]`, typed
   `values: { rating, body }` | `confirmDelete`) stamped with a nonce like `src/lib/cart` action
   state.
-- [ ] T013 Extract the shared decode-and-check steps (size before decoding, `limitInputPixels`,
+- [X] T013 Extract the shared decode-and-check steps (size before decoding, `limitInputPixels`,
   content-based format, single page, auto-orient dimensions) from
   `src/lib/admin/photo-processing.ts` into an exported helper in the same file, keeping
   `processProductPhoto`'s behaviour identical; then create
@@ -175,11 +175,11 @@ media route, the rating on product reads, the star components, messages and the 
   `photoTooLarge` above 8 MB, `photoType`, `photoTooSmall` when the short side is under 600 px,
   `photoUnreadable`; outputs full (`fitLongSide` 1600, JPEG quality 82, mozjpeg) and thumbnail
   (480, quality 78), both rotated upright with no metadata.
-- [ ] T014 Move the canvas shrink from `src/components/admin/photo-manager.tsx` (`preparePhoto`)
+- [X] T014 Move the canvas shrink from `src/components/admin/photo-manager.tsx` (`preparePhoto`)
   into `src/lib/photos/shrink-photo.ts` with an options object (`{ mode: "crop45", maxWidth,
   maxHeight }` for admin, `{ mode: "fit", maxLongSide: 1600, quality: 0.9 }` for reviews); update
   `photo-manager.tsx` to use it and confirm `tests/e2e` admin photo specs still pass.
-- [ ] T015 Create `src/lib/reviews/review-store.ts` (server-only) with the pieces every story
+- [X] T015 Create `src/lib/reviews/review-store.ts` (server-only) with the pieces every story
   needs:
   - `hasDeliveredOrderWith(tx, userId, productId)`: an `orderItem` with that `productId` whose
     order has `userId` and `status: "DELIVERED"`.
@@ -190,12 +190,12 @@ media route, the rating on product reads, the star components, messages and the 
     reviews with `status = 'PUBLISHED'`; never touches `version` or `updated_at`.
   - `readReviewPhotoForViewer(file, viewer)` for the media route: returns `{ bytes, cache:
     "public" | "private" }` or `null` following contracts/routes.md "Media route".
-- [ ] T016 Create `src/lib/reviews/localize-review.ts`: `ReviewView` (`id`, `rating`, `body`,
+- [X] T016 Create `src/lib/reviews/localize-review.ts`: `ReviewView` (`id`, `rating`, `body`,
   `displayName`, `publishedAt` ISO, `photos: { id, thumbPath, fullPath, width, height,
   thumbWidth, thumbHeight }[]`) and `OwnReviewView` (adds `status`, `reasonKey`, all photos with
   `state`), built with `reviewerDisplayName` and `reviewPhotoPath`; a shared Prisma `select` for
   review reads that never includes `bytes` or `thumbBytes`.
-- [ ] T017 Create the media route `src/app/media/reviews/[file]/route.ts` (`runtime = "nodejs"`,
+- [X] T017 Create the media route `src/app/media/reviews/[file]/route.ts` (`runtime = "nodejs"`,
   `dynamic = "force-dynamic"`, `GET` and `HEAD`), modelled on `src/app/media/products/[file]/route.ts`:
   name pattern `^([a-z0-9]{20,40})(-thumb)?\.jpg$`; 404 `no-store` for bad names, unknown ids and
   hidden photos for other viewers; 200 with `public, max-age=300, s-maxage=300` for approved
@@ -205,7 +205,7 @@ media route, the rating on product reads, the star components, messages and the 
 
 ### Ratings on product reads and the star components
 
-- [ ] T018 Add `ratingCount` and `ratingSum` to product reads in `src/lib/catalog/queries.ts`
+- [X] T018 Add `ratingCount` and `ratingSum` to product reads in `src/lib/catalog/queries.ts`
   (`ShopCatalogRow` type and `loadShopCatalog` select; `getProducts`, `getProductBySlug` and
   `getFeaturedProducts` use `include`, so they already return all scalars, including the new
   columns) and to the wishlist product read (the product `select` in
@@ -213,19 +213,19 @@ media route, the rating on product reads, the star components, messages and the 
   (from `ratingSummary`) to `ProductCardView`, `ProductDetailView` and `WishlistItemView` in
   `src/lib/catalog/localize.ts`. Do not let `src/lib/admin/product-store.ts` or `prisma/seed.ts`
   write these columns.
-- [ ] T019 [P] Create `src/components/reviews/star-rating.tsx`: five Lucide `Star` icons
+- [X] T019 [P] Create `src/components/reviews/star-rating.tsx`: five Lucide `Star` icons
   (`strokeWidth={1.25}`, `aria-hidden`) in outline (`text-muted-foreground`) with a filled
   (`fill-current text-primary`) layer clipped from the inline start to `stars × 20%` (mirrored
   under `rtl:`); wrapper `role="img"` with the translated label `reviews.stars.label`
   ({average}); sizes `sm` and `md` (research R9).
-- [ ] T020 [P] Create `src/components/reviews/rating-summary.tsx`: renders nothing for `null`;
+- [X] T020 [P] Create `src/components/reviews/rating-summary.tsx`: renders nothing for `null`;
   `variant="card"` → `StarRating sm` + average (one decimal, `useFormatter`/`getFormatter` with
   the same numbering as `Price`) + "(count)" with sr-only `reviews.cardCount`; `variant="page"` →
   `StarRating md` + average + `reviews.count` (plural), wrapped in a link to `#reviews`
   (contracts/ui-reviews.md).
-- [ ] T021 [P] Create `src/components/reviews/review-status-badge.tsx` (`Badge`: pending `muted`,
+- [X] T021 [P] Create `src/components/reviews/review-status-badge.tsx` (`Badge`: pending `muted`,
   published `default`, rejected `destructive-outline`; labels `reviews.status.*`).
-- [ ] T022 [P] Create `src/components/reviews/review-card.tsx` and
+- [X] T022 [P] Create `src/components/reviews/review-card.tsx` and
   `src/components/reviews/review-photos.tsx` (client): `article` with `StarRating`, display name,
   `<time dateTime>` formatted per locale, body as plain text (`dir="auto"`, `whitespace-pre-line`,
   `break-words`), and the photo row: `next/image` `unoptimized` thumbnails sized from the stored
@@ -236,13 +236,13 @@ media route, the rating on product reads, the star components, messages and the 
 
 ### Messages, login reason and test helper
 
-- [ ] T023 Add every key listed in contracts/ui-reviews.md "Message keys" to `messages/en.json`
+- [X] T023 Add every key listed in contracts/ui-reviews.md "Message keys" to `messages/en.json`
   and `messages/ar.json` (ICU plurals with Arabic's forms for counts; Arabic without letter
   spacing). Photo hints state the content rules: no faces, nothing religious (constitution VII).
-- [ ] T024 [P] Add `"reviews"` to `LOGIN_REASONS` in `src/lib/auth/login-reason.ts` and to the
+- [X] T024 [P] Add `"reviews"` to `LOGIN_REASONS` in `src/lib/auth/login-reason.ts` and to the
   `LoginReason` union in `src/lib/checkout/access.ts`; show `auth.login.reasons.reviews` on the
   login page the same way as the other reasons.
-- [ ] T025 [P] Create `tests/e2e/helpers/reviews.ts`. Product, shop and category pages are
+- [X] T025 [P] Create `tests/e2e/helpers/reviews.ts`. Product, shop and category pages are
   prerendered or cached for 300 s, so a direct database write is invisible on a page that was
   already rendered. The helper therefore follows two rules, stated in its doc comment:
   - **Fresh product per test**: `reviewProduct()` calls `createTempProduct()` from
@@ -289,12 +289,12 @@ review is offered and a direct post is refused.
 
 ### Implementation for User Story 1
 
-- [ ] T028 [P] [US1] Create `src/lib/reviews/review-schemas.ts`: `reviewInputSchema` (Zod) for
+- [X] T028 [P] [US1] Create `src/lib/reviews/review-schemas.ts`: `reviewInputSchema` (Zod) for
   `locale`, `productSlug` (`SLUG_PATTERN`), `rating` (coerced integer 1–5, `ratingRequired`),
   `body` (normalized; `bodyTooShort` under 10, `bodyTooLong` over 2,000 code points),
   `expectedSubmittedAt` (optional ISO date-time, edits only), `keepPhoto` (array of cuid strings), `photos`
   (array of non-empty `File`s); plus a refinement `tooManyPhotos` when kept + new > 4.
-- [ ] T029 [US1] Add to `src/lib/reviews/review-store.ts`:
+- [X] T029 [US1] Add to `src/lib/reviews/review-store.ts`:
   - `readReviewContext(userId, productSlug)` → `{ product, state: canReview(…), review:
     OwnReviewView | null }` or `null` for an unknown slug.
   - `saveReview({ userId, productId, rating, body, expectedSubmittedAt, keepPhotoIds, newPhotos })`:
@@ -309,49 +309,49 @@ review is offered and a direct post is refused.
     photos to `PENDING`, deletes photos not kept, inserts new photos, renumbers positions 1…n,
     inserts a `review_submissions` row, and calls `recomputeProductRating` if the review had been
     `PUBLISHED`. Returns `{ ok: true, wasPublished }` or `{ ok: false, error }`.
-- [ ] T030 [US1] Create `saveReviewAction` in `src/app/[locale]/reviews/actions.ts` ("use
+- [X] T030 [US1] Create `saveReviewAction` in `src/app/[locale]/reviews/actions.ts` ("use
   server"): read the session with `readActionCookies` (none → `redirect` to
   `/login?reason=reviews&next=/{locale}/reviews/{slug}`), parse with `reviewInputSchema`, process
   each new file with `processReviewPhoto` outside the transaction (collect `photoErrors` with the
   file number), call `saveReview`, call `revalidateCatalog()` when `wasPublished`, log ids, and
   `redirect` to `/reviews?notice=submitted&product={slug}`. Errors return `ReviewActionState`
   with the typed rating and body (contracts/routes.md).
-- [ ] T031 [P] [US1] Create `src/components/reviews/rating-input.tsx`: `fieldset` + `legend`
+- [X] T031 [P] [US1] Create `src/components/reviews/rating-input.tsx`: `fieldset` + `legend`
   (`reviews.form.ratingLegend`), five native radios `name="rating"` values 1–5 in reading order,
   sr-only labels `reviews.stars.option` (plural), stars drawn from `:checked` state with CSS
   (`peer`/`has-[:checked]`), 44 px targets, visible focus ring, `defaultValue` from the action
   state, error linked with `aria-describedby`.
-- [ ] T032 [P] [US1] Create `src/components/reviews/review-photo-picker.tsx` (client): kept photos
+- [X] T032 [P] [US1] Create `src/components/reviews/review-photo-picker.tsx` (client): kept photos
   (thumbnails through the private route) each with a "Remove" checkbox that unticks `keepPhoto`;
   a file input `name="photos"` `multiple` `accept={ACCEPTED_PHOTO_MIME_TYPES}`; with JavaScript it
   checks type, size and short side on choose, shrinks with `shrink-photo.ts` (`fit`, 1600, 0.9),
   shows previews and per-photo errors, keeps the chosen files in state, enforces the 4-photo total
   ("{count} of 4"), and writes them into the input with a `DataTransfer` before submit; without
   JavaScript shows `reviews.form.noScriptPhotos` (4 MB together, research R8).
-- [ ] T033 [US1] Create `src/components/reviews/review-form.tsx` (client):
+- [X] T033 [US1] Create `src/components/reviews/review-form.tsx` (client):
   `useActionState(saveReviewAction, …)`, remount with `key={state.nonce}`; hidden `locale`,
   `productSlug`, `expectedSubmittedAt` (edit); `RatingInput`; `Textarea` `name="body"` with label,
   hint and a live count (`reviews.form.count`); `ReviewPhotoPicker`; a polite live region for the
   error summary; submit `Button` disabled with `aria-busy` while pending; `reviews.form.editNote`
   when editing (an edit goes back for approval); shows `ReviewStatusBadge` and the reason for an
   existing review.
-- [ ] T034 [US1] Create the page `src/app/[locale]/reviews/[productSlug]/page.tsx` (dynamic,
+- [X] T034 [US1] Create the page `src/app/[locale]/reviews/[productSlug]/page.tsx` (dynamic,
   `noindex`): `resolveLocale`, `isValidSlug` else 404, `requireCustomer(locale,
   "/reviews/{slug}", "reviews")`, `readReviewContext` (unknown → `notFound()`); `ineligible` →
   `reviews.form.ineligibleTitle/Body` with a link back to the product; otherwise `ReviewForm`
   (empty or filled) with the product name and main photo in a small header.
-- [ ] T035 [US1] Create a first version of "My reviews" at `src/app/[locale]/reviews/page.tsx`
+- [X] T035 [US1] Create a first version of "My reviews" at `src/app/[locale]/reviews/page.tsx`
   (dynamic, `noindex`, `requireCustomer(…, "reviews")`, `sweepOverduePayments("render")` first):
   the notice from `?notice=submitted&product=` (`reviews.mine.notice.submitted`, naming the
   product), and the customer's reviews newest submitted first (`readMyReviews(userId)` in
   `review-store.ts`) as `ReviewCard`s with `ReviewStatusBadge`, reason and an "Edit" link to
   `/reviews/{slug}`; empty state `reviews.mine.empty`. US4 extends this page.
-- [ ] T036 [US1] Add `src/components/reviews/order-line-review-link.tsx` and use it in the order
+- [X] T036 [US1] Add `src/components/reviews/order-line-review-link.tsx` and use it in the order
   page (`src/app/[locale]/orders/[orderNumber]/page.tsx` and its order components) for
   `DELIVERED` orders: under each line whose product still exists, "Write a review" or "Your
   review: {status}" linking to `/reviews/{slug}` with `PendingLinkIndicator` (one query for the
   user's reviews of those products).
-- [ ] T037 [US1] Add "My reviews" (`accountMenu.reviews`, `/reviews`) after "My wishlist" in
+- [X] T037 [US1] Add "My reviews" (`accountMenu.reviews`, `/reviews`) after "My wishlist" in
   `src/components/layout/account-menu.tsx` (and the mobile account links if they are listed
   separately in `header-account.tsx`), keeping the menu's keyboard behaviour.
 
@@ -382,12 +382,12 @@ and the summary counts only published reviews; a customer can't open `/admin/rev
 
 ### Implementation for User Story 2
 
-- [ ] T039 [P] [US2] Add `moderationSchema` to `src/lib/reviews/review-schemas.ts`: `locale`,
+- [X] T039 [P] [US2] Add `moderationSchema` to `src/lib/reviews/review-schemas.ts`: `locale`,
   `reviewId`, `expectedVersion`, `intent` (`publish|reject|takeDown|updatePhotos`), `reason`
   (`ReviewRejectReason`, optional), and photo decisions parsed from `photo[<id>]` entries
   (`approve|reject`); admin list search params (`status` `pending|published|rejected`, default
   `pending`; `page` positive integer; invalid values ignored).
-- [ ] T040 [US2] Create `src/lib/reviews/review-moderation-store.ts` (server-only):
+- [X] T040 [US2] Create `src/lib/reviews/review-moderation-store.ts` (server-only):
   `countAwaiting()`, `listForAdmin({ status, page })` (20 per page; pending by `submittedAt` asc,
   others by `updatedAt` desc; product name in both languages, rating, first 140 characters,
   photo count, display name, dates), `readForAdmin(id)` (full review, all photos with state and
@@ -398,16 +398,16 @@ and the summary counts only published reviews; a customer can't open `/admin/rev
   `publishedAt`/`rejectReason` to satisfy the CHECKs, updates photo states, inserts one
   `review_moderation_events` row per decision with `adminId`, and calls `recomputeProductRating`
   when `publishedChanged`. Returns `{ ok, publicChanged }`.
-- [ ] T041 [US2] Create `moderateReviewAction` in
+- [X] T041 [US2] Create `moderateReviewAction` in
   `src/app/[locale]/admin/reviews/[id]/actions.ts`: `authorizeAdminAction` first, parse with
   `moderationSchema`, `applyModeration`, `revalidateCatalog()` when `publicChanged` (publish,
   take down, photo changes on a published review), log ids, return `AdminActionState` via
   `withAdminNonce` with notice `published|rejected|takenDown|photosUpdated` or an error key.
-- [ ] T042 [P] [US2] Create `src/components/admin/admin-review-table.tsx`: status tabs as links
+- [X] T042 [P] [US2] Create `src/components/admin/admin-review-table.tsx`: status tabs as links
   (`aria-current`), a table on `sm+` and stacked cards on phones (product, `StarRating sm`,
   excerpt with `dir="auto"`, photo count, display name, date, link to the detail with
   `PendingLinkIndicator`), empty states per status, `PaginationLinks`.
-- [ ] T043 [P] [US2] Create `src/components/admin/admin-review-detail.tsx` and
+- [X] T043 [P] [US2] Create `src/components/admin/admin-review-detail.tsx` and
   `src/components/admin/moderation-form.tsx` (client, `useActionState(moderateReviewAction)`,
   remount on nonce): product links (storefront and admin product), rating, full text in its own
   direction, reviewer name, dates, `ReviewStatusBadge`, reason; a warning when
@@ -417,10 +417,10 @@ and the summary counts only published reviews; a customer can't open `/admin/rev
   a `reason` `select` of the five reasons; only the buttons allowed for the current status
   (`intent` values); `expectedVersion` hidden; history list (action, reason, admin, time in
   `STORE_TIME_ZONE`).
-- [ ] T044 [US2] Create the pages `src/app/[locale]/admin/reviews/page.tsx` and
+- [X] T044 [US2] Create the pages `src/app/[locale]/admin/reviews/page.tsx` and
   `src/app/[locale]/admin/reviews/[id]/page.tsx` (dynamic, `noindex, nofollow`,
   `requireAdmin(locale, returnPath)`; unknown id → 404), using `AdminPageHeader`.
-- [ ] T045 [US2] Add "Reviews" to `ITEMS` in `src/components/admin/admin-nav.tsx` and to
+- [X] T045 [US2] Add "Reviews" to `ITEMS` in `src/components/admin/admin-nav.tsx` and to
   `SECTIONS` in `src/app/[locale]/admin/page.tsx` (with `admin.home.reviewsDescription`), plus the
   `admin.reviewsAwaiting` link to `/admin/reviews` when `countAwaiting() > 0` (FR-015).
 
@@ -455,43 +455,43 @@ without reviews shows no rating on its card and "No reviews yet" on its page.
 
 ### Implementation for User Story 3
 
-- [ ] T047 [P] [US3] Create `src/lib/reviews/review-queries.ts` (server-only):
+- [X] T047 [P] [US3] Create `src/lib/reviews/review-queries.ts` (server-only):
   `getPublishedReviews(productId, { take })` wrapped in React `cache()` and
   `getReviewPage(productId, page)` wrapped in `unstable_cache` (tag `catalog`, 300 s); both
   filter `status: "PUBLISHED"`, order by `publishedAt` desc then `id`, include only `APPROVED`
   photos ordered by position, use the shared select (no bytes), and return `ReviewView`s plus the
   total for pagination (`pagination.ts`).
-- [ ] T048 [P] [US3] Add `RatingSummary variant="card"` to `src/components/catalog/product-card.tsx`
+- [X] T048 [P] [US3] Add `RatingSummary variant="card"` to `src/components/catalog/product-card.tsx`
   under the name and above the price, inside the product link's text block; nothing when
   `rating` is null; check the grid still aligns the add-to-cart buttons.
-- [ ] T049 [P] [US3] Create `src/app/api/reviews/status/route.ts` (`runtime = "nodejs"`, `GET`
+- [X] T049 [P] [US3] Create `src/app/api/reviews/status/route.ts` (`runtime = "nodejs"`, `GET`
   only): parse `product` with `SLUG_PATTERN` (404 otherwise or for an unknown product); no session
   → `{ state: "guest" }`; otherwise `canReview` from the user's review and
   `hasDeliveredOrderWith`; `reviewed` returns `{ status, rating, reason }` only, never the body
   or photos; header `Cache-Control: private, no-store` (contracts/routes.md "API").
-- [ ] T050 [US3] Create `src/components/reviews/review-prompt.tsx` (client): server render and
+- [X] T050 [US3] Create `src/components/reviews/review-prompt.tsx` (client): server render and
   no-JS → `reviews.prompt.neutral` + link `reviews.prompt.neutralLink` to `/reviews/{slug}`;
   after hydration with `useSession`: guests → `reviews.prompt.guest` + login link
   (`/login?reason=reviews&next=/{locale}/products/{slug}`); logged-in → fetch the status API
   (skeleton line while loading; on failure keep the neutral note) and show "Write a review",
   the own review summary with `ReviewStatusBadge`, reason and "Edit", or the ineligible note
   (research R5). Refetch when the session user changes.
-- [ ] T051 [US3] Create `src/components/reviews/product-reviews.tsx`: `<section id="reviews"
+- [X] T051 [US3] Create `src/components/reviews/product-reviews.tsx`: `<section id="reviews"
   aria-labelledby>` with heading `reviews.section.heading`, `RatingSummary variant="page"` (or
   `reviews.section.empty`), `ReviewPrompt`, up to 10 `ReviewCard`s, and "See all {count} reviews"
   (`reviews.section.seeAll`) to `/products/{slug}/reviews?page=1` when count > 10.
-- [ ] T052 [US3] Update `src/app/[locale]/products/[productSlug]/page.tsx` (keep
+- [X] T052 [US3] Update `src/app/[locale]/products/[productSlug]/page.tsx` (keep
   `revalidate = 300` and `generateStaticParams`): `RatingSummary variant="page"` beside the price;
   `ProductReviews` after `FlowerInfo` (the space left for reviews in 004); one
   `<script type="application/ld+json">` from `buildProductJsonLd` + `serializeJsonLd` using the
   same product view, summary and the 10 reviews shown, absolute URLs from `BETTER_AUTH_URL`, and
   `STORE_CURRENCY`. Do not read cookies or `searchParams`.
-- [ ] T053 [US3] Create `src/app/[locale]/products/[productSlug]/reviews/page.tsx` (dynamic):
+- [X] T053 [US3] Create `src/app/[locale]/products/[productSlug]/reviews/page.tsx` (dynamic):
   validate the slug (404), parse `page`, `getReviewPage`; no published reviews → redirect to
   `/products/{slug}#reviews`; page past the end → redirect to the last page; metadata
   `noindex, follow` with a canonical link to `/products/{slug}`; heading with the product name and
   summary, `ReviewCard`s, `ListingPagination`, a back link to the product.
-- [ ] T054 [US3] Show `RatingSummary variant="card"` on the wishlist page rows
+- [X] T054 [US3] Show `RatingSummary variant="card"` on the wishlist page rows
   (`src/components/wishlist/wishlist-item.tsx`) using the `rating` added in T018, so every
   listing in FR-019 has it.
 
@@ -524,24 +524,24 @@ unreviewed delivered product under "Ready to review", in both languages.
 
 ### Implementation for User Story 4
 
-- [ ] T057 [P] [US4] Add `deleteReviewSchema` (`locale`, `reviewId`, `intent`
+- [X] T057 [P] [US4] Add `deleteReviewSchema` (`locale`, `reviewId`, `intent`
   `review|confirm|keep`) to `src/lib/reviews/review-schemas.ts`, and to
   `src/lib/reviews/review-store.ts`: `deleteReview(userId, reviewId)` (one transaction: find the
   review owned by the user, lock the product row, delete, recompute when it was `PUBLISHED`;
   returns `{ ok, wasPublished }` or `missing`) and `readReadyToReview(userId)` (distinct existing
   products from the user's `DELIVERED` orders with no review, newest delivery first, as card-like
   views with name and main photo).
-- [ ] T058 [US4] Add `deleteReviewAction` to `src/app/[locale]/reviews/actions.ts`: `review` →
+- [X] T058 [US4] Add `deleteReviewAction` to `src/app/[locale]/reviews/actions.ts`: `review` →
   `confirmDelete` state, `keep` → idle, `confirm` → `deleteReview`, `revalidateCatalog()` when
   `wasPublished`, log ids, `redirect` to `/reviews?notice=deleted` (or `notice=missing`).
-- [ ] T059 [P] [US4] Create `src/components/reviews/delete-review-form.tsx` (client, two-step like
+- [X] T059 [P] [US4] Create `src/components/reviews/delete-review-form.tsx` (client, two-step like
   `src/components/account/` delete address form: "Delete" → panel with `reviews.delete.confirmTitle`,
   `.confirmBody`, "Delete review" and "Keep it"; focus moves to the panel heading).
-- [ ] T060 [P] [US4] Create `src/components/reviews/my-reviews-list.tsx` (own `ReviewCard`s with
+- [X] T060 [P] [US4] Create `src/components/reviews/my-reviews-list.tsx` (own `ReviewCard`s with
   status, reason, all own photos with their state, "Edit" and `DeleteReviewForm`) and
   `src/components/reviews/ready-to-review-list.tsx` (products with "Write a review" links,
   `reviews.mine.readyEmpty`).
-- [ ] T061 [US4] Extend `src/app/[locale]/reviews/page.tsx` with the two lists and the
+- [X] T061 [US4] Extend `src/app/[locale]/reviews/page.tsx` with the two lists and the
   `deleted|missing` notices; add `DeleteReviewForm` to the edit page
   `src/app/[locale]/reviews/[productSlug]/page.tsx` for existing reviews.
 
@@ -556,7 +556,7 @@ unreviewed delivered product under "Ready to review", in both languages.
   correctly, long words wrap (constitution VII "equally good in both languages").
 - [ ] T063 [P] Confirm `npm run lint` passes the no-hardcoded-text and
   `no-physical-direction-classes` rules, and `messages-parity.test.ts` passes.
-- [ ] T064 Add a **Product reviews** entry to CLAUDE.md: Project Overview (one paragraph like the
+- [X] T064 Add a **Product reviews** entry to CLAUDE.md: Project Overview (one paragraph like the
   others, 017) and Architecture (tables, rating counters and recompute, revalidation, the media
   route's visibility rules, the status API, moderation, the hourly limit, files under
   `src/lib/reviews/` and `src/components/reviews/`); update the folder list and the "Hosting

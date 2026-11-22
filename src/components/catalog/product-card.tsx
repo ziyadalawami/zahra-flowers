@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { AddToCartForm } from "@/components/cart/add-to-cart-form";
 import { Price } from "@/components/catalog/price";
+import { RatingSummary } from "@/components/reviews/rating-summary";
 import { CardStockBadge, StockSuffix } from "@/components/catalog/stock-badge";
 import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
 import { Link } from "@/i18n/navigation";
@@ -69,6 +70,8 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
           {product.name}
           {product.inStock ? null : <StockSuffix />}
         </h2>
+        {/* specs/017-product-reviews FR-019: nothing without published reviews. */}
+        <RatingSummary rating={product.rating} variant="card" />
         <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />
       </div>
     </Link>

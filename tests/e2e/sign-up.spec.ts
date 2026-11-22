@@ -30,7 +30,8 @@ test.describe("sign up and verify (US1)", () => {
     const message = await waitForEmail(email, "verification", { after: before });
     expect(message.locale).toBe("en");
     expect(message.subject).toBe("Confirm your email address");
-    expect(message.text).toContain("Hi Sara Ahmed,");
+    // Names are wrapped in Unicode isolates (specs/014-order-emails, isolate()).
+    expect(message.text).toContain("Hi ⁨Sara Ahmed⁩,");
     expect(message.text).toContain("This link expires in 24 hours.");
     expect(linkPath(message)).toMatch(/^\/en\/verify-email\/[^/]+$/);
   });
@@ -175,7 +176,7 @@ test.describe("sign up and verify (US1)", () => {
     const message = await waitForEmail(email, "verification", { after: before });
     expect(message.locale).toBe("ar");
     expect(message.html).toContain('dir="rtl"');
-    expect(message.text).toContain("مرحباً سارة");
+    expect(message.text).toContain("مرحباً ⁨سارة");
     expect(linkPath(message)).toMatch(/^\/ar\/verify-email\//);
     expect((await findUser(email))?.locale).toBe("ar");
   });

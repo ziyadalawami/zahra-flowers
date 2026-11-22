@@ -165,6 +165,9 @@ test.describe("adding to the cart (US1)", () => {
     await page.goto("/en/shop");
     await waitForHydration(page);
     await card(page, "tulip-carnival").locator('[data-slot="product-card-link"]').focus();
+    // The wishlist heart (specs/016-wishlist) sits between the card link and "Add to cart".
+    await page.keyboard.press("Tab");
+    await expect(card(page, "tulip-carnival").locator('[data-slot="wishlist-heart-button"]')).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(card(page, "tulip-carnival").getByRole("button", { name: "Add to cart" })).toBeFocused();
     await page.keyboard.press("Enter");

@@ -4,7 +4,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Link } from "@/i18n/navigation";
 
 type PaginationLinksProps = {
-  pathname: "/admin/orders";
+  pathname: "/admin/orders" | "/admin/reviews";
   page: number;
   pageCount: number;
   /** The other query values to keep (status, search). */

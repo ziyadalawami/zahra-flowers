@@ -194,6 +194,11 @@ test.describe("log in (US2)", () => {
     await expect(myAccount).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(myOrders).toBeFocused();
+    // 016's "My wishlist" and 017's "My reviews" follow "My orders".
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "My wishlist" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "My reviews" })).toBeFocused();
     await page.keyboard.press("ArrowDown");
     await expect(logOut).toBeFocused();
     await page.keyboard.press("ArrowDown");

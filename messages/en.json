@@ -371,7 +371,7 @@
       "viewCart": "View cart"
     },
     "move": "Move to cart",
-    "moveNamed": "Move {name} to cart",
+    "moveNamed": "Move to cart: {name}",
     "moving": "Moving…",
     "remove": "Remove",
     "removeNamed": "Remove {name} from wishlist",
@@ -492,7 +492,8 @@
         "admin": "Log in with an admin account to open the admin panel.",
         "adminReauth": "For your security, log in again to keep using the admin panel.",
         "account": "Please log in to see your account.",
-        "wishlist": "Please log in to save products to your wishlist."
+        "wishlist": "Please log in to save products to your wishlist.",
+        "reviews": "Please log in to review products you have received."
       }
     },
     "forgotPassword": {
@@ -527,7 +528,8 @@
     "orders": "My orders",
     "wishlist": "My wishlist",
     "admin": "Admin panel",
-    "account": "My account"
+    "account": "My account",
+    "reviews": "My reviews"
   },
   "emails": {
     "common": {
@@ -658,7 +660,8 @@
       "cart": "Cart",
       "checkout": "Checkout",
       "brand": "Logo",
-      "stock": "Stock"
+      "stock": "Stock",
+      "dialog": "Dialog"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -809,6 +812,12 @@
       "out": "Out of stock",
       "alertNote": "The warning alert, used on the cart when items need attention.",
       "cardNote": "The second product card above shows the out-of-stock state."
+    },
+    "dialogSample": {
+      "open": "Open the dialog",
+      "close": "Close the dialog",
+      "title": "Dialog",
+      "body": "A centred window for a closer look, such as a customer photo. Escape closes it."
     }
   },
   "checkout": {
@@ -1090,6 +1099,12 @@
       },
       "refundNote": "We'll refund your card payment. Refunds are made by hand and can take a few days.",
       "refundedOn": "Your card payment was refunded on {date}."
+    },
+    "review": {
+      "write": "Write a review",
+      "writeFor": "Write a review of {product}",
+      "yours": "Your review: {status}",
+      "yoursFor": "Your review of {product}: {status}"
     }
   },
   "admin": {
@@ -1105,7 +1120,8 @@
       "products": "Products",
       "categories": "Categories",
       "occasions": "Occasions",
-      "delivery": "Delivery"
+      "delivery": "Delivery",
+      "reviews": "Reviews"
     },
     "home": {
       "title": "Admin panel",
@@ -1119,7 +1135,8 @@
         "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}",
         "lowStock": "{count, plural, one {# product low on stock} other {# products low on stock}}",
         "allInStock": "All products are in stock."
-      }
+      },
+      "reviewsDescription": "Approve or reject customer reviews and photos."
     },
     "common": {
       "save": "Save",
@@ -1502,7 +1519,92 @@
         "off": "Off"
       }
     },
-    "refundsNeeded": "{count, plural, one {# refund needed} other {# refunds needed}}"
+    "refundsNeeded": "{count, plural, one {# refund needed} other {# refunds needed}}",
+    "reviewsAwaiting": "{count, plural, one {# review awaiting approval} other {# reviews awaiting approval}}",
+    "reviews": {
+      "title": "Reviews",
+      "intro": "Check customer reviews and photos before they appear in the store.",
+      "detailTitle": "Review of {product}",
+      "tabsLabel": "Review status",
+      "tabs": {
+        "pending": "Awaiting approval",
+        "published": "Published",
+        "rejected": "Rejected"
+      },
+      "columns": {
+        "product": "Product",
+        "rating": "Rating",
+        "review": "Review",
+        "photos": "Photos",
+        "reviewer": "Reviewer",
+        "date": "Date"
+      },
+      "photosCount": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+      "open": "Open the review of {product}",
+      "empty": {
+        "pending": "No reviews are waiting for approval.",
+        "published": "No published reviews yet.",
+        "rejected": "No rejected reviews."
+      },
+      "detail": {
+        "back": "All reviews",
+        "product": "Product",
+        "viewInStore": "View in the store",
+        "editProduct": "Edit product",
+        "rating": "Rating",
+        "text": "Text",
+        "reviewer": "Reviewer",
+        "displayName": "Shown publicly as {name}",
+        "submitted": "Submitted",
+        "published": "Published",
+        "status": "Status",
+        "reason": "Reason",
+        "photos": "Photos",
+        "noPhotos": "No photos.",
+        "history": "Decisions",
+        "noHistory": "No decisions yet."
+      },
+      "contentRuleWarning": "The text may break the content rules: it mentions \"{term}\". Check it before publishing.",
+      "photoLegend": "Photo {number}",
+      "photoApprove": "Approve",
+      "photoReject": "Reject",
+      "photoHint": "Photos must not show faces or religious content.",
+      "reasonLabel": "Reason (for rejecting or taking down)",
+      "reasonPlaceholder": "Choose a reason",
+      "reason": {
+        "contentRules": "Breaks the content rules (faces, religious content)",
+        "notAboutProduct": "Not about the product",
+        "offensiveLanguage": "Offensive language",
+        "personalInformation": "Personal information",
+        "spam": "Spam or advertising"
+      },
+      "publish": "Publish",
+      "reject": "Reject",
+      "takeDown": "Take down",
+      "updatePhotos": "Save photo decisions",
+      "pending": "Saving…",
+      "history": {
+        "published": "Published by {admin}",
+        "rejected": "Rejected by {admin}: {reason}",
+        "takenDown": "Taken down by {admin}: {reason}",
+        "photoApproved": "Photo approved by {admin}",
+        "photoRejected": "Photo rejected by {admin}",
+        "unknownAdmin": "a former staff member"
+      },
+      "notice": {
+        "published": "The review is published.",
+        "rejected": "The review was rejected.",
+        "takenDown": "The review was taken down.",
+        "photosUpdated": "Photo decisions saved."
+      },
+      "errors": {
+        "reviewChanged": "This review has already changed. The current version is shown below.",
+        "photoDecisionMissing": "Approve or reject every photo before publishing.",
+        "reasonRequired": "Choose a reason.",
+        "transitionNotAllowed": "That action isn't available for this review any more.",
+        "unexpected": "Something went wrong. Please try again."
+      }
+    }
   },
   "account": {
     "title": "My account",
@@ -1592,6 +1694,138 @@
       "ended": "This payment session has ended.",
       "error": "Something went wrong. Please try again.",
       "backToOrder": "Back to your order"
+    }
+  },
+  "reviews": {
+    "meta": {
+      "mineTitle": "My reviews",
+      "mineDescription": "Your product reviews and their status.",
+      "writeTitle": "Review {product}",
+      "writeDescription": "Rate and review a product you received.",
+      "allTitle": "Reviews of {product}",
+      "allDescription": "What customers who received {product} say about it."
+    },
+    "stars": {
+      "label": "Rated {average} out of 5",
+      "option": "{count, plural, one {# star} other {# stars}}"
+    },
+    "summary": {
+      "label": "Rated {average} out of 5, {count, plural, one {# review} other {# reviews}}",
+      "cardText": "{average} ({count})",
+      "pageText": "{average} · {count, plural, one {# review} other {# reviews}}"
+    },
+    "status": {
+      "pending": "Awaiting approval",
+      "published": "Published",
+      "rejected": "Not published"
+    },
+    "reason": {
+      "label": "Why it wasn't published: {reason}",
+      "contentRules": "it doesn't follow our content rules (for example, a face or religious content is shown).",
+      "notAboutProduct": "it isn't about this product.",
+      "offensiveLanguage": "it contains offensive language.",
+      "personalInformation": "it contains personal information.",
+      "spam": "it looks like spam or advertising."
+    },
+    "section": {
+      "heading": "Reviews",
+      "empty": "No reviews yet.",
+      "seeAll": "{count, plural, one {See # review} other {See all # reviews}}",
+      "allHeading": "Reviews of {product}",
+      "backToProduct": "Back to {product}"
+    },
+    "prompt": {
+      "neutral": "Reviews come from customers who received this bouquet.",
+      "neutralLink": "Review this bouquet",
+      "guest": "Customers can review products they have received.",
+      "guestLink": "Log in to write a review",
+      "eligible": "You received this bouquet. Tell others what you thought.",
+      "write": "Write a review",
+      "ineligible": "Only customers who received this bouquet can review it.",
+      "yourReview": "Your review",
+      "yourRating": "You rated it {count, plural, one {# star} other {# stars}}.",
+      "edit": "Edit your review",
+      "loading": "Checking whether you can review this bouquet…"
+    },
+    "photo": {
+      "alt": "Customer photo {number} from {name}",
+      "open": "Open customer photo {number} from {name}",
+      "title": "Photo {number} of {total} from {name}",
+      "close": "Close the photo",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "statePending": "Awaiting approval",
+      "stateApproved": "Approved",
+      "stateRejected": "Not approved"
+    },
+    "form": {
+      "title": "Review {product}",
+      "editTitle": "Edit your review of {product}",
+      "intro": "Your review will appear on the product page once our team has checked it.",
+      "ratingLegend": "Your rating",
+      "bodyLabel": "Your review",
+      "bodyHint": "Between {min} and {max} characters. Say what you liked, how it looked and how long it lasted.",
+      "count": "{count} / {max}",
+      "photosLabel": "Photos (optional)",
+      "photosHint": "Up to {max} photos of the bouquet you received, JPEG, PNG or WebP, up to {mb} MB each. Please don't show faces or religious content: photos that do can't be published.",
+      "noScriptPhotos": "Without JavaScript, all photos together must be under {mb} MB.",
+      "photoCount": "{count} of {max} photos",
+      "keepLabel": "Your current photos",
+      "removePhoto": "Remove photo {number}",
+      "removeNew": "Remove {name}",
+      "submit": "Send review",
+      "submitEdit": "Save changes",
+      "pending": "Sending…",
+      "editNote": "Saving changes sends your review back for approval. Until then it won't appear on the product page.",
+      "statusLabel": "Status:",
+      "errorSummary": "Your review wasn't sent. Please check the fields below.",
+      "photoError": "Photo {number}: {message}",
+      "ineligibleTitle": "You can't review this product yet",
+      "ineligibleBody": "Only customers who received {product} can review it. You can write a review once an order with it has been delivered.",
+      "backToProduct": "Back to {product}",
+      "myReviewsLink": "My reviews",
+      "namedPhotoError": "<name></name>: {message}"
+    },
+    "errors": {
+      "ratingRequired": "Choose a rating from 1 to 5 stars.",
+      "bodyTooShort": "Write at least {min} characters.",
+      "bodyTooLong": "Keep your review to {max} characters or fewer.",
+      "tooManyPhotos": "You can add up to {max} photos. Remove some and try again.",
+      "photoType": "Use a JPEG, PNG or WebP photo.",
+      "photoTooLarge": "This photo is larger than {mb} MB. Choose a smaller one.",
+      "photoTooSmall": "This photo is too small. Use one at least {px} pixels on its shorter side.",
+      "photoUnreadable": "This photo couldn't be read. Try another one.",
+      "notEligible": "Only customers who received this product can review it.",
+      "tooManySubmissions": "You've saved reviews many times in the last hour. Please try again later.",
+      "reviewChanged": "This review was changed in another tab or window. We've loaded the current version: check it and save again.",
+      "saveFailed": "Something went wrong and your review wasn't saved. Please try again."
+    },
+    "mine": {
+      "title": "My reviews",
+      "description": "Reviews you've written, and products you can review.",
+      "heading": "Your reviews",
+      "empty": "You haven't written any reviews yet.",
+      "readyHeading": "Ready to review",
+      "readyIntro": "Products from your delivered orders.",
+      "readyEmpty": "Nothing to review right now. Products from delivered orders appear here.",
+      "readyWrite": "Write a review",
+      "readyWriteFor": "Write a review of {product}",
+      "edit": "Edit",
+      "editFor": "Edit your review of {product}",
+      "notice": {
+        "submitted": "Thank you! Your review of {product} will appear once we've checked it.",
+        "submittedGeneric": "Thank you! Your review will appear once we've checked it.",
+        "deleted": "Your review was deleted.",
+        "missing": "That review no longer exists."
+      }
+    },
+    "delete": {
+      "button": "Delete review",
+      "confirmTitle": "Delete this review?",
+      "confirmBody": "It will be removed with its photos. This can't be undone.",
+      "confirm": "Delete review",
+      "keep": "Keep it",
+      "pending": "Deleting…"
     }
   }
 }

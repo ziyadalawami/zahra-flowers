@@ -326,3 +326,18 @@
     transform: none;
   }
 }
+
+/*
+ * The review form's star rating (specs/017-product-reviews contracts/ui-reviews.md "RatingInput"):
+ * five native radios in reading order. Without JavaScript the stars follow the checked radio with
+ * CSS alone: every star fills once one is chosen, then the stars after the chosen one empty again.
+ * DOM order is reading order, so this works in both directions.
+ */
+[data-slot="rating-input"]:has(input:checked) [data-slot="rating-star"] {
+  fill: currentColor;
+  color: var(--primary);
+}
+[data-slot="rating-input"] label:has(input:checked) ~ label [data-slot="rating-star"] {
+  fill: none;
+  color: var(--muted-foreground);
+}

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Price } from "@/components/catalog/price";
+import { RatingSummary } from "@/components/reviews/rating-summary";
 import { StockBadge } from "@/components/catalog/stock-badge";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
@@ -36,6 +37,7 @@ export function WishlistItem({ item }: { item: WishlistItemView }) {
                 {item.name}
               </Link>
             </h2>
+            <RatingSummary rating={item.rating} variant="card" />
             <Price amountMinor={item.priceMinor} className="text-base text-muted-foreground" />
             {item.inStock ? null : <StockBadge className="self-start" />}
           </div>

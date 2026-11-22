@@ -5,7 +5,7 @@ import { z } from "zod";
  * specs/008-admin-panel FR-003, FR-003a, specs/009-user-profile FR-002, specs/016-wishlist FR-007).
  * Anything else is ignored.
  */
-export const LOGIN_REASONS = ["checkout", "orders", "admin", "adminReauth", "account", "wishlist"] as const;
+export const LOGIN_REASONS = ["checkout", "orders", "admin", "adminReauth", "account", "wishlist", "reviews"] as const;
 
 export type LoginReason = (typeof LOGIN_REASONS)[number];
 

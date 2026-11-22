@@ -118,7 +118,8 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
           type="submit"
           variant="outline"
           size="lg"
-          aria-label={label}
+          // No aria-label: the visible text is the name (axe label-content-name-mismatch), and
+          // the product's name is the page heading right above.
           aria-pressed={saved}
           aria-busy={isPending || undefined}
           disabled={isPending}
