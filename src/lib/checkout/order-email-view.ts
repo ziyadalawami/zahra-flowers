@@ -1,6 +1,7 @@
 import { hasLocale } from "next-intl";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { utcDateToIsoDate, type IsoDate } from "./delivery-date";
+import type { PaymentMethodValue, PaymentStatusValue } from "@/lib/payments/payment-rules";
 import type { DeliverySlotKeyValue } from "./delivery-slots";
 
 /**
@@ -38,6 +39,8 @@ export type OrderEmailRow = {
   slotEndMinute: number | null;
   giftMessage: string | null;
   placedAt: Date;
+  paymentMethod: PaymentMethodValue;
+  paymentStatus: PaymentStatusValue;
   items: { nameEn: string; nameAr: string; unitPriceMinor: number; quantity: number; position: number }[];
   user: { email: string; name: string; locale: string | null };
 };
@@ -62,6 +65,8 @@ export type OrderEmailView = {
   /** Null for orders placed before slots existed (specs/012-delivery-slots-fee). */
   slot: { key: DeliverySlotKeyValue; startMinute: number; endMinute: number } | null;
   giftMessage: string | null;
+  /** How the order is paid, for the payment wording (specs/015-card-payments research R13). */
+  payment: { method: PaymentMethodValue; status: PaymentStatusValue };
 };
 
 export function buildOrderEmailView(row: OrderEmailRow, { baseUrl }: { baseUrl: string }): OrderEmailView {
@@ -98,5 +103,6 @@ export function buildOrderEmailView(row: OrderEmailRow, { baseUrl }: { baseUrl: 
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
     slot,
     giftMessage: row.giftMessage,
+    payment: { method: row.paymentMethod, status: row.paymentStatus },
   };
 }

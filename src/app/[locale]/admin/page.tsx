@@ -6,6 +6,8 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
+import { countRefundsNeeded } from "@/lib/admin/order-admin-store";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { countStockLevels } from "@/lib/admin/product-store";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -34,14 +36,27 @@ const SECTIONS = [
 export default async function AdminHomePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   await requireAdmin(locale, "/admin");
+  // Release lapsed card-order holds first (specs/015-card-payments research R9).
+  await sweepOverduePayments("render");
   const t = await getTranslations({ locale, namespace: "admin" });
-  const stockLevels = await countStockLevels();
+  const [stockLevels, refundsNeeded] = await Promise.all([countStockLevels(), countRefundsNeeded()]);
 
   return (
     <>
       <AdminPageHeader title={t("home.title")} description={t("home.intro")} />
-      <div className="mb-6">
+      <div className="mb-6 flex flex-col gap-4">
         <AdminStockPanel {...stockLevels} />
+        {refundsNeeded > 0 ? (
+          // Paid orders that were cancelled and still need a refund by hand (015 FR-022).
+          <Link
+            href={{ pathname: "/admin/orders", query: { status: "CANCELLED", payment: "paid" } }}
+            data-slot="admin-refunds-needed"
+            className="relative inline-flex min-h-11 w-fit items-center font-medium text-destructive underline-offset-4 hover:underline"
+          >
+            {t("refundsNeeded", { count: refundsNeeded })}
+            <PendingLinkIndicator />
+          </Link>
+        ) : null}
       </div>
       <ul className="grid gap-4 sm:grid-cols-2">
         {SECTIONS.map((section) => (

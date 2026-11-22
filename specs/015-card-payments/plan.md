@@ -50,7 +50,7 @@ Checkout hosted pages.
 **Performance Goals**:
 - Paid within 2 minutes of the review page (SC-001).
 - Webhook-confirmed within 1 minute without a return (SC-002).
-- Overdue orders cancelled within 5 minutes of the deadline (SC-005).
+- Overdue orders cancelled on the next visit to a sweeping page, and within a day at most (SC-005).
 - The webhook answers in under 1 s.
 
 **Constraints**:

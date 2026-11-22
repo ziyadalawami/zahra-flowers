@@ -107,6 +107,16 @@ function OrderStatusFormSteps({
             <AlertDescription>{t("statusForm.restoreOverCapacity", state.data.slotOverCapacity)}</AlertDescription>
           </Alert>
         ) : null}
+        {state.data?.unpaidCardWarning ? (
+          <Alert variant="warning" data-slot="order-status-unpaid-card">
+            <AlertDescription>{t("statusForm.unpaidCardWarning")}</AlertDescription>
+          </Alert>
+        ) : null}
+        {state.data?.restoreAsCashTotal ? (
+          <Alert variant="warning" data-slot="order-status-restore-as-cash">
+            <AlertDescription>{t("statusForm.restoreAsCashWarning", { total: state.data.restoreAsCashTotal })}</AlertDescription>
+          </Alert>
+        ) : null}
         <form action={formAction} className="flex flex-wrap gap-3">
           {hidden}
           <input type="hidden" name="newStatus" value={chosen} />

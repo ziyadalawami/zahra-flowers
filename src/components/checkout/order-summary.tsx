@@ -35,11 +35,14 @@ export async function OrderSummary({
   cart,
   details,
   totals,
+  showPayment = true,
 }: {
   cart: Pick<CartView, "lines" | "totalMinor">;
   details: OrderSummaryDetails;
   /** From `orderTotals` with the current fee: the total the recipient pays (012 FR-012). */
   totals: OrderTotals;
+  /** The review page shows the payment choice in its form instead (specs/015-card-payments R14). */
+  showPayment?: boolean;
 }) {
   const t = await getTranslations("checkout.summary");
   const tPayment = await getTranslations("checkout.payment");
@@ -99,6 +102,7 @@ export async function OrderSummary({
         )}
       </section>
 
+      {showPayment ? (
       <section aria-labelledby="summary-payment" className="flex flex-col gap-2">
         <h2 id="summary-payment" className="font-display text-2xl text-foreground">
           {t("payment")}
@@ -108,6 +112,7 @@ export async function OrderSummary({
           {details.recipientIsBuyer ? tPayment("buyerPays", { total }) : tPayment("recipientPays", { total })}
         </p>
       </section>
+      ) : null}
 
       <p>
         <Link href="/checkout" className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline">

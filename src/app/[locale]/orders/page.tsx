@@ -4,6 +4,7 @@ import { OrderList } from "@/components/orders/order-list";
 import { OrdersEmpty } from "@/components/orders/orders-empty";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireCustomer } from "@/lib/checkout/access";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { localizeOrderListItem } from "@/lib/checkout/localize-order";
 import { listOrders } from "@/lib/checkout/order-store";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -23,6 +24,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function OrdersPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const session = await requireCustomer(locale, "/orders", "orders");
+  // Lapsed card orders show as cancelled, not "Pay now" (specs/015-card-payments research R9).
+  await sweepOverduePayments("render", { userId: session.user.id });
   const t = await getTranslations({ locale, namespace: "orders" });
   const orders = (await listOrders(session.user.id)).map(localizeOrderListItem);
 

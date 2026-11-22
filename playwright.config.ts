@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { E2E_CRON_SECRET, E2E_PAYMENT_WEBHOOK_SECRET } from "./tests/e2e/helpers/payment-secrets";
 
 const BASE_URL = "http://localhost:3000";
 const CATALOG_MUTATING =
@@ -60,6 +61,10 @@ export default defineConfig({
       EMAIL_TRANSPORT: "file",
       EMAIL_FROM: "Zahra Flowers <no-reply@localhost>",
       STORE_TIME_ZONE: process.env.STORE_TIME_ZONE,
+      // The fake payment gateway (specs/015-card-payments research R2): no network, signed events.
+      PAYMENT_PROVIDER: "fake",
+      PAYMENT_WEBHOOK_SECRET: E2E_PAYMENT_WEBHOOK_SECRET,
+      CRON_SECRET: E2E_CRON_SECRET,
     },
   },
 });

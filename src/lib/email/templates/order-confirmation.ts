@@ -61,9 +61,13 @@ export function buildOrderConfirmationEmail(
     {
       kind: "note",
       title: t("orderConfirmation.paymentTitle"),
-      text: view.recipient.isBuyer
-        ? site("checkout.payment.buyerPays", { total })
-        : site("checkout.payment.recipientPays", { total }),
+      // A card order is emailed once it is paid: nothing is due on delivery (015 research R13).
+      text:
+        view.payment.method === "CARD" && view.payment.status === "PAID"
+          ? t("orderConfirmation.paidOnline")
+          : view.recipient.isBuyer
+            ? site("checkout.payment.buyerPays", { total })
+            : site("checkout.payment.recipientPays", { total }),
     },
     ...(view.giftMessage ? [{ kind: "note" as const, title: t("orderConfirmation.giftTitle"), text: view.giftMessage }] : []),
   ];

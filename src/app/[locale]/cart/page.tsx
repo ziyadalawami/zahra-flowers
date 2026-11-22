@@ -7,6 +7,7 @@ import { CartSummary } from "@/components/cart/cart-summary";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows, resolveCartOwner } from "@/lib/cart/cart-store";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { readDeliveryConfig } from "@/lib/checkout/delivery-store";
 import { orderTotals } from "@/lib/checkout/order-pricing";
@@ -38,6 +39,8 @@ export default async function CartPage({ params, searchParams }: PageProps) {
   // Set by checkout when a placement found too little stock (specs/011-product-inventory FR-019).
   const stockChanged = (await searchParams).notice === "stockChanged";
   // Reading never writes (research R9): a stale guest cart reads as empty.
+  // Units held by lapsed card orders go back on sale before the cart is checked (015 R9).
+  await sweepOverduePayments("render");
   const cart = localizeCart(await readCartRows(await resolveCartOwner()), locale);
 
   return (

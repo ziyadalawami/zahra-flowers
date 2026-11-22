@@ -179,7 +179,7 @@ Every place that talks about payment uses the right words for the chosen method:
 - **SC-002**: 100% of orders paid on the payment page end up Paid in the store within 1 minute, even when the customer never returns to the store.
 - **SC-003**: No order is ever charged twice, and no order is ever marked Paid without a verified payment confirmation (checked by trying repeated, forged and out-of-order confirmations).
 - **SC-004**: After a declined card, a customer can pay successfully, or switch to cash on delivery, in under 1 minute without placing a new order.
-- **SC-005**: Unpaid card orders are cancelled, and their stock and slot freed, no later than 5 minutes after their 30-minute payment window ends when the store's hosting runs scheduled jobs every 5 minutes; on hosting without frequent scheduled jobs, no later than the next visit by anyone to checkout, the cart, an order page or the admin orders pages.
+- **SC-005**: Unpaid card orders are cancelled, and their stock and slot freed, no later than the next visit by anyone to checkout, the cart, an order page or the admin overview or orders list after their 30-minute payment window ends, and in any case within a day (a daily scheduled check catches orders nobody looks at).
 - **SC-006**: In both languages, every page and email for a paid card order says nothing is due on delivery, and none mentions cash.
 - **SC-007**: Staff can tell an order's payment method and payment status from the order list without opening the order.
 - **SC-008**: No real money is taken by any payment while the store is in test mode.

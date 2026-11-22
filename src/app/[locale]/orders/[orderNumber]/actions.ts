@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
+import { redirect as redirectOutside } from "next/navigation";
 import { after } from "next/server";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -11,10 +12,12 @@ import { describeError } from "@/lib/auth/log";
 import { getSession } from "@/lib/auth/session";
 import { loginHref } from "@/lib/checkout/access";
 import { logCheckoutEvent } from "@/lib/checkout/log";
-import { sendOrderStatusEmail } from "@/lib/checkout/order-email";
+import { sendOrderConfirmationEmail, sendOrderStatusEmail } from "@/lib/checkout/order-email";
 import { parseOrderNumberParam } from "@/lib/checkout/order-rules";
 import { cancelOrderByCustomer, type CustomerCancelResult } from "@/lib/checkout/order-status-store";
 import { readOrderForOwner } from "@/lib/checkout/order-store";
+import { logPaymentEvent } from "@/lib/payments/log";
+import { closeSessionsAfterCancel, startPaymentAttempt, switchToCash } from "@/lib/payments/payment-store";
 
 /**
  * The form's state. `confirm` shows the confirmation panel; the order details in it come from the
@@ -96,6 +99,8 @@ export async function cancelOrderAction(_previous: CancelOrderState, formData: F
         // FR-005a, research R1).
         const { orderId, changedAt } = result;
         after(() => sendOrderStatusEmail({ orderId, from: "PENDING", to: "CANCELLED", actor: "CUSTOMER", changedAt }));
+        // An unpaid card order can't be paid any more (specs/015-card-payments research R10).
+        after(() => closeSessionsAfterCancel(orderId));
       }
       return toOrderPage(locale, orderNumber, "cancelled");
     case "alreadyCancelled":
@@ -103,6 +108,103 @@ export async function cancelOrderAction(_previous: CancelOrderState, formData: F
     case "notCancellable":
       logCheckoutEvent("order cancel refused", { userId, orderNumber, status: result.currentStatus });
       return toOrderPage(locale, orderNumber, "notCancellable");
+    case "notFound":
+      return toOrderPage(locale, orderNumber);
+  }
+}
+
+/** The `?payment=` answers the order page shows (specs/015-card-payments contracts/payments.md). */
+export type PaymentNotice = "returned" | "cancelled" | "unavailable" | "alreadyPaid" | "expired" | "switchedToCash";
+
+function toPaymentNotice(locale: AppLocale, orderNumber: string, payment: PaymentNotice): never {
+  return redirect({ href: { pathname: `/orders/${orderNumber}`, query: { payment } }, locale });
+}
+
+/** Reads the posted locale and order number, and the session; redirects when either is missing. */
+async function paymentFormContext(formData: FormData) {
+  const locale = parseActionLocale(formData.get("locale"));
+  if (!locale) return null;
+  const rawNumber = formData.get("orderNumber");
+  const orderNumber = typeof rawNumber === "string" ? parseOrderNumberParam(rawNumber) : null;
+  if (!orderNumber) return redirect({ href: "/orders", locale });
+  const session = await getSession();
+  if (!session) return redirect({ href: loginHref(locale, `/orders/${orderNumber}`, "orders"), locale });
+  return { locale, orderNumber, userId: session.user.id };
+}
+
+export type RetryPaymentState = { status: "idle" | "error"; nonce?: string };
+
+/**
+ * "Try paying again" (specs/015-card-payments FR-012, contracts/payments.md "Server Actions"):
+ * starts a new payment session for the customer's own unpaid card order and sends them to it.
+ */
+export async function retryPaymentAction(_previous: RetryPaymentState, formData: FormData): Promise<RetryPaymentState> {
+  const context = await paymentFormContext(formData);
+  if (!context) return { status: "error", nonce: randomUUID() };
+  const { locale, orderNumber, userId } = context;
+
+  const order = await readOrderForOwner(userId, orderNumber);
+  if (!order) return toOrderPage(locale, orderNumber);
+  const started = await startPaymentAttempt({ orderId: order.id, userId, locale });
+  switch (started.result) {
+    case "redirect":
+      // An outside address: `@/i18n/navigation` only builds the store's own localized paths.
+      return redirectOutside(started.url);
+    case "alreadyPaid":
+      if (started.becamePaid) {
+        const paidOrderId = started.orderId;
+        after(() => sendOrderConfirmationEmail(paidOrderId));
+      }
+      return toPaymentNotice(locale, orderNumber, "alreadyPaid");
+    case "expired":
+      return toPaymentNotice(locale, orderNumber, "expired");
+    case "unavailable":
+      return toPaymentNotice(locale, orderNumber, "unavailable");
+    case "notPayable":
+    case "notFound":
+      return toOrderPage(locale, orderNumber);
+  }
+}
+
+export type SwitchToCashState = { status: "idle" | "confirm" | "error"; nonce?: string };
+
+/**
+ * "Pay cash on delivery instead", in two steps like cancelling (FR-013, research R11):
+ * `intent=review` asks, `intent=confirm` switches, `intent=keep` goes back. The cash order's
+ * confirmation email goes out once it is switched (contracts/ui.md "Emails").
+ */
+export async function switchToCashAction(_previous: SwitchToCashState, formData: FormData): Promise<SwitchToCashState> {
+  const intent = formData.get("intent");
+  if (intent === "keep") return { status: "idle", nonce: randomUUID() };
+  const context = await paymentFormContext(formData);
+  if (!context) return { status: "error", nonce: randomUUID() };
+  const { locale, orderNumber, userId } = context;
+  if (intent !== "confirm") return { status: "confirm", nonce: randomUUID() };
+
+  let result: Awaited<ReturnType<typeof switchToCash>>;
+  try {
+    result = await switchToCash({ orderNumber, userId });
+  } catch (error) {
+    logPaymentEvent("payment provider unavailable", { orderNumber, reason: `switchToCash:${describeError(error)}` });
+    return { status: "error", nonce: randomUUID() };
+  }
+  switch (result.result) {
+    case "switched": {
+      const { orderId } = result;
+      after(() => sendOrderConfirmationEmail(orderId));
+      return toPaymentNotice(locale, orderNumber, "switchedToCash");
+    }
+    case "alreadyPaid":
+      if (result.becamePaid) {
+        const paidOrderId = result.orderId;
+        after(() => sendOrderConfirmationEmail(paidOrderId));
+      }
+      return toPaymentNotice(locale, orderNumber, "alreadyPaid");
+    case "expired":
+      return toPaymentNotice(locale, orderNumber, "expired");
+    case "unavailable":
+      return toPaymentNotice(locale, orderNumber, "unavailable");
+    case "notPayable":
     case "notFound":
       return toOrderPage(locale, orderNumber);
   }

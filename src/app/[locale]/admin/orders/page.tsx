@@ -6,6 +6,7 @@ import { OrderListFilters } from "@/components/admin/order-list-filters";
 import { PaginationLinks } from "@/components/admin/pagination-links";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { listAdminOrders } from "@/lib/admin/order-admin-store";
 import { orderListQuerySchema } from "@/lib/admin/order-status-rules";
 import { normalizeOrderNumberInput } from "@/lib/checkout/order-rules";
@@ -34,9 +35,13 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
     ...(query.q ? { q: query.q } : {}),
     ...(query.date ? { date: query.date } : {}),
     ...(query.slot ? { slot: query.slot } : {}),
+    ...(query.payment ? { payment: query.payment } : {}),
   };
   const search = new URLSearchParams({ ...kept, ...(query.page > 1 ? { page: String(query.page) } : {}) }).toString();
   await requireAdmin(locale, `/admin/orders${search ? `?${search}` : ""}`);
+  // Cancel overdue card orders and release their held stock and slots before listing, so staff
+  // never see a lapsed order as Pending (specs/015-card-payments research R9; the cron is daily).
+  await sweepOverduePayments("render");
   const t = await getTranslations({ locale, namespace: "admin.orders" });
 
   const number = query.q ? normalizeOrderNumberInput(query.q) : null;
@@ -49,16 +54,24 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
         page: query.page,
         date: query.date,
         slot: query.slot,
+        payment: query.payment,
       });
 
   return (
     <>
       <AdminPageHeader title={t("title")} description={t("description")} />
-      <OrderListFilters status={query.status} q={query.q} date={query.date} slot={query.slot} invalidNumber={invalidNumber} />
+      <OrderListFilters
+        status={query.status}
+        q={query.q}
+        date={query.date}
+        slot={query.slot}
+        payment={query.payment}
+        invalidNumber={invalidNumber}
+      />
       <p className="text-sm text-muted-foreground" data-slot="admin-order-count">
         {t("count", { count: result.total })}
       </p>
-      <AdminOrderTable rows={result.rows} filtered={Boolean(query.status || query.q || query.date || query.slot)} />
+      <AdminOrderTable rows={result.rows} filtered={Boolean(query.status || query.q || query.date || query.slot || query.payment)} />
       <PaginationLinks pathname="/admin/orders" page={result.page} pageCount={result.pageCount} query={kept} />
     </>
   );

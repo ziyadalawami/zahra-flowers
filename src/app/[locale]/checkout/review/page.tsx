@@ -106,7 +106,7 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
             <AlertDescription>{t(`errors.${problem ?? "deliveryDateUnavailable"}`)}</AlertDescription>
           </Alert>
         )}
-        <OrderSummary cart={cart} details={{ ...draft, slot: slotView }} totals={totals} />
+        <OrderSummary cart={cart} details={{ ...draft, slot: slotView }} totals={totals} showPayment={false} />
         {dateAllowed ? (
           <div className="border-t border-border pt-8">
             <PlaceOrderForm
@@ -115,6 +115,11 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
               confirmLabel={
                 draft.recipientIsBuyer ? t("confirm.buyerPays", { total }) : t("confirm.recipientPays", { total })
               }
+              cashNote={
+                draft.recipientIsBuyer ? t("payment.buyerPays", { total }) : t("payment.recipientPays", { total })
+              }
+              cardNote={t("payment.cardNote", { total })}
+              recipientPaysNothing={draft.recipientIsBuyer ? null : t("payment.recipientPaysNothing")}
               deliveryFeeText={
                 totals.deliveryFeeMinor === 0
                   ? tCart("freeDelivery")

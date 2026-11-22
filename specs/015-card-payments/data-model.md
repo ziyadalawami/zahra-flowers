@@ -52,6 +52,7 @@ One provider session for one card order.
 | `currency` | `currency` | `text` | Copy of `orders.currency`. |
 | `paymentIntentId` | `payment_intent_id` | `text?` | Set from events. |
 | `failureCode` | `failure_code` | `text?` | Provider decline code, e.g. `card_declined`, `insufficient_funds`. Never a message with card details. |
+| `expiresAt` | `expires_at` | `timestamptz` | When the provider session ends (`paymentSessionExpiry`: the order's deadline, but at least 30 minutes from creation). Lets a repeated "Place order" reuse a still-open session, and lets the fake gateway know a session has ended. Added during implementation. |
 | `createdAt` / `updatedAt` | | `timestamptz` | |
 
 **Indexes**:

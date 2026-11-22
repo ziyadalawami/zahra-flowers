@@ -158,8 +158,8 @@ SC-xxx, clarifications Q1–Q4 (Session 2026-11-22).
   - Otherwise it calls `applyStatusChange(PENDING → CANCELLED, actor SYSTEM)`, which returns stock
     and frees the slot, and schedules the usual store-cancellation email.
   - Three things run it:
-    1. Vercel Cron every 5 minutes, through `GET /api/payments/expire`, which needs
-       `Authorization: Bearer ${CRON_SECRET}` and is listed in `vercel.json`.
+    1. Vercel Cron once a day (`0 3 * * *`), through `GET /api/payments/expire`, which needs
+       `Authorization: Bearer ${CRON_SECRET}` and is listed in `vercel.json`. A backstop only.
     2. Opportunistic calls at the start of `placeOrderAction`, the checkout details page (before
        the slot availability map is read), the customer's order page and "My orders" for that
        customer, the cart page and the add-to-cart and quantity actions, and the admin order
@@ -169,9 +169,10 @@ SC-xxx, clarifications Q1–Q4 (Session 2026-11-22).
 - **Catalog**: when an expiry returns units that bring a sold-out product back, the sweep expires
   the `catalog` tag like the admin status action. Route handlers use `revalidateTag`;
   Server Actions use `updateTag`.
-- **Hosting**: the 5-minute schedule needs Vercel Pro, because Hobby cron runs once a day. On
-  Hobby, SC-005 holds in its weaker form: the next visit to checkout, the cart, an order page or
-  the admin orders pages.
+- **Hosting** (revised 2026-11-22): on Vercel Hobby, a cron job that runs more than once a day
+  makes the deployment fail, so the cron runs daily and the opportunistic calls (2) are the main
+  expiry path. SC-005 is met on the next visit to checkout, the cart, an order page or the admin
+  pages. A 5-minute schedule is possible only after moving to Vercel Pro.
 - **Rationale**: the cron meets SC-005. The opportunistic calls make the result correct even where
   cron runs less often (Vercel Hobby allows daily cron only), and they keep e2e tests independent
   of a scheduler.
@@ -281,6 +282,9 @@ SC-xxx, clarifications Q1–Q4 (Session 2026-11-22).
     current Checkout locale list includes it; this is to verify during implementation, because
     published lists disagree. Otherwise `"auto"` is used, and the store's Arabic test-mode notice
     and return pages carry the Arabic text.
+  - **Verified (T056, 2026-11-22)**: the installed `stripe` 23.2.0 types list no `ar` in
+    `Checkout.SessionCreateParams.Locale`, so Arabic customers get `"auto"`
+    (`CHECKOUT_LOCALE` in `src/lib/payments/stripe-gateway.ts`).
 - **Rationale**: one amount source and no float math. The Arabic gap is outside the store's
   control and is documented.
 

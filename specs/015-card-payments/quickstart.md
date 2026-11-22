@@ -22,7 +22,7 @@ Add to `.env.local` (see `.env.example`):
     `4000 0025 0000 3155` asks for 3-D Secure, and `4000 0000 0000 9995` fails with
     insufficient funds.
 
-Then run `npm run dev`. In deployment, the 5-minute expiry cron needs Vercel Pro (Hobby runs cron daily; research R9). Automated checks are `npm run test` (payment rules and signal mapping) and
+Then run `npm run dev`. In deployment, the expiry cron runs once a day (Vercel Hobby fails the deployment for more frequent crons); page visits do most of the expiring (research R9). Automated checks are `npm run test` (payment rules and signal mapping) and
 `npx playwright test tests/e2e/card-payments.spec.ts` (fake gateway).
 
 ## Scenarios

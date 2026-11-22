@@ -23,15 +23,20 @@ export type AdminOrderListInput = {
   date?: IsoDate;
   /** A slot, or `none` for orders without one. */
   slot?: SlotParam | "none";
+  /** Payment status (specs/015-card-payments FR-021). */
+  payment?: "paid" | "unpaid" | "failed";
 };
 
+const PAYMENT_FILTER = { paid: "PAID", unpaid: "UNPAID", failed: "FAILED" } as const;
+
 /** Every order, newest first, 25 per page (FR-018). A page past the end shows the last one. */
-export async function listAdminOrders({ status, number, page, date, slot }: AdminOrderListInput) {
+export async function listAdminOrders({ status, number, page, date, slot, payment }: AdminOrderListInput) {
   const where = {
     ...(status ? { status } : {}),
     ...(number ? { orderNumber: number } : {}),
     ...(date ? { deliveryDate: isoDateToUtcDate(date) } : {}),
     ...(slot ? { deliverySlot: slot === "none" ? null : parseSlotParam(slot) } : {}),
+    ...(payment ? { paymentStatus: PAYMENT_FILTER[payment] } : {}),
   };
   const total = await prisma.order.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE));
@@ -53,6 +58,9 @@ export async function listAdminOrders({ status, number, page, date, slot }: Admi
       totalMinor: true,
       currency: true,
       status: true,
+      paymentMethod: true,
+      paymentStatus: true,
+      refundState: true,
     },
   });
   return { rows, page: current, pageCount, total };
@@ -70,8 +78,13 @@ export async function readAdminOrder(orderNumber: string) {
     select: {
       ...ORDER_SELECT,
       id: true,
-      paymentMethod: true,
       user: { select: { name: true, email: true } },
+      // Every attempt, newest first, for the payment panel (specs/015-card-payments contracts/ui.md);
+      // replaces ORDER_SELECT's latest-decline-only read.
+      paymentAttempts: {
+        orderBy: { createdAt: "desc" },
+        select: { id: true, createdAt: true, status: true, failureCode: true, amountMinor: true, currency: true },
+      },
       statusChanges: {
         orderBy: { changedAt: "desc" },
         select: { id: true, fromStatus: true, toStatus: true, changedAt: true, actor: true, changedBy: { select: { name: true } } },
@@ -81,6 +94,23 @@ export async function readAdminOrder(orderNumber: string) {
 }
 
 export type AdminOrderDetailRow = NonNullable<Awaited<ReturnType<typeof readAdminOrder>>>;
+
+/** Paid-then-cancelled orders still waiting for a refund by hand (specs/015-card-payments FR-022). */
+export async function countRefundsNeeded(): Promise<number> {
+  return prisma.order.count({ where: { refundState: "NEEDED" } });
+}
+
+/**
+ * Marks a refund made by hand (FR-022, research R12): only while one is needed, so a second click
+ * or another admin's save changes nothing (`stale`).
+ */
+export async function markOrderRefunded(orderId: string, now: Date): Promise<"success" | "stale"> {
+  const { count } = await prisma.order.updateMany({
+    where: { id: orderId, refundState: "NEEDED" },
+    data: { refundState: "REFUNDED", refundedAt: now },
+  });
+  return count === 1 ? "success" : "stale";
+}
 
 export type ChangeOrderStatusResult =
   | {
@@ -160,7 +190,19 @@ export async function changeOrderStatus({
 export async function readOrderStatus(orderId: string) {
   return prisma.order.findUnique({
     where: { id: orderId },
-    select: { orderNumber: true, status: true, stockHeld: true, deliveryDate: true, deliverySlot: true },
+    select: {
+      orderNumber: true,
+      status: true,
+      stockHeld: true,
+      deliveryDate: true,
+      deliverySlot: true,
+      // For the payment warnings of the confirm step (specs/015-card-payments FR-017a, FR-024).
+      paymentMethod: true,
+      paymentStatus: true,
+      refundState: true,
+      totalMinor: true,
+      currency: true,
+    },
   });
 }
 

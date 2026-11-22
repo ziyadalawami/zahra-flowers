@@ -17,6 +17,7 @@ import { readProfile } from "@/lib/account/profile-store";
 import { readCartRows } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { requireCustomer } from "@/lib/checkout/access";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { parseSlotNotice } from "@/lib/checkout/action-state";
 import { parseCheckoutAddressParam, type CheckoutField } from "@/lib/checkout/checkout-schema";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
@@ -48,6 +49,8 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
   const locale = await resolveLocale(params);
   const session = await requireCustomer(locale, "/checkout", "checkout");
   const userId = session.user.id;
+  // Release this customer's lapsed card orders before the limits and slots are read (015 R9).
+  await sweepOverduePayments("render", { userId });
   const t = await getTranslations({ locale, namespace: "checkout" });
   const tDelivery = await getTranslations({ locale, namespace: "delivery" });
   const format = await getFormatter({ locale });

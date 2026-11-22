@@ -7,13 +7,14 @@ import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import type { CancelOrderNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
+import type { CancelOrderNotice, PaymentNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
 import type { SlotParam } from "@/lib/checkout/delivery-slots";
 import { formatCalendarDate, formatSlotRange } from "@/lib/checkout/format";
 import type { OrderView } from "@/lib/checkout/localize-order";
 import { canCustomerCancel, orderStatusKey, type OrderTimeline as OrderTimelineView } from "@/lib/checkout/order-status";
 import { CancelOrderForm } from "./cancel-order-form";
 import { DeliverySlotText } from "./delivery-slot-text";
+import { OrderPayment } from "./order-payment";
 import { OrderStatusBadge } from "./order-status-badge";
 import { OrderTimeline } from "./order-timeline";
 
@@ -27,6 +28,7 @@ export async function OrderConfirmation({
   placed,
   timeline,
   notice,
+  paymentNotice = null,
 }: {
   order: OrderView;
   placed: boolean;
@@ -34,6 +36,8 @@ export async function OrderConfirmation({
   timeline: OrderTimelineView;
   /** The answer to a cancellation, from `?notice=` (contracts/routes-and-actions.md). */
   notice: CancelOrderNotice | null;
+  /** The answer from the payment page or a payment action, from `?payment=` (015 contracts/payments.md). */
+  paymentNotice?: PaymentNotice | null;
 }) {
   const t = await getTranslations("orders.confirmation");
   const tCancel = await getTranslations("orders.cancel");
@@ -41,8 +45,7 @@ export async function OrderConfirmation({
   const tStatus = await getTranslations("orders.status");
   const tDelivery = await getTranslations("delivery");
   const tLine = await getTranslations("orders.line");
-  const tPayment = await getTranslations("checkout.payment");
-  const tSummary = await getTranslations("checkout.summary");
+  const tPaymentNotice = await getTranslations("orders.payment.notice");
   const format = await getFormatter();
   const total = formatStorePrice(format, order.totalMinor, order.currency);
   const slotText = order.slot
@@ -53,6 +56,23 @@ export async function OrderConfirmation({
     : null;
   const tooLate =
     order.status === "PREPARING" ? tCancel("tooLatePreparing") : order.status === "OUT_FOR_DELIVERY" ? tCancel("tooLateOnTheWay") : null;
+
+  // `returned` speaks only once the payment is confirmed; until then OrderPayment says "confirming".
+  const paidNow = order.payment.status === "PAID";
+  const paymentNoticeText =
+    paymentNotice === null || (paymentNotice === "returned" && !paidNow)
+      ? null
+      : paymentNotice === "returned"
+        ? tPaymentNotice("returnedPaid")
+        : paymentNotice === "switchedToCash"
+          ? tPaymentNotice("switchedToCash", { total })
+          : tPaymentNotice(paymentNotice);
+  const paymentNoticeVariant =
+    paymentNotice === "returned" || paymentNotice === "switchedToCash" || paymentNotice === "alreadyPaid"
+      ? "success"
+      : paymentNotice === "expired"
+        ? "default"
+        : "warning";
 
   return (
     <div data-slot="order-confirmation" className="flex max-w-3xl flex-col gap-10">
@@ -68,6 +88,16 @@ export async function OrderConfirmation({
               ? tNotice("notCancellable", { status: tStatus(orderStatusKey(order.status)) })
               : tNotice(notice)}
           </AlertDescription>
+        </Alert>
+      ) : null}
+      {paymentNoticeText ? (
+        <Alert
+          role="status"
+          data-slot="payment-notice"
+          data-notice={paymentNotice}
+          variant={paymentNoticeVariant}
+        >
+          <AlertDescription className="text-foreground">{paymentNoticeText}</AlertDescription>
         </Alert>
       ) : null}
       <header className="flex flex-col gap-4">
@@ -106,6 +136,7 @@ export async function OrderConfirmation({
           displayNumber={order.displayNumber}
           deliveryDate={formatCalendarDate(format, order.deliveryDate)}
           slot={slotText}
+          paid={order.payment.method === "CARD" && order.payment.status === "PAID"}
         />
       ) : null}
       {tooLate ? (
@@ -179,15 +210,16 @@ export async function OrderConfirmation({
         )}
       </section>
 
-      <section aria-labelledby="order-payment" className="flex flex-col gap-2">
-        <h2 id="order-payment" className="font-display text-2xl text-foreground">
-          {t("payment")}
-        </h2>
-        <p className="font-medium text-foreground">{tSummary("cashOnDelivery")}</p>
-        <p className="text-muted-foreground">
-          {order.recipientIsBuyer ? tPayment("buyerPays", { total }) : tPayment("recipientPays", { total })}
-        </p>
-      </section>
+      {/* The cash sentence only for cash orders; a paid card order owes nothing (015 FR-010). */}
+      <OrderPayment
+        orderNumber={order.orderNumber}
+        status={order.status}
+        payment={order.payment}
+        totalMinor={order.totalMinor}
+        currency={order.currency}
+        recipientIsBuyer={order.recipientIsBuyer}
+        notice={paymentNotice}
+      />
 
       <div className="flex flex-wrap gap-4">
         <Button asChild>

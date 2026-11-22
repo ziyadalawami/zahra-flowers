@@ -23,6 +23,7 @@ export type AdminEvent =
   | "delivery settings saved"
   | "delivery settings stale"
   | "order restored over capacity"
+  | "payment refund recorded"
   | "access refused"
   | "unexpected error";
 

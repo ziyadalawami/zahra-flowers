@@ -367,14 +367,55 @@ enum OrderStatus {
 enum StatusChangeActor {
   STAFF
   CUSTOMER
+  /// The store itself: an unpaid card order cancelled at its payment deadline
+  /// (specs/015-card-payments research R9). `changedById` is null.
+  SYSTEM
 
   @@map("status_change_actor")
 }
 
 enum PaymentMethod {
   CASH_ON_DELIVERY
+  /// Paid online on the provider's hosted page (specs/015-card-payments).
+  CARD
 
   @@map("payment_method")
+}
+
+/// specs/015-card-payments data-model.md. Card orders change only on verified provider signals
+/// (research R5); cash orders are PAID exactly while DELIVERED (research R8).
+enum PaymentStatus {
+  UNPAID
+  PAID
+  FAILED
+
+  @@map("payment_status")
+}
+
+/// A paid card order that was cancelled needs a refund made by hand (research R12).
+enum RefundState {
+  NONE
+  NEEDED
+  REFUNDED
+
+  @@map("refund_state")
+}
+
+enum PaymentAttemptStatus {
+  OPEN
+  SUCCEEDED
+  FAILED
+  CANCELLED
+  EXPIRED
+
+  @@map("payment_attempt_status")
+}
+
+enum PaymentProvider {
+  STRIPE
+  FAKE
+
+  @@map("payment_provider")
 }
 
 /// Validated delivery details waiting to be confirmed (research R1). One per user; expires 24 h
@@ -451,10 +492,21 @@ model Order {
   /// True while this order's units are out of stock: set at placement, cleared when cancelled from
   /// PENDING, set again when restored (specs/011-product-inventory research R7).
   stockHeld         Boolean          @default(true) @map("stock_held")
+  /// specs/015-card-payments research R4. CHECK orders_paid_at_matches ties paidAt to PAID.
+  paymentStatus     PaymentStatus    @default(UNPAID) @map("payment_status")
+  paidAt            DateTime?        @map("paid_at")
+  /// The provider's PaymentIntent id of the successful attempt (card orders only).
+  paymentReference  String?          @map("payment_reference")
+  /// placedAt + 30 min for unpaid card orders; null otherwise (CHECK orders_deadline_card_only).
+  paymentDeadline   DateTime?        @map("payment_deadline")
+  /// CHECK orders_refund_needs_payment (card only) and orders_refunded_at_matches.
+  refundState       RefundState      @default(NONE) @map("refund_state")
+  refundedAt        DateTime?        @map("refunded_at")
 
-  user          User                @relation(fields: [userId], references: [id], onDelete: Restrict)
-  items         OrderItem[]
-  statusChanges OrderStatusChange[]
+  user            User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items           OrderItem[]
+  statusChanges   OrderStatusChange[]
+  paymentAttempts PaymentAttempt[]
 
   @@index([placedAt(sort: Desc)])
   @@index([status, placedAt(sort: Desc)])
@@ -463,7 +515,51 @@ model Order {
   @@index([userId, placedOnStoreDate])
   /// Booking counts per date and slot, and the admin date filter (012 research R3).
   @@index([deliveryDate, deliverySlot, status])
+  /// The admin payment filter (specs/015-card-payments FR-023).
+  @@index([paymentStatus, placedAt(sort: Desc)])
   @@map("orders")
+}
+
+/// One provider session for one card order (specs/015-card-payments data-model.md). Partial unique
+/// indexes payment_attempts_one_open and payment_attempts_one_success (added by hand) allow one
+/// OPEN and one SUCCEEDED attempt per order (research R10, FR-007).
+model PaymentAttempt {
+  id              String               @id @default(cuid())
+  orderId         String               @map("order_id")
+  provider        PaymentProvider
+  /// cs_test_… or the fake gateway's id. Null only between insert and session creation.
+  sessionId       String?              @unique @map("session_id")
+  sessionUrl      String?              @map("session_url")
+  status          PaymentAttemptStatus @default(OPEN)
+  /// Copy of orders.total_minor at creation (CHECK > 0).
+  amountMinor     Int                  @map("amount_minor")
+  currency        String
+  paymentIntentId String?              @map("payment_intent_id")
+  /// Provider decline code (e.g. card_declined); never card details.
+  failureCode     String?              @map("failure_code")
+  /// When the provider session stops taking payments.
+  expiresAt       DateTime             @map("expires_at")
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, createdAt(sort: Desc)])
+  @@map("payment_attempts")
+}
+
+/// Each processed provider event, so a repeated delivery is ignored (research R7, FR-026).
+model PaymentEvent {
+  /// The provider event id (evt_…, fake_evt_…, or reconcile:<sessionId>).
+  id         String          @id
+  provider   PaymentProvider
+  type       String
+  /// From metadata; no FK, events for unknown orders are recorded and ignored.
+  orderId    String?         @map("order_id")
+  receivedAt DateTime        @default(now()) @map("received_at")
+
+  @@index([receivedAt])
+  @@map("payment_events")
 }
 
 // ---------------------------------------------------------------------------
@@ -565,7 +661,7 @@ model OrderStatusChange {
   changedById String?     @map("changed_by_id")
   changedAt   DateTime    @default(now()) @map("changed_at")
   /// Who made the change (specs/013-order-tracking-cancel research R2). `changedById` is the admin
-  /// for STAFF and the order's customer for CUSTOMER.
+  /// for STAFF, the order's customer for CUSTOMER, and null for SYSTEM (specs/015-card-payments).
   actor       StatusChangeActor
 
   order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)

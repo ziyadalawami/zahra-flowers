@@ -7,15 +7,25 @@ import { env } from "@/lib/env";
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
 import type { OrderListItem } from "@/lib/checkout/localize-order";
 import { DeliverySlotText } from "./delivery-slot-text";
+import { canRetryPayment } from "@/lib/payments/payment-rules";
 import { OrderStatusBadge } from "./order-status-badge";
+import { PaymentStatusBadge } from "./payment-status-badge";
 
 /**
  * "My orders", newest first (specs/007-checkout FR-024a, contracts/ui-checkout.md "OrderList").
- * Each card is one link to the order; read-only, with no action buttons.
+ * Each card is one link to the order. An unpaid card order still within its window adds a "Pay now"
+ * link beside it (specs/015-card-payments FR-015); a link can't sit inside another link.
  */
 export async function OrderList({ orders }: { orders: OrderListItem[] }) {
   const t = await getTranslations("orders");
+  const tPayment = await getTranslations("orders.payment");
   const format = await getFormatter();
+  const now = new Date();
+  const payable = (order: OrderListItem) =>
+    canRetryPayment(
+      { status: order.status, paymentMethod: order.payment.method, paymentStatus: order.payment.status, paymentDeadline: order.payment.deadline },
+      now,
+    );
   return (
     <ul aria-label={t("listLabel")} data-slot="order-list" className="flex flex-col gap-4">
       {orders.map((order) => (
@@ -37,6 +47,10 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
                   {t("deliveryOn", { date: formatCalendarDate(format, order.deliveryDate, "medium") })}
                 </span>
                 <DeliverySlotText slot={order.slot} className="text-sm text-muted-foreground" />
+                <span data-slot="order-card-payment" className="flex flex-wrap items-center gap-2 pt-1 text-sm text-foreground">
+                  {order.payment.method === "CARD" ? tPayment("method.card") : tPayment("method.cashOnDelivery")}
+                  <PaymentStatusBadge method={order.payment.method} status={order.payment.status} />
+                </span>
               </span>
               <span className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
                 <OrderStatusBadge status={order.status} />
@@ -44,6 +58,18 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
               </span>
               <PendingLinkIndicator />
             </Link>
+            {payable(order) ? (
+              <div className="border-t border-border px-5 py-3">
+                <Link
+                  href={`/orders/${order.orderNumber}`}
+                  data-slot="order-pay-now"
+                  className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {tPayment("payNow")}
+                  <PendingLinkIndicator />
+                </Link>
+              </div>
+            ) : null}
           </Card>
         </li>
       ))}

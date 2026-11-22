@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { PAYMENT_PROVIDERS, paymentEnvIssues } from "@/lib/payments/payment-env";
 
 const EMAIL_TRANSPORTS = ["resend", "log", "file"] as const;
 
@@ -44,6 +45,12 @@ const envSchema = z
       .string({ message: "is required (an IANA time zone name, e.g. Asia/Riyadh)" })
       .min(1, { message: "is required (an IANA time zone name, e.g. Asia/Riyadh)" })
       .refine(isTimeZone, { message: "must be an IANA time zone name, e.g. Asia/Riyadh" }),
+    // Online payments (specs/015-card-payments contracts/payments.md "Environment").
+    PAYMENT_PROVIDER: z.enum(PAYMENT_PROVIDERS, { message: `must be one of ${PAYMENT_PROVIDERS.join(", ")}` }),
+    STRIPE_SECRET_KEY: z.string().optional(),
+    STRIPE_WEBHOOK_SECRET: z.string().optional(),
+    PAYMENT_WEBHOOK_SECRET: z.string().optional(),
+    CRON_SECRET: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
   })
   .superRefine((value, ctx) => {
@@ -60,6 +67,9 @@ const envSchema = z
         path: ["EMAIL_TRANSPORT"],
         message: "must be resend in production",
       });
+    }
+    for (const issue of paymentEnvIssues(value)) {
+      ctx.addIssue({ code: "custom", path: [issue.path], message: issue.message });
     }
   });
 

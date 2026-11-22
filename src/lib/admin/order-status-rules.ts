@@ -63,6 +63,8 @@ export const orderListQuerySchema = z.object({
     .transform((value) => value as SlotParam | "none")
     .optional()
     .catch(undefined),
+  /** Payment status (specs/015-card-payments FR-021). */
+  payment: z.enum(["paid", "unpaid", "failed"]).optional().catch(undefined),
 });
 
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;

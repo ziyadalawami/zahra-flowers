@@ -10,6 +10,8 @@ type OrderListFiltersProps = {
   /** Delivery date and slot filters (specs/012-delivery-slots-fee FR-023). */
   date?: string;
   slot?: SlotParam | "none";
+  /** Payment status filter (specs/015-card-payments FR-021). */
+  payment?: "paid" | "unpaid" | "failed";
   /** True when `q` isn't an order number; the field shows the error. */
   invalidNumber: boolean;
 };
@@ -21,7 +23,7 @@ const RADIO_CLASSES =
  * The order list's status filter and number search (specs/008-admin-panel FR-018, research R12):
  * a plain GET form, so it works without JavaScript and the choice stays in the address.
  */
-export function OrderListFilters({ status, q, date, slot, invalidNumber }: OrderListFiltersProps) {
+export function OrderListFilters({ status, q, date, slot, payment, invalidNumber }: OrderListFiltersProps) {
   const t = useTranslations("admin.orders");
   const tSlots = useTranslations("delivery.slots");
   const options: { value: string; label: string }[] = [
@@ -48,7 +50,7 @@ export function OrderListFilters({ status, q, date, slot, invalidNumber }: Order
           ))}
         </div>
       </fieldset>
-      <div className="grid gap-4 sm:grid-cols-2 sm:max-w-xl">
+      <div className="grid gap-4 sm:grid-cols-3 sm:max-w-3xl">
         <div className="flex flex-col gap-2">
           <label htmlFor="order-date" className="text-sm font-medium text-foreground">
             {t("filters.date")}
@@ -72,6 +74,22 @@ export function OrderListFilters({ status, q, date, slot, invalidNumber }: Order
               </option>
             ))}
             <option value="none">{t("filters.slotNone")}</option>
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="order-payment" className="text-sm font-medium text-foreground">
+            {t("filters.payment")}
+          </label>
+          <select
+            id="order-payment"
+            name="payment"
+            defaultValue={payment ?? ""}
+            className="min-h-11 w-full rounded-sm border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
+          >
+            <option value="">{t("filters.paymentAny")}</option>
+            <option value="paid">{t("payment.status.paid")}</option>
+            <option value="unpaid">{t("payment.status.unpaid")}</option>
+            <option value="failed">{t("payment.status.failed")}</option>
           </select>
         </div>
       </div>

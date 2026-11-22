@@ -9,19 +9,24 @@ import { orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-stat
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
 import type { OrderView } from "@/lib/checkout/localize-order";
 import { env } from "@/lib/env";
+import { AdminOrderPayment, type AdminPaymentAttempt } from "./admin-order-payment";
 
 type HistoryEntry = {
   id: string;
   fromStatus: OrderStatusValue;
   toStatus: OrderStatusValue;
   changedAt: Date;
-  /** STAFF changes show the admin's name; CUSTOMER ones "by the customer" (specs/013 FR-011). */
-  actor: "STAFF" | "CUSTOMER";
+  /** STAFF changes show the admin's name; CUSTOMER ones "by the customer" (specs/013 FR-011);
+   *  SYSTEM ones "automatically: not paid in time" (specs/015-card-payments). */
+  actor: "STAFF" | "CUSTOMER" | "SYSTEM";
   adminName: string | null;
 };
 
 type AdminOrderDetailProps = {
+  orderId: string;
   order: OrderView;
+  /** Every payment attempt, newest first (specs/015-card-payments FR-023). */
+  attempts: readonly AdminPaymentAttempt[];
   customer: { name: string; email: string };
   history: readonly HistoryEntry[];
 };
@@ -43,11 +48,10 @@ function Section({ id, title, children }: { id: string; title: string; children:
  * when it was ordered, so a deleted or edited product never changes them (007 FR-027).
  * Read-only: order contents can't be edited (FR-021).
  */
-export async function AdminOrderDetail({ order, customer, history }: AdminOrderDetailProps) {
+export async function AdminOrderDetail({ orderId, order, attempts, customer, history }: AdminOrderDetailProps) {
   const t = await getTranslations("admin.orders");
   const tOrder = await getTranslations("orders.confirmation");
   const tLine = await getTranslations("orders.line");
-  const tSummary = await getTranslations("checkout.summary");
   const format = await getFormatter();
   const statusName = (status: OrderStatusValue) => t(`status.${orderStatusKey(status)}`);
 
@@ -101,13 +105,17 @@ export async function AdminOrderDetail({ order, customer, history }: AdminOrderD
             ))}
           </ul>
           <DeliveryCharges totals={order} currency={order.currency} totalSlot="order-total" />
-          <dl className="flex flex-wrap gap-x-2 text-sm">
-            <dt className="text-muted-foreground">{tOrder("payment")}</dt>
-            <dd className="text-foreground">{tSummary("cashOnDelivery")}</dd>
-          </dl>
         </Section>
 
         <div className="flex flex-col gap-6">
+          <AdminOrderPayment
+            orderId={orderId}
+            orderNumber={order.orderNumber}
+            payment={order.payment}
+            attempts={attempts}
+            totalMinor={order.totalMinor}
+            currency={order.currency}
+          />
           <Section id="admin-order-deliver-to" title={tOrder("deliverTo")}>
             <address className="flex flex-col gap-1 not-italic text-foreground">
               <span className="font-medium">
@@ -173,7 +181,9 @@ export async function AdminOrderDetail({ order, customer, history }: AdminOrderD
                 <span className="text-sm text-muted-foreground">
                   {entry.actor === "CUSTOMER"
                     ? t("detail.changedByCustomer")
-                    : entry.adminName
+                    : entry.actor === "SYSTEM"
+                      ? t("detail.changedBySystem")
+                      : entry.adminName
                       ? t("detail.changedBy", { name: entry.adminName })
                       : t("detail.changedByUnknown")}
                 </span>
