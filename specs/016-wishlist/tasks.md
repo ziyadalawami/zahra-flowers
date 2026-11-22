@@ -41,7 +41,7 @@ These come from CLAUDE.md and the constitution:
 
 **Purpose**: The database table and the client it generates.
 
-- [ ] T001 Add the `WishlistItem` model to `prisma/schema.prisma`, following data-model.md exactly:
+- [X] T001 Add the `WishlistItem` model to `prisma/schema.prisma`, following data-model.md exactly:
   - **Fields**:
     - `id String @id @default(cuid())`
     - `userId String @map("user_id")`, a relation to `User` with `onDelete: Cascade`
@@ -55,7 +55,7 @@ These come from CLAUDE.md and the constitution:
       (specs/016-wishlist FR-019)".
     - `Product.wishlistItems WishlistItem[]`.
   - **Not stored**: no price, name, quantity or note fields.
-- [ ] T002 With the database running (`docker compose up -d db`), generate the migration with
+- [X] T002 With the database running (`docker compose up -d db`), generate the migration with
   `npx prisma migrate dev --name wishlist` (it creates `prisma/migrations/<timestamp>_wishlist/migration.sql`).
   Confirm the SQL has only the table, the unique index, the index and the two cascading foreign
   keys, with no hand-written SQL. Confirm the client in `generated/` was regenerated.
@@ -69,7 +69,7 @@ uses.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 [P] Create `src/lib/wishlist/wishlist-rules.ts`, pure with no imports from Prisma or
+- [X] T003 [P] Create `src/lib/wishlist/wishlist-rules.ts`, pure with no imports from Prisma or
   Next (research R8):
   - `MAX_WISHLIST_ITEMS = 100`.
   - `decideSave({ alreadySaved, count }): "alreadySaved" | "full" | "insert"`. `alreadySaved`
@@ -81,20 +81,20 @@ uses.
     `"limitReached"`.
   - `wishlistReturnUrl(next: string, outcome: "full" | null): string`. It appends `wishlist=full`
     with `?` or `&`, keeping any existing query and `#hash`.
-- [ ] T004 [P] Write `tests/unit/wishlist-rules.test.ts` for T003:
+- [X] T004 [P] Write `tests/unit/wishlist-rules.test.ts` for T003:
   - `decideSave` at counts 0, 99 and 100, and already saved at 100;
   - every `classifyMove` branch, including success with an unchanged quantity (`limitReached`)
     and `tooManyCarts`;
   - `wishlistReturnUrl` with no query, an existing query, and a hash.
-- [ ] T005 [P] Create `src/lib/wishlist/action-state.ts` with `WishlistErrorKey` (`"productNotFound" |
+- [X] T005 [P] Create `src/lib/wishlist/action-state.ts` with `WishlistErrorKey` (`"productNotFound" |
   "wishlistFull" | "outOfStock" | "cartFull" | "limitReached" | "notSaved" | "unexpected"`),
   `WishlistActionState`, exactly as in contracts/routes.md, and
   `INITIAL_WISHLIST_ACTION_STATE = { status: "idle" }`. No price, stock count or user id.
-- [ ] T006 [P] Create `src/lib/wishlist/log.ts`, modelled on `src/lib/account/log.ts`:
+- [X] T006 [P] Create `src/lib/wishlist/log.ts`, modelled on `src/lib/account/log.ts`:
   - It provides `logWishlistEvent(event, outcome, details)`, writing JSON with `scope: "wishlist"`.
   - `details` may hold only `userId`, `productId` and `reason`.
   - Events: `"unexpected error"`, `"wishlist full"` and `"save after login failure"` (research R12).
-- [ ] T007 Refactor `src/lib/cart/cart-store.ts` (research R7):
+- [X] T007 Refactor `src/lib/cart/cart-store.ts` (research R7):
   - Move the body of `addItem`'s transaction into an exported
     `addItemInTx(tx: Prisma.TransactionClient, input: AddItemInput)`.
   - `addItemInTx` must also return `previousQuantity` (`existing?.quantity ?? 0`) and `quantity`.
@@ -106,7 +106,7 @@ uses.
     two extra fields are fine.
   - Run `npx vitest run` and `npx playwright test tests/e2e/cart.spec.ts` to confirm the cart
     still works.
-- [ ] T008 Create `src/lib/wishlist/wishlist-store.ts` (`import "server-only"`). Every function is
+- [X] T008 Create `src/lib/wishlist/wishlist-store.ts` (`import "server-only"`). Every function is
   scoped to the given `userId`. Add one private `lockUser(tx, userId)` helper running
   ``tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE` `` (parameterized, the same
   as `src/lib/account/address-store.ts`). Functions:
@@ -134,11 +134,11 @@ uses.
     Catch `MoveRefused` outside the transaction and return `{ ok: false, error: reason }`.
   - `saveAfterLogin(userId, slug)`: calls `saveToWishlist`. It never throws: errors are logged
     with `logWishlistEvent("save after login failure")` and give `{ ok: false, error: "unexpected" }`.
-- [ ] T009 [P] Add `localizeWishlistItem(row, locale)` to `src/lib/catalog/localize.ts`:
+- [X] T009 [P] Add `localizeWishlistItem(row, locale)` to `src/lib/catalog/localize.ts`:
   - It returns `WishlistItemView { slug, name, priceMinor, inStock: stock > 0, mainImage: { path,
     alt } }`, reusing the existing image-localizing helper the card view uses.
   - No fallback to the other language, and never the stock count (data-model.md).
-- [ ] T010 [P] Create `src/app/api/wishlist/route.ts`:
+- [X] T010 [P] Create `src/app/api/wishlist/route.ts`:
   - `GET` reads the session with `auth.api.getSession({ headers: await headers() })` and returns
     `{ slugs: await readSavedSlugs(user.id) }`, or `{ slugs: [] }` without a session or on error
     (log it, never a 401).
@@ -146,7 +146,7 @@ uses.
   - Export no other methods, so others get 405.
   - Check the allowlist in `src/proxy.ts` / `src/app/api/auth` isn't involved: this is a new route
     outside `/api/auth`.
-- [ ] T011 Add the shared message keys to `messages/en.json` and `messages/ar.json`, with natural
+- [X] T011 Add the shared message keys to `messages/en.json` and `messages/ar.json`, with natural
   Arabic and no letter-spacing concerns:
   - `wishlist.toast.saved` ("{name} was saved to your wishlist."),
     `wishlist.toast.removed`, `wishlist.toast.moved`, `wishlist.toast.viewWishlist`,
@@ -156,7 +156,7 @@ uses.
     `.unexpected`.
 
   Run `npx vitest run tests/unit/messages-parity.test.ts`.
-- [ ] T012 Extend `src/components/cart/cart-provider.tsx` (research R9, contracts/ui-wishlist.md
+- [X] T012 Extend `src/components/cart/cart-provider.tsx` (research R9, contracts/ui-wishlist.md
   "Toast kinds"):
   - Add these to `CartNoticeInput`:
     - `{ kind: "wishlistSaved" | "wishlistRemoved" | "wishlistMoved"; productName: string }`
@@ -165,7 +165,7 @@ uses.
   - Render them in the existing single Toast with the `wishlist.toast.*` / `wishlist.errors.*`
     text. `wishlistSaved` and `wishlistFull` get a "View wishlist" link action to `/wishlist`;
     `wishlistMoved` gets a "View cart" link action to `/cart`.
-- [ ] T013 Create `src/components/wishlist/wishlist-provider.tsx` (`"use client"`, research R2,
+- [X] T013 Create `src/components/wishlist/wishlist-provider.tsx` (`"use client"`, research R2,
   contracts/ui-wishlist.md):
   - **Context**: `useWishlist()` returns `{ isSaved(slug), ready, markSaved(slug),
     markRemoved(slug) }`, backed by a `Set<string>`.
@@ -176,7 +176,7 @@ uses.
     with a request-id ref, and `markSaved`/`markRemoved` bump that ref, copying `CartProvider`'s
     pattern.
   - **Validation**: validate the response shape (an array of strings) before use.
-- [ ] T014 Mount `WishlistProvider` inside `CartProvider` in `src/app/[locale]/layout.tsx`, around
+- [X] T014 Mount `WishlistProvider` inside `CartProvider` in `src/app/[locale]/layout.tsx`, around
   the same children.
 
 **Checkpoint**: Foundation is ready. `npm run typecheck`, `npm run lint` and `npm run test` pass.
@@ -195,7 +195,7 @@ in a second browser, and pressing one again empties it. Repeat with JavaScript o
 
 ### Tests for User Story 1
 
-- [ ] T015 [P] [US1] Create `tests/e2e/wishlist.spec.ts` (default `chromium` project). Use fresh
+- [X] T015 [P] [US1] Create `tests/e2e/wishlist.spec.ts` (default `chromium` project). Use fresh
   accounts and a unique `X-Forwarded-For` per test, through the helpers in `tests/e2e/helpers/users.ts`
   and `account.ts`, and seeded products. Add a "heart" `describe` covering, in `en` and `ar`:
   - saving from a shop card (the heart becomes `aria-pressed="true"`, a toast names the product,
@@ -205,7 +205,7 @@ in a second browser, and pressing one again empties it. Repeat with JavaScript o
   - a second `browser.newContext()` logged in as the same user sees the saved state;
   - the heart's accessible name includes the product name;
   - an axe check (`tests/e2e/helpers/axe.ts`) on a shop page with a pressed heart.
-- [ ] T016 [P] [US1] Create `tests/e2e/wishlist-no-js.spec.ts` with `javaScriptEnabled: false`,
+- [X] T016 [P] [US1] Create `tests/e2e/wishlist-no-js.spec.ts` with `javaScriptEnabled: false`,
   modelled on `tests/e2e/account-no-js.spec.ts`. Logged in, press a card's heart on `/en/shop`.
   The same page re-renders with that heart pressed and a status line. Press it again and it is
   unpressed. Confirm the change on `/en/wishlist` once US3 exists; until then, check the database
@@ -213,7 +213,7 @@ in a second browser, and pressing one again empties it. Repeat with JavaScript o
 
 ### Implementation for User Story 1
 
-- [ ] T017 [US1] Create `src/app/[locale]/wishlist/actions.ts` (`"use server"`) with
+- [X] T017 [US1] Create `src/app/[locale]/wishlist/actions.ts` (`"use server"`) with
   `toggleWishlistAction(previous: WishlistActionState, formData: FormData)` (contracts/routes.md):
   - **Parsing**: Zod for `locale` (`parseActionLocale`), `productSlug`
     (`z.string().max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN)`), `intent` (`z.enum(["save","remove"])`)
@@ -230,11 +230,11 @@ in a second browser, and pressing one again empties it. Repeat with JavaScript o
   - **remove**: calls `removeFromWishlist`, giving `kind: "removed", saved: false`.
   - **Stamping**: every state is stamped with `nonce: randomUUID()`.
   - **Errors**: unexpected errors are caught and logged, and give `unexpected`.
-- [ ] T018 [US1] Add the heart keys to both message files: `wishlist.heart.save` ("Save {name} to
+- [X] T018 [US1] Add the heart keys to both message files: `wishlist.heart.save` ("Save {name} to
   wishlist"), `wishlist.heart.remove` ("Remove {name} from wishlist"), `wishlist.heart.saveLabel`
   ("Save to wishlist"), `wishlist.heart.savedLabel` ("Saved to wishlist"),
   `wishlist.status.saved` and `wishlist.status.removed`.
-- [ ] T019 [US1] Create `src/components/wishlist/wishlist-heart-form.tsx` (`"use client"`, research
+- [X] T019 [US1] Create `src/components/wishlist/wishlist-heart-form.tsx` (`"use client"`, research
   R3/R4, contracts/ui-wishlist.md). Props: `productSlug`, `productName`, `variant: "card" | "page"`.
   - **Action**: `useActionState(toggleWishlistAction, INITIAL_WISHLIST_ACTION_STATE)`. The
     hydrated flag uses the `useSyncExternalStore` pattern from `add-to-cart-form.tsx`.
@@ -259,7 +259,7 @@ in a second browser, and pressing one again empties it. Repeat with JavaScript o
     `heart.saveLabel` / `heart.savedLabel`.
   - **Not hydrated, after a post**: show a `role="status"` line with `wishlist.status.*` or the
     error text.
-- [ ] T020 [US1] Update `src/components/catalog/product-card.tsx`:
+- [X] T020 [US1] Update `src/components/catalog/product-card.tsx`:
   - Add `relative` to the `<article>`.
   - Render `<WishlistHeartForm variant="card" …>` as a sibling after the `Link`, wrapped so the
     button sits `absolute top-2 end-2 z-10` over the photo. `CardStockBadge` stays at
@@ -267,7 +267,7 @@ in a second browser, and pressing one again empties it. Repeat with JavaScript o
   - Make sure the card variant's non-hydrated status line flows below the "Add to cart" form, not
     over the photo. Split the status rendering, or place it with a `slot` prop if needed.
   - Update the component doc comment to cite specs/016-wishlist FR-001 and research R4.
-- [ ] T021 [US1] Update `src/app/[locale]/products/[productSlug]/page.tsx`: render
+- [X] T021 [US1] Update `src/app/[locale]/products/[productSlug]/page.tsx`: render
   `<WishlistHeartForm variant="page" productSlug={…} productName={…} />` beside the existing
   `AddToCartForm`, in a `flex flex-wrap items-end gap-3` row that wraps below on narrow screens.
   The page stays statically prerendered: no session reads.
@@ -297,7 +297,7 @@ Opening `/en/wishlist` as a guest also goes through the login page.
 
 ### Tests for User Story 2
 
-- [ ] T023 [P] [US2] Add a "guest" `describe` to `tests/e2e/wishlist.spec.ts`:
+- [X] T023 [P] [US2] Add a "guest" `describe` to `tests/e2e/wishlist.spec.ts`:
   - as a guest every heart is unpressed;
   - pressing one goes to `/en/login` with `reason=wishlist`, the note visible, and `next` and
     `wishlist=<slug>` in the URL;
@@ -311,28 +311,28 @@ Opening `/en/wishlist` as a guest also goes through the login page.
 
 ### Implementation for User Story 2
 
-- [ ] T024 [US2] Extend the no-session redirect from T017 in `toggleWishlistAction`
+- [X] T024 [US2] Extend the no-session redirect from T017 in `toggleWishlistAction`
   (`src/app/[locale]/wishlist/actions.ts`): with `intent === "save"`, add
   `wishlist: productSlug` to the login query (research R5). A `remove` without a session keeps the
   plain redirect.
-- [ ] T025 [P] [US2] Add `"wishlist"` to `LOGIN_REASONS` in `src/lib/auth/login-reason.ts`, updating
+- [X] T025 [P] [US2] Add `"wishlist"` to `LOGIN_REASONS` in `src/lib/auth/login-reason.ts`, updating
   the doc comment to cite specs/016-wishlist FR-007. Add `auth.login.reasons.wishlist` ("Please log
   in to save products to your wishlist.") with Arabic to both message files, at the same path as
   the existing reasons.
-- [ ] T026 [US2] Update `src/app/[locale]/(auth)/login/page.tsx`:
+- [X] T026 [US2] Update `src/app/[locale]/(auth)/login/page.tsx`:
   - Read `wishlist` from `searchParams`, and parse it with
     `z.string().max(SLUG_MAX_LENGTH).regex(SLUG_PATTERN).optional().catch(undefined)`.
   - Pass it to `LoginForm` as the `wishlistProduct` prop.
   - In `src/components/auth/login-form.tsx`, render `<input type="hidden" name="wishlistProduct">`
     when it is set. Check the reason note renders for `wishlist` like the others.
-- [ ] T027 [US2] Update `src/app/[locale]/(auth)/login/actions.ts`:
+- [X] T027 [US2] Update `src/app/[locale]/(auth)/login/actions.ts`:
   - After `keepGuestCart(userId)`, read `formData.get("wishlistProduct")` with the same slug
     schema. If it is valid, call `saveAfterLogin(userId, slug)`.
   - Build the redirect: if the result is `wishlistFull`, apply
     `wishlistReturnUrl(returnPath, "full")` to the path before `splitLocalePath`.
   - Saved, already saved, unknown product or an unexpected error: redirect unchanged. The login
     never fails because of this (research R5).
-- [ ] T028 [US2] In `src/components/wishlist/wishlist-provider.tsx`, on mount after hydration: if
+- [X] T028 [US2] In `src/components/wishlist/wishlist-provider.tsx`, on mount after hydration: if
   `new URLSearchParams(location.search).get("wishlist") === "full"`, call
   `useCart().showNotice({ kind: "wishlistFull" })`. Then remove that one parameter with
   `history.replaceState`, keeping the other parameters and the hash.
@@ -357,7 +357,7 @@ with "Move to cart" and "Remove", plus an empty state.
 
 ### Tests for User Story 3
 
-- [ ] T030 [P] [US3] Add a "page" `describe` to `tests/e2e/wishlist.spec.ts`:
+- [X] T030 [P] [US3] Add a "page" `describe` to `tests/e2e/wishlist.spec.ts`:
   - "My wishlist" appears in the account menu (desktop and mobile) and opens `/en/wishlist`;
   - the list is newest first, with names, prices and the count;
   - "Move to cart" raises the header count by 1, removes the row and shows the toast with "View
@@ -367,7 +367,7 @@ with "Move to cart" and "Remove", plus an empty state.
   - a guest opening `/en/wishlist` goes to the login page and comes back to `/en/wishlist`;
   - the page has `noindex`;
   - axe checks on the list and the empty state in `en` and `ar`.
-- [ ] T031 [P] [US3] Create `tests/e2e/wishlist-limits.spec.ts` and add it to the `CATALOG_MUTATING`
+- [X] T031 [P] [US3] Create `tests/e2e/wishlist-limits.spec.ts` and add it to the `CATALOG_MUTATING`
   list in `playwright.config.ts`. Use the temporary-product helpers from `tests/e2e/helpers/admin.ts`
   / `shop.ts` as `cart-limits.spec.ts` does. Cover:
   - a temporary product with stock 0 can be saved from its card: the heart becomes
@@ -378,13 +378,13 @@ with "Move to cart" and "Remove", plus an empty state.
   - deleting a saved product removes it from the list and the count;
   - with 100 entries inserted through the database helper, saving a 101st shows the "wishlist
     full" toast, and saving an already saved product still succeeds.
-- [ ] T032 [P] [US3] Extend `tests/e2e/wishlist-no-js.spec.ts`: on `/en/wishlist`, "Move to cart"
+- [X] T032 [P] [US3] Extend `tests/e2e/wishlist-no-js.spec.ts`: on `/en/wishlist`, "Move to cart"
   and "Remove" work through form posts, show an inline status line, and the reloaded list reflects
   the change.
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Add `moveToCartAction` and `removeFromWishlistAction` to
+- [X] T033 [US3] Add `moveToCartAction` and `removeFromWishlistAction` to
   `src/app/[locale]/wishlist/actions.ts` (contracts/routes.md):
   - **Fields**: `locale`, `productSlug`.
   - **No session**: redirect to `/login` with `reason: "wishlist", next: \`/${locale}/wishlist\``.
@@ -393,7 +393,7 @@ with "Move to cart" and "Remove", plus an empty state.
   - **Remove**: always `kind: "removed"`.
   - **Refresh**: both call `refresh()` from `next/cache` after the write, on success and on error.
   - Stamp nonces, and log unexpected errors with ids only.
-- [ ] T034 [US3] Add the page keys to both message files:
+- [X] T034 [US3] Add the page keys to both message files:
   - `wishlist.meta.title`, `wishlist.meta.description`, `wishlist.title` ("My wishlist");
   - `wishlist.count` (ICU plural: "{count, plural, =0 {No products saved} one {# product saved}
     other {# products saved}}", with the Arabic plural forms zero/one/two/few/many/other);
@@ -401,7 +401,7 @@ with "Move to cart" and "Remove", plus an empty state.
     `wishlist.moving`, `wishlist.remove`, `wishlist.removeNamed`;
   - `wishlist.empty.title`, `wishlist.empty.body` (explains pressing the heart), `wishlist.empty.shop`;
   - `accountMenu.wishlist` ("My wishlist").
-- [ ] T035 [P] [US3] Create `src/components/wishlist/move-to-cart-form.tsx` (`"use client"`):
+- [X] T035 [P] [US3] Create `src/components/wishlist/move-to-cart-form.tsx` (`"use client"`):
   - **Props**: `productSlug`, `productName`, `available`.
   - **Form**: `useActionState(moveToCartAction, …)`, with hidden `locale` and `productSlug`, and a
     `Button` (`wishlist.move`, `aria-label` `wishlist.moveNamed`).
@@ -412,11 +412,11 @@ with "Move to cart" and "Remove", plus an empty state.
     `showNotice({ kind: "wishlistMoved", productName })`.
   - **Hydrated error**: `showNotice({ kind: "wishlistError", error })`.
   - **Not hydrated**: an inline `role="status"` line.
-- [ ] T036 [P] [US3] Create `src/components/wishlist/remove-from-wishlist-form.tsx` (`"use client"`):
+- [X] T036 [P] [US3] Create `src/components/wishlist/remove-from-wishlist-form.tsx` (`"use client"`):
   - `useActionState(removeFromWishlistAction, …)`, with a `ghost` `Button` (`wishlist.remove`,
     `aria-label` `wishlist.removeNamed`). No confirmation step.
   - Hydrated success gives the `wishlistRemoved` notice; not hydrated gives an inline status line.
-- [ ] T037 [P] [US3] Create `src/components/wishlist/wishlist-item.tsx` (server component):
+- [X] T037 [P] [US3] Create `src/components/wishlist/wishlist-item.tsx` (server component):
   - `<li data-slot="wishlist-item" data-product-slug>` is a `Card` row with:
     - a `next/image` 4:5 main photo (`w-24 sm:w-32`) linking to `/products/{slug}`;
     - the name as a `Link`;
@@ -424,10 +424,10 @@ with "Move to cart" and "Remove", plus an empty state.
     - `StockBadge` when `!inStock`.
   - The actions are `MoveToCartForm` and `RemoveFromWishlistForm` in a `flex flex-wrap gap-2`
     row. Logical utilities only.
-- [ ] T038 [P] [US3] Create `src/components/wishlist/wishlist-empty.tsx` (server component),
+- [X] T038 [P] [US3] Create `src/components/wishlist/wishlist-empty.tsx` (server component),
   modelled on `src/components/cart/cart-empty.tsx`: `wishlist.empty.title` and
   `wishlist.empty.body`, plus a `Button asChild` `Link` to `/shop` (`wishlist.empty.shop`).
-- [ ] T039 [US3] Create `src/app/[locale]/wishlist/page.tsx`, following the page pattern in CLAUDE.md:
+- [X] T039 [US3] Create `src/app/[locale]/wishlist/page.tsx`, following the page pattern in CLAUDE.md:
   - Call `resolveLocale(params)`, then
     `const session = await requireCustomer(locale, "/wishlist", "wishlist")`, then
     `await sweepOverduePayments("page")`, then `readWishlist(session.user.id)` mapped through
@@ -438,7 +438,7 @@ with "Move to cart" and "Remove", plus an empty state.
   - **Metadata**: `generateMetadata` uses `buildPageMetadata` with `robots: { index: false }`
     (copy `src/app/[locale]/orders/page.tsx`).
   - No `loading.tsx`.
-- [ ] T040 [US3] Add "My wishlist" (`accountMenu.wishlist`, `href="/wishlist"`, with
+- [X] T040 [US3] Add "My wishlist" (`accountMenu.wishlist`, `href="/wishlist"`, with
   `PendingLinkIndicator`) after "My orders" in `src/components/layout/account-menu.tsx` and in the
   mobile links in `src/components/layout/header-account.tsx`.
 - [ ] T041 [US3] Run T030, T031 and T032 (`tests/e2e/wishlist*.spec.ts`) and fix failures. Check `/ar/wishlist` visually on a
@@ -450,7 +450,7 @@ with "Move to cart" and "Remove", plus an empty state.
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T042 [P] Update `CLAUDE.md`:
+- [X] T042 [P] Update `CLAUDE.md`:
   - **Project Overview**: add a "Wishlist (`specs/016-wishlist/`)" bullet.
   - **Architecture**: add a "Wishlist" entry covering the `wishlist_items` table with its
     cascades and the 100 limit under the user lock, `GET /api/wishlist` + `WishlistProvider`

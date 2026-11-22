@@ -49,6 +49,8 @@ model User {
   /// Photos this admin uploaded, for the pending-upload limit (008 research R7).
   photoUploads       PhotoFile[]
   orderStatusChanges OrderStatusChange[]
+  /// Saved products, at most 100 (specs/016-wishlist FR-019).
+  wishlistItems      WishlistItem[]
 
   @@map("users")
 }
@@ -224,6 +226,8 @@ model Product {
   occasions  ProductOccasion[]
   cartItems  CartItem[]
   orderItems OrderItem[]
+  /// Customers' saved entries; removed with the product (specs/016-wishlist FR-020).
+  wishlistItems WishlistItem[]
 
   @@index([categoryId, position])
   @@index([featured, position])
@@ -700,4 +704,23 @@ model SavedAddress {
 
   @@index([userId, createdAt])
   @@map("saved_addresses")
+}
+
+/// One product saved by one customer (specs/016-wishlist data-model.md, research R1). Stores no
+/// price, name or quantity: those always come from the product (FR-021). Each product at most
+/// once per customer (FR-019); the 100-entry limit is enforced in wishlist-store.ts under the
+/// user-row lock (research R8).
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  /// When it was saved; the wishlist page lists newest first (FR-011).
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@map("wishlist_items")
 }

@@ -14,12 +14,62 @@ import {
 import { Link } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/auth-client";
 import type { CartErrorKey } from "@/lib/cart/action-state";
+import type { WishlistErrorKey } from "@/lib/wishlist/action-state";
 
 
 export type CartNoticeInput =
   | { kind: "added" | "addedCapped" | "removed"; productName: string }
   | { kind: "stockCapped"; productName: string; available: number }
-  | { kind: "error"; error: CartErrorKey };
+  | { kind: "error"; error: CartErrorKey }
+  // The wishlist shares this one notice, so two never stack (specs/016-wishlist research R9).
+  | { kind: "wishlistSaved" | "wishlistRemoved" | "wishlistMoved"; productName: string }
+  | { kind: "wishlistFull" }
+  | { kind: "wishlistError"; error: WishlistErrorKey };
+
+type WishlistNotice = Extract<CartNoticeInput, { kind: `wishlist${string}` }>;
+
+function isWishlistNotice(notice: CartNoticeInput): notice is WishlistNotice {
+  return notice.kind.startsWith("wishlist");
+}
+
+const TOAST_LINK_CLASSES =
+  "label-caps inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline";
+
+/** The wishlist notices' text and link (specs/016-wishlist contracts/ui-wishlist.md "Toast kinds"). */
+function WishlistToastContent({ notice }: { notice: WishlistNotice }) {
+  const t = useTranslations("wishlist");
+  const title =
+    notice.kind === "wishlistFull"
+      ? t("errors.wishlistFull")
+      : notice.kind === "wishlistError"
+        ? t(`errors.${notice.error}`)
+        : t(
+            notice.kind === "wishlistSaved" ? "toast.saved" : notice.kind === "wishlistRemoved" ? "toast.removed" : "toast.moved",
+            { name: notice.productName },
+          );
+  const link =
+    notice.kind === "wishlistMoved"
+      ? { href: "/cart" as const, label: t("toast.viewCart") }
+      : notice.kind === "wishlistSaved" || notice.kind === "wishlistFull"
+        ? { href: "/wishlist" as const, label: t("toast.viewWishlist") }
+        : null;
+  return (
+    <>
+      <ToastTitle>{title}</ToastTitle>
+      {link ? (
+        <ToastDescription asChild>
+          <div>
+            <ToastAction altText={link.label} asChild>
+              <Link href={link.href} data-slot="wishlist-toast-link" className={TOAST_LINK_CLASSES}>
+                {link.label}
+              </Link>
+            </ToastAction>
+          </div>
+        </ToastDescription>
+      ) : null}
+    </>
+  );
+}
 
 type CartContextValue = {
   /** The cart's total quantity; `null` until known (or when it could not be read). */
@@ -130,13 +180,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
             key={notice.id}
             data-slot="cart-toast"
             data-kind={notice.kind}
-            variant={notice.kind === "error" ? "destructive" : "default"}
+            variant={notice.kind === "error" || notice.kind === "wishlistError" ? "destructive" : "default"}
             onOpenChange={(open) => {
               if (!open) setNotice((current) => (current?.id === notice.id ? null : current));
             }}
           >
             <div className="flex min-w-0 flex-1 flex-col gap-2">
-              {notice.kind === "error" ? (
+              {isWishlistNotice(notice) ? (
+                <WishlistToastContent notice={notice} />
+              ) : notice.kind === "error" ? (
                 <ToastTitle>{t(`errors.${notice.error}`)}</ToastTitle>
               ) : (
                 <>
@@ -152,7 +204,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
                           <Link
                             href="/cart"
                             data-slot="cart-toast-link"
-                            className="label-caps inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline"
+                            className={TOAST_LINK_CLASSES}
                           >
                             {t("toast.viewCart")}
                           </Link>

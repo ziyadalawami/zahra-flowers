@@ -1,0 +1,108 @@
+"use client";
+
+import { LoaderCircleIcon } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { moveToCartAction, removeFromWishlistAction } from "@/app/[locale]/wishlist/actions";
+import { useCart } from "@/components/cart/cart-provider";
+import { Button } from "@/components/ui/button";
+import { INITIAL_WISHLIST_ACTION_STATE, type WishlistActionState } from "@/lib/wishlist/action-state";
+import { useWishlist } from "./wishlist-provider";
+
+type ItemProps = { productSlug: string; productName: string };
+
+const subscribeNothing = () => () => {};
+
+function useHydrated(): boolean {
+  return useSyncExternalStore(subscribeNothing, () => true, () => false);
+}
+
+/**
+ * Handles one answer of a wishlist page action once hydrated: the header count, the hearts and
+ * the shared notice (specs/016-wishlist FR-016, research R6, R9). The row itself disappears
+ * because the action refreshes the page. Without JavaScript the action redirects back to the
+ * page with the result in the address instead, and the page shows it (`WishlistPageNotice`).
+ */
+function useAnswer(state: WishlistActionState, productSlug: string, productName: string) {
+  const hydrated = useHydrated();
+  const { setTotalQuantity, showNotice } = useCart();
+  const { markRemoved } = useWishlist();
+  const handledNonce = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    if (!hydrated || state.status === "idle" || handledNonce.current === state.nonce) return;
+    handledNonce.current = state.nonce;
+    if (state.status === "success") {
+      markRemoved(productSlug);
+      if (state.totalQuantity !== null) setTotalQuantity(state.totalQuantity);
+      showNotice({
+        kind: state.kind === "moved" ? "wishlistMoved" : "wishlistRemoved",
+        productName: state.productName ?? productName,
+      });
+    } else {
+      if (state.error === "notSaved") markRemoved(productSlug);
+      showNotice({ kind: "wishlistError", error: state.error });
+    }
+  }, [hydrated, state, productSlug, productName, markRemoved, setTotalQuantity, showNotice]);
+
+  return hydrated;
+}
+
+/**
+ * "Move to cart" (FR-012–FR-014): one unit into the cart and out of the wishlist. Disabled and
+ * labelled "Out of stock" for sold-out products, like the cart button (the server refuses anyway).
+ */
+export function MoveToCartForm({ productSlug, productName, available }: ItemProps & { available: boolean }) {
+  const t = useTranslations("wishlist");
+  const tCatalog = useTranslations("catalog");
+  const locale = useLocale();
+  const [state, formAction, isPending] = useActionState(moveToCartAction, INITIAL_WISHLIST_ACTION_STATE);
+  const hydrated = useAnswer(state, productSlug, productName);
+
+  return (
+    <form action={formAction} data-slot="wishlist-move" className="contents">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="productSlug" value={productSlug} />
+      <input type="hidden" name="enhanced" value={hydrated ? "1" : ""} />
+      <Button
+        type="submit"
+        disabled={isPending || !available}
+        aria-disabled={!available || undefined}
+        aria-busy={isPending || undefined}
+        aria-label={available ? t("moveNamed", { name: productName }) : undefined}
+        data-slot="wishlist-move-button"
+      >
+        {isPending ? (
+          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />
+        ) : null}
+        {!available ? tCatalog("outOfStock") : isPending ? t("moving") : t("move")}
+      </Button>
+    </form>
+  );
+}
+
+/** "Remove" (FR-015): no confirmation step, since saving again is one press. */
+export function RemoveFromWishlistForm({ productSlug, productName }: ItemProps) {
+  const t = useTranslations("wishlist");
+  const locale = useLocale();
+  const [state, formAction, isPending] = useActionState(removeFromWishlistAction, INITIAL_WISHLIST_ACTION_STATE);
+  const hydrated = useAnswer(state, productSlug, productName);
+
+  return (
+    <form action={formAction} data-slot="wishlist-remove" className="contents">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="productSlug" value={productSlug} />
+      <input type="hidden" name="enhanced" value={hydrated ? "1" : ""} />
+      <Button
+        type="submit"
+        variant="ghost"
+        disabled={isPending}
+        aria-busy={isPending || undefined}
+        aria-label={t("removeNamed", { name: productName })}
+        data-slot="wishlist-remove-button"
+      >
+        {isPending ? t("removing") : t("remove")}
+      </Button>
+    </form>
+  );
+}

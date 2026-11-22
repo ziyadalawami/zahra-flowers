@@ -349,6 +349,55 @@
       "outOfStock": "This product is out of stock, so it can't be added right now."
     }
   },
+  "wishlist": {
+    "meta": {
+      "title": "My wishlist",
+      "description": "Products you saved for later."
+    },
+    "title": "My wishlist",
+    "count": "{count, plural, =0 {No products saved} one {# product saved} other {# products saved}}",
+    "listLabel": "Saved products",
+    "heart": {
+      "save": "Save {name} to wishlist",
+      "remove": "Remove {name} from wishlist",
+      "saveLabel": "Save to wishlist",
+      "savedLabel": "Saved to wishlist"
+    },
+    "status": {
+      "saved": "{name} was saved to your wishlist.",
+      "removed": "{name} was removed from your wishlist.",
+      "moved": "{name} was moved to your cart.",
+      "viewWishlist": "View wishlist",
+      "viewCart": "View cart"
+    },
+    "move": "Move to cart",
+    "moveNamed": "Move {name} to cart",
+    "moving": "Moving…",
+    "remove": "Remove",
+    "removeNamed": "Remove {name} from wishlist",
+    "removing": "Removing…",
+    "empty": {
+      "title": "Your wishlist is empty",
+      "body": "Press the heart on any bouquet or plant to save it here for later.",
+      "shop": "Browse the shop"
+    },
+    "toast": {
+      "saved": "{name} was saved to your wishlist.",
+      "removed": "{name} was removed from your wishlist.",
+      "moved": "{name} was moved to your cart.",
+      "viewWishlist": "View wishlist",
+      "viewCart": "View cart"
+    },
+    "errors": {
+      "productNotFound": "This product is no longer available.",
+      "wishlistFull": "Your wishlist is full (100 products). Remove some to save more.",
+      "outOfStock": "This product is out of stock, so it stays in your wishlist for now.",
+      "cartFull": "Your cart is full. Remove something from your cart, then try again.",
+      "limitReached": "Your cart already has the most of this product you can add, so it stays in your wishlist.",
+      "notSaved": "This product is no longer in your wishlist.",
+      "unexpected": "Something went wrong. Please try again."
+    }
+  },
   "notFound": {
     "title": "Page not found",
     "description": "Sorry, we could not find the page you were looking for.",
@@ -442,7 +491,8 @@
         "orders": "Please log in to see your orders.",
         "admin": "Log in with an admin account to open the admin panel.",
         "adminReauth": "For your security, log in again to keep using the admin panel.",
-        "account": "Please log in to see your account."
+        "account": "Please log in to see your account.",
+        "wishlist": "Please log in to save products to your wishlist."
       }
     },
     "forgotPassword": {
@@ -475,6 +525,7 @@
     "logOut": "Log out",
     "loggingOut": "Logging out…",
     "orders": "My orders",
+    "wishlist": "My wishlist",
     "admin": "Admin panel",
     "account": "My account"
   },

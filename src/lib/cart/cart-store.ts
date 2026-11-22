@@ -191,95 +191,117 @@ export type AddItemInput = {
   newGuest?: { tokenHash: string; deviceKey: string };
 };
 
+/** What `addItemInTx` reports on success, beyond `CartWriteResult`. */
+export type AddItemExtras = {
+  createdGuestCart: boolean;
+  previousUpdatedAt: Date | null;
+  /** The line's quantity before and after the write (specs/016-wishlist research R7). */
+  previousQuantity: number;
+  quantity: number;
+};
+
+export type AddItemResult = (Extract<CartWriteResult, { ok: true }> & AddItemExtras) | Extract<CartWriteResult, { ok: false }>;
+
 /**
  * Adds a product (FR-001–FR-003, FR-016, FR-019, research R8). One line per product, capped at
  * `min(stock, 10)` by a single atomic upsert, so two tabs adding at once can never duplicate or
  * overshoot. An out-of-stock product is refused before the cart is touched
  * (specs/011-product-inventory FR-007, FR-010, research R5).
  */
-export async function addItem({ owner, productSlug, quantity, newGuest }: AddItemInput): Promise<
-  CartWriteResult & { createdGuestCart?: boolean; previousUpdatedAt?: Date | null }
-> {
-  const result = await prisma.$transaction(async (tx) => {
-    const product = await tx.product.findUnique({
-      where: { slug: productSlug },
-      select: { id: true, nameEn: true, nameAr: true, stock: true },
-    });
-    if (!product) {
-      return { ok: false as const, error: "productNotFound" as const };
-    }
-    if (product.stock <= 0) {
-      return { ok: false as const, error: "outOfStock" as const };
-    }
-
-    let cart = await findCartForWrite(tx, owner);
-    const previousUpdatedAt = cart?.updatedAt ?? null;
-    let createdGuestCart = false;
-    if (!cart) {
-      if (owner.kind === "user") {
-        cart = await tx.cart.upsert({
-          where: { userId: owner.userId },
-          create: { userId: owner.userId },
-          update: {},
-          select: { id: true, updatedAt: true },
-        });
-      } else {
-        const tokenHash = owner.kind === "guest" ? owner.tokenHash : newGuest?.tokenHash;
-        if (!tokenHash || !newGuest) {
-          throw new Error("A new guest cart needs a token hash and a device key");
-        }
-        const recent = await tx.cart.count({
-          where: { deviceKey: newGuest.deviceKey, createdAt: { gt: new Date(Date.now() - HOUR_MS) } },
-        });
-        if (recent >= MAX_NEW_GUEST_CARTS_PER_HOUR) {
-          return { ok: false as const, error: "tooManyCarts" as const };
-        }
-        cart = await tx.cart.create({
-          data: { guestTokenHash: tokenHash, deviceKey: newGuest.deviceKey },
-          select: { id: true, updatedAt: true },
-        });
-        createdGuestCart = true;
-      }
-    }
-
-    const existing = await tx.cartItem.findUnique({
-      where: { cartId_productId: { cartId: cart.id, productId: product.id } },
-      select: { quantity: true },
-    });
-    if (!existing) {
-      const lineCount = await tx.cartItem.count({ where: { cartId: cart.id, productId: { not: null } } });
-      if (lineCount >= MAX_CART_LINES) {
-        return { ok: false as const, error: "cartFull" as const };
-      }
-    }
-    const limit = maxCartQuantity(product.stock);
-    const { capped, available } = capToStock((existing?.quantity ?? 0) + quantity, product.stock);
-    const added = Math.min(quantity, limit);
-
-    // Parameterized raw SQL (constitution VI): Prisma's upsert cannot cap an increment atomically.
-    // GREATEST keeps a line already above the limit as it is: adding never lowers it (FR-013).
-    await tx.$executeRaw`
-      INSERT INTO "cart_items" ("id", "cart_id", "product_id", "quantity")
-      VALUES (${randomUUID()}, ${cart.id}, ${product.id}, ${added})
-      ON CONFLICT ("cart_id", "product_id")
-      DO UPDATE SET "quantity" = GREATEST("cart_items"."quantity", LEAST("cart_items"."quantity" + EXCLUDED."quantity", ${limit}))`;
-    await touchCart(tx, cart.id);
-
-    return {
-      ok: true as const,
-      totalQuantity: await sumQuantity(tx, cart.id),
-      product: { nameEn: product.nameEn, nameAr: product.nameAr },
-      capped,
-      available,
-      createdGuestCart,
-      previousUpdatedAt,
-    };
-  });
-
+export async function addItem(input: AddItemInput): Promise<AddItemResult> {
+  const result = await prisma.$transaction((tx) => addItemInTx(tx, input));
   if (result.ok && result.createdGuestCart) {
     await deleteStaleGuestCarts();
   }
   return result;
+}
+
+/**
+ * `addItem`'s work inside a caller's transaction, so "Move to cart" can add and remove the
+ * wishlist entry together (specs/016-wishlist FR-012, research R7). It also reports the line's
+ * quantity before and after: the upsert never lowers a line, so an unchanged quantity means
+ * nothing was added.
+ */
+export async function addItemInTx(tx: Tx, { owner, productSlug, quantity, newGuest }: AddItemInput): Promise<AddItemResult> {
+  const product = await tx.product.findUnique({
+    where: { slug: productSlug },
+    select: { id: true, nameEn: true, nameAr: true, stock: true },
+  });
+  if (!product) {
+    return { ok: false as const, error: "productNotFound" as const };
+  }
+  if (product.stock <= 0) {
+    return { ok: false as const, error: "outOfStock" as const };
+  }
+
+  let cart = await findCartForWrite(tx, owner);
+  const previousUpdatedAt = cart?.updatedAt ?? null;
+  let createdGuestCart = false;
+  if (!cart) {
+    if (owner.kind === "user") {
+      cart = await tx.cart.upsert({
+        where: { userId: owner.userId },
+        create: { userId: owner.userId },
+        update: {},
+        select: { id: true, updatedAt: true },
+      });
+    } else {
+      const tokenHash = owner.kind === "guest" ? owner.tokenHash : newGuest?.tokenHash;
+      if (!tokenHash || !newGuest) {
+        throw new Error("A new guest cart needs a token hash and a device key");
+      }
+      const recent = await tx.cart.count({
+        where: { deviceKey: newGuest.deviceKey, createdAt: { gt: new Date(Date.now() - HOUR_MS) } },
+      });
+      if (recent >= MAX_NEW_GUEST_CARTS_PER_HOUR) {
+        return { ok: false as const, error: "tooManyCarts" as const };
+      }
+      cart = await tx.cart.create({
+        data: { guestTokenHash: tokenHash, deviceKey: newGuest.deviceKey },
+        select: { id: true, updatedAt: true },
+      });
+      createdGuestCart = true;
+    }
+  }
+
+  const existing = await tx.cartItem.findUnique({
+    where: { cartId_productId: { cartId: cart.id, productId: product.id } },
+    select: { quantity: true },
+  });
+  if (!existing) {
+    const lineCount = await tx.cartItem.count({ where: { cartId: cart.id, productId: { not: null } } });
+    if (lineCount >= MAX_CART_LINES) {
+      return { ok: false as const, error: "cartFull" as const };
+    }
+  }
+  const limit = maxCartQuantity(product.stock);
+  const { capped, available } = capToStock((existing?.quantity ?? 0) + quantity, product.stock);
+  const added = Math.min(quantity, limit);
+
+  // Parameterized raw SQL (constitution VI): Prisma's upsert cannot cap an increment atomically.
+  // GREATEST keeps a line already above the limit as it is: adding never lowers it (FR-013).
+  await tx.$executeRaw`
+    INSERT INTO "cart_items" ("id", "cart_id", "product_id", "quantity")
+    VALUES (${randomUUID()}, ${cart.id}, ${product.id}, ${added})
+    ON CONFLICT ("cart_id", "product_id")
+    DO UPDATE SET "quantity" = GREATEST("cart_items"."quantity", LEAST("cart_items"."quantity" + EXCLUDED."quantity", ${limit}))`;
+  await touchCart(tx, cart.id);
+  const line = await tx.cartItem.findUnique({
+    where: { cartId_productId: { cartId: cart.id, productId: product.id } },
+    select: { quantity: true },
+  });
+
+  return {
+    ok: true as const,
+    totalQuantity: await sumQuantity(tx, cart.id),
+    product: { nameEn: product.nameEn, nameAr: product.nameAr },
+    capped,
+    available,
+    createdGuestCart,
+    previousUpdatedAt,
+    previousQuantity: existing?.quantity ?? 0,
+    quantity: line?.quantity ?? 0,
+  };
 }
 
 /**

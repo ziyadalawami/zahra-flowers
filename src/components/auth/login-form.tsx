@@ -23,10 +23,12 @@ type LoginFormProps = {
   next: string;
   /** Why the visitor was sent to log in (specs/007-checkout FR-002); shows a short note. */
   reason?: LoginReason;
+  /** A product a guest chose with a heart, saved after logging in (specs/016-wishlist research R5). */
+  wishlistProduct?: string;
 };
 
 /** Login form (US2). On success it refreshes the header session, then returns the user. */
-export function LoginForm({ next, reason }: LoginFormProps) {
+export function LoginForm({ next, reason, wishlistProduct }: LoginFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
   const router = useRouter();
@@ -83,6 +85,7 @@ export function LoginForm({ next, reason }: LoginFormProps) {
 
       <form action={formAction} className="flex flex-col gap-5" noValidate>
         <input type="hidden" name="next" value={next} />
+        {wishlistProduct ? <input type="hidden" name="wishlistProduct" value={wishlistProduct} /> : null}
         <FormField
           id="login-email"
           name="email"
