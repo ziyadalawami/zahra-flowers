@@ -63,7 +63,7 @@ test("moving and removing on the wishlist page work through form posts", async (
   await page.goto("/en/wishlist");
   await page
     .locator(`[data-slot="wishlist-item"][data-product-slug="${ROSE}"]`)
-    .getByRole("button", { name: "Move Blush Rose Posy to cart" })
+    .getByRole("button", { name: "Move to cart: Blush Rose Posy" })
     .click();
   await expect(page).toHaveURL(/\/en\/wishlist\?notice=moved&product=blush-rose-posy$/);
   await expect(page.locator('[data-slot="wishlist-page-notice"]')).toContainText("Blush Rose Posy was moved to your cart.");

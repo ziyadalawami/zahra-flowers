@@ -88,6 +88,9 @@ export type ShopCatalogRow = {
   priceMinor: number;
   /** Units left (specs/011-product-inventory research R9). Only `inStock` reaches customer views. */
   stock: number;
+  /** Published review count and star total (specs/017-product-reviews research R2). */
+  ratingCount: number;
+  ratingSum: number;
   /** `createdAt` in epoch milliseconds, for "Newest" (specs/010-product-extras research R7). */
   createdAtMs: number;
   categorySlug: string;
@@ -108,6 +111,8 @@ async function loadShopCatalog(categorySlug: string | null): Promise<ShopCatalog
       nameAr: true,
       priceMinor: true,
       stock: true,
+      ratingCount: true,
+      ratingSum: true,
       createdAt: true,
       colors: true,
       category: { select: { slug: true } },

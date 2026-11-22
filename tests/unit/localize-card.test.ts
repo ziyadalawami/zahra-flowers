@@ -10,12 +10,14 @@ const photo = (n: number, isHover = false) => ({
   isHover,
 });
 
-const product = (images: ReturnType<typeof photo>[], stock = 20) => ({
+const product = (images: ReturnType<typeof photo>[], stock = 20, ratingCount = 0, ratingSum = 0) => ({
   slug: "p",
   nameEn: "Peony",
   nameAr: "فاوانيا",
   priceMinor: 4500,
   stock,
+  ratingCount,
+  ratingSum,
   images,
 });
 
@@ -55,5 +57,16 @@ describe("localizeProductCard stock", () => {
     const card = localizeProductCard(product([photo(1), photo(2, true)], 7), "en");
     expect(card).not.toHaveProperty("stock");
     expect(JSON.stringify(card)).not.toContain("7");
+  });
+});
+
+// specs/017-product-reviews FR-018, FR-019: the published summary, or nothing.
+describe("localizeProductCard rating", () => {
+  it("has no rating without published reviews", () => {
+    expect(localizeProductCard(product([photo(1)]), "en").rating).toBeNull();
+  });
+
+  it("summarizes published reviews", () => {
+    expect(localizeProductCard(product([photo(1)], 20, 3, 13), "ar").rating).toEqual({ count: 3, average: 4.3, stars: 4.5 });
   });
 });

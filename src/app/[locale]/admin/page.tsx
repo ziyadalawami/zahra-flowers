@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { countRefundsNeeded } from "@/lib/admin/order-admin-store";
+import { countAwaiting } from "@/lib/reviews/review-moderation-store";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { countStockLevels } from "@/lib/admin/product-store";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 const SECTIONS = [
   { href: "/admin/orders", key: "orders" },
   { href: "/admin/products", key: "products" },
+  { href: "/admin/reviews", key: "reviews" },
   { href: "/admin/categories", key: "categories" },
   { href: "/admin/occasions", key: "occasions" },
 ] as const;
@@ -39,7 +41,11 @@ export default async function AdminHomePage({ params }: PageProps) {
   // Release lapsed card-order holds first (specs/015-card-payments research R9).
   await sweepOverduePayments("render");
   const t = await getTranslations({ locale, namespace: "admin" });
-  const [stockLevels, refundsNeeded] = await Promise.all([countStockLevels(), countRefundsNeeded()]);
+  const [stockLevels, refundsNeeded, reviewsAwaiting] = await Promise.all([
+    countStockLevels(),
+    countRefundsNeeded(),
+    countAwaiting(),
+  ]);
 
   return (
     <>
@@ -54,6 +60,17 @@ export default async function AdminHomePage({ params }: PageProps) {
             className="relative inline-flex min-h-11 w-fit items-center font-medium text-destructive underline-offset-4 hover:underline"
           >
             {t("refundsNeeded", { count: refundsNeeded })}
+            <PendingLinkIndicator />
+          </Link>
+        ) : null}
+        {reviewsAwaiting > 0 ? (
+          // Reviews waiting for a staff decision (specs/017-product-reviews FR-015).
+          <Link
+            href="/admin/reviews"
+            data-slot="admin-reviews-awaiting"
+            className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {t("reviewsAwaiting", { count: reviewsAwaiting })}
             <PendingLinkIndicator />
           </Link>
         ) : null}

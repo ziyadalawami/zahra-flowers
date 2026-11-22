@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Sixteen features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Seventeen features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -36,6 +36,8 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 - **Card payments** (`specs/015-card-payments/`): at checkout customers choose card (test mode only) or cash on delivery. A card order is saved Unpaid and held for 30 minutes while the customer pays on the provider's page; a failed or cancelled payment can be retried, or switched to cash; an unpaid order is cancelled automatically when the time runs out. Orders have a payment status (Unpaid, Paid, Failed); a cash order becomes Paid when delivered. A paid card order tells the recipient nothing is due on delivery, and its confirmation email is sent once it is paid. Staff see the method, status and attempts, filter by payment, and mark refunds made by hand on paid orders that were cancelled. Real money, saved cards, wallets and automatic refunds are out of scope.
 
 - **Wishlist** (`specs/016-wishlist/`): logged-in customers save products with a heart on every product card and product page, and see them on a "My wishlist" page (in the account menu) where they can move a product to the cart (one unit, under the cart's rules) or remove it. Guests who press a heart are sent to log in and come back to the same page with the product saved. At most 100 products. Sharing, named lists and alerts are out of scope.
+
+- **Product reviews** (`specs/017-product-reviews/`): customers with a Delivered order containing a product write one review of it (1–5 stars, 10–2,000 characters, up to 4 photos). Every review and photo waits for staff approval at `/admin/reviews` (publish with a decision per photo, reject or take down with a reason). Published reviews show on the product page (newest 10, then an all-reviews page), and the average and count show on product cards, wishlist rows and the product page, plus JSON-LD. Customers see, edit (back to awaiting approval) and delete their reviews on "My reviews". At most 10 saves an hour. Replies and "helpful" votes are out of scope.
 
 There are no coupons yet.
 
@@ -130,8 +132,16 @@ There are no coupons yet.
   - Table `wishlist_items` (unique per user and product; cascades from users and products, so deleted products simply vanish). The 100 limit (`MAX_WISHLIST_ITEMS`) is checked in `saveToWishlist` under the user-row lock (`SELECT … FOR UPDATE`). Pure rules (`decideSave`, `classifyMove`, `wishlistReturnUrl`) are in `wishlist-rules.ts`, tested in `wishlist-rules.test.ts`.
   - Catalog pages stay static: `WishlistProvider` (inside `CartProvider` in the locale layout) reads the saved slugs from `GET /api/wishlist` in the browser, with the cart count's refetch rules. Guests never fetch.
   - `WishlistHeartForm` posts an explicit `intent=save|remove` to `toggleWishlistAction` (both idempotent). Without JavaScript hearts start as outlines and show the result after a post. A guest's heart redirects to `/login?reason=wishlist&next=…&wishlist=<slug>`; the login action saves it after `keepGuestCart` (best effort, `wishlist=full` on the redirect when there's no room, shown once by the provider).
-  - `/wishlist` is dynamic and `noindex`, guarded by `requireCustomer(…, "wishlist")`, and sweeps payments first. `moveToCart` runs the cart's own `addItemInTx` inside one transaction and deletes the entry only if the line's quantity rose; any refusal throws and rolls back. Hydrated page forms send `enhanced=1` and get action state plus `refresh()`; plain posts redirect to `/wishlist?notice=…&product=…`.
+  - `/wishlist` is dynamic and `noindex`, guarded by `requireCustomer(…, "wishlist")`, and sweeps payments first. `moveToCart` runs the cart's own `addItemInTx` inside one transaction and deletes the entry only if the line's quantity rose; any refusal throws and rolls back. Hydrated page forms send `enhanced=1` and get action state; the form shows the notice and then calls `router.refresh()` (a server `refresh()` would unmount the row with its form before the notice shows); plain posts redirect to `/wishlist?notice=…&product=…`.
   - Wishlist notices share `CartProvider`'s single toast (`wishlist*` kinds). Logs (`log.ts`) carry ids only.
+- **Reviews** (`src/lib/reviews/`, `src/components/reviews/`, contracts in `specs/017-product-reviews/`):
+  - Tables `reviews` (one per user and product; `PENDING`/`PUBLISHED`/`REJECTED`; CHECKs tie `published_at` to PUBLISHED and `reject_reason` to REJECTED), `review_photos` (bytes and a 480 px thumbnail in the database, `PENDING`/`APPROVED`/`REJECTED`), `review_moderation_events` and `review_submissions` (the hourly limit). `products.rating_count`/`rating_sum` hold the published count and sum, recomputed inside every write that changes them (`recomputeProductRating`); cards never count reviews.
+  - Pure rules: `review-rules.ts` (lengths, `ratingSummary`, `canReview`, display name "Sara A."), `review-status.ts` (`allowedIntents`, `moderationOutcome`), `review-photo-rules.ts`, `review-json-ld.ts`.
+  - Writes: `saveReview`/`deleteReview` (`review-store.ts`) lock the user row, then the product row; `applyModeration` (`review-moderation-store.ts`) locks the product row and checks the review's `version`. A customer edit always returns the review to PENDING and is checked only against `submittedAt` (another tab's edit), so a staff decision never blocks it. Photos are checked and re-encoded with `sharp` before the transaction (`review-photo-processing.ts`); with JavaScript the picker shrinks them first (`src/lib/photos/shrink-photo.ts`, shared with the admin photo manager).
+  - Product pages stay prerendered: published reviews (`review-queries.ts`) and the summary are part of the page; `ReviewPrompt` asks `GET /api/reviews/status?product=` in the browser. Every moderation that changes public content and every edit or delete of a published review calls `revalidateCatalog()`.
+  - Photos are served by `src/app/media/reviews/[file]/route.ts`: publicly only when approved on a published review; otherwise only to the author or staff (`private, no-store`), and 404 for everyone else. Images use `unoptimized`.
+  - Routes: `/reviews` (My reviews), `/reviews/{slug}` (write or edit), `/products/{slug}/reviews`, `/admin/reviews[/{id}]`. Logs carry ids only.
+  - **Hosting limit:** a form post without JavaScript carries the photos as chosen, and Vercel refuses request bodies over about 4.5 MB, so the form tells no-JS visitors to keep all photos under 4 MB together (research R8). With JavaScript the picker shrinks each photo first.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -160,6 +170,7 @@ There are no coupons yet.
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, sorting, pagination, the listing loader, search normalization, price input, stock rules and the stock store; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/wishlist/`: rules, store (server-only), schemas, action state, page notices, logging; `src/components/wishlist/`: provider, heart form, page row, move/remove forms, empty state, page notice
   - `src/lib/payments/`: payment env checks, pure state rules and signal mapping, the gateway seam (Stripe and fake), fake signatures, the payment store and the expiry sweep (server-only), logging; `src/components/orders/` also has the payment section, status badge and retry/switch forms; `src/components/admin/` the payment panel and refund form; `src/components/payments/` the fake gateway form
+  - `src/lib/reviews/`: review rules, statuses and moderation rules, photo rules and processing, schemas, JSON-LD, the customer store, the moderation store and public queries (server-only), localizing, logging, action state; `src/components/reviews/`: stars, rating summary, status badge, review card and photo viewer, form, rating input, photo picker, prompt, product reviews section, my-reviews and ready-to-review lists, delete form, order-line link; `src/components/admin/` the review table, detail and moderation form
   - `src/lib/email/`: the branded layout (`render.ts`), theme (`email-theme.ts`), templates (account and order emails) and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
   - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
@@ -250,7 +261,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - Don't use left/right classes such as `ml-`, `pr-`, `left-` or `text-right`. `no-physical-direction-classes.test.ts` fails.
 - Don't use `any`. It's a lint error; use `unknown` and narrow it.
 - Don't let the browser language choose the locale, and don't write the locale cookie anywhere except the language switch.
-- Don't build future-phase features (reviews, coupons, bouquet builder) or placeholder UI for them until they have their own spec.
+- Don't build future-phase features (coupons, bouquet builder) or placeholder UI for them until they have their own spec.
 - Don't let the seed overwrite existing rows; admins edit the catalog in the panel.
 - Don't add a runtime dependency unless a plan justifies it.
 - Don't create backup copies of files or folders (such as `.next-old` or `*.bak`). Git is the

@@ -1,3 +1,4 @@
+import { waitForHydration } from "./helpers/checkout";
 import type { Page } from "@playwright/test";
 import { CATEGORY_SEEDS } from "../../prisma/seed-data/categories";
 import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
@@ -91,6 +92,8 @@ test.describe("product page (US2)", () => {
 
   test("the language switch keeps the product and shows it in Arabic", async ({ page }) => {
     await page.goto(`/en/products/${PRODUCT.slug}`);
+    // A click while the switch's Suspense boundary is still hydrating can be dropped.
+    await waitForHydration(page);
     await page.getByRole("banner").getByRole("link", { name: "Switch to Arabic" }).click();
     await expect(page).toHaveURL(new RegExp(`/ar/products/${PRODUCT.slug}$`));
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

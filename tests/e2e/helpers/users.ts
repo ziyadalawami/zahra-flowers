@@ -119,6 +119,7 @@ export async function signUp(
   { locale = "en", name = "Sara", email = uniqueEmail(), password = PASSWORD } = {},
 ): Promise<{ email: string; name: string; password: string }> {
   await page.goto(`/${locale}/signup`);
+  await waitForAuthFormHydration(page);
   await fillSignUp(page, { name, email, password });
   await page.getByRole("button", { name: locale === "en" ? "Create account" : "إنشاء الحساب" }).click();
   await expect(page.getByRole("status")).toContainText(email);
@@ -140,12 +141,25 @@ export async function signUpAndVerify(
   return account;
 }
 
+/**
+ * Waits until the page is hydrated (like `waitForHydration` in ./checkout, which imports this
+ * file). An auth form submitted before hydration is a plain post to a `.bind()`-bound action,
+ * which never answers (CLAUDE.md "Forms"), so the test would sit on the form until it times out.
+ */
+async function waitForAuthFormHydration(page: Page): Promise<void> {
+  const javaScriptOn = await page.evaluate(() => "__next_f" in self).catch(() => false);
+  if (!javaScriptOn) return;
+  await expect(page.locator('[data-slot="cart-toasts"]')).toBeAttached();
+  await page.waitForFunction(() => document.readyState === "complete");
+}
+
 /** Logs in from the login page (optionally with a return path) and waits to leave it. */
 export async function logIn(
   page: Page,
   { email, password = PASSWORD, next }: { email: string; password?: string; next?: string },
 ): Promise<void> {
   await page.goto(next ? `/en/login?next=${encodeURIComponent(next)}` : "/en/login");
+  await waitForAuthFormHydration(page);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Log in", exact: true }).click();

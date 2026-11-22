@@ -1,6 +1,7 @@
 import type { AppLocale } from "@/i18n/routing";
 import { isOccasionSlug, type OccasionSlug } from "./occasions";
 import type { LifespanUnitValue, ScentLevelValue } from "./product-schema";
+import { ratingSummary, type RatingSummaryView } from "@/lib/reviews/review-rules";
 import { isOutOfStock } from "./stock-rules";
 
 /**
@@ -37,6 +38,9 @@ type BilingualProductCard = {
   priceMinor: number;
   /** Units left. Only `inStock` reaches the view (specs/011-product-inventory FR-009). */
   stock: number;
+  /** Published review count and star total (specs/017-product-reviews research R2). */
+  ratingCount: number;
+  ratingSum: number;
   images: readonly BilingualImage[];
 };
 
@@ -53,6 +57,7 @@ type BilingualFlowerInfo = {
 
 type BilingualProductDetail = BilingualProductCard &
   BilingualFlowerInfo & {
+    id: string;
     descriptionEn: string;
     descriptionAr: string;
     category: BilingualCategory;
@@ -75,6 +80,8 @@ export type ProductCardView = {
   hoverImage: ImageView | null;
   /** False when the product is out of stock (specs/011-product-inventory FR-006, FR-009). */
   inStock: boolean;
+  /** Published reviews only; null when there are none (specs/017-product-reviews FR-019). */
+  rating: RatingSummaryView | null;
 };
 
 export type FlowerInfoView = {
@@ -85,6 +92,7 @@ export type FlowerInfoView = {
 };
 
 export type ProductDetailView = {
+  id: string;
   slug: string;
   name: string;
   /** One entry per paragraph. */
@@ -95,6 +103,8 @@ export type ProductDetailView = {
   category: CategoryView;
   images: ImageView[];
   flowerInfo: FlowerInfoView;
+  /** Published reviews only; null when there are none (specs/017-product-reviews FR-020). */
+  rating: RatingSummaryView | null;
 };
 
 function pick<T>(locale: AppLocale, en: T, ar: T): T {
@@ -146,6 +156,7 @@ export function localizeProductCard(
     mainImage: localizeImage(main, locale),
     hoverImage: hover ? localizeImage(hover, locale) : null,
     inStock: !isOutOfStock(product.stock),
+    rating: ratingSummary(product.ratingSum, product.ratingCount),
   };
 }
 
@@ -158,6 +169,8 @@ export type WishlistItemView = {
   inStock: boolean;
   /** The main photo; null only if a product somehow has none. */
   mainImage: ImageView | null;
+  /** Published reviews only (specs/017-product-reviews FR-019). */
+  rating: RatingSummaryView | null;
 };
 
 type BilingualWishlistProduct = {
@@ -166,6 +179,8 @@ type BilingualWishlistProduct = {
   nameAr: string;
   priceMinor: number;
   stock: number;
+  ratingCount: number;
+  ratingSum: number;
   /** The main photo only (position 1). */
   images: readonly BilingualImage[];
 };
@@ -178,6 +193,7 @@ export function localizeWishlistItem(product: BilingualWishlistProduct, locale: 
     priceMinor: product.priceMinor,
     inStock: !isOutOfStock(product.stock),
     mainImage: main ? localizeImage(main, locale) : null,
+    rating: ratingSummary(product.ratingSum, product.ratingCount),
   };
 }
 
@@ -199,6 +215,7 @@ export function localizeProductDetail(
   locale: AppLocale,
 ): ProductDetailView {
   return {
+    id: product.id,
     slug: product.slug,
     name: pick(locale, product.nameEn, product.nameAr),
     description: splitParagraphs(pick(locale, product.descriptionEn, product.descriptionAr)),
@@ -207,6 +224,7 @@ export function localizeProductDetail(
     category: localizeCategory(product.category, locale),
     images: product.images.map((image) => localizeImage(image, locale)),
     flowerInfo: localizeFlowerInfo(product, locale),
+    rating: ratingSummary(product.ratingSum, product.ratingCount),
   };
 }
 
@@ -219,4 +237,32 @@ export function summarize(paragraphs: readonly string[], max = 160): string {
   const cut = text.slice(0, max - 1);
   const lastSpace = cut.lastIndexOf(" ");
   return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,.;:،؛]+$/u, "")}…`;
+}
+
+/** A product in one language, for review pages and "Ready to review" (specs/017-product-reviews). */
+export type ReviewProductView = {
+  id: string;
+  slug: string;
+  name: string;
+  /** The main photo, or null if the product has none. */
+  image: ImageView | null;
+};
+
+export type BilingualReviewProduct = {
+  id: string;
+  slug: string;
+  nameEn: string;
+  nameAr: string;
+  /** The main photo only (position 1). */
+  images: BilingualImage[];
+};
+
+export function localizeReviewProduct(product: BilingualReviewProduct, locale: AppLocale): ReviewProductView {
+  const [main] = product.images;
+  return {
+    id: product.id,
+    slug: product.slug,
+    name: pick(locale, product.nameEn, product.nameAr),
+    image: main ? localizeImage(main, locale) : null,
+  };
 }

@@ -8,7 +8,7 @@ import { getSession } from "@/lib/auth/session";
  * Why the login page was opened for checkout, orders (spec US2, FR-002) or the account page
  * (specs/009-user-profile FR-002), or the wishlist page (specs/016-wishlist FR-009).
  */
-export type LoginReason = Extract<AllLoginReasons, "checkout" | "orders" | "account" | "wishlist">;
+export type LoginReason = Extract<AllLoginReasons, "checkout" | "orders" | "account" | "wishlist" | "reviews">;
 
 /**
  * The login page with a return path back to `returnPath` (a path without the locale, such as

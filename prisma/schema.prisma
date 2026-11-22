@@ -37,20 +37,26 @@ model User {
   createdAt               DateTime  @default(now()) @map("created_at")
   updatedAt               DateTime  @updatedAt @map("updated_at")
 
-  sessions           Session[]
-  accounts           Account[]
+  sessions               Session[]
+  accounts               Account[]
   /// The account's saved cart (specs/006-shopping-cart FR-024).
-  cart               Cart?
+  cart                   Cart?
   /// Delivery details waiting to be confirmed (specs/007-checkout research R1).
-  checkoutDraft      CheckoutDraft?
-  orders             Order[]
+  checkoutDraft          CheckoutDraft?
+  orders                 Order[]
   /// Saved delivery addresses, at most 10 (specs/009-user-profile FR-011).
-  savedAddresses     SavedAddress[]
+  savedAddresses         SavedAddress[]
   /// Photos this admin uploaded, for the pending-upload limit (008 research R7).
-  photoUploads       PhotoFile[]
-  orderStatusChanges OrderStatusChange[]
+  photoUploads           PhotoFile[]
+  orderStatusChanges     OrderStatusChange[]
   /// Saved products, at most 100 (specs/016-wishlist FR-019).
-  wishlistItems      WishlistItem[]
+  wishlistItems          WishlistItem[]
+  /// Product reviews, at most one per product (specs/017-product-reviews FR-002).
+  reviews                Review[]
+  /// Review saves in the last day, for the hourly limit (specs/017-product-reviews FR-009a).
+  reviewSubmissions      ReviewSubmission[]
+  /// Moderation decisions this admin made (specs/017-product-reviews FR-017).
+  reviewModerationEvents ReviewModerationEvent[] @relation("ReviewModerationAdmin")
 
   @@map("users")
 }
@@ -211,23 +217,30 @@ model Product {
   updatedAt     DateTime     @updatedAt @map("updated_at")
 
   /// One or more colors (CHECK in the 005 migration); used by the shop color filter.
-  colors   ProductColor[]
+  colors      ProductColor[]
   /// Home page "featured" candidate (specs/005-shop-discovery FR-031).
-  featured Boolean        @default(false)
+  featured    Boolean        @default(false)
   /// Incremented by every admin save; a save based on an older value is refused
   /// (specs/008-admin-panel FR-013, research R9). The seed doesn't change it.
-  version  Int            @default(1)
+  version     Int            @default(1)
   /// Units the store can still sell, 0–9999 (CHECK products_stock_range; specs/011-product-inventory
   /// research R1). Changed by orders (R3, R7) and by signed admin changes (R8), never overwritten.
-  stock    Int            @default(0)
+  stock       Int            @default(0)
+  /// Number and star total of the product's published reviews (specs/017-product-reviews
+  /// research R2). Written only by recomputeProductRating, never by the admin form or the seed,
+  /// and without touching `version` (CHECK products_rating_valid).
+  ratingCount Int            @default(0) @map("rating_count")
+  ratingSum   Int            @default(0) @map("rating_sum")
 
-  category   Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  images     ProductImage[]
-  occasions  ProductOccasion[]
-  cartItems  CartItem[]
-  orderItems OrderItem[]
+  category      Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images        ProductImage[]
+  occasions     ProductOccasion[]
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
   /// Customers' saved entries; removed with the product (specs/016-wishlist FR-020).
   wishlistItems WishlistItem[]
+  /// Customer reviews; removed with the product (specs/017-product-reviews edge cases).
+  reviews       Review[]
 
   @@index([categoryId, position])
   @@index([featured, position])
@@ -657,13 +670,13 @@ model PhotoFile {
 
 /// One status change made by an admin (FR-022). CHECK from_status <> to_status.
 model OrderStatusChange {
-  id          String      @id @default(cuid())
-  orderId     String      @map("order_id")
-  fromStatus  OrderStatus @map("from_status")
-  toStatus    OrderStatus @map("to_status")
+  id          String            @id @default(cuid())
+  orderId     String            @map("order_id")
+  fromStatus  OrderStatus       @map("from_status")
+  toStatus    OrderStatus       @map("to_status")
   /// Nullable so a later account-deletion feature isn't blocked.
-  changedById String?     @map("changed_by_id")
-  changedAt   DateTime    @default(now()) @map("changed_at")
+  changedById String?           @map("changed_by_id")
+  changedAt   DateTime          @default(now()) @map("changed_at")
   /// Who made the change (specs/013-order-tracking-cancel research R2). `changedById` is the admin
   /// for STAFF, the order's customer for CUSTOMER, and null for SYSTEM (specs/015-card-payments).
   actor       StatusChangeActor
@@ -723,4 +736,136 @@ model WishlistItem {
   @@unique([userId, productId])
   @@index([userId, createdAt])
   @@map("wishlist_items")
+}
+
+// Feature 017-product-reviews (data-model.md).
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+
+  @@map("review_status")
+}
+
+enum ReviewPhotoState {
+  PENDING
+  APPROVED
+  REJECTED
+
+  @@map("review_photo_state")
+}
+
+/// Fixed rejection reasons, translated for the customer (research R12, FR-029).
+enum ReviewRejectReason {
+  CONTENT_RULES
+  NOT_ABOUT_PRODUCT
+  OFFENSIVE_LANGUAGE
+  PERSONAL_INFORMATION
+  SPAM
+
+  @@map("review_reject_reason")
+}
+
+enum ReviewModerationAction {
+  PUBLISHED
+  REJECTED
+  TAKEN_DOWN
+  PHOTO_APPROVED
+  PHOTO_REJECTED
+
+  @@map("review_moderation_action")
+}
+
+/// One customer's review of one product (research R1). Only the current version is kept
+/// (clarification Q1): an edit overwrites the row and returns it to PENDING. CHECKs
+/// reviews_rating_range, reviews_body_length, reviews_reason_matches and
+/// reviews_published_at_matches are added by hand to the migration.
+model Review {
+  id           String              @id @default(cuid())
+  userId       String              @map("user_id")
+  productId    String              @map("product_id")
+  /// 1–5.
+  rating       Int
+  /// Trimmed, NFC; 10–2,000 code points (FR-004). Shown as plain text.
+  body         String
+  status       ReviewStatus        @default(PENDING)
+  /// Set exactly when REJECTED.
+  rejectReason ReviewRejectReason? @map("reject_reason")
+  /// Set on create and on every customer edit; staff decisions never change it, so a customer
+  /// edit is only checked against the customer's own edits (spec edge cases).
+  submittedAt  DateTime            @map("submitted_at")
+  /// Set exactly when PUBLISHED; the date shown publicly.
+  publishedAt  DateTime?           @map("published_at")
+  /// Bumped by every customer edit and moderation decision; staff decisions are checked against
+  /// it (FR-014).
+  version      Int                 @default(1)
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  user             User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product          Product                 @relation(fields: [productId], references: [id], onDelete: Cascade)
+  photos           ReviewPhoto[]
+  moderationEvents ReviewModerationEvent[]
+
+  @@unique([userId, productId])
+  @@index([productId, status, publishedAt(sort: Desc)])
+  @@index([status, submittedAt])
+  @@index([userId, submittedAt(sort: Desc)])
+  @@map("reviews")
+}
+
+/// A customer photo on a review, processed (no metadata) with a thumbnail (research R6, R8).
+/// Served by `/media/reviews/{id}.jpg`, publicly only when APPROVED on a PUBLISHED review.
+model ReviewPhoto {
+  id          String           @id @default(cuid())
+  reviewId    String           @map("review_id")
+  /// 1–4 (CHECK review_photos_position_range).
+  position    Int
+  state       ReviewPhotoState @default(PENDING)
+  bytes       Bytes
+  byteSize    Int              @map("byte_size")
+  width       Int
+  height      Int
+  thumbBytes  Bytes            @map("thumb_bytes")
+  thumbWidth  Int              @map("thumb_width")
+  thumbHeight Int              @map("thumb_height")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([reviewId, position])
+  @@map("review_photos")
+}
+
+/// One staff decision on a review or one of its photos (FR-017). Visible to staff only.
+model ReviewModerationEvent {
+  id        String                 @id @default(cuid())
+  reviewId  String                 @map("review_id")
+  action    ReviewModerationAction
+  /// Set for REJECTED and TAKEN_DOWN (CHECK review_moderation_events_reason).
+  reason    ReviewRejectReason?
+  /// The photo for photo actions; no relation, because an edit may later remove the photo.
+  photoId   String?                @map("photo_id")
+  adminId   String?                @map("admin_id")
+  createdAt DateTime               @default(now()) @map("created_at")
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  admin  User?  @relation("ReviewModerationAdmin", fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([reviewId, createdAt(sort: Desc)])
+  @@map("review_moderation_events")
+}
+
+/// One review create or edit, for the 10-per-hour limit (research R11). Rows older than a day
+/// are deleted opportunistically.
+model ReviewSubmission {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("review_submissions")
 }

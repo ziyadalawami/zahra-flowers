@@ -47,6 +47,8 @@ export async function readWishlist(userId: string) {
           nameAr: true,
           priceMinor: true,
           stock: true,
+          ratingCount: true,
+          ratingSum: true,
           images: { where: { position: 1 }, select: { path: true, altEn: true, altAr: true } },
         },
       },

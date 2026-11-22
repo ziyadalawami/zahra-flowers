@@ -43,7 +43,8 @@ test.describe("checkout happy path (US1)", () => {
     await expect(summary).toContainText(DEFAULT_DETAILS.addressCity);
     await expect(summary).toContainText("+966501234567");
     await expect(summary).toContainText("No gift message");
-    await expect(summary).toContainText("Cash on delivery");
+    // Since specs/015-card-payments (research R14) the payment choice is in the place-order form.
+    await expect(page.locator('[data-slot="payment-method"]')).toContainText("Cash on delivery");
 
     // Missing confirmation: nothing is placed.
     await page.locator('[data-slot="place-order"] button[type="submit"]').click();
@@ -95,7 +96,7 @@ test.describe("checkout happy path (US1)", () => {
     const summary = page.locator('[data-slot="order-summary"]');
     await expect(summary).toContainText(nameOf("sunset-tulips", "ar"));
     await expect(summary).toContainText("0501234567");
-    await expect(summary).toContainText("الدفع عند الاستلام");
+    await expect(page.locator('[data-slot="payment-method"]')).toContainText("الدفع عند الاستلام");
 
     await placeOrder(page);
     await expect(page).toHaveURL(/\/ar\/orders\//);

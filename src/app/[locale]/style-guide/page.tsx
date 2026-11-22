@@ -25,6 +25,7 @@ import { OrderSummary } from "@/components/checkout/order-summary";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { CartSample } from "@/components/style-guide/cart-sample";
 import { CheckoutSample } from "@/components/style-guide/checkout-sample";
+import { DialogSample } from "@/components/style-guide/dialog-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { StockBadge } from "@/components/catalog/stock-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -66,7 +67,13 @@ const BUTTON_SIZES = ["sm", "default", "lg"] as const;
  * Sample products for the catalog pieces: static seed data, so this page reads no database. The
  * second one is shown out of stock (specs/011-product-inventory tasks T027).
  */
-const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2).map((product, index) => ({ ...product, stock: index === 1 ? 0 : 20 }));
+/** The first sample has three published reviews (4.3), the second none (specs/017-product-reviews). */
+const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2).map((product, index) => ({
+  ...product,
+  stock: index === 1 ? 0 : 20,
+  ratingCount: index === 0 ? 3 : 0,
+  ratingSum: index === 0 ? 13 : 0,
+}));
 const CART_SAMPLE = PRODUCT_SEEDS.find((product) => product.slug === "blush-rose-posy") ?? PRODUCT_SEEDS[0];
 
 const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
@@ -428,6 +435,15 @@ export default async function StyleGuidePage({ params }: PageProps) {
           title={t("sheetSample.title")}
           body={t("sheetSample.body")}
           actionLabel={t("sheetSample.action")}
+        />
+      </StyleGuideSection>
+
+      <StyleGuideSection id="dialog" title={t("sections.dialog")}>
+        <DialogSample
+          openLabel={t("dialogSample.open")}
+          closeLabel={t("dialogSample.close")}
+          title={t("dialogSample.title")}
+          body={t("dialogSample.body")}
         />
       </StyleGuideSection>
 

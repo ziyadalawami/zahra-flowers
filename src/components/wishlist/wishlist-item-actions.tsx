@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
 import { moveToCartAction, removeFromWishlistAction } from "@/app/[locale]/wishlist/actions";
 import { useCart } from "@/components/cart/cart-provider";
+import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { INITIAL_WISHLIST_ACTION_STATE, type WishlistActionState } from "@/lib/wishlist/action-state";
 import { useWishlist } from "./wishlist-provider";
@@ -19,14 +20,15 @@ function useHydrated(): boolean {
 
 /**
  * Handles one answer of a wishlist page action once hydrated: the header count, the hearts and
- * the shared notice (specs/016-wishlist FR-016, research R6, R9). The row itself disappears
- * because the action refreshes the page. Without JavaScript the action redirects back to the
+ * the shared notice (specs/016-wishlist FR-016, research R6, R9), then refreshes the page so the
+ * row disappears (after the notice, like the cart line: the row's removal unmounts this form). Without JavaScript the action redirects back to the
  * page with the result in the address instead, and the page shows it (`WishlistPageNotice`).
  */
 function useAnswer(state: WishlistActionState, productSlug: string, productName: string) {
   const hydrated = useHydrated();
   const { setTotalQuantity, showNotice } = useCart();
   const { markRemoved } = useWishlist();
+  const router = useRouter();
   const handledNonce = useRef<string | undefined>(undefined);
 
   useEffect(() => {
@@ -43,7 +45,8 @@ function useAnswer(state: WishlistActionState, productSlug: string, productName:
       if (state.error === "notSaved") markRemoved(productSlug);
       showNotice({ kind: "wishlistError", error: state.error });
     }
-  }, [hydrated, state, productSlug, productName, markRemoved, setTotalQuantity, showNotice]);
+    router.refresh();
+  }, [hydrated, state, productSlug, productName, markRemoved, setTotalQuantity, showNotice, router]);
 
   return hydrated;
 }

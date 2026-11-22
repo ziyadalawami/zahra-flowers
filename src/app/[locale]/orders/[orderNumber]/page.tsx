@@ -11,6 +11,7 @@ import { localizeOrder, localizeOrderTimeline } from "@/lib/checkout/localize-or
 import { formatOrderNumber, parseOrderNumberParam } from "@/lib/checkout/order-rules";
 import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
 import { readOrderForOwner } from "@/lib/checkout/order-store";
+import { readOwnReviewStatuses } from "@/lib/reviews/review-store";
 import { describeError, logPaymentEvent } from "@/lib/payments/log";
 import { cancelOpenAttempt, reconcileOpenAttempt } from "@/lib/payments/payment-store";
 import { isPaymentOverdue } from "@/lib/payments/payment-rules";
@@ -93,6 +94,15 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
   // Only the known answers to a cancellation (specs/013-order-tracking-cancel contracts/routes-and-actions.md).
   const cancelNotice = typeof notice === "string" && CANCEL_NOTICES.has(notice) ? (notice as CancelOrderNotice) : null;
 
+  // Delivered orders link each line to its review (specs/017-product-reviews research R14).
+  const reviewStatuses =
+    row.status === "DELIVERED"
+      ? await readOwnReviewStatuses(
+          session.user.id,
+          row.items.flatMap((item) => (item.product ? [item.product.id] : [])),
+        )
+      : null;
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <CartCountReset placed={justPlaced} />
@@ -102,6 +112,7 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
         timeline={localizeOrderTimeline(row)}
         notice={cancelNotice}
         paymentNotice={paymentNotice}
+        reviewStatuses={reviewStatuses}
       />
     </div>
   );

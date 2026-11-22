@@ -20,6 +20,7 @@ import {
   outputSize,
 } from "@/lib/admin/photo-rules";
 import { MAX_PRODUCT_IMAGES, MIN_PRODUCT_IMAGES, PHOTO_ALT_MAX } from "@/lib/catalog/catalog-limits";
+import { shrinkPhoto } from "@/lib/photos/shrink-photo";
 import { useHydrated } from "./use-hydrated";
 
 export type PhotoItemInput = {
@@ -61,31 +62,17 @@ type Prepared = { ok: true; file: File } | { ok: false; error: PhotoUploadError 
  * R6), so uploads stay small. The server checks everything again (R5).
  */
 async function preparePhoto(file: File): Promise<Prepared> {
-  if (!ACCEPTED_TYPES.includes(file.type)) return { ok: false, error: "photoType" };
-  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: "photoTooLarge" };
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    return { ok: false, error: "photoUnreadable" };
-  }
-  try {
-    if (bitmap.width < MIN_PHOTO_WIDTH || bitmap.height < MIN_PHOTO_HEIGHT) return { ok: false, error: "photoTooSmall" };
-    const box = cropBox(bitmap.width, bitmap.height);
-    const size = outputSize(box);
-    const canvas = document.createElement("canvas");
-    canvas.width = size.width;
-    canvas.height = size.height;
-    const context = canvas.getContext("2d");
-    if (!context) return { ok: false, error: "photoUnreadable" };
-    context.drawImage(bitmap, box.left, box.top, box.width, box.height, 0, 0, size.width, size.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
-    if (!blob) return { ok: false, error: "photoUnreadable" };
-    const name = file.name.replace(/\.[^.]*$/, "") || "photo";
-    return { ok: true, file: new File([blob], `${name}.jpg`, { type: "image/jpeg" }) };
-  } finally {
-    bitmap.close();
-  }
+  const result = await shrinkPhoto(file, {
+    acceptedTypes: ACCEPTED_TYPES,
+    maxBytes: MAX_PHOTO_BYTES,
+    isLargeEnough: (width, height) => width >= MIN_PHOTO_WIDTH && height >= MIN_PHOTO_HEIGHT,
+    layout: (width, height) => {
+      const source = cropBox(width, height);
+      return { source, output: outputSize(source) };
+    },
+    quality: 0.92,
+  });
+  return result.ok ? { ok: true, file: result.file } : result;
 }
 
 /** The hover index for a list whose main photo is `mainIndex` (research R2), or -1. */

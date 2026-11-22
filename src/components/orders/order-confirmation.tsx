@@ -17,6 +17,8 @@ import { DeliverySlotText } from "./delivery-slot-text";
 import { OrderPayment } from "./order-payment";
 import { OrderStatusBadge } from "./order-status-badge";
 import { OrderTimeline } from "./order-timeline";
+import { OrderLineReviewLink } from "@/components/reviews/order-line-review-link";
+import type { ReviewStatusValue } from "@/lib/reviews/review-status";
 
 /**
  * One order, read-only (specs/007-checkout FR-022–FR-024, contracts/ui-checkout.md
@@ -29,6 +31,7 @@ export async function OrderConfirmation({
   timeline,
   notice,
   paymentNotice = null,
+  reviewStatuses = null,
 }: {
   order: OrderView;
   placed: boolean;
@@ -38,6 +41,11 @@ export async function OrderConfirmation({
   notice: CancelOrderNotice | null;
   /** The answer from the payment page or a payment action, from `?payment=` (015 contracts/payments.md). */
   paymentNotice?: PaymentNotice | null;
+  /**
+   * Delivered orders only: the customer's review status per product id, for the review links
+   * (specs/017-product-reviews FR-025); null hides them.
+   */
+  reviewStatuses?: ReadonlyMap<string, ReviewStatusValue> | null;
 }) {
   const t = await getTranslations("orders.confirmation");
   const tCancel = await getTranslations("orders.cancel");
@@ -166,6 +174,13 @@ export async function OrderConfirmation({
                   <span>{tLine("quantity", { count: line.quantity })}</span>
                   <Price amountMinor={line.unitPriceMinor} currency={order.currency} />
                 </span>
+                {reviewStatuses && line.product ? (
+                  <OrderLineReviewLink
+                    productSlug={line.product.slug}
+                    productName={line.name}
+                    status={reviewStatuses.get(line.product.id) ?? null}
+                  />
+                ) : null}
               </div>
               <Price amountMinor={line.lineTotalMinor} currency={order.currency} className="text-foreground" />
             </li>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { waitForHydration } from "./helpers/checkout";
 
 const COOKIE_NAME = "NEXT_LOCALE";
 const ONE_DAY_SECONDS = 24 * 60 * 60;
@@ -13,6 +14,8 @@ async function expectDocument(page: Page, lang: string, dir: string) {
 test.describe("switching language (US2)", () => {
   test("switches to Arabic on the same page and back", async ({ page }) => {
     await page.goto("/en/contact");
+    // A click while the switch's Suspense boundary is still hydrating can be dropped.
+    await waitForHydration(page);
     await page.getByRole("banner").getByRole("link", { name: "Switch to Arabic" }).click();
 
     await expect(page).toHaveURL(/\/ar\/contact$/);
@@ -75,6 +78,7 @@ test.describe("remembered preference (US3)", () => {
     const context = await browser.newContext({ baseURL });
     const page = await context.newPage();
     await page.goto("/en");
+    await waitForHydration(page);
     await page.getByRole("banner").getByRole("link", { name: "Switch to Arabic" }).click();
     await expect(page).toHaveURL(/\/ar$/);
 

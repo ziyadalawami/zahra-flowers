@@ -1,7 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -132,9 +131,9 @@ function parsePageForm(formData: FormData): PageForm | null {
  */
 function answer(form: PageForm, state: WishlistActionState): WishlistActionState {
   if (form.enhanced) {
-    // Re-render the page in place, on errors too, so it shows the current truth (a product that
-    // just sold out, or one removed in another tab).
-    refresh();
+    // The form shows the notice, then refreshes the page itself (on errors too, so it shows the
+    // current truth). A server-side refresh() here would remove the row, and with it the form,
+    // in the same commit that delivers this state, so the notice was sometimes never shown.
     return state;
   }
   const notice: WishlistPageNotice =

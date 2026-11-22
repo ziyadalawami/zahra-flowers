@@ -437,7 +437,12 @@ export const ORDER_SELECT = {
       unitPriceMinor: true,
       quantity: true,
       product: {
-        select: { images: { orderBy: { position: "asc" }, take: 1, select: { path: true, altEn: true, altAr: true } } },
+        select: {
+          // The order page's review links (specs/017-product-reviews research R14).
+          id: true,
+          slug: true,
+          images: { orderBy: { position: "asc" }, take: 1, select: { path: true, altEn: true, altAr: true } },
+        },
       },
     },
   },

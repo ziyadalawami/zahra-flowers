@@ -191,7 +191,7 @@ test.describe("the wishlist page (US3)", () => {
 
     // Move to cart (FR-012, SC-004).
     const before = await cartCount(page);
-    await row(page, SECOND).getByRole("button", { name: `Move ${nameOf(SECOND)} to cart` }).click();
+    await row(page, SECOND).getByRole("button", { name: `Move to cart: ${nameOf(SECOND)}` }).click();
     await expect(page.locator(TOAST)).toContainText(`${nameOf(SECOND)} was moved to your cart.`);
     await expect(page.locator(TOAST).getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/en/cart");
     await expect(rows).toHaveCount(2);

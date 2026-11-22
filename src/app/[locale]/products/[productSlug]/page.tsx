@@ -7,13 +7,18 @@ import { StockBadge } from "@/components/catalog/stock-badge";
 import { FlowerInfo } from "@/components/catalog/flower-info";
 import { Price } from "@/components/catalog/price";
 import { ProductGallery } from "@/components/catalog/product-gallery";
+import { ProductReviews } from "@/components/reviews/product-reviews";
+import { RatingSummary } from "@/components/reviews/rating-summary";
 import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeProductDetail, summarize } from "@/lib/catalog/localize";
 import { getProductBySlug, getProductSlugs } from "@/lib/catalog/queries";
 import { isValidSlug } from "@/lib/catalog/slug";
+import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { buildProductJsonLd, serializeJsonLd } from "@/lib/reviews/review-json-ld";
+import { getPublishedReviews } from "@/lib/reviews/review-queries";
 
 type PageProps = { params: Promise<{ locale: string; productSlug: string }> };
 
@@ -37,11 +42,11 @@ async function loadProduct(params: PageProps["params"]) {
   if (!row) {
     notFound();
   }
-  return localizeProductDetail(row, locale);
+  return { locale, product: localizeProductDetail(row, locale) };
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const product = await loadProduct(params);
+  const { product } = await loadProduct(params);
   const [mainImage] = product.images;
   return buildPageMetadata({
     title: product.name,
@@ -53,12 +58,33 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /**
  * Product detail (specs/004-product-catalog US2 and US3, contracts/ui-catalog.md). The gallery
- * keeps its own column and the flower info is the last full-width section, so a richer media
- * gallery and a reviews area can be added later without rearranging the page.
+ * keeps its own column; the flower info and then the reviews (specs/017-product-reviews US3) are
+ * the full-width sections below.
  */
 export default async function ProductPage({ params }: PageProps) {
-  const product = await loadProduct(params);
+  const { locale, product } = await loadProduct(params);
   const t = await getTranslations("product");
+  // Published reviews are part of the prerendered page (specs/017-product-reviews research R4);
+  // only the review prompt is read per visitor, in the browser.
+  const { reviews, total } = await getPublishedReviews(product.id);
+  const productUrl = new URL(`/${locale}/products/${product.slug}`, env.BETTER_AUTH_URL).toString();
+  const jsonLd = buildProductJsonLd({
+    name: product.name,
+    slug: product.slug,
+    description: product.description.join(" "),
+    priceMinor: product.priceMinor,
+    inStock: product.inStock,
+    url: productUrl,
+    imageUrls: product.images.map((image) => new URL(image.path, env.BETTER_AUTH_URL).toString()),
+    currency: env.STORE_CURRENCY,
+    summary: product.rating,
+    reviews: reviews.map((review) => ({
+      rating: review.rating,
+      body: review.body,
+      displayName: review.displayName,
+      publishedAt: review.date,
+    })),
+  });
 
   return (
     <article className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -84,6 +110,7 @@ export default async function ProductPage({ params }: PageProps) {
               <Price amountMinor={product.priceMinor} className="text-2xl text-foreground" />
               {product.inStock ? null : <StockBadge />}
             </div>
+            <RatingSummary rating={product.rating} variant="page" />
           </div>
           {/* The heart sits beside "Add to cart" and wraps below on narrow screens
               (specs/016-wishlist FR-001, research R4). */}
@@ -112,6 +139,15 @@ export default async function ProductPage({ params }: PageProps) {
       </div>
 
       <FlowerInfo info={product.flowerInfo} className="mt-14 sm:mt-20" />
+      <ProductReviews
+        productSlug={product.slug}
+        rating={product.rating}
+        reviews={reviews}
+        total={total}
+        className="mt-14 sm:mt-20"
+      />
+      {/* schema.org data built from the same views (FR-032a); `<` is escaped by serializeJsonLd. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
     </article>
   );
 }

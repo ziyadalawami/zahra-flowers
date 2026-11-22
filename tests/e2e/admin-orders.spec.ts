@@ -249,6 +249,9 @@ test("the status can be changed with the keyboard alone (FR-026)", async ({ page
   await expect(admin.getByRole("button", { name: "Change status" })).toBeFocused();
   await admin.keyboard.press("Enter");
   await expect(admin.getByRole("heading", { name: "Change the status?" })).toBeFocused();
+  // The "Notify the customer" box (specs/014-order-emails) comes before the confirm button.
+  await admin.keyboard.press("Tab");
+  await expect(admin.getByRole("checkbox", { name: "Notify the customer by email" })).toBeFocused();
   await admin.keyboard.press("Tab");
   await expect(admin.getByRole("button", { name: "Yes, change it" })).toBeFocused();
   await admin.keyboard.press("Enter");
