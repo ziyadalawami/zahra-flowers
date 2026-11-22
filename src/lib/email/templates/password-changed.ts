@@ -1,6 +1,6 @@
 import { createFormatter } from "next-intl";
 import type { AppLocale } from "@/i18n/routing";
-import { getEmailTranslator, renderEmail, type RenderedEmail } from "../render";
+import { getEmailTranslator, renderAccountEmail, type RenderedEmail } from "../render";
 
 /**
  * Sent after a completed reset (002 FR-026) and after a change on the account page
@@ -30,7 +30,7 @@ export function buildPasswordChangedEmail({
     minute: "2-digit",
     timeZoneName: "short",
   });
-  return renderEmail({
+  return renderAccountEmail({
     locale,
     name,
     subject: t("passwordChanged.subject"),

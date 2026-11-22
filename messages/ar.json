@@ -484,7 +484,9 @@
       "signOff": "فريق زهرة للزهور",
       "footer": "تصلك هذه الرسالة لأن أحدهم استخدم هذا العنوان في {storeName}.",
       "storeName": "زهرة للزهور",
-      "linkFallback": "إذا لم يعمل الزر، انسخ هذا الرابط والصقه في متصفحك:"
+      "linkFallback": "إذا لم يعمل الزر، انسخ هذا الرابط والصقه في متصفحك:",
+      "visitStore": "زوروا زهرة للزهور",
+      "contactUs": "تواصلوا معنا"
     },
     "verification": {
       "subject": "أكّد عنوان بريدك الإلكتروني",
@@ -506,6 +508,78 @@
       "notYou": "إذا لم تكن أنت من قام بذلك، أعد تعيين كلمة المرور الآن باستخدام الرابط أدناه.",
       "button": "إعادة تعيين كلمة المرور",
       "when": "حدث ذلك في {time}."
+    },
+    "orderConfirmation": {
+      "subject": "تم تأكيد الطلب {orderNumber}",
+      "preheader": "التوصيل في {date}. الإجمالي {total}.",
+      "heading": "شكرًا لطلبك",
+      "intro": "استلمنا طلبك {orderNumber} المقدَّم في {date}. إليك التفاصيل.",
+      "deliveryTitle": "التوصيل",
+      "recipientLabel": "المستلم",
+      "phoneLabel": "هاتف المستلم",
+      "addressLabel": "العنوان",
+      "notesLabel": "ملاحظات التوصيل",
+      "dateLabel": "تاريخ التوصيل",
+      "slotLabel": "وقت التوصيل",
+      "itemsTitle": "زهورك",
+      "itemDetail": "{quantity} × {price}",
+      "paymentTitle": "الدفع عند الاستلام",
+      "giftTitle": "رسالة الهدية",
+      "viewOrder": "عرض طلبك",
+      "reason": "تصلك هذه الرسالة لأنك قدّمت الطلب {orderNumber} في {storeName}."
+    },
+    "orderStatus": {
+      "orderLabel": "رقم الطلب",
+      "statusLabel": "الحالة",
+      "changedAtLabel": "وقت التحديث",
+      "dateLabel": "تاريخ التوصيل",
+      "slotLabel": "وقت التوصيل",
+      "recipientLabel": "المستلم",
+      "viewOrder": "عرض طلبك",
+      "contact": "إن كانت لديك أي أسئلة، يسعدنا مساعدتك.",
+      "reason": "تصلك هذه الرسالة بسبب تحديث على طلبك {orderNumber} في {storeName}.",
+      "preparing": {
+        "subject": "طلبك {orderNumber} قيد التحضير",
+        "preheader": "نجهّز زهورك ليوم {date}.",
+        "heading": "نحضّر طلبك الآن",
+        "body": "خبر سار: بدأ منسّقو الزهور لدينا تحضير طلبك {orderNumber}. سيصل في {date}."
+      },
+      "outForDelivery": {
+        "subject": "طلبك {orderNumber} في الطريق",
+        "preheader": "زهورك في طريقها إلى {recipient}.",
+        "heading": "طلبك في الطريق",
+        "body": "غادر طلبك {orderNumber} متجرنا وهو في طريقه إلى {recipient}."
+      },
+      "delivered": {
+        "subject": "تم توصيل طلبك {orderNumber}",
+        "preheader": "وصلت زهورك إلى {recipient}.",
+        "heading": "تم توصيل طلبك",
+        "body": "تم توصيل طلبك {orderNumber} إلى {recipient}. شكرًا لاختيارك لنا."
+      },
+      "cancelledByCustomer": {
+        "subject": "ألغيت الطلب {orderNumber}",
+        "preheader": "تم إلغاء طلبك ولا يوجد أي مبلغ مستحق.",
+        "heading": "تم إلغاء طلبك",
+        "body": "بناءً على طلبك، ألغينا الطلب {orderNumber}. لا يوجد أي مبلغ مستحق، ولن يُطلب منك دفع أي شيء."
+      },
+      "cancelledByStore": {
+        "subject": "تم إلغاء الطلب {orderNumber}",
+        "preheader": "اضطررنا إلى إلغاء طلبك. لا يوجد أي مبلغ مستحق.",
+        "heading": "تم إلغاء طلبك",
+        "body": "نعتذر منك: ألغى المتجر طلبك {orderNumber}. لا يوجد أي مبلغ مستحق، ولن يُطلب منك دفع أي شيء."
+      },
+      "reopened": {
+        "subject": "عاد الطلب {orderNumber} نشطًا",
+        "preheader": "عاد طلبك نشطًا: {status}.",
+        "heading": "عاد طلبك نشطًا",
+        "body": "عاد طلبك {orderNumber}، الذي كان ملغى، نشطًا من جديد. حالته الآن: {status}."
+      },
+      "backToPending": {
+        "subject": "تحديث على طلبك {orderNumber}",
+        "preheader": "حالة طلبك الآن: {status}.",
+        "heading": "تم تحديث طلبك",
+        "body": "تم تحديث حالة طلبك {orderNumber}. حالته الآن: {status}."
+      }
     }
   },
   "styleGuide": {
@@ -1021,7 +1095,11 @@
         "stockTake": "ستُخصم المنتجات من المخزون مرة أخرى.",
         "stockNoRestock": "حالة هذا الطلب: {from}، لذا لن تُعاد منتجاته إلى المخزون.",
         "stockShort": "لا يوجد مخزون كافٍ لاستعادة هذا الطلب: {products}. أضف إلى المخزون أولًا، ثم حاول مجددًا. لم تتغير الحالة.",
-        "restoreOverCapacity": "فترة التوصيل لهذا الطلب فيها بالفعل {booked, number} من {capacity, number} طلبات في تاريخه. استعادته ستتجاوز السعة."
+        "restoreOverCapacity": "فترة التوصيل لهذا الطلب فيها بالفعل {booked, number} من {capacity, number} طلبات في تاريخه. استعادته ستتجاوز السعة.",
+        "notifyCustomer": "إبلاغ العميل بالبريد الإلكتروني",
+        "notifyCustomerHint": "ألغِ التحديد لتغيير الحالة دون مراسلة العميل، مثلًا عند تصحيح خطأ.",
+        "emailed": "أُرسل بريد إلكتروني إلى العميل.",
+        "notEmailed": "لم يُرسل أي بريد إلكتروني."
       },
       "filters": {
         "date": "تاريخ التوصيل",

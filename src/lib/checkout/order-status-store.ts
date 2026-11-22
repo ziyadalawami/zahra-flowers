@@ -31,6 +31,8 @@ export type AppliedStatusChange =
       /** Products that sold out or came back on sale, so the shop's labels need refreshing. */
       availabilityChanged: boolean;
       productIds: string[];
+      /** When the change was recorded, as the timeline shows it (specs/014-order-emails). */
+      changedAt: Date;
     };
 
 /**
@@ -88,11 +90,13 @@ export async function applyStatusChange(
     await tx.order.update({ where: { id: orderId }, data: { stockHeld: stockHeldAfter(transition) } });
   }
 
-  await tx.orderStatusChange.create({
+  const recorded = await tx.orderStatusChange.create({
     data: { orderId, fromStatus: from, toStatus: to, actor, changedById },
+    select: { changedAt: true },
   });
   return {
     result: "success",
+    changedAt: recorded.changedAt,
     stockEffect: effect,
     availabilityChanged: changed.length > 0,
     productIds: lines.map((line) => line.productId),
@@ -100,7 +104,7 @@ export async function applyStatusChange(
 }
 
 export type CustomerCancelResult =
-  | { result: "cancelled"; orderId: string; restocked: boolean; productIds: string[] }
+  | { result: "cancelled"; orderId: string; restocked: boolean; productIds: string[]; changedAt: Date }
   | { result: "alreadyCancelled" }
   | { result: "notCancellable"; currentStatus: OrderStatusValue }
   | { result: "notFound" };
@@ -135,6 +139,7 @@ export async function cancelOrderByCustomer({
         orderId: order.id,
         restocked: applied.availabilityChanged,
         productIds: applied.productIds,
+        changedAt: applied.changedAt,
       };
     }
 

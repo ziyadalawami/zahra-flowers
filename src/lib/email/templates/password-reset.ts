@@ -1,5 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
-import { getEmailTranslator, renderEmail, type RenderedEmail } from "../render";
+import { getEmailTranslator, renderAccountEmail, type RenderedEmail } from "../render";
 
 /** Reset links last 1 hour (FR-024). */
 export const RESET_LINK_HOURS = 1;
@@ -15,7 +15,7 @@ export function buildPasswordResetEmail({
   url: string;
 }): RenderedEmail {
   const t = getEmailTranslator(locale);
-  return renderEmail({
+  return renderAccountEmail({
     locale,
     name,
     subject: t("passwordReset.subject"),

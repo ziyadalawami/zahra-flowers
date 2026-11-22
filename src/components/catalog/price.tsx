@@ -1,6 +1,6 @@
 import { getFormatter } from "next-intl/server";
 import { env } from "@/lib/env";
-import { minorToMajor } from "@/lib/money";
+import { formatStorePrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
 type PriceProps = {
@@ -26,20 +26,4 @@ export async function Price({ amountMinor, currency = env.STORE_CURRENCY, classN
       {formatStorePrice(format, amountMinor, currency)}
     </span>
   );
-}
-
-/**
- * The price text `Price` renders, for places that need it inside other text (the shop's price
- * filter chip, specs/005-shop-discovery FR-024). Same format, so both always agree.
- */
-export function formatStorePrice(
-  format: Awaited<ReturnType<typeof getFormatter>>,
-  amountMinor: number,
-  currency: string,
-): string {
-  return format.number(minorToMajor(amountMinor, currency), {
-    style: "currency",
-    currency,
-    numberingSystem: "latn",
-  });
 }

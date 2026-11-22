@@ -8,8 +8,10 @@ import {
   orderStatusKey,
   stockEffect,
   stockHeldAfter,
+  statusEmailKind,
   type OrderStatusValue,
   type RecordedStatusChange,
+  type StatusEmailKind,
 } from "@/lib/checkout/order-status";
 
 // specs/013-order-tracking-cancel research R3, R5, data-model §4 and §6 (FR-027).
@@ -198,5 +200,29 @@ describe("buildOrderTimeline (data-model §6 worked examples)", () => {
     });
     expect(timeline.steps.map((step) => step.status)).toEqual(["PENDING", "PREPARING"]);
     expect(timeline.cancelled).toEqual({ at: t3, by: "store" });
+  });
+});
+
+describe("statusEmailKind over every pair and actor (specs/014-order-emails data-model)", () => {
+  const expected = (from: OrderStatusValue, to: OrderStatusValue, actor: "STAFF" | "CUSTOMER"): StatusEmailKind => {
+    if (to === "CANCELLED") return actor === "CUSTOMER" ? "cancelledByCustomer" : "cancelledByStore";
+    if (from === "CANCELLED") return "reopened";
+    return ({ PENDING: "backToPending", PREPARING: "preparing", OUT_FOR_DELIVERY: "outForDelivery", DELIVERED: "delivered" } as const)[to];
+  };
+
+  for (const from of ORDER_STATUSES) {
+    for (const to of ORDER_STATUSES.filter((value) => value !== from)) {
+      for (const actor of ["STAFF", "CUSTOMER"] as const) {
+        it(`${from} → ${to} by ${actor}`, () => {
+          expect(statusEmailKind({ from, to, actor })).toBe(expected(from, to, actor));
+        });
+      }
+    }
+  }
+
+  it("never words a move back to Pending as a reopening unless the order was cancelled", () => {
+    expect(statusEmailKind({ from: "PREPARING", to: "PENDING", actor: "STAFF" })).toBe("backToPending");
+    expect(statusEmailKind({ from: "DELIVERED", to: "PENDING", actor: "STAFF" })).toBe("backToPending");
+    expect(statusEmailKind({ from: "CANCELLED", to: "PENDING", actor: "STAFF" })).toBe("reopened");
   });
 });

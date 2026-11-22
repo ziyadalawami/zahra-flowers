@@ -440,6 +440,10 @@ model Order {
   slotStartMinute   Int?             @map("slot_start_minute")
   slotEndMinute     Int?             @map("slot_end_minute")
   giftMessage       String?          @map("gift_message")
+  /// Language of the review page the order was placed from: `en` | `ar` (CHECK
+  /// orders_locale_valid). Written once by placeOrder, never updated (specs/014-order-emails
+  /// FR-008, research R2). NULL for orders placed before 014.
+  locale            String?
   placedAt          DateTime         @default(now()) @map("placed_at")
   /// The store's calendar day at placement, for the daily limit (FR-020a, research R9).
   placedOnStoreDate DateTime         @map("placed_on_store_date") @db.Date

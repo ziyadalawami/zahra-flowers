@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { formatStorePrice, Price } from "@/components/catalog/price";
+import { Price } from "@/components/catalog/price";
+import { formatStorePrice } from "@/lib/money";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { Alert, AlertDescription } from "@/components/ui/alert";

@@ -10,7 +10,12 @@ export type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Deliver
  * Changes an order's status in the admin panel (two steps) and waits for the success notice;
  * returns the confirmation's stock sentence, or null when there was none.
  */
-export async function setOrderStatus(admin: Page, orderNumber: string, to: StatusName): Promise<string | null> {
+export async function setOrderStatus(
+  admin: Page,
+  orderNumber: string,
+  to: StatusName,
+  { notify = true }: { notify?: boolean } = {},
+): Promise<string | null> {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
   await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to, exact: true }).check();
@@ -19,6 +24,10 @@ export async function setOrderStatus(admin: Page, orderNumber: string, to: Statu
   await expect(confirm).toBeVisible();
   const note = confirm.locator('[data-slot="order-status-stock-note"]');
   const sentence = (await note.count()) > 0 ? await note.textContent() : null;
+  // "Notify the customer by email" starts ticked (specs/014-order-emails FR-005a).
+  const notifyBox = confirm.getByRole("checkbox", { name: "Notify the customer by email" });
+  await expect(notifyBox).toBeChecked();
+  if (!notify) await notifyBox.uncheck();
   await confirm.getByRole("button", { name: "Yes, change it" }).click();
   await expect(admin.getByText(`The status is now ${to}`)).toBeVisible();
   return sentence;

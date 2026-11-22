@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { updateTag } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
@@ -10,6 +11,7 @@ import { describeError } from "@/lib/auth/log";
 import { getSession } from "@/lib/auth/session";
 import { loginHref } from "@/lib/checkout/access";
 import { logCheckoutEvent } from "@/lib/checkout/log";
+import { sendOrderStatusEmail } from "@/lib/checkout/order-email";
 import { parseOrderNumberParam } from "@/lib/checkout/order-rules";
 import { cancelOrderByCustomer, type CustomerCancelResult } from "@/lib/checkout/order-status-store";
 import { readOrderForOwner } from "@/lib/checkout/order-store";
@@ -89,6 +91,12 @@ export async function cancelOrderAction(_previous: CancelOrderState, formData: F
       // bookings are counted live, so the slot frees itself (specs/012).
       updateTag("popularity");
       if (result.restocked) revalidateCatalog();
+      {
+        // Customer cancellations always email, once the response is sent (specs/014-order-emails
+        // FR-005a, research R1).
+        const { orderId, changedAt } = result;
+        after(() => sendOrderStatusEmail({ orderId, from: "PENDING", to: "CANCELLED", actor: "CUSTOMER", changedAt }));
+      }
       return toOrderPage(locale, orderNumber, "cancelled");
     case "alreadyCancelled":
       return toOrderPage(locale, orderNumber, "alreadyCancelled");

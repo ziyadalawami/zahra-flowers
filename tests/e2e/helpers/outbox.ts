@@ -7,9 +7,11 @@ export type OutboxEmail = {
   subject: string;
   html: string;
   text: string;
-  type: "verification" | "passwordReset" | "passwordChanged";
+  type: "verification" | "passwordReset" | "passwordChanged" | "orderConfirmation" | "orderStatus";
   locale: "en" | "ar";
   links: string[];
+  /** Order emails only: the order and new status (specs/014-order-emails research R15). */
+  meta?: { orderNumber?: string; status?: string };
   /** Milliseconds since epoch, from the file name. */
   sentAt: number;
 };
@@ -43,31 +45,55 @@ export async function listEmails(to: string, type: OutboxEmail["type"]): Promise
   return all.filter((email) => email.to === to.toLowerCase() && email.type === type);
 }
 
-/** Waits for the newest email of a type sent to `to` after `after` (ms since epoch). */
+/** Narrows order emails to one order and/or new status (specs/014-order-emails). */
+type OrderMatch = { orderNumber?: string; status?: string };
+
+function matchesOrder(email: OutboxEmail, { orderNumber, status }: OrderMatch): boolean {
+  if (orderNumber !== undefined && email.meta?.orderNumber !== orderNumber) return false;
+  if (status !== undefined && email.meta?.status !== status) return false;
+  return true;
+}
+
+/**
+ * Waits for the newest email of a type sent to `to` after `after` (ms since epoch). Order emails
+ * are sent after the response (014 research R1), so tests always wait for them.
+ */
 export async function waitForEmail(
   to: string,
   type: OutboxEmail["type"],
-  { after = 0, timeoutMs = 10_000 }: { after?: number; timeoutMs?: number } = {},
+  { after = 0, timeoutMs = 10_000, ...order }: { after?: number; timeoutMs?: number } & OrderMatch = {},
 ): Promise<OutboxEmail> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const matches = (await listEmails(to, type)).filter((email) => email.sentAt >= after);
+    const matches = (await listEmails(to, type)).filter(
+      (email) => email.sentAt >= after && matchesOrder(email, order),
+    );
     if (matches.length > 0) return matches[matches.length - 1];
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error(`No ${type} email to ${to} after ${new Date(after).toISOString()}`);
+}
+
+/** How many emails of a type reached `to` after `after`, optionally for one order and status. */
+export async function countEmails(
+  to: string,
+  type: OutboxEmail["type"],
+  { after = 0, ...order }: { after?: number } & OrderMatch = {},
+): Promise<number> {
+  const matches = (await listEmails(to, type)).filter((email) => email.sentAt >= after && matchesOrder(email, order));
+  return matches.length;
 }
 
 /** Asserts that no email of a type reaches `to` after `after` within `waitMs`. */
 export async function expectNoEmail(
   to: string,
   type: OutboxEmail["type"],
-  { after, waitMs = 1500 }: { after: number; waitMs?: number },
+  { after, waitMs = 1500, ...order }: { after: number; waitMs?: number } & OrderMatch,
 ): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, waitMs));
-  const matches = (await listEmails(to, type)).filter((email) => email.sentAt >= after);
-  if (matches.length > 0) {
-    throw new Error(`Expected no ${type} email to ${to}, found ${matches.length}`);
+  const found = await countEmails(to, type, { after, ...order });
+  if (found > 0) {
+    throw new Error(`Expected no ${type} email to ${to}, found ${found}`);
   }
 }
 

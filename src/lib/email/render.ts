@@ -1,17 +1,24 @@
 import { createTranslator } from "next-intl";
 import { getDirection } from "@/i18n/locale-config";
+import { EMAIL_COLORS, EMAIL_LOGO_SIZE, emailFonts, emailLogoUrl } from "./email-theme";
 import type { AppLocale } from "@/i18n/routing";
 import arMessages from "../../../messages/ar.json";
 import enMessages from "../../../messages/en.json";
 
 /**
- * Shared shell for every auth email (contracts/emails.md "Common structure"). Pure: no
- * environment access, so it is unit-tested directly. Links are passed in already built.
+ * The shell every store email shares (specs/014-order-emails contracts/emails.md, which replaces
+ * 002's "Common structure"). Pure: no environment access, so it is unit-tested directly. Links are
+ * passed in already built.
  */
 
 const MESSAGES = { en: enMessages, ar: arMessages } as const;
 
-export type EmailType = "verification" | "passwordReset" | "passwordChanged";
+export type EmailType =
+  | "verification"
+  | "passwordReset"
+  | "passwordChanged"
+  | "orderConfirmation"
+  | "orderStatus";
 
 export type RenderedEmail = {
   subject: string;
@@ -22,6 +29,14 @@ export type RenderedEmail = {
 
 export function getEmailTranslator(locale: AppLocale) {
   return createTranslator({ locale, messages: MESSAGES[locale], namespace: "emails" });
+}
+
+/**
+ * A translator over every namespace, for emails that reuse the site's own wording (status names,
+ * slot names, "Free delivery"), so an email reads exactly like the order page (014 FR-003).
+ */
+export function getSiteTranslator(locale: AppLocale) {
+  return createTranslator({ locale, messages: MESSAGES[locale] });
 }
 
 const HTML_ESCAPES: Record<string, string> = {
@@ -41,7 +56,7 @@ export function buildEmailLink(baseUrl: string, locale: AppLocale, path: string)
   return `${baseUrl.replace(/\/+$/, "")}/${locale}${path}`;
 }
 
-type EmailContent = {
+type AccountEmailContent = {
   locale: AppLocale;
   subject: string;
   /** Paragraphs shown before the button. */
@@ -49,56 +64,246 @@ type EmailContent = {
   button: { label: string; url: string };
   /** Paragraphs shown after the button (expiry, "didn't request this"). */
   notes: string[];
-  /** The user's name, shown in the greeting. Escaped here. */
+  /** The user's name, shown in the greeting. Escaped by the layout. */
   name: string;
 };
 
-const FONT_STACK =
-  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, 'Noto Sans Arabic', sans-serif";
-
-export function renderEmail({ locale, subject, intro, button, notes, name }: EmailContent): RenderedEmail {
+/**
+ * The account emails (verification, password reset, password changed) in the shared branded
+ * layout (specs/014-order-emails US4, FR-019): the same wording, link and notes as before, with the
+ * subject as the heading and the existing footer line as the reason. The site origin comes from the
+ * action link itself, which is always absolute and built from `BETTER_AUTH_URL`.
+ */
+export function renderAccountEmail({ locale, subject, intro, button, notes, name }: AccountEmailContent): RenderedEmail {
   const t = getEmailTranslator(locale);
-  const dir = getDirection(locale);
-  const storeName = t("common.storeName");
-  const greeting = t("common.greeting", { name });
-  const footer = t("common.footer", { storeName });
-  const signOff = t("common.signOff");
-  const linkFallback = t("common.linkFallback");
+  return renderEmailLayout({
+    locale,
+    subject,
+    preheader: intro[0] ?? subject,
+    heading: subject,
+    blocks: [
+      { kind: "paragraph", text: t("common.greeting", { name: isolate(name) }) },
+      ...intro.map((text) => ({ kind: "paragraph" as const, text })),
+    ],
+    button,
+    afterButton: notes,
+    reason: t("common.footer", { storeName: t("common.storeName") }),
+    baseUrl: new URL(button.url).origin,
+  });
+}
 
-  const paragraph = (value: string) =>
-    `<p style="margin: 0 0 16px; text-align: start;">${escapeHtml(value)}</p>`;
+/* ---------------------------------------------------------------------------------------------
+ * The shared branded layout (specs/014-order-emails contracts/emails.md "Common layout",
+ * research R4–R8). Pure: links and the base URL are passed in, so it is unit-tested directly.
+ * ------------------------------------------------------------------------------------------- */
+
+/** One value inside a block. `ltr` marks Western text (order numbers, phones) in Arabic emails. */
+export type EmailValue = { text: string; ltr?: boolean };
+
+export type EmailBlock =
+  /** A paragraph, optionally ending with a link (the contact page in a store cancellation). */
+  | { kind: "paragraph"; text: string; link?: { label: string; url: string } }
+  | { kind: "details"; title?: string; rows: { label: string; value: string | EmailValue }[] }
+  | { kind: "items"; title?: string; rows: { name: string; detail: string; amount: string }[] }
+  | { kind: "totals"; rows: { label: string; value: string }[] }
+  | { kind: "note"; title: string; text: string };
+
+export type EmailLayoutContent = {
+  locale: AppLocale;
+  subject: string;
+  /** The hidden preview line most inboxes show after the subject. */
+  preheader: string;
+  heading: string;
+  blocks: EmailBlock[];
+  button?: { label: string; url: string };
+  /** Paragraphs after the button (expiry, "didn't request this"). */
+  afterButton?: string[];
+  /** The footer line saying why the customer got this email. */
+  reason: string;
+  /** The site origin (`BETTER_AUTH_URL`), for the logo and the footer links. */
+  baseUrl: string;
+};
+
+const FSI = "⁨";
+const PDI = "⁩";
+
+/**
+ * Isolates an interpolated value (a name, an order number) so its own direction never reorders the
+ * sentence around it (research R8). Unicode isolates work in HTML, plain text and subjects alike.
+ */
+export function isolate(value: string): string {
+  return `${FSI}${value}${PDI}`;
+}
+
+const C = EMAIL_COLORS;
+
+/** Text that may wrap anywhere, for long names, addresses, URLs and gift messages. */
+const WRAP = "overflow-wrap: anywhere; word-break: break-word;";
+
+function valueHtml(value: string | EmailValue): string {
+  const { text, ltr } = typeof value === "string" ? { text: value, ltr: false } : value;
+  return ltr ? `<bdi dir="ltr">${escapeHtml(text)}</bdi>` : `<bdi>${escapeHtml(text)}</bdi>`;
+}
+
+function valueText(value: string | EmailValue): string {
+  return typeof value === "string" ? value : value.text;
+}
+
+function blockText(block: EmailBlock): string {
+  switch (block.kind) {
+    case "paragraph":
+      return block.link ? `${block.text} ${block.link.label}: ${block.link.url}` : block.text;
+    case "details":
+      return [...(block.title ? [block.title] : []), ...block.rows.map((row) => `${row.label}: ${valueText(row.value)}`)].join("\n");
+    case "items":
+      return [...(block.title ? [block.title] : []), ...block.rows.map((row) => `${row.name} (${row.detail}): ${row.amount}`)].join("\n");
+    case "totals":
+      return block.rows.map((row) => `${row.label}: ${row.value}`).join("\n");
+    case "note":
+      return `${block.title}\n${block.text}`;
+  }
+}
+
+export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
+  const { locale, subject, preheader, heading, blocks, button, reason, baseUrl } = content;
+  const afterButton = content.afterButton ?? [];
+  const emails = getEmailTranslator(locale);
+  const site = getSiteTranslator(locale);
+  const dir = getDirection(locale);
+  const fonts = emailFonts(locale);
+  const base = baseUrl.replace(/\/+$/, "");
+  const homeUrl = `${base}/${locale}`;
+  const contactUrl = `${base}/${locale}/contact`;
+  const storeName = emails("common.storeName");
+  const signOff = emails("common.signOff");
+  const linkFallback = emails("common.linkFallback");
+  const visitStore = emails("common.visitStore");
+  const contactUs = emails("common.contactUs");
+  const arabic = locale === "ar";
+
+  // Tracked capitals as on the site's logo, never in Arabic (it would break letter joining).
+  const tracking = (em: number) => (arabic ? "" : ` letter-spacing: ${em}em;`);
+  // Every text cell sets its own background and text color, so forced dark modes invert them as a
+  // pair and text stays readable (research R7).
+  const cell = (background: string, color: string, extra = "") =>
+    `background-color: ${background}; color: ${color}; font-family: ${fonts.body}; text-align: start;${extra ? ` ${extra}` : ""}`;
+  const table = (margin: string) =>
+    `<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: ${margin};">`;
+  const paragraph = (value: string, extra = "") =>
+    `<p style="margin: 0 0 16px; text-align: start; ${WRAP}${extra}">${escapeHtml(value)}</p>`;
+  const subheading = (title: string | undefined) =>
+    title
+      ? `<h2 style="margin: 24px 0 8px; font-family: ${fonts.heading}; font-size: 21px; font-weight: ${arabic ? 400 : 600}; color: ${C.foreground}; text-align: start;">${escapeHtml(title)}</h2>`
+      : "";
+
+  const blockHtml = (block: EmailBlock): string => {
+    switch (block.kind) {
+      case "paragraph":
+        return block.link
+          ? `<p style="margin: 0 0 16px; text-align: start; ${WRAP}">${escapeHtml(block.text)} <a href="${escapeHtml(block.link.url)}" style="color: ${C.primary};">${escapeHtml(block.link.label)}</a></p>`
+          : paragraph(block.text);
+      case "details":
+        return `${subheading(block.title)}
+${table("0 0 16px")}
+${block.rows
+  .map(
+    (row) =>
+      `<tr><td style="${cell(C.card, C["muted-foreground"], "padding: 8px 0 0; font-size: 13px;")}">${escapeHtml(row.label)}</td></tr>
+<tr><td style="${cell(C.card, C.foreground, `padding: 0 0 8px; font-size: 16px; border-bottom: 1px solid ${C.border}; ${WRAP}`)}">${valueHtml(row.value)}</td></tr>`,
+  )
+  .join("\n")}
+</table>`;
+      case "items":
+        return `${subheading(block.title)}
+${table("0 0 8px")}
+${block.rows
+  .map(
+    (row) => `<tr>
+<td style="${cell(C.card, C.foreground, `padding: 10px 0; border-bottom: 1px solid ${C.border}; ${WRAP}`)}"><bdi style="font-weight: 600;">${escapeHtml(row.name)}</bdi><br><span style="font-size: 13px; color: ${C["muted-foreground"]};">${escapeHtml(row.detail)}</span></td>
+<td style="${cell(C.card, C.foreground, `padding: 10px 0; padding-inline-start: 12px; border-bottom: 1px solid ${C.border}; text-align: end; white-space: nowrap; vertical-align: top;`)}"><bdi>${escapeHtml(row.amount)}</bdi></td>
+</tr>`,
+  )
+  .join("\n")}
+</table>`;
+      case "totals":
+        return `${table("0 0 16px")}
+${block.rows
+  .map((row, index) => {
+    const weight = index === block.rows.length - 1 ? " font-weight: 700; font-size: 17px;" : "";
+    return `<tr><td style="${cell(C.card, C.foreground, `padding: 6px 0;${weight}`)}">${escapeHtml(row.label)}</td><td style="${cell(C.card, C.foreground, `padding: 6px 0; text-align: end; white-space: nowrap;${weight}`)}"><bdi>${escapeHtml(row.value)}</bdi></td></tr>`;
+  })
+  .join("\n")}
+</table>`;
+      case "note":
+        return `${table("8px 0 16px")}
+<tr><td style="${cell(C.accent, C["accent-foreground"], `padding: 14px 16px; border-radius: 2px; ${WRAP}`)}"><p style="margin: 0 0 4px; font-weight: 700; text-align: start;">${escapeHtml(block.title)}</p><p style="margin: 0; text-align: start; white-space: pre-line;"><bdi>${escapeHtml(block.text)}</bdi></p></td></tr>
+</table>`;
+    }
+  };
+
+  const buttonHtml = button
+    ? `<table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; margin: 24px 0 8px;">
+<tr><td bgcolor="${C.primary}" style="${cell(C.primary, C["primary-foreground"], "border-radius: 2px;")}"><a href="${escapeHtml(button.url)}" style="display: inline-block; padding: 14px 28px; font-family: ${fonts.body}; font-size: 15px; font-weight: 700; line-height: 20px; color: ${C["primary-foreground"]}; text-decoration: none; border-radius: 2px;${tracking(0.06)}">${escapeHtml(button.label)}</a></td></tr>
+</table>
+<p style="margin: 0 0 16px; font-size: 13px; color: ${C["muted-foreground"]}; text-align: start;">${escapeHtml(linkFallback)}<br><a href="${escapeHtml(button.url)}" dir="ltr" style="color: ${C.primary}; ${WRAP}">${escapeHtml(button.url)}</a></p>`
+    : "";
 
   const html = `<!doctype html>
 <html lang="${locale}" dir="${dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>${escapeHtml(subject)}</title>
+<style>
+:root { color-scheme: light; }
+@media (max-width: 620px) { .email-gutter { padding: 12px 6px !important; } .email-panel { padding: 24px 18px !important; } }
+</style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f7f4f2;">
-<div dir="${dir}" style="max-width: 560px; margin: 0 auto; padding: 24px 16px; font-family: ${FONT_STACK}; font-size: 16px; line-height: 1.6; color: #1f1a17; text-align: start;">
-<p style="margin: 0 0 24px; font-size: 20px; font-weight: 600; color: #9d174d; text-align: start;">${escapeHtml(storeName)}</p>
-${paragraph(greeting)}
-${intro.map(paragraph).join("\n")}
-<p style="margin: 24px 0; text-align: start;"><a href="${escapeHtml(button.url)}" style="display: inline-block; padding: 12px 20px; border-radius: 6px; background-color: #9d174d; color: #ffffff; font-weight: 600; text-decoration: none;">${escapeHtml(button.label)}</a></p>
-<p style="margin: 0 0 16px; font-size: 14px; color: #5c534e; text-align: start;">${escapeHtml(linkFallback)}<br><a href="${escapeHtml(button.url)}" dir="ltr" style="color: #9d174d; word-break: break-all;">${escapeHtml(button.url)}</a></p>
-${notes.map(paragraph).join("\n")}
-${paragraph(signOff)}
-<hr style="border: 0; border-top: 1px solid #e5ddd8; margin: 24px 0;">
-<p style="margin: 0; font-size: 13px; color: #5c534e; text-align: start;">${escapeHtml(footer)}</p>
-</div>
+<body style="margin: 0; padding: 0; background-color: ${C.background}; color: ${C.foreground};">
+<div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">${escapeHtml(preheader)}</div>
+${table("0")}
+<tr><td class="email-gutter" style="${cell(C.background, C.foreground, "padding: 24px 16px;")}">
+<!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; width: 100%; max-width: 600px; margin: 0 auto;">
+<tr><td style="${cell(C.secondary, C.foreground, `padding: 28px 24px 22px; text-align: center; border-bottom: 1px solid ${C.leaf};`)}">
+<img src="${escapeHtml(emailLogoUrl(base))}" width="${EMAIL_LOGO_SIZE.width}" height="${EMAIL_LOGO_SIZE.height}" alt="" style="display: block; margin: 0 auto 12px; border: 0; width: ${EMAIL_LOGO_SIZE.width}px; height: ${EMAIL_LOGO_SIZE.height}px;">
+<p style="margin: 0; font-family: ${fonts.heading}; font-size: ${arabic ? 36 : 28}px; line-height: 1.15; color: ${C.foreground}; text-align: center; text-transform: uppercase;${tracking(0.3)}">${escapeHtml(site("common.logoWord"))}</p>
+<p style="margin: 6px 0 0; font-family: ${fonts.body}; font-size: ${arabic ? 15 : 11}px; font-weight: 600; color: ${C.primary}; text-align: center; text-transform: uppercase;${tracking(0.55)}">${escapeHtml(site("common.logoSub"))}</p>
+</td></tr>
+<tr><td class="email-panel" style="${cell(C.card, C.foreground, "padding: 32px 28px; font-size: 16px; line-height: 1.6;")}">
+<h1 style="margin: 0 0 20px; font-family: ${fonts.heading}; font-size: ${arabic ? 28 : 30}px; font-weight: ${arabic ? 400 : 600}; line-height: 1.25; color: ${C.foreground}; text-align: start;">${escapeHtml(heading)}</h1>
+${blocks.map(blockHtml).join("\n")}
+${buttonHtml}
+${afterButton.map((value) => paragraph(value)).join("\n")}
+${paragraph(signOff, " margin-top: 24px;")}
+</td></tr>
+<tr><td style="${cell(C.background, C["muted-foreground"], "padding: 20px 24px; font-size: 13px; line-height: 1.6; text-align: center;")}">
+<p style="margin: 0 0 6px; font-family: ${fonts.heading}; font-size: 16px; color: ${C.foreground}; text-align: center;">${escapeHtml(storeName)}</p>
+<p style="margin: 0 0 10px; text-align: center;"><a href="${escapeHtml(homeUrl)}" style="color: ${C.primary};">${escapeHtml(visitStore)}</a> &middot; <a href="${escapeHtml(contactUrl)}" style="color: ${C.primary};">${escapeHtml(contactUs)}</a></p>
+<p style="margin: 0; text-align: center; ${WRAP}">${escapeHtml(reason)}</p>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
 </body>
 </html>`;
 
   const text = [
-    greeting,
-    ...intro,
-    `${button.label}: ${button.url}`,
-    ...notes,
+    heading,
+    ...blocks.map(blockText),
+    ...(button ? [`${button.label}: ${button.url}`] : []),
+    ...afterButton,
     signOff,
     "--",
-    footer,
+    storeName,
+    `${visitStore}: ${homeUrl}`,
+    `${contactUs}: ${contactUrl}`,
+    reason,
   ].join("\n\n");
 
-  return { subject, html, text, links: [button.url] };
+  // `links` holds the action link only, as the auth emails always have (e2e tests follow links[0]).
+  return { subject, html, text, links: button ? [button.url] : [] };
 }

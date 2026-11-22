@@ -48,3 +48,22 @@ export function logCheckoutEvent(event: CheckoutEvent, details: CheckoutLogDetai
     console.warn(line);
   }
 }
+
+/** Order email outcomes (specs/014-order-emails research R13). */
+export type OrderEmailEvent = "order email sent" | "order email failed" | "order email skipped";
+
+type OrderEmailLogDetails = {
+  orderId: string;
+  orderNumber?: string;
+  type: "orderConfirmation" | "orderStatus";
+  /** The new status, for status emails. */
+  status?: string;
+  /** The error class and message for a failure, never the address (014 FR-023). */
+  reason?: string;
+};
+
+export function logOrderEmailEvent(event: OrderEmailEvent, details: OrderEmailLogDetails): void {
+  const line = JSON.stringify({ scope: "order-email", event, ...details });
+  if (event === "order email failed") console.warn(line);
+  else console.info(line);
+}

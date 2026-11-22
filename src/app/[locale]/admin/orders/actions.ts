@@ -1,11 +1,14 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
 import { changeOrderStatus, readOrderStatus, readSlotLoad } from "@/lib/admin/order-admin-store";
 import { orderStatusInputSchema, slotOverflowOnRestore } from "@/lib/admin/order-status-rules";
+import { logOrderEmailEvent } from "@/lib/checkout/log";
+import { sendOrderStatusEmail } from "@/lib/checkout/order-email";
 import { cancelStockNote, type OrderStatusValue, type StockNote } from "@/lib/checkout/order-status";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
@@ -29,6 +32,8 @@ export type OrderStatusActionData = {
    * (specs/012-delivery-slots-fee FR-022). `booked` excludes this order.
    */
   slotOverCapacity?: { booked: number; capacity: number };
+  /** After a success: whether the customer is being emailed (specs/014-order-emails FR-005a). */
+  emailed?: boolean;
 };
 
 type State = AdminActionState<OrderStatusActionData>;
@@ -57,6 +62,7 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
     expectedStatus: fieldText(formData, "expectedStatus"),
     newStatus: fieldText(formData, "newStatus"),
     intent: fieldText(formData, "intent"),
+    notifyCustomer: formData.get("notifyCustomer") ?? undefined,
   });
   if (!parsed.success) {
     const sameStatus = parsed.error.issues.some((issue) => issue.message === "statusUnchanged");
@@ -136,8 +142,23 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
     // A product that sold out or came back changes the shop's labels (specs/011-product-inventory R10).
     if (result.availabilityChanged) revalidateCatalog();
     // Customer order pages are dynamic and read the row, so only this page needs refreshing.
+    // The customer's email goes once the response is sent, so the change never waits for it
+    // (specs/014-order-emails FR-005, FR-021, research R1). Staff may skip it (FR-005a).
+    const emailed = input.notifyCustomer === "1";
+    if (emailed) {
+      const { orderId, expectedStatus: from, newStatus: to } = input;
+      const changedAt = result.changedAt;
+      after(() => sendOrderStatusEmail({ orderId, from, to, actor: "STAFF", changedAt }));
+    } else {
+      logOrderEmailEvent("order email skipped", {
+        orderId: input.orderId,
+        orderNumber: result.orderNumber,
+        type: "orderStatus",
+        status: input.newStatus,
+      });
+    }
     refresh();
-    return withAdminNonce({ status: "success", data: { currentStatus: input.newStatus } });
+    return withAdminNonce({ status: "success", data: { currentStatus: input.newStatus, emailed } });
   } catch (error) {
     logAdminEvent("unexpected error", "failure", {
       adminId: auth.adminId,

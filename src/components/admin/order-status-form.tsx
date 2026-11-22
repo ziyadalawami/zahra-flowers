@@ -5,6 +5,7 @@ import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { changeOrderStatusAction, type OrderStatusActionData } from "@/app/[locale]/admin/orders/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
@@ -46,6 +47,8 @@ function OrderStatusFormSteps({
   const tCommon = useTranslations("admin.common");
   const locale = useLocale();
   const headingId = useId();
+  const notifyId = useId();
+  const notifyHintId = useId();
   const [state, formAction] = useActionState<AdminActionState<OrderStatusActionData>, FormData>(
     changeOrderStatusAction,
     INITIAL_ADMIN_ACTION_STATE,
@@ -107,6 +110,25 @@ function OrderStatusFormSteps({
         <form action={formAction} className="flex flex-wrap gap-3">
           {hidden}
           <input type="hidden" name="newStatus" value={chosen} />
+          {/* A native checkbox, ticked for every change: unticked, it posts nothing, with or
+              without JavaScript (specs/014-order-emails FR-005a, research R12). */}
+          <div data-slot="order-status-notify" className="flex w-full items-start gap-3">
+            <input
+              id={notifyId}
+              type="checkbox"
+              name="notifyCustomer"
+              value="1"
+              defaultChecked
+              aria-describedby={notifyHintId}
+              className="mt-1 size-4 shrink-0 accent-primary"
+            />
+            <div className="flex flex-col gap-1">
+              <Label htmlFor={notifyId}>{t("statusForm.notifyCustomer")}</Label>
+              <p id={notifyHintId} className="text-sm text-muted-foreground">
+                {t("statusForm.notifyCustomerHint")}
+              </p>
+            </div>
+          </div>
           <SubmitButton name="intent" value="confirm" pendingLabel={tCommon("confirming")}>
             {t("statusForm.confirm")}
           </SubmitButton>
@@ -131,7 +153,12 @@ function OrderStatusFormSteps({
   const notice = (() => {
     switch (state.status) {
       case "success":
-        return { tone: "success" as const, text: t("statusForm.success", { status: statusName(isStatus(current) ? current : status) }) };
+        return {
+          tone: "success" as const,
+          text: `${t("statusForm.success", { status: statusName(isStatus(current) ? current : status) })} ${
+            state.data?.emailed ? t("statusForm.emailed") : t("statusForm.notEmailed")
+          }`,
+        };
       case "stale":
         return { tone: "info" as const, text: t("statusForm.stale", { current: statusName(isStatus(current) ? current : status) }) };
       case "unchanged":

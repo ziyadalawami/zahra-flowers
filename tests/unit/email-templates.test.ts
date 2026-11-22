@@ -121,3 +121,29 @@ describe.each(LOCALES)("password changed email (%s)", (locale) => {
     if (locale === "en") expect(time).toMatch(/12:05/);
   });
 });
+
+describe.each(LOCALES)("account emails in the branded layout (specs/014-order-emails US4) (%s)", (locale) => {
+  const footer = {
+    en: "You're receiving this because someone used this address at Zahra Flowers.",
+    ar: null,
+  } as const;
+  const emails = [
+    buildVerificationEmail({ locale, name: "Sara", url: buildEmailLink(BASE, locale, "/verify-email/t") }),
+    buildPasswordResetEmail({ locale, name: "Sara", url: buildEmailLink(BASE, locale, "/reset-password/t") }),
+    buildPasswordChangedEmail({
+      locale,
+      name: "Sara",
+      forgotPasswordUrl: buildEmailLink(BASE, locale, "/forgot-password"),
+      changedAt: new Date("2026-11-20T09:05:00Z"),
+      timeZone: "Asia/Riyadh",
+    }),
+  ];
+
+  it.each(emails.map((email, index) => [index, email] as const))("email %i has the logo, the footer links and the old footer line", (_index, email) => {
+    expect(email.html).toContain(`src="${BASE}/email/logo-mark.png"`);
+    expect(email.html).toContain(`href="${BASE}/${locale}/contact"`);
+    expect(email.html).toContain(`href="${BASE}/${locale}"`);
+    if (footer[locale]) expect(email.text).toContain(footer[locale]);
+    expect(email.links).toHaveLength(1);
+  });
+});

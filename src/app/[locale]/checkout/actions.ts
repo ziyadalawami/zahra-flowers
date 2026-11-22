@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -29,6 +30,7 @@ import { readDeliveryAvailability } from "@/lib/checkout/delivery-store";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { logCheckoutEvent } from "@/lib/checkout/log";
 import { parseReviewedCart } from "@/lib/checkout/order-rules";
+import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
 import { clearDraftSlot, placeOrder, saveDraft } from "@/lib/checkout/order-store";
 
 /**
@@ -205,6 +207,10 @@ export async function placeOrderAction(
       updateTag("popularity");
       // A product that sold out shows its label in the cached listings at once (research R10).
       if (result.soldOut.length > 0) revalidateCatalog();
+      // The confirmation email goes once the response is sent, so placing the order never waits
+      // for it, and a repeated "Place order" sends nothing (specs/014-order-emails FR-001, R1).
+      const orderId = result.orderId;
+      after(() => sendOrderConfirmationEmail(orderId));
     }
     orderNumber = result.orderNumber;
   } catch (error) {

@@ -1,5 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
-import { getEmailTranslator, renderEmail, type RenderedEmail } from "../render";
+import { getEmailTranslator, renderAccountEmail, type RenderedEmail } from "../render";
 
 /** Verification links last 24 hours (FR-008). */
 export const VERIFICATION_LINK_HOURS = 24;
@@ -15,7 +15,7 @@ export function buildVerificationEmail({
   url: string;
 }): RenderedEmail {
   const t = getEmailTranslator(locale);
-  return renderEmail({
+  return renderAccountEmail({
     locale,
     name,
     subject: t("verification.subject"),
