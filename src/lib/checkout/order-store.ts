@@ -304,6 +304,8 @@ export async function placeOrder({ userId, locale, checkoutKey, reviewed, now }:
           slotStartMinute: slot.startMinute,
           slotEndMinute: slot.endMinute,
           giftMessage: draft.giftMessage,
+          // The review page's language, for every email about this order (014 FR-008).
+          locale,
           placedOnStoreDate: today,
           items: {
             create: lines.map((line, index) => ({

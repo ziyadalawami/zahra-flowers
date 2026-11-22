@@ -484,7 +484,9 @@
       "signOff": "The Zahra Flowers team",
       "footer": "You're receiving this because someone used this address at {storeName}.",
       "storeName": "Zahra Flowers",
-      "linkFallback": "If the button doesn't work, copy this link into your browser:"
+      "linkFallback": "If the button doesn't work, copy this link into your browser:",
+      "visitStore": "Visit Zahra Flowers",
+      "contactUs": "Contact us"
     },
     "verification": {
       "subject": "Confirm your email address",
@@ -506,6 +508,78 @@
       "notYou": "If this wasn't you, reset your password now using the link below.",
       "button": "Reset password",
       "when": "This happened on {time}."
+    },
+    "orderConfirmation": {
+      "subject": "Order {orderNumber} confirmed",
+      "preheader": "Delivery on {date}. Total {total}.",
+      "heading": "Thank you for your order",
+      "intro": "We've received your order {orderNumber}, placed on {date}. Here are the details.",
+      "deliveryTitle": "Delivery",
+      "recipientLabel": "Recipient",
+      "phoneLabel": "Recipient's phone",
+      "addressLabel": "Address",
+      "notesLabel": "Delivery notes",
+      "dateLabel": "Delivery date",
+      "slotLabel": "Delivery time",
+      "itemsTitle": "Your flowers",
+      "itemDetail": "{quantity} × {price}",
+      "paymentTitle": "Cash on delivery",
+      "giftTitle": "Your gift message",
+      "viewOrder": "View your order",
+      "reason": "You're receiving this because you placed order {orderNumber} at {storeName}."
+    },
+    "orderStatus": {
+      "orderLabel": "Order number",
+      "statusLabel": "Status",
+      "changedAtLabel": "Updated",
+      "dateLabel": "Delivery date",
+      "slotLabel": "Delivery time",
+      "recipientLabel": "Recipient",
+      "viewOrder": "View your order",
+      "contact": "If you have any questions, we're happy to help.",
+      "reason": "You're receiving this because of an update to your order {orderNumber} at {storeName}.",
+      "preparing": {
+        "subject": "Your order {orderNumber} is being prepared",
+        "preheader": "We're arranging your flowers for {date}.",
+        "heading": "We're preparing your order",
+        "body": "Good news: our florists have started preparing your order {orderNumber}. It will be delivered on {date}."
+      },
+      "outForDelivery": {
+        "subject": "Your order {orderNumber} is on its way",
+        "preheader": "Your flowers are on their way to {recipient}.",
+        "heading": "Your order is on its way",
+        "body": "Your order {orderNumber} has left our shop and is on its way to {recipient}."
+      },
+      "delivered": {
+        "subject": "Your order {orderNumber} was delivered",
+        "preheader": "Your flowers have reached {recipient}.",
+        "heading": "Your order was delivered",
+        "body": "Your order {orderNumber} was delivered to {recipient}. Thank you for choosing us."
+      },
+      "cancelledByCustomer": {
+        "subject": "You cancelled order {orderNumber}",
+        "preheader": "Your order is cancelled and there's nothing to pay.",
+        "heading": "Your order is cancelled",
+        "body": "As you asked, we've cancelled your order {orderNumber}. Nothing is owed: you won't be asked to pay anything."
+      },
+      "cancelledByStore": {
+        "subject": "Order {orderNumber} was cancelled",
+        "preheader": "We had to cancel your order. There's nothing to pay.",
+        "heading": "Your order was cancelled",
+        "body": "We're sorry: the store has cancelled your order {orderNumber}. Nothing is owed: you won't be asked to pay anything."
+      },
+      "reopened": {
+        "subject": "Order {orderNumber} is active again",
+        "preheader": "Your order is active again: {status}.",
+        "heading": "Your order is active again",
+        "body": "Your order {orderNumber}, which was cancelled, is active again. Its status is now: {status}."
+      },
+      "backToPending": {
+        "subject": "Update on your order {orderNumber}",
+        "preheader": "Your order's status is now {status}.",
+        "heading": "Your order was updated",
+        "body": "The status of your order {orderNumber} was updated. It is now: {status}."
+      }
     }
   },
   "styleGuide": {
@@ -1021,7 +1095,11 @@
         "stockTake": "The items will be taken from stock again.",
         "stockNoRestock": "This order is {from}: its items will not go back to stock.",
         "stockShort": "There isn't enough stock to restore this order: {products}. Add stock first, then try again. The status hasn't changed.",
-        "restoreOverCapacity": "This order's delivery slot already has {booked, number} of {capacity, number} orders on its date. Restoring it will take it over capacity."
+        "restoreOverCapacity": "This order's delivery slot already has {booked, number} of {capacity, number} orders on its date. Restoring it will take it over capacity.",
+        "notifyCustomer": "Notify the customer by email",
+        "notifyCustomerHint": "Untick to change the status without emailing the customer, for example when correcting a mistake.",
+        "emailed": "The customer was emailed.",
+        "notEmailed": "No email was sent."
       },
       "filters": {
         "date": "Delivery date",

@@ -26,7 +26,7 @@ Built by `renderEmailLayout` (`src/lib/email/render.ts`, research R4). All text 
 | Block | Content | Plain text |
 |-------|---------|------------|
 | `paragraph` | one paragraph | the paragraph |
-| `details` | label/value rows (two columns at ≥ 480 px, stacked below) | `Label: value` lines |
+| `details` | label/value rows, the label small above its value (one column at every width) | `Label: value` lines |
 | `items` | per line: name, `× quantity`, unit price, line price | `name × qty — line price` lines |
 | `totals` | subtotal, delivery fee or "Free delivery", total (bold) | `Label: value` lines |
 | `note` | tinted (`accent`) box with a title and text | title, then text |
@@ -89,6 +89,6 @@ Every status email also has (FR-007): greeting; a `details` block with the order
 
 ## Testing contract
 
-- **File transport:** writes `{ to, subject, html, text, type, locale, links, meta }` where `meta` is `{ orderNumber, status }` for order emails and absent for auth emails. `links[0]` is the button URL.
+- **File transport:** writes `{ to, subject, html, text, type, locale, links, meta }` where `meta` is `{ orderNumber, status }` for order emails and absent for auth emails. `links` holds only the button URL (footer links are not listed), as for the auth emails.
 - **Send failures:** the `send-fail.test` domain also makes order emails fail; the order or status change must still succeed.
-- **Timing:** order emails appear after the response; e2e tests wait with `waitForEmail` (polls up to 10 s) and assert absence with `countEmails` after a 2-second grace period.
+- **Timing:** order emails appear after the response; e2e tests wait with `waitForEmail(to, type, { after, orderNumber, status })` (polls every 100 ms, up to 10 s) and assert absence with `expectNoEmail` / `countEmails` after a 2-second grace period.

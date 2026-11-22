@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Thirteen features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Fourteen features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -30,6 +30,8 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 - **Delivery slots and fee** (`specs/012-delivery-slots-fee/`): customers choose Morning, Afternoon or Evening at checkout. Each slot has a daily capacity, and full slots, switched-off slots and fully booked days can't be chosen. Same-day slots close 2 hours before they start. One delivery fee (0 shows "Free delivery") appears on the cart, the review and the order, and is stored with the order. Staff edit the slot times, capacities and the fee at `/admin/delivery`, see the next 7 days' bookings, and filter the order list by delivery date and slot. Fees per area, couriers and live tracking are out of scope.
 
 - **Order tracking and cancellation** (`specs/013-order-tracking-cancel/`): five statuses (Pending, Preparing, Out for delivery, Delivered, Cancelled). Staff move an order between any two, and the customer's order page shows a timeline of Placed, Preparing, Out for delivery and Delivered with the time each was reached. While an order is Pending, the customer can cancel it after a confirmation, which returns its items to stock and frees its slot. Only cancelling a Pending order returns stock. The 5-orders limit counts every open order (Pending, Preparing, Out for delivery). Emails and refunds are out of scope.
+
+- **Order emails** (`specs/014-order-emails/`): a confirmation email when an order is placed (items, prices, fee, total, cash on delivery, recipient, address, date and slot, gift message) and one email per status change, worded per status and by who cancelled. Emails use the language of the page the order was placed from. Staff can untick "Notify the customer by email" when changing a status. Every store email, including the three account emails, shares one branded layout with the Zahra logo. SMS, newsletters, marketing emails and retries are out of scope.
 
 There is no online payment yet, and no coupons.
 
@@ -103,6 +105,14 @@ There is no online payment yet, and no coupons.
   - Checkout: `SavedAddressPicker` is its own GET form (`/checkout?address=<id>|new` with "Use this address" without JavaScript; with it, choosing a radio fills the details inputs). `chooseCheckoutAddress` (`src/lib/checkout/saved-address-choice.ts`) sets the precedence: explicit id, `new`, the draft, the default address. A hidden `addressSource` plus the unticked "Save to my addresses" box save a new address after the draft; the review page shows `?address=saved|notSaved|saveFailed`. Orders copy the address, so later edits never change them. "I'm the recipient" also fills the profile phone.
   - Password: `auth.api.changePassword` with `revokeOtherSessions: true` (Better Auth deletes every session and starts a new one here). Wrong current passwords are throttled per account (`PASSWORD_CHANGE_FAILURE`, 5 per 15 minutes, `decidePasswordChange`). The "password changed" email (with the time in `STORE_TIME_ZONE`) is sent in the page's language, passed directly rather than through `getEmailLocale`.
   - Logs (`src/lib/account/log.ts`) carry user and address ids only.
+- **Emails** (`src/lib/email/`, contracts in `specs/014-order-emails/contracts/emails.md`, which replaces 002's "Common structure"):
+  - `renderEmailLayout` (`render.ts`) is the one layout: table-based, inline styles, `lang`/`dir`, logical alignment only, a hidden preheader, blocks (`paragraph`, `details`, `items`, `totals`, `note`), a bulletproof button with the link written out, and a footer with store and contact links. The header rebuilds the stacked logo: the sprig image `public/email/logo-mark.png` (drawn by `npm run email:logo` from `SprigMark`; rerun only when the mark changes) over the wordmark as live text, so the name shows with images blocked. Colors come from `design-tokens.ts` by name (`email-theme.ts`); no hex in email code. `renderAccountEmail` puts the three account emails in it with their old wording.
+  - Interpolated names and order numbers go through `isolate()` (Unicode isolates); Western values in details use `<bdi dir="ltr">`.
+  - Order emails (`src/lib/checkout/order-email.ts`, server-only) are sent from `placeOrderAction`, `changeOrderStatusAction` and `cancelOrderAction` inside `after()`, once the change is committed: tried once, never awaited by the response, never thrown (failures are logged by `logOrderEmailEvent`, ids only). A repeated `checkoutKey` sends nothing.
+  - Language: `orders.locale` (nullable, CHECK `orders_locale_valid`) is written by `placeOrder` and never changed; `orderEmailLocale` falls back to `users.locale`, then `en`. `buildOrderEmailView` (pure) reads only the order's copied names and amounts.
+  - `statusEmailKind` (`order-status.ts`) picks the wording: cancelled by the customer or the store, `reopened` (out of Cancelled), `backToPending` (to Pending otherwise), or the new status. Status emails show the change time from the `order_status_changes` row, which `applyStatusChange` now returns.
+  - The admin status confirmation has a native `notifyCustomer` checkbox (ticked by default; a justified deviation from shadcn, see the 014 plan); customer cancellations always email.
+  - The `file` transport also writes `meta` (`orderNumber`, `status`). E2E tests wait for order emails with `waitForEmail(to, type, { orderNumber, status })` and count them with `countEmails`.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -129,7 +139,7 @@ There is no online payment yet, and no coupons.
   - `src/lib/account/`: profile, address and password schemas, address rules (limit, default, order, checkout matching), the profile and address stores (server-only), notices, logging, action state; `src/components/account/`: account sections, profile form, saved address list, card and form, set-default and two-step delete forms, notices, change-password form
   - `src/lib/admin/`: access checks, action state, order and product stores (server-only), product, catalog-text and delivery settings input schemas, the delivery settings store, photo rules, roles (main and hover), processing and storage, slugs, logging; `src/components/admin/`: admin nav, notices, stock panel, delivery settings form and bookings table, order list, filters and status form, product table, product form (slug, care tips, photo manager), delete form, category and occasion lists and form
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, sorting, pagination, the listing loader, search normalization, price input, stock rules and the stock store; `src/lib/money.ts` (minor-unit helpers)
-  - `src/lib/email/`: email rendering, templates and transports
+  - `src/lib/email/`: the branded layout (`render.ts`), theme (`email-theme.ts`), templates (account and order emails) and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
   - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
   - `tests/unit/` and `tests/e2e/` (`tests/e2e/helpers/` has the outbox reader and user/database helpers)
@@ -164,6 +174,7 @@ docker compose up -d db   # start PostgreSQL (needed by the app and the e2e test
 npm run db:migrate        # apply Prisma migrations and regenerate the client
 npm run db:seed           # add missing categories/occasions, and sample products if there are none (never overwrites)
 npm run admin:grant -- you@example.com   # make a verified account an admin (admin:revoke undoes it)
+npm run email:logo        # redraw public/email/logo-mark.png from SprigMark (only when the mark changes)
 
 npm run dev          # dev server at http://localhost:3000
 npm run build        # production build (npm run start serves it)

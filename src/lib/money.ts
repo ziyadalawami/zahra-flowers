@@ -1,3 +1,5 @@
+import type { createFormatter } from "next-intl";
+
 /**
  * Money helpers (constitution Principle VIII, specs/004-product-catalog research R4). Amounts
  * are stored and calculated as integers in the currency's smallest unit; these functions only
@@ -19,6 +21,22 @@ export function minorToMajor(amountMinor: number, currency: string): number {
     throw new RangeError("amountMinor must be a non-negative integer");
   }
   return amountMinor / 10 ** minorUnitDigits(currency);
+}
+
+/** The one formatter method `formatStorePrice` needs; next-intl's `getFormatter()` and `createFormatter()` both provide it. */
+export type NumberFormatterLike = Pick<ReturnType<typeof createFormatter>, "number">;
+
+/**
+ * The price text the site shows (specs/004-product-catalog FR-029, constitution VIII): the
+ * currency formatted for the formatter's language, with Western digits in both languages. Used by
+ * the `Price` component and by emails (specs/014-order-emails research R9), so both always agree.
+ */
+export function formatStorePrice(format: NumberFormatterLike, amountMinor: number, currency: string): string {
+  return format.number(minorToMajor(amountMinor, currency), {
+    style: "currency",
+    currency,
+    numberingSystem: "latn",
+  });
 }
 
 /**

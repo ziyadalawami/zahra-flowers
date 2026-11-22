@@ -90,6 +90,8 @@ export type ChangeOrderStatusResult =
       /** A product sold out or came back: the shop's cached listings need refreshing (research R10). */
       availabilityChanged: boolean;
       productIds: string[];
+      /** When the change was recorded, for the customer's email (specs/014-order-emails). */
+      changedAt: Date;
     }
   | { result: "stale"; currentStatus: OrderStatusValue; orderNumber: string }
   /** Restoring a cancelled order needs more stock than there is: nothing changed (FR-018). */
@@ -137,6 +139,7 @@ export async function changeOrderStatus({
         stockEffect: applied.stockEffect,
         availabilityChanged: applied.availabilityChanged,
         productIds: applied.productIds,
+        changedAt: applied.changedAt,
       };
     });
   } catch (error) {

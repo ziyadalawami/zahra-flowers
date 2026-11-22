@@ -1,5 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { formatStorePrice } from "@/components/catalog/price";
+import { formatStorePrice } from "@/lib/money";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { CartView } from "@/lib/cart/localize-cart";

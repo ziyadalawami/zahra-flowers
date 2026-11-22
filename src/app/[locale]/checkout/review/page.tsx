@@ -1,7 +1,7 @@
 import { CircleAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { formatStorePrice } from "@/components/catalog/price";
+import { formatStorePrice } from "@/lib/money";
 import { CheckoutAddressNotice } from "@/components/checkout/checkout-address-notice";
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";

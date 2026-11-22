@@ -10,6 +10,11 @@ export type OutgoingEmail = RenderedEmail & {
   to: string;
   type: EmailType;
   locale: AppLocale;
+  /**
+   * Test-only labels for order emails (specs/014-order-emails research R15). Only the `file`
+   * transport writes them, so e2e tests can match an email to its order and status.
+   */
+  meta?: { orderNumber?: string; status?: string };
 };
 
 const OUTBOX_DIR = join(process.cwd(), ".outbox");
@@ -57,10 +62,10 @@ function failIfTestDomain(email: OutgoingEmail): void {
 async function writeToOutbox(email: OutgoingEmail): Promise<void> {
   await mkdir(OUTBOX_DIR, { recursive: true });
   const file = `${Date.now()}-${email.type}-${randomBytes(4).toString("hex")}.json`;
-  const { to, subject, html, text, type, locale, links } = email;
+  const { to, subject, html, text, type, locale, links, meta } = email;
   await writeFile(
     join(OUTBOX_DIR, file),
-    JSON.stringify({ to, subject, html, text, type, locale, links }, null, 2),
+    JSON.stringify({ to, subject, html, text, type, locale, links, ...(meta ? { meta } : {}) }, null, 2),
   );
 }
 

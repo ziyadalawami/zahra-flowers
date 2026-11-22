@@ -11,8 +11,8 @@ Step 1 (choose a status, `intent=review`) is unchanged.
 Step 2 (the confirmation, rendered after `review` returns `confirm`) adds, above the Confirm button:
 
 ```text
-[x] Notify the customer by email                 (admin.orders.notifyCustomer)
-    Untick to change the status without emailing  (admin.orders.notifyCustomerHint)
+[x] Notify the customer by email                 (admin.orders.statusForm.notifyCustomer)
+    Untick to change the status without emailing  (admin.orders.statusForm.notifyCustomerHint)
     the customer, for example when correcting a
     mistake.
 ```
@@ -34,7 +34,7 @@ Step 2 (the confirmation, rendered after `review` returns `confirm`) adds, above
 
 Any other value of `notifyCustomer` fails validation (`invalid`) and changes nothing.
 
-The `success` notice tells staff the outcome: `admin.orders.statusChangedEmailed` ("Status changed. The customer was emailed.") or `admin.orders.statusChangedNotEmailed` ("Status changed. No email was sent."). The notice reflects the decision, not the delivery: the email is sent after the response, so a later send failure only appears in the logs (FR-020).
+The `success` notice keeps its existing sentence (`admin.orders.statusForm.success`) and adds the outcome: `admin.orders.statusForm.emailed` ("The customer was emailed.") or `admin.orders.statusForm.notEmailed` ("No email was sent."). The notice reflects the decision, not the delivery: the email is sent after the response, so a later send failure only appears in the logs (FR-020).
 
 ## Customer cancel (`cancelOrderAction`)
 

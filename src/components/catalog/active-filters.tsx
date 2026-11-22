@@ -1,6 +1,6 @@
 import { XIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { formatStorePrice } from "@/components/catalog/price";
+import { formatStorePrice } from "@/lib/money";
 import { ColorSwatch } from "@/components/catalog/color-swatch";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";

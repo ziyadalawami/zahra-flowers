@@ -61,4 +61,10 @@ above (for the single stems, a close-up looking down into the bloom).
 | `crimson-bloom-basket-1.jpg`, `crimson-bloom-basket-2.jpg` |
 | `blooming-pincushion-cactus-1.jpg`, `blooming-pincushion-cactus-2.jpg` |
 
+## Email logo mark (`public/email/logo-mark.png`)
+
+Original store artwork: the `SprigMark` from `src/components/brand/botanical-marks.tsx`, drawn by
+`npm run email:logo` (specs/014-order-emails research R6) for the email header. A line-drawn sprig
+only, with no text, people or faces.
+
 When adding an image, add a row here with its source and license.

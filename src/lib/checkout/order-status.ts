@@ -143,3 +143,44 @@ export function buildOrderTimeline({
 
   return { steps, cancelled };
 }
+
+/** Which wording a status email uses (specs/014-order-emails research R11, data-model.md). */
+export type StatusEmailKind =
+  | "preparing"
+  | "outForDelivery"
+  | "delivered"
+  | "cancelledByCustomer"
+  | "cancelledByStore"
+  | "reopened"
+  | "backToPending";
+
+/**
+ * Maps every possible status move to one wording, checked in this order:
+ *
+ * - to Cancelled: who cancelled it ("you" or "the store", never a staff member);
+ * - from Cancelled to any status: "active again", with the new status;
+ * - to Pending from any other status: a neutral "status updated" that never suggests a cancellation;
+ * - otherwise the new status's own wording.
+ */
+export function statusEmailKind({
+  from,
+  to,
+  actor,
+}: {
+  from: OrderStatusValue;
+  to: OrderStatusValue;
+  actor: StatusChangeActorValue;
+}): StatusEmailKind {
+  if (to === "CANCELLED") return actor === "CUSTOMER" ? "cancelledByCustomer" : "cancelledByStore";
+  if (from === "CANCELLED") return "reopened";
+  switch (to) {
+    case "PENDING":
+      return "backToPending";
+    case "PREPARING":
+      return "preparing";
+    case "OUT_FOR_DELIVERY":
+      return "outForDelivery";
+    case "DELIVERED":
+      return "delivered";
+  }
+}

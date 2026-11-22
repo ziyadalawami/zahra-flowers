@@ -25,6 +25,11 @@ export const orderStatusInputSchema = z
     expectedStatus: orderStatus,
     newStatus: orderStatus,
     intent: z.enum(["review", "confirm"]),
+    /**
+     * "Notify the customer by email" (specs/014-order-emails FR-005a, research R12): a native
+     * checkbox, so it is absent when unticked. Read only for `confirm`.
+     */
+    notifyCustomer: z.literal("1").optional(),
   })
   .refine((input) => canChangeStatus(input.expectedStatus, input.newStatus), {
     path: ["newStatus"],

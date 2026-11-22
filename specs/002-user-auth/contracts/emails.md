@@ -2,6 +2,11 @@
 
 **Feature**: [../spec.md](../spec.md) | **Date**: 2026-11-14
 
+> **Since specs/014-order-emails:** the common layout is defined by
+> [014 contracts/emails.md](../../014-order-emails/contracts/emails.md) (branded header, footer
+> links, shared block layout). The per-email table, delivery behaviour and testing contract below
+> still apply to the three auth emails.
+
 Every email is built by `src/lib/email/templates/*.ts` and sent through `sendEmail()`
 (research R4). All text comes from `emails.*` in `messages/{en,ar}.json` (FR-030–FR-032).
 
