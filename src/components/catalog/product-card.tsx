@@ -2,6 +2,7 @@ import Image from "next/image";
 import { AddToCartForm } from "@/components/cart/add-to-cart-form";
 import { Price } from "@/components/catalog/price";
 import { CardStockBadge, StockSuffix } from "@/components/catalog/stock-badge";
+import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardView } from "@/lib/catalog/localize";
 
@@ -23,10 +24,13 @@ const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
  * above) opens over the main photo on hover and on keyboard focus like a bloom, with CSS only
  * (research R9; the motion is in globals.css). It is `display: none` unless the device can
  * hover, so touch devices never download it and a tap goes straight to the product (FR-012).
+ *
+ * The wishlist heart (specs/016-wishlist FR-001, research R4) sits in the photo's top-end corner,
+ * outside the link (a button can't sit inside one), opposite the stock badge at the start.
  */
 export function ProductCard({ product, eager = false }: ProductCardProps) {
   return (
-    <article data-slot="product-card" data-product-slug={product.slug} className="flex h-full flex-col gap-3">
+    <article data-slot="product-card" data-product-slug={product.slug} className="relative flex h-full flex-col gap-3">
     <Link
       href={`/products/${product.slug}`}
       data-slot="product-card-link"
@@ -68,6 +72,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
         <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />
       </div>
     </Link>
+    <WishlistHeartForm variant="card" productSlug={product.slug} productName={product.name} />
     <AddToCartForm
       variant="card"
       productSlug={product.slug}

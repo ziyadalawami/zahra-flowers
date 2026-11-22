@@ -11,6 +11,9 @@ import { formDataToObject, loginSchema, returnPathSchema, toFieldErrors } from "
 import { checkLogin, emailKey, getClientIp, recordLoginFailure } from "@/lib/auth/throttle-store";
 import { mergeGuestCartIntoAccount } from "@/lib/cart/cart-store";
 import { CART_TOKEN_COOKIE, readGuestToken } from "@/lib/cart/guest-token";
+import { pendingWishlistProductSchema } from "@/lib/wishlist/schemas";
+import { saveAfterLogin } from "@/lib/wishlist/wishlist-store";
+import { wishlistReturnUrl } from "@/lib/wishlist/wishlist-rules";
 
 /**
  * Logs a verified user in (US2, FR-011–FR-016). Throttling runs before the password check
@@ -77,8 +80,9 @@ async function logIn(
 
     logAuthEvent("login success", "success", { userId });
     await keepGuestCart(userId);
+    const wishlistOutcome = await keepWishlistChoice(userId, formData.get("wishlistProduct"));
     await revokeReplacedSession(replaced?.session, userId);
-    const target = splitLocalePath(returnPath, locale);
+    const target = splitLocalePath(wishlistReturnUrl(returnPath, wishlistOutcome), locale);
     return { status: "success", redirectTo: target.href, redirectLocale: target.locale };
   } catch (error) {
     return unexpectedErrorState("login", error, values);
@@ -101,6 +105,18 @@ async function revokeReplacedSession(replaced: { token: string; userId: string }
   } catch (error) {
     logAuthEvent("unexpected error", "failure", { userId, reason: `revoke replaced session:${describeError(error)}` });
   }
+}
+
+/**
+ * Saves the product a guest chose with a heart before being sent here (specs/016-wishlist FR-008,
+ * research R5). Best effort: an unknown product or any failure never fails the login. Returns
+ * `"full"` when the wishlist had no room, so the page they return to can say so.
+ */
+async function keepWishlistChoice(userId: string, value: FormDataEntryValue | null): Promise<"full" | null> {
+  const slug = pendingWishlistProductSchema.parse(value);
+  if (!slug) return null;
+  const result = await saveAfterLogin(userId, slug);
+  return !result.ok && result.error === "wishlistFull" ? "full" : null;
 }
 
 /**

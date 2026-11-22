@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { getDirection } from "@/i18n/locale-config";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { routing } from "@/i18n/routing";
@@ -101,11 +102,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           {/* Cart count and notices (specs/006-shopping-cart research R2): read in the browser,
               so the layout never reads cookies and pages stay static. */}
           <CartProvider>
-            <SiteHeader />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
+            {/* Saved hearts (specs/016-wishlist research R2), also read in the browser. */}
+            <WishlistProvider>
+              <SiteHeader />
+              <main id="main-content" className="flex-1">
+                {children}
+              </main>
+              <SiteFooter />
+            </WishlistProvider>
           </CartProvider>
         </NextIntlClientProvider>
       </body>

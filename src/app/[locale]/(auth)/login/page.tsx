@@ -6,6 +6,7 @@ import { loginReasonSchema } from "@/lib/auth/login-reason";
 import { returnPathSchema } from "@/lib/auth/schemas";
 import { redirectIfLoggedIn } from "@/lib/auth/session";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { pendingWishlistProductSchema } from "@/lib/wishlist/schemas";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -23,13 +24,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   });
 }
 
-/** Login page (US2, contracts/routes.md). `?next=` is checked here and again by the action. */
+/**
+ * Login page (US2, contracts/routes.md). `?next=` is checked here and again by the action.
+ * `?wishlist=` is the product a guest chose with a heart, saved after logging in
+ * (specs/016-wishlist research R5).
+ */
 export default async function LoginPage({ params, searchParams }: PageProps) {
   const locale = await resolveLocale(params);
-  const { next, reason: reasonParam } = await searchParams;
+  const { next, reason: reasonParam, wishlist } = await searchParams;
   const reason = loginReasonSchema.parse(reasonParam);
   // An admin whose login is older than 12 hours must log in again even though the session is
   // still valid on the storefront (specs/008-admin-panel FR-003a, research R2).
   if (reason !== "adminReauth") await redirectIfLoggedIn(locale);
-  return <LoginForm next={returnPathSchema(locale).parse(next)} reason={reason} />;
+  return (
+    <LoginForm
+      next={returnPathSchema(locale).parse(next)}
+      reason={reason}
+      wishlistProduct={pendingWishlistProductSchema.parse(wishlist)}
+    />
+  );
 }

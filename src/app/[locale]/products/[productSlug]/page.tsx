@@ -7,6 +7,7 @@ import { StockBadge } from "@/components/catalog/stock-badge";
 import { FlowerInfo } from "@/components/catalog/flower-info";
 import { Price } from "@/components/catalog/price";
 import { ProductGallery } from "@/components/catalog/product-gallery";
+import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeProductDetail, summarize } from "@/lib/catalog/localize";
@@ -84,12 +85,17 @@ export default async function ProductPage({ params }: PageProps) {
               {product.inStock ? null : <StockBadge />}
             </div>
           </div>
-          <AddToCartForm
-            variant="page"
-            productSlug={product.slug}
-            productName={product.name}
-            available={product.inStock}
-          />
+          {/* The heart sits beside "Add to cart" and wraps below on narrow screens
+              (specs/016-wishlist FR-001, research R4). */}
+          <div className="flex flex-wrap items-end gap-3">
+            <AddToCartForm
+              variant="page"
+              productSlug={product.slug}
+              productName={product.name}
+              available={product.inStock}
+            />
+            <WishlistHeartForm variant="page" productSlug={product.slug} productName={product.name} />
+          </div>
           <section aria-labelledby="product-description-heading" className="border-t border-border pt-6">
             <h2 id="product-description-heading" className="label-caps text-muted-foreground">
               {t("descriptionHeading")}
