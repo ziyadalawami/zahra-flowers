@@ -1,5 +1,5 @@
 import type { OrderEmailView } from "@/lib/checkout/order-email-view";
-import { formatStatusTime } from "@/lib/checkout/format";
+import { formatDateTime } from "@/lib/locale-format";
 import { orderStatusKey, type OrderStatusValue, type StatusEmailKind } from "@/lib/checkout/order-status";
 import { getEmailTranslator, isolate, renderEmailLayout, type EmailBlock, type RenderedEmail } from "../render";
 import { orderEmailFormat } from "./order-shared";
@@ -28,7 +28,7 @@ export function buildOrderStatusEmail(
   const rows: Extract<EmailBlock, { kind: "details" }>["rows"] = [
     { label: t("orderStatus.orderLabel"), value: { text: plainOrderNumber, ltr: true } },
     { label: t("orderStatus.statusLabel"), value: status },
-    { label: t("orderStatus.changedAtLabel"), value: formatStatusTime(format, change.changedAt, timeZone) },
+    { label: t("orderStatus.changedAtLabel"), value: formatDateTime(format, change.changedAt, timeZone) },
     ...(delivered ? [{ label: t("orderStatus.recipientLabel"), value: view.recipient.name }] : []),
     { label: t("orderStatus.dateLabel"), value: deliveryDate },
     ...(slotText ? [{ label: t("orderStatus.slotLabel"), value: slotText }] : []),

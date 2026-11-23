@@ -39,61 +39,64 @@ with `formats: INTL_FORMATS`).
 
 Status: **Fix** = changed by this feature; **OK** = already follows the rules (reason given);
 **Check** = to be confirmed in both languages during implementation and then marked Fix or OK.
+(done) = the fix is in place and covered by the automated checks below.
 
 ### Storefront
 
 | Place | Values | Finding | Status |
 |-------|--------|---------|--------|
-| Header cart badge (`header-cart-link.tsx`, client) | count, "99+" | `format.number(value)` unpinned, runs in the browser | Fix → `formatCount` |
-| Header cart label (`cart.headerLabel`) | plural with `#` | `#` uses the locale default | Fix → `{count, number, latn}` |
-| Wishlist count (`wishlist.count`) | plural with `#` | same | Fix |
-| Shop/category/occasion/search: result count, "Show N products", pagination | counts, page numbers | messages use `#`; components pinned | Fix (messages) |
+| Header cart badge (`header-cart-link.tsx`, client) | count, "99+" | `format.number(value)` unpinned, runs in the browser | Fix → `formatCount` (done) |
+| Header cart label (`cart.headerLabel`) | plural with `#` | `#` uses the locale default | Fix → `{count, number, latn}` (done) |
+| Wishlist count (`wishlist.count`) | plural with `#` | same | Fix (done) |
+| Shop/category/occasion/search: result count, "Show N products", pagination | counts, page numbers | messages use `#`; components pinned | Fix (messages) (done) |
 | Shop price filter chips (`active-filters.tsx`) | prices | `formatStorePrice` | OK |
 | Product card and page price | price | `Price` | OK |
-| Flower info lifespan (`flowerInfo.lifespan.*`) | `{n}`, `{min}`, `{max}` | numbers pre-formatted in `lifespan.ts` | Check (must use `formatCount`) |
-| Stock notices (`cart.line.onlyAvailable`, `cart.toast.stockCapped`, `cart.notices.stockCapped`, `cart.line.fitToStock`) | counts | `{available, number}` unpinned | Fix |
-| Ratings (`star-rating`, `rating-summary`, `reviews.summary.*`, `reviews.stars.option`, `reviews.prompt.yourRating`, `reviews.section.seeAll`) | average, counts | components pinned; messages use `#` | Fix (messages, `formatDecimal`) |
-| Review dates (`review-card.tsx`) | date | `formatPlacedDate` = `dateStyle: "medium"`, numeric in Arabic | Fix → `formatDate` |
-| Cart summary (`cart.summary.items`), totals, fee | count, prices | `#` in message; prices OK | Fix (message) |
-| Checkout date picker and hint (`delivery-date-field.tsx`, checkout page window) | dates | three styles (`full`, `long`, picker labels) | Fix → `formatDeliveryDate` |
+| Flower info lifespan (`flowerInfo.lifespan.*`) | `{n}`, `{min}`, `{max}` | numbers pre-formatted in `lifespan.ts` | OK: `String(n)` always gives Western digits, and the values (whole days or weeks, under 1,000) never need grouping |
+| Stock notices (`cart.line.onlyAvailable`, `cart.toast.stockCapped`, `cart.notices.stockCapped`, `cart.line.fitToStock`) | counts | `{available, number}` unpinned | Fix (done) |
+| Ratings (`star-rating`, `rating-summary`, `reviews.summary.*`, `reviews.stars.option`, `reviews.prompt.yourRating`, `reviews.section.seeAll`) | average, counts | components pinned; messages use `#` | Fix (messages, `formatDecimal`) (done) |
+| Review dates (`review-card.tsx`) | date | `formatPlacedDate` = `dateStyle: "medium"`, numeric in Arabic | Fix → `formatDate` (done) |
+| Cart summary (`cart.summary.items`), totals, fee | count, prices | `#` in message; prices OK | Fix (message) (done) |
+| Checkout date picker and hint (`delivery-date-field.tsx`, checkout page window) | dates | three styles (`full`, `long`, picker labels) | Fix → `formatDeliveryDate` (done) |
 | Checkout slot times, last-order times | times | `formatSlotTime` pinned | OK (moves to `time` kind) |
-| Gift message counter (`checkout.gift.remaining`) | count | `#` | Fix |
+| Gift message counter (`checkout.gift.remaining`) | count | `#` | Fix (done) |
 | Review page totals, discount, card minimum | prices | `formatStorePrice` | OK |
-| Order page: delivery date, slot, totals, timeline times, payment times and deadline | dates, times, prices | delivery date `full` OK; deadline `timeStyle: "short"` inline | Fix → `formatTime`, helpers |
-| Pay-within notice (`orders.payment.payWithin`) | minutes | `#` | Fix |
-| My orders (`order-list.tsx`) | placed date, delivery date | `medium` (numeric in Arabic); delivery date differs from order page | Fix → `formatDate`, `formatDeliveryDate` |
-| Account, addresses | phone | stored Western, shown as typed | Check (`<bdi dir="ltr">`) |
-| Auth throttle messages (`auth.errors.tooManyAttempts`, `resendTooSoon`, `account.errors.tooManyAttempts`) | minutes, seconds | `#`, no `zero` branch | Fix (count is never 0: add `zero` anyway for the test) |
-| Footer year (`site-footer.tsx`) | year | inline options | Fix → `formatYear` |
+| Order page: delivery date, slot, totals, timeline times, payment times and deadline | dates, times, prices | delivery date `full` OK; deadline `timeStyle: "short"` inline | Fix → `formatTime`, helpers (done) |
+| Pay-within notice (`orders.payment.payWithin`) | minutes | `#` | Fix (done) |
+| My orders (`order-list.tsx`) | placed date, delivery date | `medium` (numeric in Arabic); delivery date differs from order page | Fix → `formatDate`, `formatDeliveryDate` (done) |
+| Account, addresses | phone | stored Western, shown as typed | OK: the account email, the saved-address phone and every order phone sit in an element with `dir="ltr"` or `<bdi dir="ltr">`, which isolates them (T043) |
+| Auth throttle messages (`auth.errors.tooManyAttempts`, `resendTooSoon`, `account.errors.tooManyAttempts`) | minutes, seconds | `#`, no `zero` branch | Fix (count is never 0: add `zero` anyway for the test) (done) |
+| Footer year (`site-footer.tsx`) | year | inline options | Fix → `formatYear` (done) |
 
 ### Admin panel
 
 | Place | Values | Finding | Status |
 |-------|--------|---------|--------|
-| Overview stock panel, refunds, reviews awaiting (`admin.home.*`, `admin.refundsNeeded`, `admin.reviewsAwaiting`) | counts | `#` | Fix |
-| Orders list (`admin-order-table.tsx`, `admin.orders.count`) | dates, totals, count | placed and delivery dates `medium` (numeric in Arabic); `#` | Fix |
-| Order detail (`admin-order-detail.tsx`) | placed date, delivery date, history times | history uses inline `format.dateTime` | Fix → helpers |
+| Overview stock panel, refunds, reviews awaiting (`admin.home.*`, `admin.refundsNeeded`, `admin.reviewsAwaiting`) | counts | `#` | Fix (done) |
+| Orders list (`admin-order-table.tsx`, `admin.orders.count`) | dates, totals, count | placed and delivery dates `medium` (numeric in Arabic); `#` | Fix (done) |
+| Order detail (`admin-order-detail.tsx`) | placed date, delivery date, history times | history uses inline `format.dateTime` | Fix → helpers (done) |
 | Order payment panel | times, amounts | `formatStatusTime`, `formatStorePrice` | OK (moves to `formatDateTime`) |
-| Restore warning (`restoreOverCapacity`) | booked, capacity | `{x, number}` | Fix |
-| Products list and form (`admin-product-table.tsx`, `product-form.tsx`, product pages `maxPrice`) | stock, hint example, max price | unpinned `format.number` | Fix → `formatCount` |
-| Stock messages (`admin.products.stock.*`, `admin.errors.stock*`) | numbers | `{x, number}` | Fix |
-| Photos skipped (`admin.photos.skipped`) | count | `#` | Fix |
-| Categories and occasions product counts | counts | `#` | Fix |
-| Delivery settings and bookings (`delivery-settings-form.tsx`, `delivery-bookings-table.tsx`, `admin.delivery.bookings.count`) | times, days, booked/capacity | days `medium` (numeric in Arabic); `{x, number}` | Fix |
-| Coupons list and page (`admin-coupon-table.tsx`, `admin/coupons/[couponId]`) | uses, limits, expiry | unpinned `format.number`; expiry `medium` | Fix |
-| Reviews list and detail (`admin-review-table.tsx`, `admin-review-detail.tsx`, `admin.reviews.photosCount`) | dates, counts | `formatPlacedDate` (numeric in Arabic); `#` | Fix |
-| Customers (new) | joined, counts, totals | built with the helpers | Fix (new) |
+| Restore warning (`restoreOverCapacity`) | booked, capacity | `{x, number}` | Fix (done) |
+| Products list and form (`admin-product-table.tsx`, `product-form.tsx`, product pages `maxPrice`) | stock, hint example, max price | unpinned `format.number` | Fix → `formatCount` (done) |
+| Stock messages (`admin.products.stock.*`, `admin.errors.stock*`) | numbers | `{x, number}` | Fix (done) |
+| Photos skipped (`admin.photos.skipped`) | count | `#` | Fix (done) |
+| Categories and occasions product counts | counts | `#` | Fix (done) |
+| Delivery settings and bookings (`delivery-settings-form.tsx`, `delivery-bookings-table.tsx`, `admin.delivery.bookings.count`) | times, days, booked/capacity | days `medium` (numeric in Arabic); `{x, number}` | Fix (done) |
+| Coupons list and page (`admin-coupon-table.tsx`, `admin/coupons/[couponId]`) | uses, limits, expiry | unpinned `format.number`; expiry `medium` | Fix (done) |
+| Reviews list and detail (`admin-review-table.tsx`, `admin-review-detail.tsx`, `admin.reviews.photosCount`) | dates, counts | `formatPlacedDate` (numeric in Arabic); `#` | Fix (done) |
+| Customers (new) | joined, counts, totals | built with the helpers | Fix (new) (done) |
 | Refund form total (`admin/orders/actions.ts`) | price | `formatStorePrice` | OK |
+| Order list, history and payment panel time zone | times | already store time | OK |
 
 ### Emails
 
 | Email | Values | Finding | Status |
 |-------|--------|---------|--------|
-| Verification, password reset (`emails.*.expiry`) | hours | `#` | Fix |
-| Password changed (`password-changed.ts`) | date and time | unpinned, with time-zone name | Fix → `formatDateTime` |
-| Order confirmation (`order-confirmation.ts`) | placed date, delivery date, slot, quantities, prices | placed date `medium` (numeric in Arabic) | Fix → `formatDate` |
+| Verification, password reset (`emails.*.expiry`) | hours | `#` | Fix (done) |
+| Password changed (`password-changed.ts`) | date and time | unpinned, with time-zone name | Fix → `formatDateTime` (done) |
+| Order confirmation (`order-confirmation.ts`) | placed date, delivery date, slot, quantities, prices | placed date `medium` (numeric in Arabic) | Fix → `formatDate` (done) |
 | Status emails (`order-status.ts`) | change time, order number | `formatStatusTime` | OK (moves to `formatDateTime`) |
-| All emails | translators and formatters | created without `formats` | Fix → pass `INTL_FORMATS` |
+| All emails | translators and formatters | created without `formats` | Fix → pass `INTL_FORMATS` (done) |
+| Arabic plurals in throttle, expiry, pay-within, photos-skipped and products-removed messages | counts | no `zero` branch | Fix → `zero` branch added (done) |
 
 ## Automated checks (research R10)
 

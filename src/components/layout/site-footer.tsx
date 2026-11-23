@@ -1,5 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { SiteLogo } from "@/components/brand/site-logo";
+import { env } from "@/lib/env";
+import { formatYear } from "@/lib/locale-format";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { NavLink } from "./nav-link";
 
@@ -11,11 +13,8 @@ import { NavLink } from "./nav-link";
 export async function SiteFooter() {
   const t = await getTranslations();
   const format = await getFormatter();
-  // Locale-aware year (constitution Principle I); Western digits in both locales.
-  const year = format.dateTime(new Date(), {
-    year: "numeric",
-    numberingSystem: "latn",
-  });
+  // Locale-aware year in store time, Western digits (specs/019-admin-customers-formatting R8).
+  const year = formatYear(format, new Date(), env.STORE_TIME_ZONE);
 
   return (
     <footer className="mt-auto border-t border-border/80 bg-muted">

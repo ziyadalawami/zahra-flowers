@@ -1,8 +1,8 @@
 import { createFormatter } from "next-intl";
 import type { SlotParam } from "@/lib/checkout/delivery-slots";
-import { formatCalendarDate, formatSlotRange } from "@/lib/checkout/format";
 import type { OrderEmailView } from "@/lib/checkout/order-email-view";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
+import { formatCount, formatDeliveryDate, formatSlotRange, INTL_FORMATS } from "@/lib/locale-format";
 import { formatStorePrice } from "@/lib/money";
 import { getSiteTranslator, isolate } from "../render";
 
@@ -12,7 +12,7 @@ import { getSiteTranslator, isolate } from "../render";
  * digits in both languages, the store's time zone for times.
  */
 export function orderEmailFormat(view: OrderEmailView, timeZone: string) {
-  const format = createFormatter({ locale: view.locale, timeZone });
+  const format = createFormatter({ locale: view.locale, timeZone, formats: INTL_FORMATS });
   const site = getSiteTranslator(view.locale);
   const price = (amountMinor: number) => formatStorePrice(format, amountMinor, view.currency);
   return {
@@ -22,7 +22,7 @@ export function orderEmailFormat(view: OrderEmailView, timeZone: string) {
     /** "K7MQ-4T9D", isolated so it keeps its direction inside Arabic sentences (research R8). */
     orderNumber: isolate(formatOrderNumber(view.orderNumber)),
     plainOrderNumber: formatOrderNumber(view.orderNumber),
-    deliveryDate: formatCalendarDate(format, view.deliveryDate, "full"),
+    deliveryDate: formatDeliveryDate(format, view.deliveryDate),
     /** "Afternoon, 12:00 PM – 4:00 PM", or null for orders placed before slots existed. */
     slotText: view.slot
       ? site("delivery.slotWithTime", {
@@ -30,7 +30,7 @@ export function orderEmailFormat(view: OrderEmailView, timeZone: string) {
           range: site("delivery.timeRange", formatSlotRange(format, view.slot.startMinute, view.slot.endMinute)),
         })
       : null,
-    /** A plain whole number with Western digits (ICU would use Arabic-Indic digits for `ar`). */
-    count: (value: number) => format.number(value, { numberingSystem: "latn" }),
+    /** A plain whole number with Western digits (specs/019-admin-customers-formatting FR-014). */
+    count: (value: number) => formatCount(format, value),
   };
 }

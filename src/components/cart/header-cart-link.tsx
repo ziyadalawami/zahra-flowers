@@ -5,6 +5,7 @@ import { CartIcon } from "@/components/icons/cart-icon";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import { formatBadgeCount } from "@/lib/cart/cart-rules";
+import { formatCount } from "@/lib/locale-format";
 import { useCart } from "./cart-provider";
 
 /**
@@ -20,7 +21,7 @@ export function HeaderCartLink() {
   const format = useFormatter();
   const { totalQuantity } = useCart();
   const total = totalQuantity ?? 0;
-  const badge = formatBadgeCount(total, (value) => format.number(value));
+  const badge = formatBadgeCount(total, (value) => formatCount(format, value));
 
   return (
     <Link

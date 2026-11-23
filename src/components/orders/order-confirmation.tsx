@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { CancelOrderNotice, PaymentNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
 import type { SlotParam } from "@/lib/checkout/delivery-slots";
-import { formatCalendarDate, formatSlotRange } from "@/lib/checkout/format";
+import { formatDeliveryDate, formatSlotRange } from "@/lib/locale-format";
 import type { OrderView } from "@/lib/checkout/localize-order";
 import { canCustomerCancel, orderStatusKey, type OrderTimeline as OrderTimelineView } from "@/lib/checkout/order-status";
 import { CancelOrderForm } from "./cancel-order-form";
@@ -128,7 +128,7 @@ export async function OrderConfirmation({
           <div className="flex flex-col gap-1">
             <dt className="label-caps text-muted-foreground">{t("deliveryDate")}</dt>
             <dd data-slot="order-delivery-date" className="flex flex-col text-foreground">
-              <span>{formatCalendarDate(format, order.deliveryDate)}</span>
+              <span>{formatDeliveryDate(format, order.deliveryDate)}</span>
               <DeliverySlotText slot={order.slot} />
             </dd>
           </div>
@@ -142,7 +142,7 @@ export async function OrderConfirmation({
         <CancelOrderForm
           orderNumber={order.orderNumber}
           displayNumber={order.displayNumber}
-          deliveryDate={formatCalendarDate(format, order.deliveryDate)}
+          deliveryDate={formatDeliveryDate(format, order.deliveryDate)}
           slot={slotText}
           paid={order.payment.method === "CARD" && order.payment.status === "PAID"}
         />

@@ -5,7 +5,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import { env } from "@/lib/env";
-import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
+import { formatDate, formatDeliveryDate } from "@/lib/locale-format";
 import type { OrderListItem } from "@/lib/checkout/localize-order";
 import { DeliverySlotText } from "./delivery-slot-text";
 import { canRetryPayment } from "@/lib/payments/payment-rules";
@@ -42,10 +42,10 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
                   {order.displayNumber}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {t("placedOn", { date: formatPlacedDate(format, order.placedAt, env.STORE_TIME_ZONE) })}
+                  {t("placedOn", { date: formatDate(format, order.placedAt, env.STORE_TIME_ZONE) })}
                 </span>
                 <span className="text-sm text-muted-foreground">
-                  {t("deliveryOn", { date: formatCalendarDate(format, order.deliveryDate, "medium") })}
+                  {t("deliveryOn", { date: formatDeliveryDate(format, order.deliveryDate) })}
                 </span>
                 <DeliverySlotText slot={order.slot} className="text-sm text-muted-foreground" />
                 <span data-slot="order-card-payment" className="flex flex-wrap items-center gap-2 pt-1 text-sm text-foreground">

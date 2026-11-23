@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { AdminOrderRow } from "@/lib/admin/order-admin-store";
 import { utcDateToIsoDate } from "@/lib/checkout/delivery-date";
-import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
+import { formatDate, formatDeliveryDate } from "@/lib/locale-format";
 import { orderDiscount, orderSlot } from "@/lib/checkout/localize-order";
 import { CouponLine } from "@/components/orders/coupon-line";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
@@ -39,8 +39,8 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
   const items = rows.map((row) => ({
     ...row,
     displayNumber: formatOrderNumber(row.orderNumber),
-    placed: formatPlacedDate(format, row.placedAt, env.STORE_TIME_ZONE),
-    delivery: formatCalendarDate(format, utcDateToIsoDate(row.deliveryDate), "medium"),
+    placed: formatDate(format, row.placedAt, env.STORE_TIME_ZONE),
+    delivery: formatDeliveryDate(format, utcDateToIsoDate(row.deliveryDate)),
     slot: orderSlot(row),
     discount: orderDiscount(row),
   }));

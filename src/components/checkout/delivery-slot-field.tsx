@@ -9,7 +9,7 @@ import {
   type DeliverySlotKeyValue,
   type SlotStatus,
 } from "@/lib/checkout/delivery-slots";
-import { formatSlotRange } from "@/lib/checkout/format";
+import { formatSlotRange } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 import { FieldError, type FieldState } from "./field-parts";
 

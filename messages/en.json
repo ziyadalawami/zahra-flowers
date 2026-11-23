@@ -181,7 +181,7 @@
     "title": "Filters",
     "close": "Close filters",
     "apply": "Apply filters",
-    "showCount": "{count, plural, =0 {No products to show} one {Show # product} other {Show # products}}",
+    "showCount": "{count, plural, =0 {No products to show} one {Show {count, number, latn} product} other {Show {count, number, latn} products}}",
     "occasion": "Occasion",
     "color": "Color",
     "price": "Price",
@@ -192,7 +192,7 @@
     "priceFrom": "From {min}",
     "priceUpTo": "Up to {max}",
     "priceBetween": "{min} – {max}",
-    "resultCount": "{count, plural, =0 {No products match} one {# product matches} other {# products match}}",
+    "resultCount": "{count, plural, =0 {No products match} one {{count, number, latn} product matches} other {{count, number, latn} products match}}",
     "remove": "Remove {label}",
     "clearAll": "Clear all",
     "noResults": "No products match these filters. Try removing one, or clear them all."
@@ -286,7 +286,7 @@
   "cart": {
     "title": "Your cart",
     "description": "Your shopping cart.",
-    "headerLabel": "Cart, {count, plural, one {# item} other {# items}}",
+    "headerLabel": "Cart, {count, plural, one {{count, number, latn} item} other {{count, number, latn} items}}",
     "add": "Add to cart",
     "adding": "Adding…",
     "toast": {
@@ -297,7 +297,7 @@
       "close": "Close",
       "region": "Cart notices ({hotkey})",
       "announcement": "Cart notice",
-      "stockCapped": "Only {available, number} of {name} available. Your cart now has {available, number}."
+      "stockCapped": "Only {available, number, latn} of {name} available. Your cart now has {available, number, latn}."
     },
     "quantity": {
       "visibleLabel": "Quantity",
@@ -311,13 +311,13 @@
       "unitPrice": "Price",
       "lineTotal": "Total",
       "listLabel": "Products in your cart",
-      "onlyAvailable": "Only {available, number} available",
-      "fitToStock": "Change to {available, number}",
+      "onlyAvailable": "Only {available, number, latn} available",
+      "fitToStock": "Change to {available, number, latn}",
       "outOfStock": "Out of stock. Remove it to check out."
     },
     "summary": {
       "title": "Summary",
-      "items": "{count, plural, one {# item} other {# items}}",
+      "items": "{count, plural, one {{count, number, latn} item} other {{count, number, latn} items}}",
       "total": "Total",
       "checkout": "Checkout",
       "needsAttention": "Some items need your attention before checkout.",
@@ -335,11 +335,11 @@
     },
     "notices": {
       "title": "About your cart",
-      "productsRemoved": "{count, plural, one {A product in your cart is no longer available, so it was taken out.} other {# products in your cart are no longer available, so they were taken out.}}",
+      "productsRemoved": "{count, plural, one {A product in your cart is no longer available, so it was taken out.} other {{count, number, latn} products in your cart are no longer available, so they were taken out.}}",
       "mergeQuantityCapped": "We combined your cart with the one saved in your account. Some quantities were lowered to what we have in stock, or to 10, the most you can have of one product.",
       "mergeLinesDropped": "We combined your cart with the one saved in your account. Some products didn't fit, because a cart holds up to 50 different products.",
       "dismiss": "Dismiss",
-      "stockCapped": "Only {available, number} available. Your cart now has {available, number}.",
+      "stockCapped": "Only {available, number, latn} available. Your cart now has {available, number, latn}.",
       "stockChanged": "Some items sold out or ran low while you were checking out. Please review your cart."
     },
     "errors": {
@@ -357,7 +357,7 @@
       "description": "Products you saved for later."
     },
     "title": "My wishlist",
-    "count": "{count, plural, =0 {No products saved} one {# product saved} other {# products saved}}",
+    "count": "{count, plural, =0 {No products saved} one {{count, number, latn} product saved} other {{count, number, latn} products saved}}",
     "listLabel": "Saved products",
     "heart": {
       "save": "Save {name} to wishlist",
@@ -438,8 +438,8 @@
       "emailRequired": "Enter your email address.",
       "nameRequired": "Enter your name.",
       "nameTooLong": "Use at most 100 characters.",
-      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
-      "resendTooSoon": "Please wait {seconds, plural, one {# second} other {# seconds}} before requesting another email.",
+      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {{minutes, number, latn} minute} other {{minutes, number, latn} minutes}}.",
+      "resendTooSoon": "Please wait {seconds, plural, one {{seconds, number, latn} second} other {{seconds, number, latn} seconds}} before requesting another email.",
       "emailSendFailed": "We couldn't send the email. Please try again.",
       "unexpected": "Something went wrong. Please try again."
     },
@@ -547,14 +547,14 @@
       "subject": "Confirm your email address",
       "intro": "Thanks for creating an account. Select the button below to confirm your email address.",
       "button": "Confirm email address",
-      "expiry": "This link expires in {hours, plural, one {# hour} other {# hours}}.",
+      "expiry": "This link expires in {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}.",
       "ignore": "If you didn't create an account, you can ignore this email."
     },
     "passwordReset": {
       "subject": "Reset your password",
       "intro": "We received a request to reset your password. Select the button below to choose a new password.",
       "button": "Choose a new password",
-      "expiry": "This link expires in {hours, plural, one {# hour} other {# hours}}.",
+      "expiry": "This link expires in {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}.",
       "ignore": "If you didn't ask to reset your password, you can ignore this email; your password won't change."
     },
     "passwordChanged": {
@@ -866,7 +866,7 @@
       "heading": "Gift card",
       "label": "Gift message (optional)",
       "hint": "We'll write it on a card that goes with the flowers.",
-      "remaining": "{count, plural, one {# character left} other {# characters left}}"
+      "remaining": "{count, plural, one {{count, number, latn} character left} other {{count, number, latn} characters left}}"
     },
     "submit": "Continue to summary",
     "submitting": "Saving…",
@@ -1124,7 +1124,7 @@
         "generic": "The payment didn't go through."
       },
       "paidOnline": "Paid online on {date}. Nothing to pay on delivery.",
-      "payWithin": "Pay within {minutes, plural, one {# minute} other {# minutes}} (by {time}) or the order will be cancelled.",
+      "payWithin": "Pay within {minutes, plural, one {{minutes, number, latn} minute} other {{minutes, number, latn} minutes}} (by {time}) or the order will be cancelled.",
       "confirming": "We're confirming your payment. This can take a moment.",
       "checkAgain": "Check again",
       "retry": "Try paying again",
@@ -1168,6 +1168,7 @@
       "label": "Admin sections",
       "home": "Overview",
       "orders": "Orders",
+      "customers": "Customers",
       "products": "Products",
       "categories": "Categories",
       "occasions": "Occasions",
@@ -1184,8 +1185,8 @@
       "occasionsDescription": "Edit the names and descriptions of the eight occasions.",
       "stock": {
         "title": "Stock",
-        "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}",
-        "lowStock": "{count, plural, one {# product low on stock} other {# products low on stock}}",
+        "outOfStock": "{count, plural, one {{count, number, latn} product out of stock} other {{count, number, latn} products out of stock}}",
+        "lowStock": "{count, plural, one {{count, number, latn} product low on stock} other {{count, number, latn} products low on stock}}",
         "allInStock": "All products are in stock."
       },
       "reviewsDescription": "Approve or reject customer reviews and photos."
@@ -1215,7 +1216,7 @@
       "listLabel": "Orders",
       "empty": "There are no orders yet.",
       "emptyFiltered": "No orders match this search.",
-      "count": "{count, plural, one {# order} other {# orders}}",
+      "count": "{count, plural, one {{count, number, latn} order} other {{count, number, latn} orders}}",
       "columns": {
         "number": "Order",
         "placed": "Placed",
@@ -1260,7 +1261,8 @@
         "changedBy": "by {name}",
         "changedByUnknown": "by a removed account",
         "changedByCustomer": "by the customer",
-        "changedBySystem": "automatically: not paid in time"
+        "changedBySystem": "automatically: not paid in time",
+        "viewCustomer": "View customer {name}"
       },
       "statusForm": {
         "legend": "Change status to",
@@ -1277,7 +1279,7 @@
         "stockTake": "The items will be taken from stock again.",
         "stockNoRestock": "This order is {from}: its items will not go back to stock.",
         "stockShort": "There isn't enough stock to restore this order: {products}. Add stock first, then try again. The status hasn't changed.",
-        "restoreOverCapacity": "This order's delivery slot already has {booked, number} of {capacity, number} orders on its date. Restoring it will take it over capacity.",
+        "restoreOverCapacity": "This order's delivery slot already has {booked, number, latn} of {capacity, number, latn} orders on its date. Restoring it will take it over capacity.",
         "notifyCustomer": "Notify the customer by email",
         "notifyCustomerHint": "Untick to change the status without emailing the customer, for example when correcting a mistake.",
         "emailed": "The customer was emailed.",
@@ -1355,7 +1357,7 @@
       "backToList": "All products",
       "viewInShop": "View in the shop",
       "listLabel": "Products",
-      "count": "{count, plural, one {# product} other {# products}}",
+      "count": "{count, plural, one {{count, number, latn} product} other {{count, number, latn} products}}",
       "empty": "There are no products yet.",
       "emptyFiltered": "No products match this search.",
       "search": {
@@ -1445,8 +1447,8 @@
       },
       "stock": {
         "startLabel": "Stock",
-        "startHint": "How many you can sell now, from 0 to {max, number}.",
-        "current": "In stock: {count, number}",
+        "startHint": "How many you can sell now, from 0 to {max, number, latn}.",
+        "current": "In stock: {count, number, latn}",
         "changeLabel": "Change stock by",
         "changeHint": "For example +{example} after a delivery, or -3 for wilted flowers. Leave empty to keep the stock as it is.",
         "column": "Stock",
@@ -1456,7 +1458,7 @@
         "filterOut": "Out of stock",
         "levelLow": "Low stock",
         "levelOut": "Out of stock",
-        "inline": "Stock: {count, number}"
+        "inline": "Stock: {count, number, latn}"
       }
     },
     "photos": {
@@ -1491,7 +1493,7 @@
       "hoverChoice": "Use photo {n} as the hover photo",
       "rolesLegend": "Main and hover photos",
       "hoverMoved": "Photo {n} is now the hover photo.",
-      "skipped": "{count, plural, one {# photo was not added} other {# photos were not added}}: a product can have at most {max}."
+      "skipped": "{count, plural, one {{count, number, latn} photo was not added} other {{count, number, latn} photos were not added}}: a product can have at most {max}."
     },
     "errors": {
       "required": "Fill in this field.",
@@ -1517,15 +1519,15 @@
       "photoSource": "A photo is missing its file. Upload it again.",
       "photoUnavailable": "One of the photos is no longer available. Upload it again.",
       "religiousOccasion": "This text names an occasion the store doesn't feature, such as a religious holiday. Change it.",
-      "stockInvalid": "Enter a whole number from 0 to {max, number}.",
-      "stockChangeInvalid": "Enter a whole number with an optional + or −, such as +12 or -3 (up to {max, number}).",
-      "stockOutOfRange": "That change would take the stock outside 0–{max, number}. There are {current, number} in stock now."
+      "stockInvalid": "Enter a whole number from 0 to {max, number, latn}.",
+      "stockChangeInvalid": "Enter a whole number with an optional + or −, such as +12 or -3 (up to {max, number, latn}).",
+      "stockOutOfRange": "That change would take the stock outside 0–{max, number, latn}. There are {current, number, latn} in stock now."
     },
     "categories": {
       "title": "Categories",
       "description": "The four product groups. Names can be changed; the groups and their web addresses are fixed.",
       "listLabel": "Categories",
-      "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+      "productCount": "{count, plural, =0 {No products} one {{count, number, latn} product} other {{count, number, latn} products}}",
       "editTitle": "Edit {name}",
       "backToList": "All categories",
       "slugReadOnly": "Web address (can't be changed)",
@@ -1535,7 +1537,7 @@
       "title": "Occasions",
       "description": "The eight occasions. Names and descriptions can be changed; the occasions and their web addresses are fixed.",
       "listLabel": "Occasions",
-      "productCount": "{count, plural, =0 {No products} one {# product} other {# products}}",
+      "productCount": "{count, plural, =0 {No products} one {{count, number, latn} product} other {{count, number, latn} products}}",
       "editTitle": "Edit {name}",
       "backToList": "All occasions",
       "slugReadOnly": "Web address (can't be changed)",
@@ -1575,13 +1577,13 @@
       "bookings": {
         "caption": "Orders for the next 7 days",
         "date": "Date",
-        "count": "{booked, number} / {capacity, number}",
+        "count": "{booked, number, latn} / {capacity, number, latn}",
         "full": "Full",
         "off": "Off"
       }
     },
-    "refundsNeeded": "{count, plural, one {# refund needed} other {# refunds needed}}",
-    "reviewsAwaiting": "{count, plural, one {# review awaiting approval} other {# reviews awaiting approval}}",
+    "refundsNeeded": "{count, plural, one {{count, number, latn} refund needed} other {{count, number, latn} refunds needed}}",
+    "reviewsAwaiting": "{count, plural, one {{count, number, latn} review awaiting approval} other {{count, number, latn} reviews awaiting approval}}",
     "reviews": {
       "title": "Reviews",
       "intro": "Check customer reviews and photos before they appear in the store.",
@@ -1600,7 +1602,7 @@
         "reviewer": "Reviewer",
         "date": "Date"
       },
-      "photosCount": "{count, plural, =0 {No photos} one {# photo} other {# photos}}",
+      "photosCount": "{count, plural, =0 {No photos} one {{count, number, latn} photo} other {{count, number, latn} photos}}",
       "open": "Open the review of {product}",
       "empty": {
         "pending": "No reviews are waiting for approval.",
@@ -1762,6 +1764,61 @@
         "enabled": "The coupon is enabled.",
         "disabled": "The coupon is disabled."
       }
+    },
+    "customers": {
+      "title": "Customers",
+      "description": "Every account in the store, with its orders and spending.",
+      "listLabel": "Customers",
+      "search": {
+        "label": "Search by name or email",
+        "placeholder": "Name or email",
+        "submit": "Search",
+        "clear": "Clear search"
+      },
+      "sort": {
+        "label": "Sort customers",
+        "joined": "Newest",
+        "orders": "Most orders",
+        "spent": "Highest spending"
+      },
+      "count": "{count, plural, =0 {No customers} one {{count, number, latn} customer} other {{count, number, latn} customers}}",
+      "columns": {
+        "name": "Name",
+        "email": "Email",
+        "joined": "Joined",
+        "orders": "Orders",
+        "spent": "Total spent",
+        "caption": "Customers, with the date they joined, their number of orders and their total spent"
+      },
+      "labels": {
+        "staff": "Staff",
+        "unverified": "Not verified"
+      },
+      "empty": "There are no customers yet.",
+      "noMatch": "No customers match “<term>{query}</term>”.",
+      "errors": {
+        "queryTooLong": "Search for at most {max, number, latn} characters."
+      },
+      "detail": {
+        "back": "All customers",
+        "details": "Details",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "phoneNotGiven": "Not given",
+        "joined": "Joined",
+        "language": "Language",
+        "labels": "Labels",
+        "summary": "Summary",
+        "orders": "Orders",
+        "ordersCount": "{count, plural, =0 {No orders} one {{count, number, latn} order} other {{count, number, latn} orders}}",
+        "spent": "Total spent",
+        "spentHint": "Paid orders, not counting refunds."
+      },
+      "languages": {
+        "en": "English",
+        "ar": "العربية"
+      }
     }
   },
   "account": {
@@ -1834,7 +1891,7 @@
       "unexpected": "Something went wrong. Please try again.",
       "passwordUnchanged": "Choose a password different from your current one.",
       "currentPasswordWrong": "Your current password is incorrect.",
-      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+      "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {{minutes, number, latn} minute} other {{minutes, number, latn} minutes}}."
     }
   },
   "payments": {
@@ -1865,12 +1922,12 @@
     },
     "stars": {
       "label": "Rated {average} out of 5",
-      "option": "{count, plural, one {# star} other {# stars}}"
+      "option": "{count, plural, one {{count, number, latn} star} other {{count, number, latn} stars}}"
     },
     "summary": {
-      "label": "Rated {average} out of 5, {count, plural, one {# review} other {# reviews}}",
+      "label": "Rated {average} out of 5, {count, plural, one {{count, number, latn} review} other {{count, number, latn} reviews}}",
       "cardText": "{average} ({count})",
-      "pageText": "{average} · {count, plural, one {# review} other {# reviews}}"
+      "pageText": "{average} · {count, plural, one {{count, number, latn} review} other {{count, number, latn} reviews}}"
     },
     "status": {
       "pending": "Awaiting approval",
@@ -1888,7 +1945,7 @@
     "section": {
       "heading": "Reviews",
       "empty": "No reviews yet.",
-      "seeAll": "{count, plural, one {See # review} other {See all # reviews}}",
+      "seeAll": "{count, plural, one {See {count, number, latn} review} other {See all {count, number, latn} reviews}}",
       "allHeading": "Reviews of {product}",
       "backToProduct": "Back to {product}"
     },
@@ -1901,7 +1958,7 @@
       "write": "Write a review",
       "ineligible": "Only customers who received this bouquet can review it.",
       "yourReview": "Your review",
-      "yourRating": "You rated it {count, plural, one {# star} other {# stars}}.",
+      "yourRating": "You rated it {count, plural, one {{count, number, latn} star} other {{count, number, latn} stars}}.",
       "edit": "Edit your review",
       "loading": "Checking whether you can review this bouquet…"
     },

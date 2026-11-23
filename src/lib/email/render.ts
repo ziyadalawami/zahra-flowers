@@ -2,6 +2,7 @@ import { createTranslator } from "next-intl";
 import { getDirection } from "@/i18n/locale-config";
 import { EMAIL_COLORS, EMAIL_LOGO_SIZE, emailFonts, emailLogoUrl } from "./email-theme";
 import type { AppLocale } from "@/i18n/routing";
+import { INTL_FORMATS } from "@/lib/locale-format";
 import arMessages from "../../../messages/ar.json";
 import enMessages from "../../../messages/en.json";
 
@@ -28,7 +29,7 @@ export type RenderedEmail = {
 };
 
 export function getEmailTranslator(locale: AppLocale) {
-  return createTranslator({ locale, messages: MESSAGES[locale], namespace: "emails" });
+  return createTranslator({ locale, messages: MESSAGES[locale], namespace: "emails", formats: INTL_FORMATS });
 }
 
 /**
@@ -36,7 +37,7 @@ export function getEmailTranslator(locale: AppLocale) {
  * slot names, "Free delivery"), so an email reads exactly like the order page (014 FR-003).
  */
 export function getSiteTranslator(locale: AppLocale) {
-  return createTranslator({ locale, messages: MESSAGES[locale] });
+  return createTranslator({ locale, messages: MESSAGES[locale], formats: INTL_FORMATS });
 }
 
 const HTML_ESCAPES: Record<string, string> = {

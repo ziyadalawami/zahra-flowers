@@ -27,12 +27,14 @@ export type AdminOrderListInput = {
   payment?: "paid" | "unpaid" | "failed";
   /** A normalized coupon code; cancelled orders are included (specs/018-discount-coupons FR-019a). */
   coupon?: string;
+  /** One customer's orders, for the customer page (specs/019-admin-customers-formatting R4). */
+  userId?: string;
 };
 
 const PAYMENT_FILTER = { paid: "PAID", unpaid: "UNPAID", failed: "FAILED" } as const;
 
 /** Every order, newest first, 25 per page (FR-018). A page past the end shows the last one. */
-export async function listAdminOrders({ status, number, page, date, slot, payment, coupon }: AdminOrderListInput) {
+export async function listAdminOrders({ status, number, page, date, slot, payment, coupon, userId }: AdminOrderListInput) {
   const where = {
     ...(status ? { status } : {}),
     ...(number ? { orderNumber: number } : {}),
@@ -40,6 +42,7 @@ export async function listAdminOrders({ status, number, page, date, slot, paymen
     ...(slot ? { deliverySlot: slot === "none" ? null : parseSlotParam(slot) } : {}),
     ...(payment ? { paymentStatus: PAYMENT_FILTER[payment] } : {}),
     ...(coupon ? { couponCode: coupon } : {}),
+    ...(userId ? { userId } : {}),
   };
   const total = await prisma.order.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE));
@@ -83,7 +86,8 @@ export async function readAdminOrder(orderNumber: string) {
     select: {
       ...ORDER_SELECT,
       id: true,
-      user: { select: { name: true, email: true } },
+      // The id links the name to the customer page (specs/019-admin-customers-formatting FR-013).
+      user: { select: { id: true, name: true, email: true } },
       // Every attempt, newest first, for the payment panel (specs/015-card-payments contracts/ui.md);
       // replaces ORDER_SELECT's latest-decline-only read.
       paymentAttempts: {

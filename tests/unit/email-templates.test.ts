@@ -1,9 +1,11 @@
+import { createFormatter } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { AppLocale } from "@/i18n/routing";
 import { buildEmailLink, escapeHtml } from "@/lib/email/render";
 import { buildPasswordChangedEmail } from "@/lib/email/templates/password-changed";
 import { buildPasswordResetEmail } from "@/lib/email/templates/password-reset";
 import { buildVerificationEmail } from "@/lib/email/templates/verification";
+import { formatDateTime, INTL_FORMATS } from "@/lib/locale-format";
 
 const BASE = "https://flowers.example";
 const LOCALES: AppLocale[] = ["en", "ar"];
@@ -104,21 +106,16 @@ describe.each(LOCALES)("password changed email (%s)", (locale) => {
     expect(email.html).not.toMatch(/reset-password\/|verify-email\//);
   });
 
-  it("says when it happened, in the given time zone with its name (specs/009-user-profile R10)", () => {
-    const time = new Intl.DateTimeFormat(locale, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short",
-      timeZone: "Asia/Riyadh",
-    }).format(changedAt);
+  it("says when it happened, in the store time zone (specs/019-admin-customers-formatting research R8)", () => {
+    const time = formatDateTime(createFormatter({ locale, timeZone: "Asia/Riyadh", formats: INTL_FORMATS }), changedAt, "Asia/Riyadh");
     const line = locale === "en" ? `This happened on ${time}.` : `حدث ذلك في ${time}.`;
     expect(email.text).toContain(line);
     expect(email.html).toContain(time);
     // 09:05 UTC is 12:05 in Riyadh.
     if (locale === "en") expect(time).toMatch(/12:05/);
+    // Western digits and an Arabic month name (specs/019-admin-customers-formatting FR-014, FR-017).
+    if (locale === "ar") expect(time).toMatch(/^20 نوفمبر 2026/);
+    expect(time).not.toMatch(/[٠-٩]/);
   });
 });
 

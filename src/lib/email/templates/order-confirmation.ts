@@ -1,4 +1,4 @@
-import { formatPlacedDate } from "@/lib/checkout/format";
+import { formatDate } from "@/lib/locale-format";
 import type { OrderEmailView } from "@/lib/checkout/order-email-view";
 import { getEmailTranslator, isolate, renderEmailLayout, type EmailBlock, type RenderedEmail } from "../render";
 import { orderEmailFormat } from "./order-shared";
@@ -34,7 +34,7 @@ export function buildOrderConfirmationEmail(
       kind: "paragraph",
       text: t("orderConfirmation.intro", {
         orderNumber,
-        date: formatPlacedDate(format, view.placedAt, timeZone),
+        date: formatDate(format, view.placedAt, timeZone),
       }),
     },
     { kind: "details", title: t("orderConfirmation.deliveryTitle"), rows: deliveryRows },

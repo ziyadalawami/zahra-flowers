@@ -3,7 +3,7 @@ import { Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
-import { formatCalendarDate } from "@/lib/checkout/format";
+import { formatCalendarDay, formatCount } from "@/lib/locale-format";
 import type { CouponStatus } from "@/lib/coupons/coupon-rules";
 import type { AdminCouponRow } from "@/lib/coupons/coupon-admin-store";
 
@@ -58,7 +58,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
       : t.rich("value.fixed", { amount: () => <Price amountMinor={row.amountMinor ?? 0} /> });
   const money = (minor: number | null) =>
     minor === null ? <span className="text-muted-foreground">{t("none")}</span> : <Price amountMinor={minor} />;
-  const expires = (row: AdminCouponRow) => formatCalendarDate(format, row.expiresOn, "medium");
+  const expires = (row: AdminCouponRow) => formatCalendarDay(format, row.expiresOn);
   const uses = (row: AdminCouponRow) => (
     <Link
       href={{ pathname: "/admin/orders", query: { coupon: row.code } }}
@@ -66,7 +66,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
       data-slot="coupon-uses"
       className="relative inline-flex min-h-11 items-center font-medium text-primary tabular-nums underline-offset-4 hover:underline"
     >
-      {t("usesOf", { uses: format.number(row.uses), limit: format.number(row.usageLimit) })}
+      {t("usesOf", { uses: formatCount(format, row.uses), limit: formatCount(format, row.usageLimit) })}
       <PendingLinkIndicator />
     </Link>
   );
@@ -105,7 +105,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
               <dt className="text-muted-foreground">{t("columns.expiresOn")}</dt>
               <dd className="text-foreground">{expires(row)}</dd>
               <dt className="text-muted-foreground">{t("columns.perCustomer")}</dt>
-              <dd className="text-foreground tabular-nums">{format.number(row.perCustomerLimit)}</dd>
+              <dd className="text-foreground tabular-nums">{formatCount(format, row.perCustomerLimit)}</dd>
             </dl>
             <div className="flex flex-wrap items-center justify-between gap-2">
               {uses(row)}
@@ -140,7 +140,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
                 <td className="px-4 py-2 text-foreground">{money(row.minOrderMinor)}</td>
                 <td className="px-4 py-2 text-foreground">{expires(row)}</td>
                 <td className="px-4 py-2">{uses(row)}</td>
-                <td className="px-4 py-2 text-foreground tabular-nums">{format.number(row.perCustomerLimit)}</td>
+                <td className="px-4 py-2 text-foreground tabular-nums">{formatCount(format, row.perCustomerLimit)}</td>
                 <td className="px-4 py-2">
                   <CouponStatusBadge status={row.status} />
                 </td>
