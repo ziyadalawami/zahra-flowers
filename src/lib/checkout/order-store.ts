@@ -1,7 +1,9 @@
 import "server-only";
 import { randomInt, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/db";
-import { paymentDeadline, type PaymentMethodValue } from "@/lib/payments/payment-rules";
+import { cardPaymentAllowed, paymentDeadline, type PaymentMethodValue } from "@/lib/payments/payment-rules";
+import { evaluateCouponById } from "@/lib/coupons/coupon-store";
+import type { CouponRefusalReason } from "@/lib/coupons/coupon-rules";
 import { env } from "@/lib/env";
 import type { AppLocale } from "@/i18n/routing";
 import { takeStock } from "@/lib/catalog/stock-store";
@@ -18,11 +20,13 @@ import {
 import { slotStatus, type DeliverySlotKeyValue, type SlotStatus } from "./delivery-slots";
 import {
   diffReviewedCart,
+  diffReviewedCoupon,
   diffReviewedDelivery,
   generateOrderNumber,
   orderLimitError,
   type OrderLimitError,
   type ReviewedCart,
+  type ReviewedCoupon,
 } from "./order-rules";
 import type { CheckoutChanges } from "./action-state";
 import { orderTotals } from "./order-pricing";
@@ -46,6 +50,8 @@ export type CheckoutDraftView = Omit<CheckoutDetails, "deliveryDate" | "delivery
   deliveryDate: IsoDate;
   /** Null for drafts from before 012 or after a slot refusal (research R5): choose one again. */
   deliverySlot: DeliverySlotKeyValue | null;
+  /** The applied coupon, re-evaluated on every render (specs/018-discount-coupons research R5). */
+  couponId: string | null;
 };
 
 /** The user's draft, or null when there is none or it is older than 24 hours. Never writes. */
@@ -66,12 +72,15 @@ export async function readDraft(userId: string): Promise<CheckoutDraftView | nul
     deliveryDate: utcDateToIsoDate(draft.deliveryDate),
     deliverySlot: draft.deliverySlot,
     giftMessage: draft.giftMessage,
+    couponId: draft.couponId,
   };
 }
 
 /**
  * Saves validated details (research R1). The checkout key is created once and kept across edits,
  * so every tab reviewing this draft places the same order. Then removes a batch of expired drafts.
+ * The applied coupon is left alone, so editing the details keeps it (specs/018-discount-coupons
+ * research R5).
  */
 export async function saveDraft(userId: string, details: CheckoutDetails): Promise<void> {
   const data = {
@@ -142,6 +151,8 @@ export type PlaceOrderResult =
       soldOut: string[];
     }
   | { ok: false; error: "draftMissing" | "deliveryDateUnavailable" | "cartEmpty" | OrderLimitError }
+  /** Card payment can't take this total: 0 or below the provider minimum (018 FR-017, R10). */
+  | { ok: false; error: "cardNotAllowed" }
   /** The slot is full, switched off or too late for today: nothing was written (012 FR-008). */
   | { ok: false; error: "slotUnavailable"; reason: Exclude<SlotStatus, "available"> }
   /** Too little stock for these products: nothing was written (FR-014, FR-019). */
@@ -166,12 +177,15 @@ const PLACE_ORDER_TRANSACTION = { maxWait: 10_000, timeout: 30_000 } as const;
  * 5. lock the delivery settings (`FOR SHARE`) and the slot row (`FOR UPDATE`), so the fee and the
  *    slot can't change and two customers can't take the slot's last place (012 research R4);
  * 6. the slot must be available for the date, counted inside the transaction (012 FR-007);
- * 7. the reviewed cart, total and delivery fee and times (FR-018, 012 FR-014, research R7);
+ * 6a. lock the draft's coupon (`FOR UPDATE`) and evaluate it with uses counted inside the
+ *    transaction, so two customers can't take its last use (specs/018-discount-coupons R3);
+ * 7. the reviewed coupon first, then the cart, total and delivery fee and times (FR-018, 012
+ *    FR-014, research R7; 018 research R6); card payment must be possible for the total (018 R10);
  * 8. take the units from stock (specs/011-product-inventory research R3, product rows locked);
- * 9. create the order with copied names, prices, amounts and slot times, empty the cart and
- *    delete the draft.
+ * 9. create the order with copied names, prices, amounts, slot times and coupon terms, empty the
+ *    cart and delete the draft.
  *
- * Lock order is always user → settings → slot → products.
+ * Lock order is always user → settings → slot → coupon → products.
  */
 export async function placeOrder({
   userId,
@@ -254,6 +268,11 @@ export async function placeOrder({
         return { ok: false, error: "slotUnavailable", reason: status };
       }
 
+      // Step 6a (specs/018-discount-coupons research R3). Parameterized raw SQL (constitution VI).
+      if (draft.couponId) {
+        await tx.$queryRaw`SELECT "id" FROM "coupons" WHERE "id" = ${draft.couponId} FOR UPDATE`;
+      }
+
       const cart = await tx.cart.findUnique({
         where: { userId },
         select: {
@@ -273,24 +292,50 @@ export async function placeOrder({
         return { ok: false, error: "cartEmpty" };
       }
 
-      // One calculation for the comparison and the stored amounts, with the locked fee, so both
-      // totals include it (012 research R6, R7).
+      const priced = lines.map((line) => ({ unitPriceMinor: line.product.priceMinor, quantity: line.quantity }));
+      const subtotalMinor = orderTotals({ lines: priced, deliveryFeeMinor: 0 }).subtotalMinor;
+      // The coupon under its lock, with uses counted inside the transaction (018 research R2, R3).
+      const evaluated = draft.couponId
+        ? await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor, now, db: tx })
+        : null;
+      const evaluation = evaluated?.evaluation ?? null;
+      const appliedCoupon = evaluated?.coupon && evaluation?.ok ? evaluated.coupon : null;
+      const liveCoupon: ReviewedCoupon | null =
+        appliedCoupon && evaluation?.ok ? { couponId: appliedCoupon.id, discountMinor: evaluation.discountMinor } : null;
+      const liveRefusal: CouponRefusalReason | null = evaluation && !evaluation.ok ? evaluation.reason : null;
+
+      // One calculation for the comparison and the stored amounts, with the locked fee and the
+      // live discount, so both totals include them (012 research R6, R7; 018 research R4).
       const totals = orderTotals({
-        lines: lines.map((line) => ({ unitPriceMinor: line.product.priceMinor, quantity: line.quantity })),
+        lines: priced,
         deliveryFeeMinor: settings.fee_minor,
+        discountMinor: liveCoupon?.discountMinor ?? 0,
       });
       const live: ReviewedCart = {
         lines: lines.map((line) => ({ slug: line.product.slug, quantity: line.quantity, unitPriceMinor: line.product.priceMinor })),
         totalMinor: totals.totalMinor,
         delivery: { feeMinor: settings.fee_minor, slot: slotKey, startMinute: slot.startMinute, endMinute: slot.endMinute },
+        coupon: liveCoupon,
       };
-      const diff = diffReviewedCart(reviewed, live);
+      // The coupon is compared first: when it differs, it explains a different total, so the cart
+      // comparison then looks at the lines only (018 research R6).
+      const couponChanged = diffReviewedCoupon(reviewed.coupon, liveCoupon, liveRefusal);
+      const diff = diffReviewedCart(reviewed, couponChanged ? { ...live, totalMinor: reviewed.totalMinor } : live);
       const deliveryDiff = diffReviewedDelivery(reviewed.delivery, live.delivery);
-      if (diff || deliveryDiff) {
+      if (diff || deliveryDiff || couponChanged) {
         const changes = diff
           ? await localizeChanges(tx, diff, locale)
           : { removed: [], added: [], quantityChanged: [], priceChanged: [] };
-        return { ok: false, error: "cartChanged", changes: { ...changes, ...deliveryDiff } };
+        return {
+          ok: false,
+          error: "cartChanged",
+          changes: { ...changes, ...deliveryDiff, ...(couponChanged ? { couponChanged } : {}) },
+        };
+      }
+
+      // A forged card post can't open a payment the provider would refuse (018 FR-017, R10).
+      if (paymentMethod === "CARD" && !cardPaymentAllowed(totals.totalMinor, env.STORE_CURRENCY)) {
+        return { ok: false, error: "cardNotAllowed" };
       }
 
       const taken = await takeStock(
@@ -311,6 +356,18 @@ export async function placeOrder({
           subtotalMinor: totals.subtotalMinor,
           deliveryFeeMinor: totals.deliveryFeeMinor,
           totalMinor: totals.totalMinor,
+          // The coupon and a copy of its terms (specs/018-discount-coupons research R7).
+          discountMinor: totals.discountMinor,
+          ...(appliedCoupon
+            ? {
+                couponId: appliedCoupon.id,
+                couponCode: appliedCoupon.code,
+                couponKind: appliedCoupon.kind,
+                couponPercent: appliedCoupon.percent,
+                couponAmountMinor: appliedCoupon.amountMinor,
+                couponMaxDiscountMinor: appliedCoupon.maxDiscountMinor,
+              }
+            : {}),
           recipientName: draft.recipientName,
           recipientPhone: draft.recipientPhone,
           recipientIsBuyer: draft.recipientIsBuyer,
@@ -402,6 +459,9 @@ export const ORDER_SELECT = {
   subtotalMinor: true,
   deliveryFeeMinor: true,
   totalMinor: true,
+  // specs/018-discount-coupons FR-016.
+  discountMinor: true,
+  couponCode: true,
   recipientName: true,
   recipientPhone: true,
   recipientIsBuyer: true,
@@ -484,6 +544,8 @@ export async function listOrders(userId: string) {
       status: true,
       currency: true,
       totalMinor: true,
+      discountMinor: true,
+      couponCode: true,
       deliveryDate: true,
       deliverySlot: true,
       slotStartMinute: true,

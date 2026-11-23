@@ -35,12 +35,15 @@ export async function OrderSummary({
   cart,
   details,
   totals,
+  discount = null,
   showPayment = true,
 }: {
   cart: Pick<CartView, "lines" | "totalMinor">;
   details: OrderSummaryDetails;
   /** From `orderTotals` with the current fee: the total the recipient pays (012 FR-012). */
   totals: OrderTotals;
+  /** The applied coupon and its discount (specs/018-discount-coupons FR-010). */
+  discount?: { code: string; amountMinor: number } | null;
   /** The review page shows the payment choice in its form instead (specs/015-card-payments R14). */
   showPayment?: boolean;
 }) {
@@ -51,7 +54,7 @@ export async function OrderSummary({
 
   return (
     <div data-slot="order-summary" className="flex flex-col gap-8">
-      <CheckoutCartList cart={cart} heading={t("products")} headingId="summary-products" totals={totals} />
+      <CheckoutCartList cart={cart} heading={t("products")} headingId="summary-products" totals={totals} discount={discount} />
 
       <section aria-labelledby="summary-deliver-to" className="flex flex-col gap-2">
         <h2 id="summary-deliver-to" className="font-display text-2xl text-foreground">

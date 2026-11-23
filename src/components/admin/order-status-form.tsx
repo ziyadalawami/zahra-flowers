@@ -112,6 +112,15 @@ function OrderStatusFormSteps({
             <AlertDescription>{t("statusForm.unpaidCardWarning")}</AlertDescription>
           </Alert>
         ) : null}
+        {state.data?.couponRestore ? (
+          <Alert variant="warning" data-slot="order-status-coupon-restore">
+            <AlertDescription>
+              {t.rich(`couponRestore.${state.data.couponRestore.reason}`, {
+                code: () => <bdi dir="ltr">{state.data?.couponRestore?.code}</bdi>,
+              })}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         {state.data?.restoreAsCashTotal ? (
           <Alert variant="warning" data-slot="order-status-restore-as-cash">
             <AlertDescription>{t("statusForm.restoreAsCashWarning", { total: state.data.restoreAsCashTotal })}</AlertDescription>

@@ -31,6 +31,7 @@ function view(locale: AppLocale, overrides: Partial<OrderEmailView> = {}): Order
     subtotalMinor: 9000,
     deliveryFeeMinor: 1500,
     totalMinor: 10500,
+    discount: null,
     items: [
       { name: "White Roses", quantity: 1, unitPriceMinor: 4000, lineMinor: 4000 },
       { name: NASTY, quantity: 2, unitPriceMinor: 2500, lineMinor: 5000 },
@@ -102,6 +103,26 @@ describe.each(LOCALES)("order confirmation (%s)", (locale) => {
     expect(email.links).toEqual([`${BASE}/${locale}/orders/K7MQ4T9D`]);
     const hrefs = [...email.html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
     expect(new Set(hrefs)).toEqual(new Set([`${BASE}/${locale}/orders/K7MQ4T9D`, `${BASE}/${locale}`, `${BASE}/${locale}/contact`]));
+  });
+
+  it("shows a coupon discount between the subtotal and the fee (specs/018-discount-coupons FR-016)", () => {
+    const discounted = buildOrderConfirmationEmail(
+      view(locale, { discount: { code: "SPRING15", amountMinor: 1350 }, totalMinor: 9150 }),
+      OPTIONS,
+    );
+    expect(discounted.text).toContain("SPRING15");
+    expect(discounted.text).toContain(price(1350));
+    expect(discounted.text).toContain(price(9150));
+    expectNoRawKeys(discounted.text);
+    expect(email.text).not.toContain(m.emails.orderConfirmation.discountLabel.split("(")[0].trim() + " (");
+  });
+
+  it("says nothing is due on delivery for a total of 0", () => {
+    const free = buildOrderConfirmationEmail(
+      view(locale, { deliveryFeeMinor: 0, discount: { code: "ALLFREE", amountMinor: 9000 }, totalMinor: 0 }),
+      OPTIONS,
+    );
+    expect(free.text).toContain(m.checkout.payment.nothingDue);
   });
 
   it("shows Free delivery for a fee of 0", () => {

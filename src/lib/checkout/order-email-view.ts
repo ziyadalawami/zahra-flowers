@@ -26,6 +26,9 @@ export type OrderEmailRow = {
   subtotalMinor: number;
   deliveryFeeMinor: number;
   totalMinor: number;
+  /** specs/018-discount-coupons: 0 and null for orders without a coupon. */
+  discountMinor: number;
+  couponCode: string | null;
   recipientName: string;
   recipientPhone: string;
   recipientIsBuyer: boolean;
@@ -58,6 +61,8 @@ export type OrderEmailView = {
   subtotalMinor: number;
   deliveryFeeMinor: number;
   totalMinor: number;
+  /** The coupon discount, or null without one (specs/018-discount-coupons FR-016). */
+  discount: { code: string; amountMinor: number } | null;
   items: { name: string; quantity: number; unitPriceMinor: number; lineMinor: number }[];
   recipient: { name: string; phone: string; isBuyer: boolean };
   address: { street: string; area: string; city: string; notes: string | null };
@@ -89,6 +94,7 @@ export function buildOrderEmailView(row: OrderEmailRow, { baseUrl }: { baseUrl: 
     subtotalMinor: row.subtotalMinor,
     deliveryFeeMinor: row.deliveryFeeMinor,
     totalMinor: row.totalMinor,
+    discount: row.couponCode !== null && row.discountMinor > 0 ? { code: row.couponCode, amountMinor: row.discountMinor } : null,
     // The names copied into the order, never the current catalog (spec Edge Cases).
     items: [...row.items]
       .sort((a, b) => a.position - b.position)

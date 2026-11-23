@@ -10,6 +10,7 @@ import {
   generateOrderNumber,
   orderLimitError,
   parseOrderNumberParam,
+  diffReviewedCoupon,
   parseReviewedCart,
   type ReviewedCart,
 } from "@/lib/checkout/order-rules";
@@ -60,6 +61,7 @@ const REVIEWED: ReviewedCart = {
   ],
   totalMinor: 19000,
   delivery: { feeMinor: 0, slot: "AFTERNOON", startMinute: 720, endMinute: 960 },
+  coupon: null,
 };
 
 describe("diffReviewedCart", () => {
@@ -75,6 +77,7 @@ describe("diffReviewedCart", () => {
       ],
       totalMinor: 21300,
       delivery: REVIEWED.delivery,
+      coupon: null,
     };
     expect(diffReviewedCart(REVIEWED, live)).toEqual({
       removed: ["peony-cloud"],
@@ -92,6 +95,7 @@ describe("diffReviewedCart", () => {
       ],
       totalMinor: 19400,
       delivery: REVIEWED.delivery,
+      coupon: null,
     };
     expect(diffReviewedCart(REVIEWED, live)).toEqual({
       removed: [],
@@ -117,6 +121,7 @@ describe("totals including the delivery fee (specs/012-delivery-slots-fee resear
     lines,
     totalMinor,
     delivery: { feeMinor, slot: "MORNING", startMinute: 540, endMinute: 720 },
+    coupon: null,
   });
 
   it("matches when both totals include the same fee", () => {
@@ -207,5 +212,45 @@ describe("orderLimitError", () => {
 
   it("reports the open-orders limit first when both are reached", () => {
     expect(orderLimitError({ openCount: 5, todayCount: 10 })).toBe("pendingLimit");
+  });
+});
+
+// specs/018-discount-coupons FR-012, research R6.
+describe("diffReviewedCoupon", () => {
+  const spring = { couponId: "c1", discountMinor: 1800 };
+
+  it("matches with no coupon on either side, or the same coupon and discount", () => {
+    expect(diffReviewedCoupon(null, null)).toBeNull();
+    expect(diffReviewedCoupon(spring, { ...spring })).toBeNull();
+  });
+
+  it("reports a different discount or a different coupon as changed", () => {
+    expect(diffReviewedCoupon(spring, { ...spring, discountMinor: 1500 })).toBe("changed");
+    expect(diffReviewedCoupon(spring, { couponId: "c2", discountMinor: 1800 })).toBe("changed");
+  });
+
+  it("gives the refusal reason when the reviewed coupon no longer applies", () => {
+    expect(diffReviewedCoupon(spring, null, "usedUp")).toBe("usedUp");
+    expect(diffReviewedCoupon(spring, null)).toBe("changed");
+  });
+
+  it("reports a coupon that now applies when the customer saw none", () => {
+    expect(diffReviewedCoupon(null, spring)).toBe("changed");
+  });
+
+  it("lets the cart diff compare lines only when the coupon explains the total", () => {
+    const discounted = { ...REVIEWED, totalMinor: REVIEWED.totalMinor - 1800, coupon: spring };
+    const live = { ...REVIEWED, coupon: null };
+    expect(diffReviewedCoupon(discounted.coupon, live.coupon, "expired")).toBe("expired");
+    // The total differs only because of the coupon, so the lines-only comparison finds nothing.
+    expect(diffReviewedCart(discounted, { ...live, totalMinor: discounted.totalMinor })).toBeNull();
+  });
+});
+
+describe("parseReviewedCart with a coupon", () => {
+  it("accepts a reviewed coupon and refuses a malformed one", () => {
+    const withCoupon = { ...REVIEWED, coupon: { couponId: "c1", discountMinor: 500 } };
+    expect(parseReviewedCart(JSON.stringify(withCoupon))).toEqual(withCoupon);
+    expect(parseReviewedCart(JSON.stringify({ ...REVIEWED, coupon: { couponId: "c1", discountMinor: -1 } }))).toBeNull();
   });
 });

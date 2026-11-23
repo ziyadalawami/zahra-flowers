@@ -11,13 +11,15 @@ type CheckoutCartListProps = {
   headingId: string;
   /** Subtotal, delivery fee and total (specs/012-delivery-slots-fee FR-012). */
   totals: OrderTotals;
+  /** The applied coupon, shown between the subtotal and the fee (specs/018-discount-coupons FR-010). */
+  discount?: { code: string; amountMinor: number } | null;
 };
 
 /**
  * The products being ordered, compact (specs/007-checkout contracts/ui-checkout.md
  * "CheckoutCartList"). Prices and totals come from the server in minor units.
  */
-export async function CheckoutCartList({ cart, heading, headingId, totals }: CheckoutCartListProps) {
+export async function CheckoutCartList({ cart, heading, headingId, totals, discount = null }: CheckoutCartListProps) {
   const t = await getTranslations("checkout.cart");
   return (
     <section aria-labelledby={headingId} data-slot="checkout-cart" className="flex flex-col gap-4">
@@ -43,7 +45,7 @@ export async function CheckoutCartList({ cart, heading, headingId, totals }: Che
           </li>
         ))}
       </ul>
-      <DeliveryCharges totals={totals} totalSlot="checkout-total" />
+      <DeliveryCharges totals={totals} discount={discount} totalSlot="checkout-total" />
     </section>
   );
 }

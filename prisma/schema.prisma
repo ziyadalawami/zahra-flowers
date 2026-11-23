@@ -57,6 +57,8 @@ model User {
   reviewSubmissions      ReviewSubmission[]
   /// Moderation decisions this admin made (specs/017-product-reviews FR-017).
   reviewModerationEvents ReviewModerationEvent[] @relation("ReviewModerationAdmin")
+  /// Unsuccessful coupon code attempts, for the 10-in-15-minutes limit (specs/018-discount-coupons FR-010).
+  couponAttemptFailures  CouponAttemptFailure[]
 
   @@map("users")
 }
@@ -454,73 +456,89 @@ model CheckoutDraft {
   /// (specs/012-delivery-slots-fee research R5); the review page then sends the customer back.
   deliverySlot     DeliverySlotKey? @map("delivery_slot")
   giftMessage      String?          @map("gift_message")
+  /// The applied coupon (specs/018-discount-coupons research R5). Set by applyCouponAction and
+  /// cleared by "Remove"; saveDraft never touches it. Re-evaluated on every summary render.
+  couponId         String?          @map("coupon_id")
   createdAt        DateTime         @default(now()) @map("created_at")
   updatedAt        DateTime         @updatedAt @map("updated_at")
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  coupon Coupon? @relation(fields: [couponId], references: [id], onDelete: SetNull)
 
   @@index([updatedAt])
+  @@index([couponId])
   @@map("checkout_drafts")
 }
 
 /// A placed order (spec Key Entity "Order").
 model Order {
-  id                String           @id @default(cuid())
+  id                     String           @id @default(cuid())
   /// 8 Crockford Base32 characters, no I/L/O/U (research R4). Shown as XXXX-XXXX.
-  orderNumber       String           @unique @map("order_number")
+  orderNumber            String           @unique @map("order_number")
   /// The draft's key; a repeated "Place order" finds this order instead of creating one (FR-020).
-  checkoutKey       String           @unique @map("checkout_key")
-  userId            String           @map("user_id")
-  status            OrderStatus      @default(PENDING)
-  paymentMethod     PaymentMethod    @default(CASH_ON_DELIVERY) @map("payment_method")
+  checkoutKey            String           @unique @map("checkout_key")
+  userId                 String           @map("user_id")
+  status                 OrderStatus      @default(PENDING)
+  paymentMethod          PaymentMethod    @default(CASH_ON_DELIVERY) @map("payment_method")
   /// STORE_CURRENCY when the order was placed (research R9).
-  currency          String
-  /// Subtotal + delivery fee, minor units (constitution VIII). CHECK > 0 and CHECK
-  /// orders_total_parts (specs/012-delivery-slots-fee research R6).
-  totalMinor        Int              @map("total_minor")
+  currency               String
+  /// Subtotal − discount + delivery fee, minor units (constitution VIII). CHECK >= 0 and CHECK
+  /// orders_total_parts (specs/018-discount-coupons research R4).
+  totalMinor             Int              @map("total_minor")
   /// Sum of item unit price × quantity, minor units. Backfilled from total_minor for older orders.
-  subtotalMinor     Int              @map("subtotal_minor")
+  subtotalMinor          Int              @map("subtotal_minor")
   /// Copy of delivery_settings.fee_minor at placement; 0 for orders before 012 (FR-015).
-  deliveryFeeMinor  Int              @default(0) @map("delivery_fee_minor")
-  recipientName     String           @map("recipient_name")
-  recipientPhone    String           @map("recipient_phone")
+  deliveryFeeMinor       Int              @default(0) @map("delivery_fee_minor")
+  recipientName          String           @map("recipient_name")
+  recipientPhone         String           @map("recipient_phone")
   /// "I'm the recipient": changes the wording of the cash-on-delivery text only.
-  recipientIsBuyer  Boolean          @map("recipient_is_buyer")
-  addressStreet     String           @map("address_street")
-  addressArea       String           @map("address_area")
-  addressCity       String           @map("address_city")
-  addressNotes      String?          @map("address_notes")
+  recipientIsBuyer       Boolean          @map("recipient_is_buyer")
+  addressStreet          String           @map("address_street")
+  addressArea            String           @map("address_area")
+  addressCity            String           @map("address_city")
+  addressNotes           String?          @map("address_notes")
   /// Calendar date in the store's time zone (research R2).
-  deliveryDate      DateTime         @map("delivery_date") @db.Date
+  deliveryDate           DateTime         @map("delivery_date") @db.Date
   /// The booked slot and a copy of its times at placement (012 research R10). All three are null
   /// for orders before 012, or all set (CHECK orders_slot_complete).
-  deliverySlot      DeliverySlotKey? @map("delivery_slot")
-  slotStartMinute   Int?             @map("slot_start_minute")
-  slotEndMinute     Int?             @map("slot_end_minute")
-  giftMessage       String?          @map("gift_message")
+  deliverySlot           DeliverySlotKey? @map("delivery_slot")
+  slotStartMinute        Int?             @map("slot_start_minute")
+  slotEndMinute          Int?             @map("slot_end_minute")
+  giftMessage            String?          @map("gift_message")
   /// Language of the review page the order was placed from: `en` | `ar` (CHECK
   /// orders_locale_valid). Written once by placeOrder, never updated (specs/014-order-emails
   /// FR-008, research R2). NULL for orders placed before 014.
-  locale            String?
-  placedAt          DateTime         @default(now()) @map("placed_at")
+  locale                 String?
+  placedAt               DateTime         @default(now()) @map("placed_at")
   /// The store's calendar day at placement, for the daily limit (FR-020a, research R9).
-  placedOnStoreDate DateTime         @map("placed_on_store_date") @db.Date
-  updatedAt         DateTime         @updatedAt @map("updated_at")
+  placedOnStoreDate      DateTime         @map("placed_on_store_date") @db.Date
+  updatedAt              DateTime         @updatedAt @map("updated_at")
   /// True while this order's units are out of stock: set at placement, cleared when cancelled from
   /// PENDING, set again when restored (specs/011-product-inventory research R7).
-  stockHeld         Boolean          @default(true) @map("stock_held")
+  stockHeld              Boolean          @default(true) @map("stock_held")
   /// specs/015-card-payments research R4. CHECK orders_paid_at_matches ties paidAt to PAID.
-  paymentStatus     PaymentStatus    @default(UNPAID) @map("payment_status")
-  paidAt            DateTime?        @map("paid_at")
+  paymentStatus          PaymentStatus    @default(UNPAID) @map("payment_status")
+  paidAt                 DateTime?        @map("paid_at")
   /// The provider's PaymentIntent id of the successful attempt (card orders only).
-  paymentReference  String?          @map("payment_reference")
+  paymentReference       String?          @map("payment_reference")
   /// placedAt + 30 min for unpaid card orders; null otherwise (CHECK orders_deadline_card_only).
-  paymentDeadline   DateTime?        @map("payment_deadline")
+  paymentDeadline        DateTime?        @map("payment_deadline")
   /// CHECK orders_refund_needs_payment (card only) and orders_refunded_at_matches.
-  refundState       RefundState      @default(NONE) @map("refund_state")
-  refundedAt        DateTime?        @map("refunded_at")
+  refundState            RefundState      @default(NONE) @map("refund_state")
+  refundedAt             DateTime?        @map("refunded_at")
+  /// The coupon and a copy of its terms at placement (specs/018-discount-coupons research R7).
+  /// CHECK orders_coupon_complete: id, code and kind all set or all null.
+  couponId               String?          @map("coupon_id")
+  couponCode             String?          @map("coupon_code")
+  couponKind             CouponKind?      @map("coupon_kind")
+  couponPercent          Int?             @map("coupon_percent")
+  couponAmountMinor      Int?             @map("coupon_amount_minor")
+  couponMaxDiscountMinor Int?             @map("coupon_max_discount_minor")
+  /// The discount given, 0 … subtotal_minor (CHECK orders_discount_range).
+  discountMinor          Int              @default(0) @map("discount_minor")
 
   user            User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  coupon          Coupon?             @relation(fields: [couponId], references: [id], onDelete: Restrict)
   items           OrderItem[]
   statusChanges   OrderStatusChange[]
   paymentAttempts PaymentAttempt[]
@@ -534,6 +552,9 @@ model Order {
   @@index([deliveryDate, deliverySlot, status])
   /// The admin payment filter (specs/015-card-payments FR-023).
   @@index([paymentStatus, placedAt(sort: Desc)])
+  /// Coupon use counts (specs/018-discount-coupons research R2) and the admin coupon filter (R11).
+  @@index([couponId, status])
+  @@index([couponCode, placedAt(sort: Desc)])
   @@map("orders")
 }
 
@@ -868,4 +889,62 @@ model ReviewSubmission {
 
   @@index([userId, createdAt])
   @@map("review_submissions")
+}
+
+// Feature 018-discount-coupons (data-model.md).
+
+enum CouponKind {
+  PERCENTAGE
+  FIXED_AMOUNT
+
+  @@map("coupon_kind")
+}
+
+/// A code customers apply at checkout. Its status (Active, Disabled, Expired, Used up) is derived
+/// by couponStatus, never stored (research R1). Never deleted (FR-022). CHECKs coupons_code_format,
+/// coupons_kind_value, coupons_max_discount_positive, coupons_min_order_positive, coupons_limits.
+model Coupon {
+  id               String     @id @default(cuid())
+  /// Stored normalized, upper case; fixed once any order has the coupon (FR-021).
+  code             String     @unique
+  /// Fixed once any order has the coupon (FR-021).
+  kind             CouponKind
+  /// 1–100; set only for PERCENTAGE.
+  percent          Int?
+  /// > 0; set only for FIXED_AMOUNT.
+  amountMinor      Int?       @map("amount_minor")
+  /// > 0; optional, PERCENTAGE only (clarification Q4).
+  maxDiscountMinor Int?       @map("max_discount_minor")
+  /// > 0 or null; compared with the products subtotal before the discount (FR-004).
+  minOrderMinor    Int?       @map("min_order_minor")
+  /// Last valid store-calendar day (FR-005), stored as midnight UTC.
+  expiresOn        DateTime   @map("expires_on") @db.Date
+  /// 1–1,000,000.
+  usageLimit       Int        @map("usage_limit")
+  /// 1 … usage_limit.
+  perCustomerLimit Int        @map("per_customer_limit")
+  enabled          Boolean    @default(true)
+  /// Incremented by every staff write; guards stale edits (FR-023).
+  version          Int        @default(1)
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+
+  orders Order[]
+  drafts CheckoutDraft[]
+
+  @@index([createdAt(sort: Desc)])
+  @@map("coupons")
+}
+
+/// One unsuccessful coupon code attempt (research R9). Rows older than a day are deleted
+/// opportunistically.
+model CouponAttemptFailure {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("coupon_attempt_failures")
 }

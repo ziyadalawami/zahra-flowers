@@ -17,6 +17,9 @@ export async function readOrderForEmail(orderId: string): Promise<OrderEmailRow 
       currency: true,
       subtotalMinor: true,
       deliveryFeeMinor: true,
+      // specs/018-discount-coupons FR-016.
+      discountMinor: true,
+      couponCode: true,
       totalMinor: true,
       recipientName: true,
       recipientPhone: true,

@@ -187,7 +187,7 @@ export async function OrderConfirmation({
           ))}
         </ul>
         {/* The stored amounts, never recalculated (012 FR-013, FR-015). */}
-        <DeliveryCharges totals={order} currency={order.currency} totalSlot="order-total" />
+        <DeliveryCharges totals={order} discount={order.discount} currency={order.currency} totalSlot="order-total" />
       </section>
 
       <section aria-labelledby="order-deliver-to" className="flex flex-col gap-2">

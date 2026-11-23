@@ -1,4 +1,5 @@
 import type { CheckoutErrorKey, CheckoutField } from "./checkout-schema";
+import type { CouponChange } from "./order-rules";
 
 /** Form values echoed after an error: the details fields plus two saved-address controls. */
 export type CheckoutFormValueKey = CheckoutField | "addressSource" | "saveAddress";
@@ -11,6 +12,8 @@ export type CheckoutFormError =
   | "deliveryDateUnavailable"
   | "pendingLimit"
   | "dailyLimit"
+  /** Card payment can't take this total (specs/018-discount-coupons FR-017). */
+  | "cardNotAllowed"
   | "unexpected";
 
 /** Product names in the page's language, per kind of change (FR-018). */
@@ -22,6 +25,8 @@ export type CheckoutChanges = {
   /** The delivery fee or the slot's times changed since review (specs/012-delivery-slots-fee R7). */
   feeChanged?: boolean;
   slotTimesChanged?: boolean;
+  /** The coupon no longer gives the reviewed discount (specs/018-discount-coupons FR-012). */
+  couponChanged?: CouponChange;
 };
 
 /** `/checkout?notice=`: why "Place order" sent the customer back (012 research R5). */

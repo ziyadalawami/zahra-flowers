@@ -104,7 +104,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
               </li>
             ))}
           </ul>
-          <DeliveryCharges totals={order} currency={order.currency} totalSlot="order-total" />
+          <DeliveryCharges totals={order} discount={order.discount} currency={order.currency} totalSlot="order-total" />
         </Section>
 
         <div className="flex flex-col gap-6">

@@ -324,7 +324,9 @@
       "checkoutUnavailable": "Checkout",
       "subtotal": "Subtotal",
       "deliveryFee": "Delivery fee",
-      "freeDelivery": "Free delivery"
+      "freeDelivery": "Free delivery",
+      "discount": "Discount (<code>code</code>)",
+      "discountAmount": "−<amount>amount</amount>"
     },
     "empty": {
       "title": "Your cart is empty",
@@ -580,7 +582,9 @@
       "giftTitle": "Your gift message",
       "viewOrder": "View your order",
       "reason": "You're receiving this because you placed order {orderNumber} at {storeName}.",
-      "paidOnline": "Paid online by card. Nothing to pay on delivery."
+      "paidOnline": "Paid online by card. Nothing to pay on delivery.",
+      "discountLabel": "Discount ({code})",
+      "discountAmount": "−{amount}"
     },
     "orderStatus": {
       "orderLabel": "Order number",
@@ -890,12 +894,16 @@
       "card": "Pay now by card",
       "cashOption": "Cash on delivery",
       "cardNote": "You'll pay {total} now on a secure payment page.",
-      "recipientPaysNothing": "The recipient pays nothing on delivery."
+      "recipientPaysNothing": "The recipient pays nothing on delivery.",
+      "cardUnavailableFree": "There's nothing to pay, so card payment isn't needed.",
+      "cardUnavailableSmall": "Card payment needs a total of at least {minimum}. You can pay on delivery.",
+      "nothingDue": "Nothing to pay on delivery."
     },
     "confirm": {
       "recipientPays": "I understand the recipient will be asked to pay {total} in cash on delivery.",
       "buyerPays": "I understand I will pay {total} in cash on delivery.",
-      "required": "Required"
+      "required": "Required",
+      "nothingDue": "I understand nothing is due on delivery."
     },
     "placeOrder": "Place order",
     "placing": "Placing your order…",
@@ -929,7 +937,16 @@
       "dateFull": "Every delivery time on this date is fully booked. Please choose another date.",
       "slotFull": "This time is fully booked on the chosen date. Please choose another.",
       "slotOff": "This time isn't offered. Please choose another.",
-      "slotTooLate": "It's too late to book this time for today. Please choose a later time or another date."
+      "slotTooLate": "It's too late to book this time for today. Please choose a later time or another date.",
+      "cardNotAllowed": "Card payment isn't available for this total. Please choose cash on delivery.",
+      "couponChanged": {
+        "changed": "Your coupon changed before the order was placed, so the discount was updated.",
+        "invalid": "Your coupon is no longer valid, so the discount was removed.",
+        "expired": "Your coupon has expired, so the discount was removed.",
+        "usedUp": "Your coupon has just been used up, so the discount was removed.",
+        "alreadyUsed": "You've already used this coupon, so the discount was removed.",
+        "belowMinimum": "Your order is now below the coupon's minimum, so the discount was removed."
+      }
     },
     "changed": {
       "title": "Your cart changed since you reviewed it",
@@ -971,7 +988,40 @@
         "slotTooLate": "It's now too late to book the delivery time you chose for today. Please choose another time or date."
       }
     },
-    "placeOrderAndPay": "Place order and pay"
+    "placeOrderAndPay": "Place order and pay",
+    "coupon": {
+      "heading": "Coupon code",
+      "label": "Coupon code",
+      "apply": "Apply",
+      "applying": "Checking…",
+      "remove": "Remove",
+      "removing": "Removing…",
+      "applied": "<code>code</code> applied. You save {amount}.",
+      "notice": {
+        "applied": "Your code was applied.",
+        "replaced": "Your new code replaced the previous one.",
+        "removed": "The code was removed."
+      },
+      "errors": {
+        "format": "Enter a code of 3 to 32 letters, numbers or hyphens.",
+        "invalid": "This code isn't valid.",
+        "expired": "This code has expired.",
+        "usedUp": "This code has been used up.",
+        "alreadyUsed": "You've already used this code.",
+        "belowMinimum": "This code needs an order of at least {minimum}. Add {shortfall} more to use it.",
+        "tooManyAttempts": "Too many codes tried. Please try again in a few minutes.",
+        "unexpected": "Something went wrong and the code wasn't checked. Please try again."
+      },
+      "keepShopping": "Continue shopping",
+      "noLongerApplies": "<code>code</code> no longer applies: {reason}",
+      "reasons": {
+        "invalid": "it isn't valid anymore.",
+        "expired": "it has expired.",
+        "usedUp": "it has been used up.",
+        "alreadyUsed": "you've already used it.",
+        "belowMinimum": "it needs an order of at least {minimum}. Add {shortfall} more to use it."
+      }
+    }
   },
   "delivery": {
     "slots": {
@@ -1105,7 +1155,8 @@
       "writeFor": "Write a review of {product}",
       "yours": "Your review: {status}",
       "yoursFor": "Your review of {product}: {status}"
-    }
+    },
+    "couponLine": "Coupon <code>code</code> · −{amount}"
   },
   "admin": {
     "meta": {
@@ -1121,7 +1172,8 @@
       "categories": "Categories",
       "occasions": "Occasions",
       "delivery": "Delivery",
-      "reviews": "Reviews"
+      "reviews": "Reviews",
+      "coupons": "Coupons"
     },
     "home": {
       "title": "Admin panel",
@@ -1239,7 +1291,10 @@
         "slotAny": "Any time",
         "slotNone": "No slot (older orders)",
         "payment": "Payment",
-        "paymentAny": "Any"
+        "paymentAny": "Any",
+        "coupon": "Coupon code",
+        "couponChip": "Coupon: <code>code</code>",
+        "removeCoupon": "Remove the coupon filter"
       },
       "payment": {
         "title": "Payment",
@@ -1282,6 +1337,12 @@
             "cancelled": "Cancelled"
           }
         }
+      },
+      "couponRestore": {
+        "overTotal": "This order used the coupon <code>code</code>, which has no uses left. Restoring it goes over the coupon's total limit; the order keeps its discount.",
+        "overCustomer": "This order used the coupon <code>code</code>, and the customer has used up their share. Restoring it goes over the per-customer limit; the order keeps its discount.",
+        "expired": "This order used the coupon <code>code</code>, which has expired since. The order keeps its discount.",
+        "disabled": "This order used the coupon <code>code</code>, which is now disabled. The order keeps its discount."
       }
     },
     "products": {
@@ -1603,6 +1664,103 @@
         "reasonRequired": "Choose a reason.",
         "transitionNotAllowed": "That action isn't available for this review any more.",
         "unexpected": "Something went wrong. Please try again."
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "description": "Discount codes customers enter at checkout.",
+      "new": "New coupon",
+      "newTitle": "New coupon",
+      "newDescription": "Customers enter the code on the checkout summary.",
+      "editTitle": "Coupon {code}",
+      "editDescription": "Changes apply to orders placed from now on. Placed orders keep their discount.",
+      "back": "All coupons",
+      "empty": "No coupons yet. Create one to offer a discount.",
+      "emptyFiltered": "No coupons match these filters.",
+      "listLabel": "Coupons",
+      "columns": {
+        "code": "Code",
+        "value": "Discount",
+        "maxDiscount": "Maximum discount",
+        "minOrder": "Minimum order",
+        "expiresOn": "Valid until",
+        "uses": "Uses",
+        "perCustomer": "Per customer",
+        "status": "Status"
+      },
+      "value": {
+        "percentage": "{percent}% off",
+        "fixed": "<amount>amount</amount> off"
+      },
+      "none": "None",
+      "usesOf": "{uses} of {limit}",
+      "usesLink": "Orders with {code}: {uses} of {limit}",
+      "status": {
+        "active": "Active",
+        "disabled": "Disabled",
+        "expired": "Expired",
+        "usedUp": "Used up"
+      },
+      "filters": {
+        "label": "Filter coupons",
+        "status": "Status",
+        "all": "All",
+        "search": "Code",
+        "apply": "Apply filters",
+        "clear": "Clear filters"
+      },
+      "form": {
+        "code": "Code",
+        "codeHint": "3 to 32 letters, numbers or hyphens. Saved in capitals.",
+        "kind": "Type",
+        "percentage": "Percentage",
+        "fixedAmount": "Fixed amount",
+        "percent": "Percentage off",
+        "percentHint": "A whole number from 1 to 100.",
+        "amount": "Amount off",
+        "amountHint": "Never more than the products in the order.",
+        "maxDiscount": "Maximum discount (optional)",
+        "maxDiscountHint": "The discount never goes above this amount.",
+        "minOrder": "Minimum order (optional)",
+        "minOrderHint": "The products in the order must reach this amount, before the delivery fee.",
+        "expiresOn": "Valid until",
+        "expiresOnHint": "The last day the code works, in the store's time.",
+        "usageLimit": "Total uses",
+        "usageLimitHint": "How many orders can use the code, from 1 to 1,000,000.",
+        "perCustomerLimit": "Uses per customer",
+        "create": "Create coupon",
+        "save": "Save changes",
+        "lockedWhenUsed": "Orders have used this coupon, so its code and type can't change.",
+        "usesSoFar": "Used by {uses} of {limit} orders so far."
+      },
+      "errors": {
+        "codeFormat": "Enter 3 to 32 letters, numbers or hyphens.",
+        "codeTaken": "Another coupon already has this code.",
+        "lockedWhenUsed": "Orders have used this coupon, so this can't change.",
+        "percentRange": "Enter a whole number from 1 to 100.",
+        "amountRequired": "Enter an amount above 0.",
+        "amountFormat": "Enter an amount such as 10 or 10.50.",
+        "amountDecimals": "Use no more decimals than the currency has.",
+        "amountTooLarge": "This amount is too large.",
+        "maxDiscountFormat": "Enter an amount above 0, or leave it empty.",
+        "minOrderFormat": "Enter an amount, or leave it empty for no minimum.",
+        "expiryFormat": "Enter a date.",
+        "expiryPast": "Choose today or a later date.",
+        "usageLimitRange": "Enter a whole number from 1 to 1,000,000.",
+        "perCustomerRange": "Enter a whole number of 1 or more.",
+        "perCustomerAboveTotal": "This can't be more than the total uses."
+      },
+      "stale": "Someone changed this coupon after you opened it. Reload the page to see the latest version; your typed values are kept below.",
+      "enable": "Enable coupon",
+      "disable": "Disable coupon",
+      "enabling": "Enabling…",
+      "disabling": "Disabling…",
+      "disabledNote": "Customers can't use this coupon while it's disabled.",
+      "notice": {
+        "created": "The coupon was created.",
+        "saved": "Your changes are saved.",
+        "enabled": "The coupon is enabled.",
+        "disabled": "The coupon is disabled."
       }
     }
   },

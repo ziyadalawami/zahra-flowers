@@ -25,18 +25,21 @@ export type AdminOrderListInput = {
   slot?: SlotParam | "none";
   /** Payment status (specs/015-card-payments FR-021). */
   payment?: "paid" | "unpaid" | "failed";
+  /** A normalized coupon code; cancelled orders are included (specs/018-discount-coupons FR-019a). */
+  coupon?: string;
 };
 
 const PAYMENT_FILTER = { paid: "PAID", unpaid: "UNPAID", failed: "FAILED" } as const;
 
 /** Every order, newest first, 25 per page (FR-018). A page past the end shows the last one. */
-export async function listAdminOrders({ status, number, page, date, slot, payment }: AdminOrderListInput) {
+export async function listAdminOrders({ status, number, page, date, slot, payment, coupon }: AdminOrderListInput) {
   const where = {
     ...(status ? { status } : {}),
     ...(number ? { orderNumber: number } : {}),
     ...(date ? { deliveryDate: isoDateToUtcDate(date) } : {}),
     ...(slot ? { deliverySlot: slot === "none" ? null : parseSlotParam(slot) } : {}),
     ...(payment ? { paymentStatus: PAYMENT_FILTER[payment] } : {}),
+    ...(coupon ? { couponCode: coupon } : {}),
   };
   const total = await prisma.order.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / ORDERS_PER_PAGE));
@@ -61,6 +64,8 @@ export async function listAdminOrders({ status, number, page, date, slot, paymen
       paymentMethod: true,
       paymentStatus: true,
       refundState: true,
+      discountMinor: true,
+      couponCode: true,
     },
   });
   return { rows, page: current, pageCount, total };
@@ -202,6 +207,10 @@ export async function readOrderStatus(orderId: string) {
       refundState: true,
       totalMinor: true,
       currency: true,
+      // For the coupon restore warning (specs/018-discount-coupons research R12).
+      userId: true,
+      couponId: true,
+      couponCode: true,
     },
   });
 }

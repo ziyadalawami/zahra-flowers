@@ -10,7 +10,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
 import { describeError } from "@/lib/auth/log";
 import { getSession } from "@/lib/auth/session";
-import { readCartSummary } from "@/lib/cart/cart-store";
+import { readCartRows, readCartSummary } from "@/lib/cart/cart-store";
 import { loginHref } from "@/lib/checkout/access";
 import type { CheckoutActionState, CheckoutFormError, CheckoutFormValueKey } from "@/lib/checkout/action-state";
 import { createSavedAddress } from "@/lib/account/address-store";
@@ -32,9 +32,21 @@ import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { logCheckoutEvent } from "@/lib/checkout/log";
 import { parseReviewedCart } from "@/lib/checkout/order-rules";
 import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
-import { clearDraftSlot, placeOrder, saveDraft } from "@/lib/checkout/order-store";
+import { clearDraftSlot, placeOrder, readDraft, saveDraft } from "@/lib/checkout/order-store";
 import { startPaymentAttempt } from "@/lib/payments/payment-store";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { localizeCart } from "@/lib/cart/localize-cart";
+import type { CouponActionState } from "@/lib/coupons/action-state";
+import { decideCouponAttempt, normalizeCouponCode } from "@/lib/coupons/coupon-rules";
+import { applyCouponSchema } from "@/lib/coupons/coupon-schemas";
+import {
+  countRecentCouponFailures,
+  evaluateCouponRecord,
+  findCouponByCode,
+  recordCouponFailure,
+  setDraftCoupon,
+} from "@/lib/coupons/coupon-store";
+import { logCouponEvent } from "@/lib/coupons/log";
 
 /**
  * Checkout steps (specs/007-checkout contracts/routes.md "Server Actions", research R1, R5, R7).
@@ -203,6 +215,9 @@ export async function placeOrderAction(
             slotTimesChanged: result.changes.slotTimesChanged,
           });
         }
+        if (result.changes.couponChanged) {
+          logCouponEvent("coupon changed at placement", { userId, reason: result.changes.couponChanged });
+        }
         refresh();
         return failure({ formError: "cartChanged", changes: result.changes });
       }
@@ -305,4 +320,101 @@ function isRedirect(error: unknown): boolean {
     typeof (error as { digest: unknown }).digest === "string" &&
     (error as { digest: string }).digest.startsWith("NEXT_REDIRECT")
   );
+}
+
+// --- Coupons (specs/018-discount-coupons contracts/routes.md "applyCouponAction") ---
+
+function couponFailure(
+  state: Omit<Extract<CouponActionState, { status: "error" }>, "status" | "nonce">,
+): CouponActionState {
+  return { status: "error", nonce: randomUUID(), ...state };
+}
+
+/**
+ * Applies, replaces or removes the checkout's coupon (FR-007–FR-011, FR-014, research R8). Passed
+ * straight to `useActionState`, so it works without JavaScript. A refusal comes back as state with
+ * the typed code; success redirects to the summary, which is rendered fresh.
+ */
+export async function applyCouponAction(_previous: CouponActionState, formData: FormData): Promise<CouponActionState> {
+  const typed = typeof formData.get("code") === "string" ? String(formData.get("code")).slice(0, 256) : "";
+  const locale = parseActionLocale(formData.get("locale"));
+  if (!locale) return couponFailure({ code: typed, formError: "unexpected" });
+
+  const session = await requireSessionFor(locale, "/checkout/review");
+  if (!session) return couponFailure({ code: typed, formError: "unexpected" });
+  const userId = session.user.id;
+
+  const parsed = applyCouponSchema.safeParse({
+    intent: formData.get("intent"),
+    checkoutKey: formData.get("checkoutKey"),
+    code: typed,
+  });
+  if (!parsed.success) return couponFailure({ code: typed, formError: "unexpected" });
+
+  try {
+    // Lapsed card orders stop counting before uses are counted (CLAUDE.md "Payments").
+    await sweepOverduePayments("action", { userId });
+
+    const draft = await readDraft(userId);
+    if (!draft || draft.checkoutKey !== parsed.data.checkoutKey) {
+      redirect({ href: "/checkout", locale });
+      return couponFailure({ code: typed, formError: "unexpected" });
+    }
+
+    if (parsed.data.intent === "remove") {
+      const removed = await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: null });
+      if (removed === "draftMissing") {
+        redirect({ href: "/checkout", locale });
+        return couponFailure({ code: typed, formError: "unexpected" });
+      }
+      logCouponEvent("coupon removed", { userId, couponId: draft.couponId ?? undefined });
+      redirect({ href: { pathname: "/checkout/review", query: { coupon: "removed" } }, locale });
+      return couponFailure({ code: typed, formError: "unexpected" });
+    }
+
+    const code = normalizeCouponCode(typed);
+    if (!code) return couponFailure({ code: typed, fieldError: "format" });
+
+    const now = new Date();
+    const attempt = decideCouponAttempt(await countRecentCouponFailures(userId, now));
+    if (!attempt.ok) {
+      logCouponEvent("coupon attempts limited", { userId });
+      return couponFailure({ code: typed, formError: attempt.error });
+    }
+
+    const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
+    if (cart.needsAttention) {
+      redirect({ href: "/cart", locale });
+      return couponFailure({ code: typed, formError: "unexpected" });
+    }
+    // The cart's lines only, before the fee (the same subtotal `orderTotals` adds up).
+    const subtotalMinor = cart.totalMinor;
+    const coupon = await findCouponByCode(code);
+    const { evaluation } = await evaluateCouponRecord({ coupon, userId, subtotalMinor, now });
+    if (!evaluation.ok) {
+      await recordCouponFailure(userId, now);
+      logCouponEvent("coupon refused", { userId, couponId: coupon?.id, code, reason: evaluation.reason });
+      return couponFailure({
+        code: typed,
+        fieldError: evaluation.reason,
+        minimumMinor: evaluation.minimumMinor,
+        shortfallMinor: evaluation.shortfallMinor,
+      });
+    }
+
+    const applied = coupon as NonNullable<typeof coupon>;
+    const replaced = draft.couponId !== null && draft.couponId !== applied.id;
+    const saved = await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: applied.id });
+    if (saved === "draftMissing") {
+      redirect({ href: "/checkout", locale });
+      return couponFailure({ code: typed, formError: "unexpected" });
+    }
+    logCouponEvent("coupon applied", { userId, couponId: applied.id, code });
+    redirect({ href: { pathname: "/checkout/review", query: { coupon: replaced ? "replaced" : "applied" } }, locale });
+    return couponFailure({ code: typed, formError: "unexpected" });
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    logCouponEvent("unexpected error", { userId, reason: `applyCoupon:${describeError(error)}` });
+    return couponFailure({ code: typed, formError: "unexpected" });
+  }
 }

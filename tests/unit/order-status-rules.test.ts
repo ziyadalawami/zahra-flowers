@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  couponRestoreWarning,
   canChangeStatus,
   orderListQuerySchema,
   slotOverflowOnRestore,
@@ -108,5 +109,36 @@ describe("orderListQuerySchema date and slot (specs/012-delivery-slots-fee FR-02
     }
     expect(orderListQuerySchema.parse({ slot: "night" }).slot).toBeUndefined();
     expect(orderListQuerySchema.parse({ slot: "MORNING" }).slot).toBeUndefined();
+  });
+});
+
+describe("couponRestoreWarning (specs/018-discount-coupons research R12)", () => {
+  const coupon = { enabled: true, expiresOn: "2026-12-31", usageLimit: 1, perCustomerLimit: 1 };
+  const base = { from: "CANCELLED" as const, to: "PENDING" as const, coupon, totalUses: 0, customerUses: 0, today: "2026-11-23" };
+
+  it("says nothing outside a restore or without a coupon", () => {
+    expect(couponRestoreWarning({ ...base, from: "PENDING", to: "PREPARING", totalUses: 5 })).toBeNull();
+    expect(couponRestoreWarning({ ...base, to: "CANCELLED", totalUses: 5 })).toBeNull();
+    expect(couponRestoreWarning({ ...base, coupon: null, totalUses: 5 })).toBeNull();
+    expect(couponRestoreWarning(base)).toBeNull();
+  });
+
+  it("names the first reason: disabled, expired, over the total, over the customer's limit", () => {
+    expect(couponRestoreWarning({ ...base, coupon: { ...coupon, enabled: false, expiresOn: "2026-01-01" }, totalUses: 1 })).toBe("disabled");
+    expect(couponRestoreWarning({ ...base, coupon: { ...coupon, expiresOn: "2026-11-22" }, totalUses: 1 })).toBe("expired");
+    expect(couponRestoreWarning({ ...base, totalUses: 1, customerUses: 1 })).toBe("overTotal");
+    expect(couponRestoreWarning({ ...base, coupon: { ...coupon, usageLimit: 5 }, totalUses: 1, customerUses: 1 })).toBe("overCustomer");
+  });
+
+  it("allows the coupon's last day", () => {
+    expect(couponRestoreWarning({ ...base, coupon: { ...coupon, expiresOn: "2026-11-23" } })).toBeNull();
+  });
+});
+
+describe("orderListQuerySchema coupon (specs/018-discount-coupons FR-019a)", () => {
+  it("normalizes a code and drops an invalid one", () => {
+    expect(orderListQuerySchema.parse({ coupon: " spring15 " }).coupon).toBe("SPRING15");
+    expect(orderListQuerySchema.parse({ coupon: "no spaces" }).coupon).toBeUndefined();
+    expect(orderListQuerySchema.parse({}).coupon).toBeUndefined();
   });
 });

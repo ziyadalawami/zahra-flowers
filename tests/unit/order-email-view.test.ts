@@ -25,6 +25,8 @@ export const SAMPLE_ROW: OrderEmailRow = {
   subtotalMinor: 9000,
   deliveryFeeMinor: 0,
   totalMinor: 9000,
+  discountMinor: 0,
+  couponCode: null,
   recipientName: "Layla Haddad",
   recipientPhone: "+966500000000",
   recipientIsBuyer: false,

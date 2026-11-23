@@ -49,7 +49,7 @@ These come from CLAUDE.md and the constitution:
 
 **Purpose**: The schema and the migration.
 
-- [ ] T001 Add the coupon schema to `prisma/schema.prisma`, exactly as in data-model.md:
+- [X] T001 Add the coupon schema to `prisma/schema.prisma`, exactly as in data-model.md:
   - **Enum** `CouponKind` (`PERCENTAGE`, `FIXED_AMOUNT`) with `@@map("coupon_kind")`.
   - **`Coupon`** (`coupons`): `id String @id @default(cuid())`; `code String @unique` (doc:
     "stored normalized, upper case; fixed once any order has the coupon, FR-021"); `kind
@@ -75,7 +75,7 @@ These come from CLAUDE.md and the constitution:
     `@@index([couponId, status])`, `@@index([couponCode, placedAt(sort: Desc)])`. Change the
     `totalMinor` doc comment to "Subtotal − discount + delivery fee, minor units. CHECK >= 0 and
     CHECK orders_total_parts (specs/018-discount-coupons research R4)."
-- [ ] T002 Generate the migration with `npx prisma migrate dev --create-only --name discount_coupons`,
+- [X] T002 Generate the migration with `npx prisma migrate dev --create-only --name discount_coupons`,
   append the hand-written SQL from data-model.md to
   `prisma/migrations/<ts>_discount_coupons/migration.sql`, and apply it with `npm run db:migrate`:
   - `coupons_code_format`: `"code" ~ '^[A-Z0-9-]{3,32}$'`
@@ -99,7 +99,7 @@ shared coupon store, the discount row and the e2e helper.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 [P] Create `src/lib/coupons/coupon-rules.ts` (pure, no Next or Prisma imports;
+- [X] T003 [P] Create `src/lib/coupons/coupon-rules.ts` (pure, no Next or Prisma imports;
   research R1, R4, R9, R14; data-model.md "Pure rules"):
   - `COUPON_CODE_PATTERN = /^[A-Z0-9-]{3,32}$/` (kept in step with `coupons_code_format`),
     `COUPON_CODE_INPUT_MAX = 64`.
@@ -129,7 +129,7 @@ shared coupon store, the discount row and the e2e helper.
   - `MAX_COUPON_FAILURES = 10`, `COUPON_FAILURE_WINDOW_MINUTES = 15`,
     `COUPON_FAILURE_RETENTION_HOURS = 24`, `decideCouponAttempt(recentFailures)` →
     `{ ok: true }` or `{ ok: false, error: "tooManyAttempts" }` (refuses at `>= 10`).
-- [ ] T004 [P] Create `tests/unit/coupon-rules.test.ts`: normalization (`" spring15 "` →
+- [X] T004 [P] Create `tests/unit/coupon-rules.test.ts`: normalization (`" spring15 "` →
   `"SPRING15"`, Arabic letters `"عيد"` → null, `"ABC٣"` → `"ABC3"`, too short, too long, spaces
   inside → null); discount maths (15% of 12000 → 1800; 15% of 1005 → 150; 50% of 30000 with max
   10000 → 10000; 100% with no max → subtotal; fixed 2000 on 1500 → 1500); `evaluateCoupon`
@@ -137,30 +137,30 @@ shared coupon store, the discount row and the e2e helper.
   `expiresOn`, valid on the day itself; used up beats already used; minimum with shortfall);
   `couponStatus`; `countsAsCouponUse` (cancelled, overdue unpaid card, unpaid card within its
   deadline, paid card past the deadline, cash); `decideCouponAttempt` at 9 and 10.
-- [ ] T005 [P] Extend `orderTotals` in `src/lib/checkout/order-pricing.ts` (research R4): optional
+- [X] T005 [P] Extend `orderTotals` in `src/lib/checkout/order-pricing.ts` (research R4): optional
   `discountMinor` (default 0) and a `discountMinor` field on `OrderTotals`;
   `totalMinor = subtotalMinor − discountMinor + deliveryFeeMinor`; throw `RangeError` when the
   discount isn't a safe integer in `0 … subtotalMinor`. Update the doc comment ("total: subtotal −
   discount + fee"). Keep every existing caller compiling (they pass no discount).
-- [ ] T006 [P] Extend `tests/unit/order-pricing.test.ts`: totals with a discount, a discount equal
+- [X] T006 [P] Extend `tests/unit/order-pricing.test.ts`: totals with a discount, a discount equal
   to the subtotal with a fee (total = fee), a zero total, and refusals for a negative discount and
   one above the subtotal.
-- [ ] T007 [P] Add to `src/lib/payments/payment-rules.ts` (research R10):
+- [X] T007 [P] Add to `src/lib/payments/payment-rules.ts` (research R10):
   `CARD_MINIMUM_MINOR: Readonly<Record<string, number>>` with the provider's published minimum
   charges. Check every value against Stripe's current minimum-charge-amount table before
   writing it (expected for example `USD: 50`, `EUR: 50`, `GBP: 30`, `AED: 200`), link that page in
   a code comment with the date checked, and leave out any currency the table doesn't list (the
   fallback below covers it). Then add `cardPaymentAllowed(totalMinor, currency)`: false at `totalMinor <= 0`, false below the
   table's value when the currency is listed, true otherwise.
-- [ ] T008 [P] Extend `tests/unit/payment-rules.test.ts` for `cardPaymentAllowed` (0, 49 and 50
+- [X] T008 [P] Extend `tests/unit/payment-rules.test.ts` for `cardPaymentAllowed` (0, 49 and 50
   in USD; an unlisted currency at 1).
-- [ ] T009 [P] Create `src/lib/coupons/log.ts` (`logCouponEvent(event, fields)` with ids, codes
+- [X] T009 [P] Create `src/lib/coupons/log.ts` (`logCouponEvent(event, fields)` with ids, codes
   and reasons only, the same shape as `src/lib/checkout/log.ts`) and
   `src/lib/coupons/action-state.ts` with `CouponFieldError = "format" | "invalid" | "expired" |
   "usedUp" | "alreadyUsed" | "belowMinimum"`, `CouponFormError = "tooManyAttempts" |
   "unexpected"`, `CouponActionState` exactly as in contracts/routes.md, `INITIAL_COUPON_STATE`
   and a `withCouponNonce` helper like `withNonce`.
-- [ ] T010 Create `src/lib/coupons/coupon-store.ts` (`import "server-only"`; research R2, R5):
+- [X] T010 Create `src/lib/coupons/coupon-store.ts` (`import "server-only"`; research R2, R5):
   - `storeToday(now)`: `storeDateTime(now, env.STORE_TIME_ZONE).date` as `IsoDate`.
   - `findCouponByCode(code)` and `findCouponById(id, tx?)` selecting the evaluation fields.
   - `countCouponUses({ couponId, userId, now, tx? })` → `{ totalUses, customerUses }`: orders with
@@ -172,14 +172,14 @@ shared coupon store, the discount row and the e2e helper.
     share one path.
   - `setDraftCoupon({ userId, checkoutKey, couponId | null })` → `"ok" | "draftMissing"`
     (`updateMany` on `userId` and `checkoutKey`).
-- [ ] T011 [P] Add the discount row to `src/components/checkout/delivery-charges.tsx` (research
+- [X] T011 [P] Add the discount row to `src/components/checkout/delivery-charges.tsx` (research
   R13): optional prop `discount?: { code: string; amountMinor: number } | null`; when set, a
   `<dt>`/`<dd>` pair between subtotal and delivery fee with `data-slot="charges-discount"`,
   label `cart.summary.discount` (`{code}` rendered in `<bdi dir="ltr">`), value
   `cart.summary.discountAmount` ("−{amount}", the amount through `Price`) in `text-success`.
   Add both keys to `messages/en.json` and `messages/ar.json`. With no discount the output is
   unchanged (SC-006).
-- [ ] T012 [P] Create `tests/e2e/helpers/coupons.ts`: `createCoupon(overrides)` inserting a coupon
+- [X] T012 [P] Create `tests/e2e/helpers/coupons.ts`: `createCoupon(overrides)` inserting a coupon
   with Prisma (unique code per call such as `T` + random base36, default 10% off, expiry 30 days
   ahead, usage 1000, per customer 1, enabled) and returning its row; `updateCoupon(id, data)` for
   tests that expire, disable or exhaust a coupon directly; `couponOrders(code)` reading orders
@@ -200,7 +200,7 @@ order page, the confirmation email and the payment page show the same discounted
 
 ### Tests for User Story 1
 
-- [ ] T013 [P] [US1] Create `tests/e2e/coupons-checkout.spec.ts` (fresh accounts, own codes, delivery
+- [X] T013 [P] [US1] Create `tests/e2e/coupons-checkout.spec.ts` (fresh accounts, own codes, delivery
   fee 0 as reset by global setup): apply `" code "` in lower case → discount row and total;
   percentage maths on a known cart; fixed amount capped at the subtotal; replace (one row and the
   `replaced` notice); remove; the code survives a trip back to `/checkout`; place by cash → order
@@ -209,19 +209,19 @@ order page, the confirmation email and the payment page show the same discounted
   discounted total; a 100% coupon leaves a total of 0, card isn't offered, and the order is placed
   by cash with the "nothing to pay" wording; repeat the apply step on `/ar`; an axe check
   (`tests/e2e/helpers/axe.ts`) on the review page with a coupon applied.
-- [ ] T014 [P] [US1] Create `tests/e2e/coupons-fee.spec.ts` (sets a delivery fee with the
+- [X] T014 [P] [US1] Create `tests/e2e/coupons-fee.spec.ts` (sets a delivery fee with the
   existing delivery helper and restores it afterwards): the fee is never discounted, a fixed
   coupon above the subtotal leaves exactly the fee to pay, and a total below the card minimum
   hides card with the `cardUnavailableSmall` note. Add `coupons-fee` to `CATALOG_MUTATING` in
   `playwright.config.ts`.
-- [ ] T015 [P] [US1] Extend `tests/unit/order-rules.test.ts` for the reviewed-cart `coupon` field
+- [X] T015 [P] [US1] Extend `tests/unit/order-rules.test.ts` for the reviewed-cart `coupon` field
   and `diffReviewedCoupon` (T016): same coupon and amount → null; different amount, removed,
   newly applying → change; and a coupon-only difference is not also reported as a line or price
   change.
 
 ### Implementation for User Story 1
 
-- [ ] T016 [US1] In `src/lib/checkout/order-rules.ts` (research R6): add
+- [X] T016 [US1] In `src/lib/checkout/order-rules.ts` (research R6): add
   `coupon: z.object({ couponId: z.string().min(1).max(64), discountMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }).nullable()`
   to `reviewedCartSchema` (its `totalMinor` is now the discounted total), and the pure
   `diffReviewedCoupon(reviewed, live)` returning null when both are null or have the same id and
@@ -231,13 +231,13 @@ order page, the confirmation email and the payment page show the same discounted
   `couponChanged` and skip the total-only check of `diffReviewedCart` (call it with
   `totalMinor` omitted from the comparison, or compare only lines); otherwise call
   `diffReviewedCart` as before. Cover both paths in T015.
-- [ ] T017 [US1] In `src/lib/checkout/order-store.ts`: `readDraft` returns `couponId`; confirm
+- [X] T017 [US1] In `src/lib/checkout/order-store.ts`: `readDraft` returns `couponId`; confirm
   `saveDraft` never writes `couponId` (research R5); add the coupon fields and `discountMinor` to
   `ORDER_SELECT` and `listOrders`.
-- [ ] T018 [US1] Create `src/lib/coupons/coupon-schemas.ts` with `applyCouponSchema`
+- [X] T018 [US1] Create `src/lib/coupons/coupon-schemas.ts` with `applyCouponSchema`
   (`intent: z.enum(["apply", "remove"])`, `checkoutKey: z.uuid()`, `code: z.string().max(64)`
   optional for `remove`).
-- [ ] T019 [US1] Add `applyCouponAction` to `src/app/[locale]/checkout/actions.ts`, following
+- [X] T019 [US1] Add `applyCouponAction` to `src/app/[locale]/checkout/actions.ts`, following
   contracts/routes.md "Server Action applyCouponAction" steps 1–4 and 6–8 (the attempt limit,
   step 5, and failure recording come in US2): session via `requireSessionFor`,
   `sweepOverduePayments("action", { userId })`, `applyCouponSchema`, `normalizeCouponCode` (null →
@@ -248,7 +248,7 @@ order page, the confirmation email and the payment page show the same discounted
   `coupon applied`, and redirects to `/checkout/review?coupon=applied` or `replaced` (when the
   draft had a different coupon). `remove` clears it and redirects with `coupon=removed`. Wrap
   unexpected errors like `placeOrderAction` (let redirects through).
-- [ ] T020 [US1] Create `src/components/checkout/coupon-form.tsx` (client; contracts/ui-coupons.md):
+- [X] T020 [US1] Create `src/components/checkout/coupon-form.tsx` (client; contracts/ui-coupons.md):
   `useActionState(applyCouponAction, INITIAL_COUPON_STATE)` with no `.bind()`; hidden `locale`,
   `checkoutKey`; labelled `Input` (`name="code"`, `dir="ltr"`, `autoCapitalize="characters"`,
   `autoComplete="off"`, `spellCheck={false}`, `maxLength={64}`, default value from the state's
@@ -258,7 +258,7 @@ order page, the confirmation email and the payment page show the same discounted
   submit). Remount on `key={state.nonce}`. Render the `?coupon=` notice as a status line. Error
   rendering for every reason is completed in US2 (T031); here show the translated
   `checkout.coupon.errors.<fieldError>` under the input.
-- [ ] T021 [US1] Update `src/app/[locale]/checkout/review/page.tsx` (contracts/routes.md "checkout
+- [X] T021 [US1] Update `src/app/[locale]/checkout/review/page.tsx` (contracts/routes.md "checkout
   review page"): first call `sweepOverduePayments("render", { userId })`; read the `coupon` search param (`applied|replaced|removed`, else ignored); when
   the draft has `couponId`, `evaluateCouponById` with the live subtotal (read only, never write);
   a coupon below its minimum stays on the draft and simply gives no discount (spec US4 scenario 5);
@@ -267,7 +267,7 @@ order page, the confirmation email and the payment page show the same discounted
   compute `cardAllowed = cardPaymentAllowed(totals.totalMinor, env.STORE_CURRENCY)`; render
   `CouponForm` between `OrderSummary` and `PlaceOrderForm`. Thread `discount` through
   `src/components/checkout/order-summary.tsx`.
-- [ ] T022 [US1] Extend `placeOrder` in `src/lib/checkout/order-store.ts` (research R3, R6, R7;
+- [X] T022 [US1] Extend `placeOrder` in `src/lib/checkout/order-store.ts` (research R3, R6, R7;
   update the numbered doc comment and the lock order to "user → settings → slot → coupon →
   products"):
   - **Step 6a**, after the slot check: when `draft.couponId` is set, lock it with parameterized
@@ -282,29 +282,29 @@ order page, the confirmation email and the payment page show the same discounted
   - Create the order with `couponId`, `couponCode`, `couponKind`, `couponPercent`,
     `couponAmountMinor`, `couponMaxDiscountMinor` and `discountMinor` when the coupon applied.
   - Add `"cardNotAllowed"` and `couponChanged?: CouponFieldError | "changed"` to the result types.
-- [ ] T023 [US1] Update `placeOrderAction` in `src/app/[locale]/checkout/actions.ts`: log
+- [X] T023 [US1] Update `placeOrderAction` in `src/app/[locale]/checkout/actions.ts`: log
   `coupon changed at placement` (user id, coupon id, reason) when `couponChanged` is set, then
   `refresh()` as for other `cartChanged` results; map `cardNotAllowed` to a form error. In
   `src/lib/checkout/action-state.ts` add `"cardNotAllowed"` to `CheckoutFormError` and
   `couponChanged` to the changes type.
-- [ ] T024 [US1] Update `src/components/checkout/place-order-form.tsx`: props `cardAllowed` and
+- [X] T024 [US1] Update `src/components/checkout/place-order-form.tsx`: props `cardAllowed` and
   `cardUnavailableNote`; when card isn't allowed, show only the cash radio (checked) with the note;
   when the total is 0, use `checkout.payment.nothingDue` and `checkout.confirm.nothingDue`
   instead of the "pays {total}" texts (the review page passes them); show
   `checkout.errors.couponChanged.<reason>` for a `couponChanged` change and
   `checkout.errors.cardNotAllowed`.
-- [ ] T025 [P] [US1] Show the discount on order pages (FR-016): `src/lib/checkout/localize-order.ts`
+- [X] T025 [P] [US1] Show the discount on order pages (FR-016): `src/lib/checkout/localize-order.ts`
   adds `discountMinor` and `couponCode` to the order and list views;
   `src/components/orders/order-confirmation.tsx` passes `discount` to `DeliveryCharges` (null
   when `couponCode` is null); `src/components/orders/order-list.tsx` adds the
   `orders.couponLine` line ("Coupon {code} · −{amount}") under the total when set.
-- [ ] T026 [P] [US1] Show the discount in the confirmation email: `src/lib/checkout/order-email-view.ts`
+- [X] T026 [P] [US1] Show the discount in the confirmation email: `src/lib/checkout/order-email-view.ts`
   reads `discountMinor` and `couponCode` (copied fields only);
   `src/lib/email/templates/order-confirmation.ts` adds an `email.order.discount` row
   ("Discount ({code})", code through `isolate()`, amount as "−" + formatted amount) between the
   subtotal and fee rows when the discount is above 0. Extend the existing order-email view unit
   test if there is one.
-- [ ] T027 [US1] Add the US1 message keys from contracts/ui-coupons.md to both message files:
+- [X] T027 [US1] Add the US1 message keys from contracts/ui-coupons.md to both message files:
   `checkout.coupon.{label,apply,applying,remove,applied,notice.applied,notice.replaced,notice.removed}`,
   `checkout.errors.couponChanged.{changed,invalid,expired,usedUp,alreadyUsed,belowMinimum}`,
   `checkout.errors.cardNotAllowed`, `checkout.payment.{cardUnavailableFree,cardUnavailableSmall,nothingDue}`,
@@ -326,7 +326,7 @@ code and keeps an applied coupon; the 11th failure within 15 minutes says to try
 
 ### Tests for User Story 2
 
-- [ ] T028 [P] [US2] Create `tests/e2e/coupons-failures.spec.ts`: unknown and disabled codes show
+- [X] T028 [P] [US2] Create `tests/e2e/coupons-failures.spec.ts`: unknown and disabled codes show
   the same "isn't valid" message; expired (`expiresOn` yesterday via `updateCoupon`); used up
   (usage limit 1 and an order by another account); already used (per customer 1 and an earlier
   order); below the minimum shows the minimum, the shortfall and "Continue shopping"; an empty or
@@ -338,23 +338,23 @@ code and keeps an applied coupon; the 11th failure within 15 minutes says to try
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Add to `src/lib/coupons/coupon-store.ts` (research R9):
+- [X] T029 [US2] Add to `src/lib/coupons/coupon-store.ts` (research R9):
   `countRecentCouponFailures(userId, now)` (rows in the last `COUPON_FAILURE_WINDOW_MINUTES`) and
   `recordCouponFailure(userId, now)` (insert, then delete this user's rows older than
   `COUPON_FAILURE_RETENTION_HOURS`).
-- [ ] T030 [US2] In `applyCouponAction` (`src/app/[locale]/checkout/actions.ts`) add step 5
+- [X] T030 [US2] In `applyCouponAction` (`src/app/[locale]/checkout/actions.ts`) add step 5
   (`decideCouponAttempt(await countRecentCouponFailures(…))` → `formError: "tooManyAttempts"`,
   code kept) and record a failure for every refusal from step 7 (not for `format`, not for
   `tooManyAttempts`); log `coupon refused` with the reason.
-- [ ] T031 [US2] Complete the errors in `src/components/checkout/coupon-form.tsx`: one message per
+- [X] T031 [US2] Complete the errors in `src/components/checkout/coupon-form.tsx`: one message per
   `fieldError`; `belowMinimum` with `{minimum}` and `{shortfall}` through `formatStorePrice` and a
   "Continue shopping" `Link` to `/shop`; `formError` messages above the field; errors in a polite
   live region, the input with `aria-invalid` and `aria-describedby`; an applied coupon stays shown.
-- [ ] T032 [US2] Create `src/components/checkout/coupon-notice.tsx` and render it from the review
+- [X] T032 [US2] Create `src/components/checkout/coupon-notice.tsx` and render it from the review
   page when the draft's coupon doesn't apply: an `Alert` with `checkout.coupon.noLongerApplies`
   (`{code}` in `<bdi dir="ltr">`, `{reason}` from the same reason wording, `belowMinimum` with the
   amounts) and the "Remove" control from `CouponForm`.
-- [ ] T033 [US2] Add the US2 keys to both message files:
+- [X] T033 [US2] Add the US2 keys to both message files:
   `checkout.coupon.errors.{format,invalid,expired,usedUp,alreadyUsed,belowMinimum,tooManyAttempts}`,
   `checkout.coupon.keepShopping`, `checkout.coupon.noLongerApplies`.
 
@@ -373,7 +373,7 @@ filtered order list; a customer is refused.
 
 ### Tests for User Story 3
 
-- [ ] T034 [P] [US3] Create `tests/e2e/coupons-admin.spec.ts` (`tests/e2e/helpers/admin.ts` for a
+- [X] T034 [P] [US3] Create `tests/e2e/coupons-admin.spec.ts` (`tests/e2e/helpers/admin.ts` for a
   staff account): create both kinds and see them in the list with the right status; the
   validation errors from contracts/routes.md "saveCouponAction" each keep the typed values;
   duplicate code in another case → `codeTaken`; edit the expiry date and limit; disable → a
@@ -382,11 +382,11 @@ filtered order list; a customer is refused.
   `/admin/orders?coupon=CODE` with that order, including a cancelled one; status filter and code
   search; a customer is sent home and a guest to log in from `/admin/coupons`; axe checks on the
   list and form.
-- [ ] T035 [P] [US3] Create `tests/unit/coupon-schemas.test.ts` for `couponInputSchema` (T036).
+- [X] T035 [P] [US3] Create `tests/unit/coupon-schemas.test.ts` for `couponInputSchema` (T036).
 
 ### Implementation for User Story 3
 
-- [ ] T036 [US3] Add `couponInputSchema` to `src/lib/coupons/coupon-schemas.ts` (contracts/routes.md
+- [X] T036 [US3] Add `couponInputSchema` to `src/lib/coupons/coupon-schemas.ts` (contracts/routes.md
   table; research R11): `code` through `normalizeCouponCode` (`codeFormat`); `kind`
   `PERCENTAGE|FIXED_AMOUNT`; `percent` whole 1–100 for percentages (`percentRange`); `amount`
   through `parseMoneyInput(raw, currencyFractionDigits(env.STORE_CURRENCY))` > 0 for fixed
@@ -397,7 +397,7 @@ filtered order list; a customer is refused.
   (`usageLimitRange`); `perCustomerLimit` whole 1 … `usageLimit` (`perCustomerRange`,
   `perCustomerAboveTotal`); `id` and `version` on edit. Also `couponListQuerySchema` (`status`,
   `q`, `page`; invalid values dropped).
-- [ ] T037 [US3] Create `src/lib/coupons/coupon-admin-store.ts` (`server-only`):
+- [X] T037 [US3] Create `src/lib/coupons/coupon-admin-store.ts` (`server-only`):
   `listCoupons({ status, q, page })` (25 a page, newest first, `q` as a code prefix, each row
   with its use count (the same rule as `countCouponUses`: not cancelled and not an overdue unpaid
   card order, grouped by `couponId`), and the derived status;
@@ -406,42 +406,42 @@ filtered order list; a customer is refused.
   `codeTaken`); `updateCoupon(input)` as a guarded `updateMany` on `id` and `version` with
   `version: { increment: 1 }` (0 rows → `stale`; code or kind change when `hasOrders` →
   `lockedWhenUsed`); `setCouponEnabled({ id, version, enabled })` with the same guard.
-- [ ] T038 [US3] Create `src/app/[locale]/admin/coupons/actions.ts`: `saveCouponAction` and
+- [X] T038 [US3] Create `src/app/[locale]/admin/coupons/actions.ts`: `saveCouponAction` and
   `setCouponEnabledAction`, each calling `authorizeAdminAction` first, validating with the schemas,
   returning `AdminActionState` via `withAdminNonce` with the typed values on errors and `stale`,
   logging with `src/lib/admin/log.ts` (admin id, coupon id), and redirecting to
   `/admin/coupons/{id}?notice=created|saved|enabled|disabled` on success.
-- [ ] T039 [P] [US3] Create `src/components/admin/admin-coupon-table.tsx` and
+- [X] T039 [P] [US3] Create `src/components/admin/admin-coupon-table.tsx` and
   `src/components/admin/coupon-list-filters.tsx` (contracts/ui-coupons.md): columns code, value
   (`admin.coupons.value.percentage|fixed`), maximum discount, minimum order (`admin.coupons.none`
   when null), expiry date (formatted with next-intl), uses (`admin.coupons.usesOf`, linked to
   `/admin/orders?coupon=CODE` with `PendingLinkIndicator`), per-customer limit, status `Badge`
   (active default, disabled `muted`, expired `warning`, usedUp `destructive-outline`); cards on
   phones, table from `md`; a GET filter form with status and code search; empty states.
-- [ ] T040 [P] [US3] Create `src/components/admin/coupon-form.tsx` (client) and
+- [X] T040 [P] [US3] Create `src/components/admin/coupon-form.tsx` (client) and
   `src/components/admin/coupon-enabled-form.tsx`: the fields from contracts/routes.md with native
   kind radios; with JavaScript the other kind's fields hide, without it both show; amount inputs
   use the currency's decimals; code and kind read-only with `admin.coupons.form.lockedWhenUsed`
   when the coupon has orders; hidden `id`, `version`, `locale`; field errors with
   `aria-describedby`; `SubmitButton` with pending state; remount on `key={state.nonce}`. The
   enabled form is one button (`intent=disable|enable`) with `id` and `version`.
-- [ ] T041 [US3] Create the pages `src/app/[locale]/admin/coupons/page.tsx`,
+- [X] T041 [US3] Create the pages `src/app/[locale]/admin/coupons/page.tsx`,
   `src/app/[locale]/admin/coupons/new/page.tsx` and `src/app/[locale]/admin/coupons/[id]/page.tsx`:
   dynamic, `requireAdmin(locale, returnPath)` first, then `sweepOverduePayments("render")` before
   any use count (like the admin orders list), `buildPageMetadata` with
   `noIndex: true` (and nofollow like the other admin pages), `AdminPageHeader`, notices through
   `AdminNotice`; an unknown id → `notFound()`. Add `{ href: "/admin/coupons", key: "coupons" }`
   after delivery in `src/components/admin/admin-nav.tsx`.
-- [ ] T042 [US3] Add the coupon filter to the admin order list (FR-019a, research R11):
+- [X] T042 [US3] Add the coupon filter to the admin order list (FR-019a, research R11):
   `orderListQuerySchema` in `src/lib/admin/order-status-rules.ts` takes `coupon` (through
   `normalizeCouponCode`, invalid → dropped); `listAdminOrders` in
   `src/lib/admin/order-admin-store.ts` filters `couponCode` and selects `couponCode` and
   `discountMinor`; `src/components/admin/order-list-filters.tsx` gets a "Coupon code" input and a
   removable chip; pagination links keep the filter.
-- [ ] T043 [P] [US3] Show the discount in `src/components/admin/admin-order-detail.tsx`
+- [X] T043 [P] [US3] Show the discount in `src/components/admin/admin-order-detail.tsx`
   (`DeliveryCharges` discount row) and `src/components/admin/admin-order-table.tsx` (the
   `orders.couponLine` line under the total).
-- [ ] T044 [US3] Add the US3 keys to both message files: `admin.nav.coupons`,
+- [X] T044 [US3] Add the US3 keys to both message files: `admin.nav.coupons`,
   `admin.coupons.*` (title, description, new, empty, emptyFiltered, columns, value, none, usesOf,
   status, filters, form, errors, enable, disable, notice) and `admin.orders.filters.coupon`, as
   listed in contracts/ui-coupons.md.
@@ -461,7 +461,7 @@ another customer use it; restoring the cancelled order shows the warning and cou
 
 ### Tests for User Story 4
 
-- [ ] T045 [P] [US4] Create `tests/e2e/coupons-limits.spec.ts`: two accounts review the same
+- [X] T045 [P] [US4] Create `tests/e2e/coupons-limits.spec.ts`: two accounts review the same
   usage-1 coupon, then both "Place order" posts are sent together (like
   `order-cancel-race.spec.ts`) → exactly one order with the coupon, the other summary shows
   `couponChanged.usedUp`; a customer cancel gives the use back; an unpaid card order expired
@@ -472,21 +472,21 @@ another customer use it; restoring the cancelled order shows the warning and cou
   apply or on "Place order"; disabling the coupon between review and "Place order" refuses the
   order with `couponChanged.invalid`; editing its percentage refuses with `couponChanged.changed`;
   lowering the cart below the minimum shows the `noLongerApplies` notice.
-- [ ] T046 [P] [US4] Extend `tests/unit/order-status-rules.test.ts` for `couponRestoreWarning` (T047).
+- [X] T046 [P] [US4] Extend `tests/unit/order-status-rules.test.ts` for `couponRestoreWarning` (T047).
 
 ### Implementation for User Story 4
 
-- [ ] T047 [US4] Add `couponRestoreWarning({ from, to, coupon, totalUses, customerUses, today })`
+- [X] T047 [US4] Add `couponRestoreWarning({ from, to, coupon, totalUses, customerUses, today })`
   to `src/lib/admin/order-status-rules.ts` (research R12): null unless `from === "CANCELLED"`,
   `to !== "CANCELLED"` and the order has a coupon; otherwise the first of `disabled`, `expired`,
   `overTotal` (`totalUses + 1 > usageLimit`), `overCustomer` (`customerUses + 1 >
   perCustomerLimit`), or null.
-- [ ] T048 [US4] In `src/app/[locale]/admin/orders/actions.ts`, the `intent=review` step loads the
+- [X] T048 [US4] In `src/app/[locale]/admin/orders/actions.ts`, the `intent=review` step loads the
   order's coupon and use counts (`countCouponUses` with `now`, so overdue unpaid card orders don't
   count) and returns `couponRestore: { code, reason }`
   next to the slot overflow warning; `src/components/admin/order-status-form.tsx` shows it in an
   `Alert` on the confirm step (the code in `<bdi dir="ltr">`). The confirm step never refuses.
-- [ ] T049 [US4] Add `admin.orders.couponRestore.{overTotal,overCustomer,expired,disabled}` to both
+- [X] T049 [US4] Add `admin.orders.couponRestore.{overTotal,overCustomer,expired,disabled}` to both
   message files.
 
 **Checkpoint**: Limits hold under concurrency, cancellation and restore.
@@ -495,15 +495,15 @@ another customer use it; restoring the cancelled order shows the warning and cou
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T050 [P] Create `tests/e2e/coupons-no-js.spec.ts` (`javaScriptEnabled: false`): apply,
+- [X] T050 [P] Create `tests/e2e/coupons-no-js.spec.ts` (`javaScriptEnabled: false`): apply,
   replace and remove a code and place an order; a failure shows its message with the typed code;
   as staff create, edit and disable a coupon and filter orders by coupon.
-- [ ] T051 [P] Check every new and changed screen on phones (375 px) and desktop in `/en` and `/ar`:
+- [X] T051 [P] Check every new and changed screen on phones (375 px) and desktop in `/en` and `/ar`:
   no horizontal scroll, the discount row and minus sign read correctly right to left, codes stay
   left to right, admin cards and tables fit (constitution VII "equally good in both languages").
-- [ ] T052 [P] Confirm `npm run lint` (`eslint.config.mjs`) passes the no-hardcoded-text and
+- [X] T052 [P] Confirm `npm run lint` (`eslint.config.mjs`) passes the no-hardcoded-text and
   `no-physical-direction-classes` rules and `messages-parity.test.ts` passes.
-- [ ] T053 Update CLAUDE.md: a **Discount coupons** paragraph in Project Overview (018) and a
+- [X] T053 Update CLAUDE.md: a **Discount coupons** paragraph in Project Overview (018) and a
   **Coupons** entry in Architecture (tables, derived status, uses counted from non-cancelled
   orders, the coupon lock in `placeOrder` and the new lock order, the draft's `coupon_id` and
   "reads never write", the reviewed-snapshot comparison, `orderTotals` with the discount and the

@@ -231,7 +231,7 @@ export async function saveReview(input: SaveReviewInput): Promise<SaveReviewResu
       await lockProduct(tx, input.productId);
       const existing = await tx.review.findUnique({
         where: { userId_productId: { userId: input.userId, productId: input.productId } },
-        select: { id: true, status: true, submittedAt: true, photos: { select: { id: true } } },
+        select: { id: true, status: true, submittedAt: true, photos: { select: { id: true, position: true } } },
       });
       if (existing) {
         if (input.expectedSubmittedAt === null || existing.submittedAt.toISOString() !== input.expectedSubmittedAt) {
@@ -242,8 +242,12 @@ export async function saveReview(input: SaveReviewInput): Promise<SaveReviewResu
         throw new SaveRefused("reviewChanged");
       }
 
-      const ownPhotoIds = new Set(existing?.photos.map((photo) => photo.id) ?? []);
-      const kept = input.keepPhotoIds.filter((id) => ownPhotoIds.has(id));
+      // Kept photos in their stored order (the form removes photos, it never reorders them).
+      const keepIds = new Set(input.keepPhotoIds);
+      const kept = (existing?.photos ?? [])
+        .filter((photo) => keepIds.has(photo.id))
+        .sort((a, b) => a.position - b.position)
+        .map((photo) => photo.id);
       if (kept.length + input.newPhotos.length > 4) throw new SaveRefused("tooManyPhotos");
 
       const wasPublished = existing ? afterCustomerEdit(existing.status).wasPublished : false;
@@ -264,12 +268,10 @@ export async function saveReview(input: SaveReviewInput): Promise<SaveReviewResu
           },
         });
         await tx.reviewPhoto.deleteMany({ where: { reviewId, id: { notIn: kept } } });
-        // Move kept photos out of the way of the 1–4 positions before renumbering.
+        // Renumber 1…n in ascending stored order: each photo only moves down into a slot that is
+        // already free, so the unique (review_id, position) index and the 1–4 CHECK always hold.
         for (const [index, id] of kept.entries()) {
-          await tx.reviewPhoto.update({ where: { id }, data: { position: 100 + index, state: "PENDING" } });
-        }
-        for (const [index, id] of kept.entries()) {
-          await tx.reviewPhoto.update({ where: { id }, data: { position: index + 1 } });
+          await tx.reviewPhoto.update({ where: { id }, data: { position: index + 1, state: "PENDING" } });
         }
       } else {
         const created = await tx.review.create({

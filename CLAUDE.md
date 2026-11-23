@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Seventeen features exist:
+A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Eighteen features exist:
 
 - **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
 - **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
@@ -39,7 +39,7 @@ A bilingual flower store: English and Arabic, with full right-to-left (RTL) supp
 
 - **Product reviews** (`specs/017-product-reviews/`): customers with a Delivered order containing a product write one review of it (1–5 stars, 10–2,000 characters, up to 4 photos). Every review and photo waits for staff approval at `/admin/reviews` (publish with a decision per photo, reject or take down with a reason). Published reviews show on the product page (newest 10, then an all-reviews page), and the average and count show on product cards, wishlist rows and the product page, plus JSON-LD. Customers see, edit (back to awaiting approval) and delete their reviews on "My reviews". At most 10 saves an hour. Replies and "helpful" votes are out of scope.
 
-There are no coupons yet.
+- **Discount coupons** (`specs/018-discount-coupons/`): staff create, edit, disable and enable coupons at `/admin/coupons` (percentage with an optional maximum discount, or a fixed amount; expiry date, total and per-customer limits, optional minimum order). Logged-in customers enter one code on the checkout summary (a new code replaces the current one) and see the discount there, on the order, in "My orders" and in the confirmation email; each refusal (invalid, expired, used up, already used, below the minimum) has its own message, and 10 failed codes in 15 minutes pause trying. Cancelling an order gives its use back. Automatic promotions and gift cards are out of scope.
 
 ## Architecture
 
@@ -142,6 +142,12 @@ There are no coupons yet.
   - Photos are served by `src/app/media/reviews/[file]/route.ts`: publicly only when approved on a published review; otherwise only to the author or staff (`private, no-store`), and 404 for everyone else. Images use `unoptimized`.
   - Routes: `/reviews` (My reviews), `/reviews/{slug}` (write or edit), `/products/{slug}/reviews`, `/admin/reviews[/{id}]`. Logs carry ids only.
   - **Hosting limit:** a form post without JavaScript carries the photos as chosen, and Vercel refuses request bodies over about 4.5 MB, so the form tells no-JS visitors to keep all photos under 4 MB together (research R8). With JavaScript the picker shrinks each photo first.
+- **Coupons** (`src/lib/coupons/`, contracts in `specs/018-discount-coupons/`):
+  - Tables `coupons` (code stored upper case and unique, `CouponKind` PERCENTAGE/FIXED_AMOUNT, `version` for staff edits, CHECKs added by hand to the migration) and `coupon_attempt_failures` (the 10-per-15-minutes limit). Orders copy the code, kind, terms and `discount_minor`; `orders_total_parts` is now `total = subtotal - discount + fee` and a total may be 0 (`orders_total_nonnegative`).
+  - Status is derived, never stored: disabled > expired > usedUp > active (`couponStatus`). Uses are counted, never stored: orders that aren't Cancelled and aren't overdue unpaid card orders (`couponUseWhere`, so a lapsed card order frees its use even before a sweep). Pure rules in `coupon-rules.ts` (`normalizeCouponCode`, `couponDiscountMinor`: percentage floored and capped by the maximum, fixed amount capped by the subtotal; the fee is never discounted; `evaluateCoupon`, `decideCouponAttempt`).
+  - Checkout: the draft holds `coupon_id`, set only by `applyCouponAction` (`intent=apply|remove`, redirects with `?coupon=applied|replaced|removed`); `saveDraft` never touches it, so editing the details keeps the code. The review page sweeps payments, re-evaluates the coupon on every render (never writes), shows `CouponNotice` when it no longer applies, and puts `coupon: { couponId, discountMinor }` in the reviewed snapshot. `placeOrder` locks the coupon row after the slot (lock order user → settings → slot → coupon → products), counts uses inside the transaction, compares the coupon first (`diffReviewedCoupon`, returned as `changes.couponChanged`) and then the lines, and refuses card payment for a total of 0 or below the provider minimum (`CARD_MINIMUM_MINOR`, `cardPaymentAllowed` in `payment-rules.ts`; the form then offers cash only).
+  - Admin: `/admin/coupons[/new|/{id}]` (`coupon-admin-store.ts`, `parseCouponInput` in `coupon-schemas.ts`); code and kind are fixed once any order (cancelled included) has the coupon; edits and enable/disable are guarded by `version`. The use count links to `/admin/orders?coupon=CODE`; restoring a cancelled order with a coupon warns (`couponRestoreWarning`) but never refuses.
+  - Logs (`log.ts`) carry ids, normalized codes and reason keys only.
 - **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
   - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
   - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
@@ -170,6 +176,7 @@ There are no coupons yet.
   - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, sorting, pagination, the listing loader, search normalization, price input, stock rules and the stock store; `src/lib/money.ts` (minor-unit helpers)
   - `src/lib/wishlist/`: rules, store (server-only), schemas, action state, page notices, logging; `src/components/wishlist/`: provider, heart form, page row, move/remove forms, empty state, page notice
   - `src/lib/payments/`: payment env checks, pure state rules and signal mapping, the gateway seam (Stripe and fake), fake signatures, the payment store and the expiry sweep (server-only), logging; `src/components/orders/` also has the payment section, status badge and retry/switch forms; `src/components/admin/` the payment panel and refund form; `src/components/payments/` the fake gateway form
+  - `src/lib/coupons/`: coupon rules, schemas (apply, staff input, list query), the checkout store and the admin store (server-only), action state, logging; `src/components/checkout/` has the coupon form and notice, `src/components/orders/coupon-line.tsx` the list line, `src/components/admin/` the coupon table, filters, editor and enabled forms
   - `src/lib/reviews/`: review rules, statuses and moderation rules, photo rules and processing, schemas, JSON-LD, the customer store, the moderation store and public queries (server-only), localizing, logging, action state; `src/components/reviews/`: stars, rating summary, status badge, review card and photo viewer, form, rating input, photo picker, prompt, product reviews section, my-reviews and ready-to-review lists, delete form, order-line link; `src/components/admin/` the review table, detail and moderation form
   - `src/lib/email/`: the branded layout (`render.ts`), theme (`email-theme.ts`), templates (account and order emails) and transports
   - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
@@ -261,7 +268,7 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - Don't use left/right classes such as `ml-`, `pr-`, `left-` or `text-right`. `no-physical-direction-classes.test.ts` fails.
 - Don't use `any`. It's a lint error; use `unknown` and narrow it.
 - Don't let the browser language choose the locale, and don't write the locale cookie anywhere except the language switch.
-- Don't build future-phase features (coupons, bouquet builder) or placeholder UI for them until they have their own spec.
+- Don't build future-phase features (bouquet builder, automatic promotions, gift cards) or placeholder UI for them until they have their own spec.
 - Don't let the seed overwrite existing rows; admins edit the catalog in the panel.
 - Don't add a runtime dependency unless a plan justifies it.
 - Don't create backup copies of files or folders (such as `.next-old` or `*.bak`). Git is the

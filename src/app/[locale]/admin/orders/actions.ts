@@ -8,7 +8,13 @@ import { authorizeAdminAction } from "@/lib/admin/access";
 import { withAdminNonce, type AdminActionState } from "@/lib/admin/action-state";
 import { logAdminEvent } from "@/lib/admin/log";
 import { changeOrderStatus, markOrderRefunded, readOrderStatus, readSlotLoad } from "@/lib/admin/order-admin-store";
-import { orderStatusInputSchema, slotOverflowOnRestore } from "@/lib/admin/order-status-rules";
+import {
+  couponRestoreWarning,
+  orderStatusInputSchema,
+  slotOverflowOnRestore,
+  type CouponRestoreReason,
+} from "@/lib/admin/order-status-rules";
+import { countCouponUses, findCouponById, storeToday } from "@/lib/coupons/coupon-store";
 import { logOrderEmailEvent } from "@/lib/checkout/log";
 import { sendOrderStatusEmail } from "@/lib/checkout/order-email";
 import { cancelStockNote, type OrderStatusValue, type StockNote } from "@/lib/checkout/order-status";
@@ -43,6 +49,8 @@ export type OrderStatusActionData = {
   unpaidCardWarning?: boolean;
   /** Restoring a card order that holds no money makes it cash on delivery, for this total (FR-017a). */
   restoreAsCashTotal?: string;
+  /** Restoring brings back a coupon use it can no longer give (specs/018-discount-coupons R12). */
+  couponRestore?: { code: string; reason: CouponRestoreReason };
 };
 
 const FULFILMENT_STATUSES: ReadonlySet<OrderStatusValue> = new Set(["PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"]);
@@ -93,6 +101,7 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
       // specs/011-product-inventory R7; specs/013-order-tracking-cancel FR-019.
       const stockNote = cancelStockNote({ from: order.status, to: input.newStatus, stockHeld: order.stockHeld });
       const overCapacity = await slotOverCapacity(input.orderId, order, input.newStatus);
+      const couponRestore = await couponRestoreFor(order, input.newStatus);
       // specs/015-card-payments research R12, R16.
       const asCash = restoreAsCash({ ...order, from: order.status, to: input.newStatus });
       const unpaidCard =
@@ -111,6 +120,7 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
           ...(overCapacity ? { slotOverCapacity: overCapacity } : {}),
           ...(unpaidCard ? { unpaidCardWarning: true } : {}),
           ...(restoreAsCashTotal ? { restoreAsCashTotal } : {}),
+          ...(couponRestore ? { couponRestore } : {}),
         },
       });
     }
@@ -195,6 +205,23 @@ export async function changeOrderStatusAction(_previous: State, formData: FormDa
     });
     return withAdminNonce({ status: "error" });
   }
+}
+
+/**
+ * The coupon warning for restoring a cancelled order (specs/018-discount-coupons research R12).
+ * Uses are counted with `now`, so overdue unpaid card orders don't count (R2). Never refuses.
+ */
+async function couponRestoreFor(
+  order: { status: OrderStatusValue; userId: string; couponId: string | null; couponCode: string | null },
+  to: OrderStatusValue,
+): Promise<{ code: string; reason: CouponRestoreReason } | null> {
+  if (order.status !== "CANCELLED" || to === "CANCELLED" || !order.couponId || !order.couponCode) return null;
+  const now = new Date();
+  const coupon = await findCouponById(order.couponId);
+  if (!coupon) return null;
+  const uses = await countCouponUses({ couponId: coupon.id, userId: order.userId, now });
+  const reason = couponRestoreWarning({ from: order.status, to, coupon, ...uses, today: storeToday(now) });
+  return reason ? { code: order.couponCode, reason } : null;
 }
 
 /** The slot's load when this change restores the order into a full slot, otherwise null. */

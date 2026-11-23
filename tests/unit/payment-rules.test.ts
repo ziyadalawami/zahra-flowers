@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ORDER_STATUSES } from "@/lib/checkout/order-status";
 import {
   canRetryPayment,
+  cardPaymentAllowed,
   canSwitchToCash,
   cashPaymentStatusAfter,
   isPaymentOverdue,
@@ -167,5 +168,23 @@ describe("retry and switch eligibility (FR-012, FR-013)", () => {
   it("refuses once the window has ended", () => {
     expect(canRetryPayment(order, DEADLINE)).toBe(false);
     expect(canSwitchToCash(order, DEADLINE)).toBe(false);
+  });
+});
+
+// specs/018-discount-coupons FR-017, research R10.
+describe("cardPaymentAllowed", () => {
+  it("never allows a total of 0", () => {
+    expect(cardPaymentAllowed(0, "USD")).toBe(false);
+    expect(cardPaymentAllowed(0, "XYZ")).toBe(false);
+  });
+
+  it("follows the provider minimum for a listed currency", () => {
+    expect(cardPaymentAllowed(49, "USD")).toBe(false);
+    expect(cardPaymentAllowed(50, "USD")).toBe(true);
+    expect(cardPaymentAllowed(199, "aed")).toBe(false);
+  });
+
+  it("allows any positive total in an unlisted currency", () => {
+    expect(cardPaymentAllowed(1, "XYZ")).toBe(true);
   });
 });
