@@ -15,6 +15,7 @@ import { env } from "@/lib/env";
 import { currencyFractionDigits, formatMinorForInput } from "@/lib/money";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { formatCount } from "@/lib/locale-format";
 
 type PageProps = {
   params: Promise<{ locale: string; couponId: string }>;
@@ -69,7 +70,7 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
               data-slot="coupon-uses"
               className="relative inline-flex min-h-11 items-center font-medium text-primary tabular-nums underline-offset-4 hover:underline"
             >
-              {t("form.usesSoFar", { uses: format.number(coupon.uses), limit: format.number(coupon.usageLimit) })}
+              {t("form.usesSoFar", { uses: formatCount(format, coupon.uses), limit: formatCount(format, coupon.usageLimit) })}
               <PendingLinkIndicator />
             </Link>
           </div>

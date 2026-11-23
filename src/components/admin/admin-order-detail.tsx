@@ -3,11 +3,13 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Price } from "@/components/catalog/price";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
+import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
-import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
+import { formatDate, formatDateTime, formatDeliveryDate } from "@/lib/locale-format";
 import type { OrderView } from "@/lib/checkout/localize-order";
+import { Link } from "@/i18n/navigation";
 import { env } from "@/lib/env";
 import { AdminOrderPayment, type AdminPaymentAttempt } from "./admin-order-payment";
 
@@ -27,7 +29,7 @@ type AdminOrderDetailProps = {
   order: OrderView;
   /** Every payment attempt, newest first (specs/015-card-payments FR-023). */
   attempts: readonly AdminPaymentAttempt[];
-  customer: { name: string; email: string };
+  customer: { id: string; name: string; email: string };
   history: readonly HistoryEntry[];
 };
 
@@ -72,12 +74,12 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
         </div>
         <div className="flex flex-col gap-1">
           <dt className="label-caps text-muted-foreground">{t("detail.placedAt")}</dt>
-          <dd className="text-foreground">{formatPlacedDate(format, order.placedAt, env.STORE_TIME_ZONE)}</dd>
+          <dd className="text-foreground">{formatDate(format, order.placedAt, env.STORE_TIME_ZONE)}</dd>
         </div>
         <div className="flex flex-col gap-1">
           <dt className="label-caps text-muted-foreground">{tOrder("deliveryDate")}</dt>
           <dd data-slot="order-delivery-date" className="flex flex-col text-foreground">
-            <span>{formatCalendarDate(format, order.deliveryDate)}</span>
+            <span>{formatDeliveryDate(format, order.deliveryDate)}</span>
             <DeliverySlotText slot={order.slot} />
           </dd>
         </div>
@@ -149,7 +151,15 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               <dt className="text-muted-foreground">{t("detail.customerName")}</dt>
               <dd className="break-words text-foreground">
-                <bdi>{customer.name}</bdi>
+                {/* The account's customer page (specs/019-admin-customers-formatting FR-013). */}
+                <Link
+                  href={`/admin/customers/${customer.id}`}
+                  aria-label={t("detail.viewCustomer", { name: customer.name })}
+                  className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  <bdi>{customer.name}</bdi>
+                  <PendingLinkIndicator />
+                </Link>
               </dd>
               <dt className="text-muted-foreground">{t("detail.customerEmail")}</dt>
               <dd dir="ltr" className="text-start break-all text-foreground">
@@ -168,12 +178,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
             {history.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2">
                 <time dateTime={entry.changedAt.toISOString()} className="text-sm text-muted-foreground tabular-nums">
-                  {format.dateTime(entry.changedAt, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                    timeZone: env.STORE_TIME_ZONE,
-                    numberingSystem: "latn",
-                  })}
+                  {formatDateTime(format, entry.changedAt, env.STORE_TIME_ZONE)}
                 </time>
                 <span className="font-medium text-foreground">
                   {t("detail.historyEntry", { from: statusName(entry.fromStatus), to: statusName(entry.toStatus) })}

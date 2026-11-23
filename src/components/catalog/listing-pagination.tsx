@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { pageItems, type PageWindow } from "@/lib/catalog/pagination";
 import { toSearchParams, type ShopQuery } from "@/lib/catalog/shop-query";
 import { cn } from "@/lib/utils";
+import { formatCount } from "@/lib/locale-format";
 
 type ListingPaginationProps = {
   /** The listing path without the locale: `/shop`, `/shop/{category}` or `/occasions/{slug}`. */
@@ -29,7 +30,7 @@ export async function ListingPagination({ basePath, query, window }: ListingPagi
   const t = await getTranslations("listing.pagination");
   const format = await getFormatter();
   // Western digits in both languages, the site's choice (004 research R3, like prices).
-  const number = (value: number) => format.number(value, { numberingSystem: "latn" });
+  const number = (value: number) => formatCount(format, value);
   const { page, pageCount } = window;
 
   const base: Record<string, string[]> = {};

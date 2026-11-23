@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { PageWindow } from "@/lib/catalog/pagination";
+import { formatCount } from "@/lib/locale-format";
 
 type ListingSummaryProps = {
   window: PageWindow;
@@ -18,7 +19,7 @@ export async function ListingSummary({ window, active }: ListingSummaryProps) {
   const tFilters = await getTranslations("filters");
   const format = await getFormatter();
   // Western digits in both languages, the site's choice (004 research R3, like prices).
-  const number = (value: number) => format.number(value, { numberingSystem: "latn" });
+  const number = (value: number) => formatCount(format, value);
   const text =
     window.pageCount > 1
       ? t("range", {

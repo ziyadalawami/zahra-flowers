@@ -5,7 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { CartView } from "@/lib/cart/localize-cart";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
-import { formatCalendarDate } from "@/lib/checkout/format";
+import { formatDeliveryDate } from "@/lib/locale-format";
 import type { OrderSlotView } from "@/lib/checkout/localize-order";
 import type { OrderTotals } from "@/lib/checkout/order-pricing";
 import { env } from "@/lib/env";
@@ -83,7 +83,7 @@ export async function OrderSummary({
           {t("deliveryDate")}
         </h2>
         <p data-slot="summary-date" className="text-foreground">
-          {formatCalendarDate(format, details.deliveryDate)}
+          {formatDeliveryDate(format, details.deliveryDate)}
         </p>
         <p className="text-foreground">
           <DeliverySlotText slot={details.slot} />

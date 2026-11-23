@@ -1,5 +1,6 @@
 import { StarIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
+import { formatDecimal } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
@@ -45,7 +46,7 @@ export function StarRating({ stars, average, size = "md", decorative = false, cl
   const { star, row } = SIZES[size];
   const percent = Math.max(0, Math.min(100, stars * 20));
   const label = t("label", {
-    average: format.number(average, { minimumFractionDigits: 1, maximumFractionDigits: 1, numberingSystem: "latn" }),
+    average: formatDecimal(format, average, 1),
   });
   return (
     <span

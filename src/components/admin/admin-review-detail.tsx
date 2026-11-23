@@ -9,7 +9,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { localizeReviewProduct } from "@/lib/catalog/localize";
 import { findReligiousTerm } from "@/lib/catalog/content-rules";
-import { formatStatusTime } from "@/lib/checkout/format";
+import { formatDateTime } from "@/lib/locale-format";
 import { env } from "@/lib/env";
 import { localizeReviewPhoto } from "@/lib/reviews/localize-review";
 import type { AdminReviewDetailRow } from "@/lib/reviews/review-moderation-store";
@@ -43,7 +43,7 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
   const photos = review.photos.map(localizeReviewPhoto);
   const displayName = reviewerDisplayName(review.user.name);
   const term = findReligiousTerm(review.body);
-  const time = (at: Date) => formatStatusTime(format, at, env.STORE_TIME_ZONE);
+  const time = (at: Date) => formatDateTime(format, at, env.STORE_TIME_ZONE);
 
   return (
     <div className="flex flex-col gap-8">

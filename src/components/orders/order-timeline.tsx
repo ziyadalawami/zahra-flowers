@@ -1,6 +1,6 @@
 import { CheckIcon, CircleXIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { formatStatusTime } from "@/lib/checkout/format";
+import { formatDateTime } from "@/lib/locale-format";
 import type { OrderTimeline as OrderTimelineView, TimelineStepState, TimelineStepStatus } from "@/lib/checkout/order-status";
 import { env } from "@/lib/env";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ export async function OrderTimeline({ timeline }: { timeline: OrderTimelineView 
   const format = await getFormatter();
   const time = (at: Date) => (
     <time dateTime={at.toISOString()} className="text-sm text-muted-foreground tabular-nums">
-      {formatStatusTime(format, at, env.STORE_TIME_ZONE)}
+      {formatDateTime(format, at, env.STORE_TIME_ZONE)}
     </time>
   );
 

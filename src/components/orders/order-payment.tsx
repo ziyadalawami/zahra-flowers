@@ -2,7 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { PaymentNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
-import { formatStatusTime } from "@/lib/checkout/format";
+import { formatDateTime, formatTime } from "@/lib/locale-format";
 import type { OrderPaymentView } from "@/lib/checkout/localize-order";
 import type { OrderStatusValue } from "@/lib/checkout/order-status";
 import { env } from "@/lib/env";
@@ -60,16 +60,16 @@ export async function OrderPayment({
     // Refunds are made by hand (FR-018, FR-022).
     line =
       payment.refundState === "REFUNDED" && payment.refundedAt
-        ? t("refundedOn", { date: formatStatusTime(format, payment.refundedAt, env.STORE_TIME_ZONE) })
+        ? t("refundedOn", { date: formatDateTime(format, payment.refundedAt, env.STORE_TIME_ZONE) })
         : t("refundNote");
   } else if (paidCard) {
-    line = t("paidOnline", { date: payment.paidAt ? formatStatusTime(format, payment.paidAt, env.STORE_TIME_ZONE) : "" });
+    line = t("paidOnline", { date: payment.paidAt ? formatDateTime(format, payment.paidAt, env.STORE_TIME_ZONE) : "" });
   } else if (isCard) {
     line =
       payable && payment.deadline
         ? t("payWithin", {
             minutes: minutesLeftToPay(payment.deadline, now),
-            time: format.dateTime(payment.deadline, { timeStyle: "short", timeZone: env.STORE_TIME_ZONE, numberingSystem: "latn" }),
+            time: formatTime(format, payment.deadline, env.STORE_TIME_ZONE),
           })
         : null;
   } else {

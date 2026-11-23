@@ -3,7 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { PaymentStatusBadge } from "@/components/orders/payment-status-badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { formatStatusTime } from "@/lib/checkout/format";
+import { formatDateTime } from "@/lib/locale-format";
 import type { OrderPaymentView } from "@/lib/checkout/localize-order";
 import { env } from "@/lib/env";
 import { formatStorePrice } from "@/lib/money";
@@ -49,7 +49,7 @@ export async function AdminOrderPayment({
 }) {
   const t = await getTranslations("admin.orders.payment");
   const format = await getFormatter();
-  const time = (at: Date) => formatStatusTime(format, at, env.STORE_TIME_ZONE);
+  const time = (at: Date) => formatDateTime(format, at, env.STORE_TIME_ZONE);
   // Money was taken, but not the stored total: the order was left unpaid (contracts/payments.md).
   const amountMismatch = payment.status !== "PAID" && attempts.some((attempt) => attempt.status === "SUCCEEDED");
 

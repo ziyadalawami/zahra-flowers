@@ -2,7 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import type { DeliveryBookingsDay } from "@/lib/admin/delivery-settings-store";
 import { slotParam, type SlotConfig } from "@/lib/checkout/delivery-slots";
-import { formatCalendarDate } from "@/lib/checkout/format";
+import { formatDeliveryDate } from "@/lib/locale-format";
 
 /**
  * Orders per slot for the next seven days (specs/012-delivery-slots-fee FR-019,
@@ -34,7 +34,7 @@ export async function DeliveryBookingsTable({ days, slots }: { days: DeliveryBoo
           {days.map((day) => (
             <tr key={day.date} data-date={day.date}>
               <th scope="row" className="px-4 py-3 text-start font-medium text-foreground sm:px-6">
-                {formatCalendarDate(format, day.date, "medium")}
+                {formatDeliveryDate(format, day.date)}
               </th>
               {slots.map((slot) => {
                 const booked = day.booked[slot.key];

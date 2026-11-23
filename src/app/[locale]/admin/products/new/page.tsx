@@ -11,6 +11,7 @@ import { listCategoryOptions, listOccasionOptions } from "@/lib/admin/product-st
 import { MAX_PRICE_MAJOR } from "@/lib/catalog/catalog-limits";
 import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { formatCount } from "@/lib/locale-format";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -52,7 +53,7 @@ export default async function AdminNewProductPage({ params }: PageProps) {
         categories={categories}
         occasions={occasions}
         currency={env.STORE_CURRENCY}
-        maxPrice={format.number(MAX_PRICE_MAJOR)}
+        maxPrice={formatCount(format, MAX_PRICE_MAJOR)}
       />
     </>
   );

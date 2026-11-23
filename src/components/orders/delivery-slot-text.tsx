@@ -1,6 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { SlotParam } from "@/lib/checkout/delivery-slots";
-import { formatSlotRange } from "@/lib/checkout/format";
+import { formatSlotRange } from "@/lib/locale-format";
 import type { OrderSlotView } from "@/lib/checkout/localize-order";
 
 /**

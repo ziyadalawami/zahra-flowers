@@ -1,4 +1,5 @@
 import { useFormatter, useTranslations } from "next-intl";
+import { formatCount, formatDecimal } from "@/lib/locale-format";
 import type { RatingSummaryView } from "@/lib/reviews/review-rules";
 import { cn } from "@/lib/utils";
 import { StarRating } from "./star-rating";
@@ -22,12 +23,8 @@ export function RatingSummary({ rating, variant, href = "#reviews", className }:
   const format = useFormatter();
   if (!rating) return null;
 
-  const average = format.number(rating.average, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-    numberingSystem: "latn",
-  });
-  const count = format.number(rating.count, { numberingSystem: "latn" });
+  const average = formatDecimal(format, rating.average, 1);
+  const count = formatCount(format, rating.count);
   const label = t("label", { average, count: rating.count });
 
   const content = (

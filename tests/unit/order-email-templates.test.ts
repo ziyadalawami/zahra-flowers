@@ -1,7 +1,7 @@
 import { createFormatter } from "next-intl";
 import { describe, expect, it } from "vitest";
 import type { AppLocale } from "@/i18n/routing";
-import { formatStatusTime } from "@/lib/checkout/format";
+import { formatDateTime } from "@/lib/locale-format";
 import type { OrderEmailView } from "@/lib/checkout/order-email-view";
 import type { OrderStatusValue, StatusEmailKind } from "@/lib/checkout/order-status";
 import { buildOrderConfirmationEmail } from "@/lib/email/templates/order-confirmation";
@@ -159,7 +159,7 @@ const STATUS_KEYS = {
 describe.each(LOCALES)("order status emails (%s)", (locale) => {
   const m = MESSAGES[locale];
   const changedAt = new Date("2026-11-23T08:15:00Z");
-  const time = formatStatusTime(createFormatter({ locale, timeZone: TIME_ZONE }), changedAt, TIME_ZONE);
+  const time = formatDateTime(createFormatter({ locale, timeZone: TIME_ZONE }), changedAt, TIME_ZONE);
 
   it("card orders show whether the payment arrived; cash orders show nothing (specs/015-card-payments R13)", () => {
     const paid = buildOrderStatusEmail(view(locale, { payment: { method: "CARD", status: "PAID" } }), { kind: "preparing", to: "PREPARING", changedAt }, OPTIONS);

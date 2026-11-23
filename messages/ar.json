@@ -181,7 +181,7 @@
     "title": "التصفية",
     "close": "إغلاق التصفية",
     "apply": "تطبيق التصفية",
-    "showCount": "{count, plural, =0 {لا توجد منتجات للعرض} one {عرض منتج واحد} two {عرض منتجين} few {عرض # منتجات} many {عرض # منتجًا} other {عرض # منتج}}",
+    "showCount": "{count, plural, =0 {لا توجد منتجات للعرض} one {عرض منتج واحد} two {عرض منتجين} few {عرض {count, number, latn} منتجات} many {عرض {count, number, latn} منتجًا} other {عرض {count, number, latn} منتج}}",
     "occasion": "المناسبة",
     "color": "اللون",
     "price": "السعر",
@@ -192,7 +192,7 @@
     "priceFrom": "من {min}",
     "priceUpTo": "حتى {max}",
     "priceBetween": "{min} – {max}",
-    "resultCount": "{count, plural, =0 {لا توجد منتجات مطابقة} one {منتج واحد مطابق} two {منتجان مطابقان} few {# منتجات مطابقة} many {# منتجًا مطابقًا} other {# منتج مطابق}}",
+    "resultCount": "{count, plural, =0 {لا توجد منتجات مطابقة} one {منتج واحد مطابق} two {منتجان مطابقان} few {{count, number, latn} منتجات مطابقة} many {{count, number, latn} منتجًا مطابقًا} other {{count, number, latn} منتج مطابق}}",
     "remove": "إزالة {label}",
     "clearAll": "مسح الكل",
     "noResults": "لا توجد منتجات تطابق هذه التصفية. جرّب إزالة أحد الخيارات أو امسحها كلها."
@@ -286,7 +286,7 @@
   "cart": {
     "title": "سلة التسوق",
     "description": "سلة التسوق الخاصة بك.",
-    "headerLabel": "السلة، {count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+    "headerLabel": "السلة، {count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
     "add": "أضف إلى السلة",
     "adding": "جارٍ الإضافة…",
     "toast": {
@@ -297,7 +297,7 @@
       "close": "إغلاق",
       "region": "إشعارات السلة ({hotkey})",
       "announcement": "إشعار السلة",
-      "stockCapped": "المتوفر من {name} {available, number} فقط. أصبحت الكمية في سلتك {available, number}."
+      "stockCapped": "المتوفر من {name} {available, number, latn} فقط. أصبحت الكمية في سلتك {available, number, latn}."
     },
     "quantity": {
       "visibleLabel": "الكمية",
@@ -311,13 +311,13 @@
       "unitPrice": "السعر",
       "lineTotal": "المجموع",
       "listLabel": "المنتجات في سلتك",
-      "onlyAvailable": "المتوفر {available, number} فقط",
-      "fitToStock": "غيّر الكمية إلى {available, number}",
+      "onlyAvailable": "المتوفر {available, number, latn} فقط",
+      "fitToStock": "غيّر الكمية إلى {available, number, latn}",
       "outOfStock": "نفد من المخزون. أزله لإتمام الطلب."
     },
     "summary": {
       "title": "الملخص",
-      "items": "{count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+      "items": "{count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
       "total": "الإجمالي",
       "checkout": "إتمام الطلب",
       "needsAttention": "بعض المنتجات تحتاج إلى مراجعتك قبل إتمام الطلب.",
@@ -335,11 +335,11 @@
     },
     "notices": {
       "title": "بخصوص سلتك",
-      "productsRemoved": "{count, plural, one {أحد المنتجات في سلتك لم يعد متاحًا، لذلك أُزيل منها.} two {منتجان في سلتك لم يعودا متاحين، لذلك أُزيلا منها.} few {# منتجات في سلتك لم تعد متاحة، لذلك أُزيلت منها.} many {# منتجًا في سلتك لم تعد متاحة، لذلك أُزيلت منها.} other {# منتج في سلتك لم تعد متاحة، لذلك أُزيلت منها.}}",
+      "productsRemoved": "{count, plural, zero {لم يُزَل أي منتج من سلتك.} one {أحد المنتجات في سلتك لم يعد متاحًا، لذلك أُزيل منها.} two {منتجان في سلتك لم يعودا متاحين، لذلك أُزيلا منها.} few {{count, number, latn} منتجات في سلتك لم تعد متاحة، لذلك أُزيلت منها.} many {{count, number, latn} منتجًا في سلتك لم تعد متاحة، لذلك أُزيلت منها.} other {{count, number, latn} منتج في سلتك لم تعد متاحة، لذلك أُزيلت منها.}}",
       "mergeQuantityCapped": "دمجنا سلتك مع السلة المحفوظة في حسابك. خُفّضت بعض الكميات إلى المتوفر في المخزون، أو إلى 10، وهي أكبر كمية ممكنة من منتج واحد.",
       "mergeLinesDropped": "دمجنا سلتك مع السلة المحفوظة في حسابك. لم تتسع السلة لبعض المنتجات، لأنها تتسع لـ 50 منتجًا مختلفًا كحد أقصى.",
       "dismiss": "إخفاء",
-      "stockCapped": "المتوفر {available, number} فقط. أصبحت الكمية في سلتك {available, number}.",
+      "stockCapped": "المتوفر {available, number, latn} فقط. أصبحت الكمية في سلتك {available, number, latn}.",
       "stockChanged": "نفدت بعض المنتجات أو قلّت كميتها أثناء إتمام طلبك. يُرجى مراجعة سلتك."
     },
     "errors": {
@@ -357,7 +357,7 @@
       "description": "المنتجات التي حفظتها لوقت لاحق."
     },
     "title": "قائمة أمنياتي",
-    "count": "{count, plural, =0 {لا توجد منتجات محفوظة} one {منتج واحد محفوظ} two {منتجان محفوظان} few {# منتجات محفوظة} many {# منتجًا محفوظًا} other {# منتج محفوظ}}",
+    "count": "{count, plural, =0 {لا توجد منتجات محفوظة} one {منتج واحد محفوظ} two {منتجان محفوظان} few {{count, number, latn} منتجات محفوظة} many {{count, number, latn} منتجًا محفوظًا} other {{count, number, latn} منتج محفوظ}}",
     "listLabel": "المنتجات المحفوظة",
     "heart": {
       "save": "احفظ {name} في قائمة الأمنيات",
@@ -438,8 +438,8 @@
       "emailRequired": "أدخل بريدك الإلكتروني.",
       "nameRequired": "أدخل اسمك.",
       "nameTooLong": "استخدم 100 حرف على الأكثر.",
-      "tooManyAttempts": "محاولات كثيرة جداً. حاول مرة أخرى بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
-      "resendTooSoon": "يُرجى الانتظار {seconds, plural, one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} قبل طلب رسالة أخرى.",
+      "tooManyAttempts": "محاولات كثيرة جداً. حاول مرة أخرى بعد {minutes, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, latn} دقائق} many {{minutes, number, latn} دقيقة} other {{minutes, number, latn} دقيقة}}.",
+      "resendTooSoon": "يُرجى الانتظار {seconds, plural, zero {لحظة} one {ثانية واحدة} two {ثانيتين} few {{seconds, number, latn} ثوانٍ} many {{seconds, number, latn} ثانية} other {{seconds, number, latn} ثانية}} قبل طلب رسالة أخرى.",
       "emailSendFailed": "تعذّر إرسال البريد الإلكتروني. يُرجى المحاولة مرة أخرى.",
       "unexpected": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
     },
@@ -547,14 +547,14 @@
       "subject": "أكّد عنوان بريدك الإلكتروني",
       "intro": "شكراً لإنشاء حسابك. اضغط على الزر أدناه لتأكيد بريدك الإلكتروني.",
       "button": "تأكيد البريد الإلكتروني",
-      "expiry": "تنتهي صلاحية هذا الرابط بعد {hours, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.",
+      "expiry": "تنتهي صلاحية هذا الرابط بعد {hours, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {{hours, number, latn} ساعات} many {{hours, number, latn} ساعة} other {{hours, number, latn} ساعة}}.",
       "ignore": "إذا لم تُنشئ حساباً، يمكنك تجاهل هذه الرسالة."
     },
     "passwordReset": {
       "subject": "إعادة تعيين كلمة المرور",
       "intro": "تلقّينا طلباً لإعادة تعيين كلمة المرور. اضغط على الزر أدناه لاختيار كلمة مرور جديدة.",
       "button": "اختر كلمة مرور جديدة",
-      "expiry": "تنتهي صلاحية هذا الرابط بعد {hours, plural, one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.",
+      "expiry": "تنتهي صلاحية هذا الرابط بعد {hours, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {{hours, number, latn} ساعات} many {{hours, number, latn} ساعة} other {{hours, number, latn} ساعة}}.",
       "ignore": "إذا لم تطلب إعادة تعيين كلمة المرور، يمكنك تجاهل هذه الرسالة؛ لن تتغيّر كلمة المرور."
     },
     "passwordChanged": {
@@ -866,7 +866,7 @@
       "heading": "بطاقة الإهداء",
       "label": "رسالة الإهداء (اختياري)",
       "hint": "سنكتبها على بطاقة ترافق الزهور.",
-      "remaining": "{count, plural, zero {لم يتبقَّ أي حرف} one {تبقّى حرف واحد} two {تبقّى حرفان} few {تبقّت # أحرف} many {تبقّى # حرفًا} other {تبقّى # حرف}}"
+      "remaining": "{count, plural, zero {لم يتبقَّ أي حرف} one {تبقّى حرف واحد} two {تبقّى حرفان} few {تبقّت {count, number, latn} أحرف} many {تبقّى {count, number, latn} حرفًا} other {تبقّى {count, number, latn} حرف}}"
     },
     "submit": "متابعة إلى الملخص",
     "submitting": "جارٍ الحفظ…",
@@ -1124,7 +1124,7 @@
         "generic": "لم يكتمل الدفع."
       },
       "paidOnline": "دُفع إلكترونيًا في {date}. لا شيء للدفع عند التسليم.",
-      "payWithin": "ادفع خلال {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} (قبل {time}) وإلا سيُلغى الطلب.",
+      "payWithin": "ادفع خلال {minutes, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, latn} دقائق} many {{minutes, number, latn} دقيقة} other {{minutes, number, latn} دقيقة}} (قبل {time}) وإلا سيُلغى الطلب.",
       "confirming": "نتحقق من دفعتك. قد يستغرق ذلك لحظات.",
       "checkAgain": "تحقّق مرة أخرى",
       "retry": "حاول الدفع مرة أخرى",
@@ -1168,6 +1168,7 @@
       "label": "أقسام الإدارة",
       "home": "نظرة عامة",
       "orders": "الطلبات",
+      "customers": "العملاء",
       "products": "المنتجات",
       "categories": "الفئات",
       "occasions": "المناسبات",
@@ -1184,8 +1185,8 @@
       "occasionsDescription": "عدّل أسماء المناسبات الثماني وأوصافها.",
       "stock": {
         "title": "المخزون",
-        "outOfStock": "{count, plural, zero {لا منتجات نافدة} one {منتج واحد نافد} two {منتجان نافدان} few {# منتجات نافدة} many {# منتجًا نافدًا} other {# منتج نافد}}",
-        "lowStock": "{count, plural, zero {لا منتجات مخزونها منخفض} one {منتج واحد مخزونه منخفض} two {منتجان مخزونهما منخفض} few {# منتجات مخزونها منخفض} many {# منتجًا مخزونها منخفض} other {# منتج مخزونها منخفض}}",
+        "outOfStock": "{count, plural, zero {لا منتجات نافدة} one {منتج واحد نافد} two {منتجان نافدان} few {{count, number, latn} منتجات نافدة} many {{count, number, latn} منتجًا نافدًا} other {{count, number, latn} منتج نافد}}",
+        "lowStock": "{count, plural, zero {لا منتجات مخزونها منخفض} one {منتج واحد مخزونه منخفض} two {منتجان مخزونهما منخفض} few {{count, number, latn} منتجات مخزونها منخفض} many {{count, number, latn} منتجًا مخزونها منخفض} other {{count, number, latn} منتج مخزونها منخفض}}",
         "allInStock": "جميع المنتجات متوفرة في المخزون."
       },
       "reviewsDescription": "اقبل تقييمات العملاء وصورهم أو ارفضها."
@@ -1215,7 +1216,7 @@
       "listLabel": "الطلبات",
       "empty": "لا توجد طلبات بعد.",
       "emptyFiltered": "لا توجد طلبات تطابق هذا البحث.",
-      "count": "{count, plural, zero {لا طلبات} one {طلب واحد} two {طلبان} few {# طلبات} many {# طلبًا} other {# طلب}}",
+      "count": "{count, plural, zero {لا طلبات} one {طلب واحد} two {طلبان} few {{count, number, latn} طلبات} many {{count, number, latn} طلبًا} other {{count, number, latn} طلب}}",
       "columns": {
         "number": "الطلب",
         "placed": "تاريخ الطلب",
@@ -1260,7 +1261,8 @@
         "changedBy": "بواسطة {name}",
         "changedByUnknown": "بواسطة حساب محذوف",
         "changedByCustomer": "بواسطة العميل",
-        "changedBySystem": "تلقائيًا: لم يُدفع في الوقت المحدد"
+        "changedBySystem": "تلقائيًا: لم يُدفع في الوقت المحدد",
+        "viewCustomer": "اعرض العميل {name}"
       },
       "statusForm": {
         "legend": "تغيير الحالة إلى",
@@ -1277,7 +1279,7 @@
         "stockTake": "ستُخصم المنتجات من المخزون مرة أخرى.",
         "stockNoRestock": "حالة هذا الطلب: {from}، لذا لن تُعاد منتجاته إلى المخزون.",
         "stockShort": "لا يوجد مخزون كافٍ لاستعادة هذا الطلب: {products}. أضف إلى المخزون أولًا، ثم حاول مجددًا. لم تتغير الحالة.",
-        "restoreOverCapacity": "فترة التوصيل لهذا الطلب فيها بالفعل {booked, number} من {capacity, number} طلبات في تاريخه. استعادته ستتجاوز السعة.",
+        "restoreOverCapacity": "فترة التوصيل لهذا الطلب فيها بالفعل {booked, number, latn} من {capacity, number, latn} طلبات في تاريخه. استعادته ستتجاوز السعة.",
         "notifyCustomer": "إبلاغ العميل بالبريد الإلكتروني",
         "notifyCustomerHint": "ألغِ التحديد لتغيير الحالة دون مراسلة العميل، مثلًا عند تصحيح خطأ.",
         "emailed": "أُرسل بريد إلكتروني إلى العميل.",
@@ -1355,7 +1357,7 @@
       "backToList": "كل المنتجات",
       "viewInShop": "عرضه في المتجر",
       "listLabel": "المنتجات",
-      "count": "{count, plural, zero {لا منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+      "count": "{count, plural, zero {لا منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
       "empty": "لا توجد منتجات بعد.",
       "emptyFiltered": "لا توجد منتجات تطابق هذا البحث.",
       "search": {
@@ -1445,8 +1447,8 @@
       },
       "stock": {
         "startLabel": "المخزون",
-        "startHint": "عدد القطع المتاحة للبيع الآن، من 0 إلى {max, number}.",
-        "current": "المتوفر في المخزون: {count, number}",
+        "startHint": "عدد القطع المتاحة للبيع الآن، من 0 إلى {max, number, latn}.",
+        "current": "المتوفر في المخزون: {count, number, latn}",
         "changeLabel": "تعديل المخزون بمقدار",
         "changeHint": "مثلًا ‎+{example}‎ بعد وصول شحنة، أو ‎-3‎ للزهور الذابلة. اتركه فارغًا لإبقاء المخزون كما هو.",
         "column": "المخزون",
@@ -1456,7 +1458,7 @@
         "filterOut": "نفد من المخزون",
         "levelLow": "مخزون منخفض",
         "levelOut": "نفد من المخزون",
-        "inline": "المخزون: {count, number}"
+        "inline": "المخزون: {count, number, latn}"
       }
     },
     "photos": {
@@ -1491,7 +1493,7 @@
       "hoverChoice": "استخدم الصورة {n} صورةً عند التمرير",
       "rolesLegend": "الصورة الرئيسية وصورة التمرير",
       "hoverMoved": "أصبحت الصورة {n} صورة التمرير.",
-      "skipped": "{count, plural, one {لم تُضَف صورة واحدة} two {لم تُضَف صورتان} few {لم تُضَف # صور} many {لم تُضَف # صورة} other {لم تُضَف # صورة}}: يمكن أن يكون للمنتج {max} صور على الأكثر."
+      "skipped": "{count, plural, zero {أُضيفت كل الصور} one {لم تُضَف صورة واحدة} two {لم تُضَف صورتان} few {لم تُضَف {count, number, latn} صور} many {لم تُضَف {count, number, latn} صورة} other {لم تُضَف {count, number, latn} صورة}}: يمكن أن يكون للمنتج {max} صور على الأكثر."
     },
     "errors": {
       "required": "املأ هذا الحقل.",
@@ -1517,15 +1519,15 @@
       "photoSource": "إحدى الصور بلا ملف. ارفعها مرة أخرى.",
       "photoUnavailable": "إحدى الصور لم تعد متاحة. ارفعها مرة أخرى.",
       "religiousOccasion": "يذكر هذا النص مناسبة لا يعرضها المتجر، مثل عيد ديني. غيّره.",
-      "stockInvalid": "أدخل عددًا صحيحًا من 0 إلى {max, number}.",
-      "stockChangeInvalid": "أدخل عددًا صحيحًا مع علامة + أو − اختيارية، مثل ‎+12‎ أو ‎-3‎ (حتى {max, number}).",
-      "stockOutOfRange": "هذا التعديل يجعل المخزون خارج النطاق 0–{max, number}. المتوفر الآن {current, number}."
+      "stockInvalid": "أدخل عددًا صحيحًا من 0 إلى {max, number, latn}.",
+      "stockChangeInvalid": "أدخل عددًا صحيحًا مع علامة + أو − اختيارية، مثل ‎+12‎ أو ‎-3‎ (حتى {max, number, latn}).",
+      "stockOutOfRange": "هذا التعديل يجعل المخزون خارج النطاق 0–{max, number, latn}. المتوفر الآن {current, number, latn}."
     },
     "categories": {
       "title": "الفئات",
       "description": "مجموعات المنتجات الأربع. يمكن تغيير الأسماء، أما المجموعات وعناوين صفحاتها فثابتة.",
       "listLabel": "الفئات",
-      "productCount": "{count, plural, =0 {لا منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+      "productCount": "{count, plural, =0 {لا منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
       "editTitle": "تعديل {name}",
       "backToList": "كل الفئات",
       "slugReadOnly": "عنوان الصفحة (لا يمكن تغييره)",
@@ -1535,7 +1537,7 @@
       "title": "المناسبات",
       "description": "المناسبات الثماني. يمكن تغيير الأسماء والأوصاف، أما المناسبات وعناوين صفحاتها فثابتة.",
       "listLabel": "المناسبات",
-      "productCount": "{count, plural, =0 {لا منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}",
+      "productCount": "{count, plural, =0 {لا منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
       "editTitle": "تعديل {name}",
       "backToList": "كل المناسبات",
       "slugReadOnly": "عنوان الصفحة (لا يمكن تغييره)",
@@ -1575,13 +1577,13 @@
       "bookings": {
         "caption": "الطلبات للأيام السبعة القادمة",
         "date": "التاريخ",
-        "count": "{booked, number} / {capacity, number}",
+        "count": "{booked, number, latn} / {capacity, number, latn}",
         "full": "مكتمل",
         "off": "متوقف"
       }
     },
-    "refundsNeeded": "{count, plural, zero {لا استردادات مطلوبة} one {استرداد واحد مطلوب} two {استردادان مطلوبان} few {# استردادات مطلوبة} many {# استردادًا مطلوبًا} other {# استرداد مطلوب}}",
-    "reviewsAwaiting": "{count, plural, zero {لا تقييمات بانتظار الموافقة} one {تقييم واحد بانتظار الموافقة} two {تقييمان بانتظار الموافقة} few {# تقييمات بانتظار الموافقة} many {# تقييمًا بانتظار الموافقة} other {# تقييم بانتظار الموافقة}}",
+    "refundsNeeded": "{count, plural, zero {لا استردادات مطلوبة} one {استرداد واحد مطلوب} two {استردادان مطلوبان} few {{count, number, latn} استردادات مطلوبة} many {{count, number, latn} استردادًا مطلوبًا} other {{count, number, latn} استرداد مطلوب}}",
+    "reviewsAwaiting": "{count, plural, zero {لا تقييمات بانتظار الموافقة} one {تقييم واحد بانتظار الموافقة} two {تقييمان بانتظار الموافقة} few {{count, number, latn} تقييمات بانتظار الموافقة} many {{count, number, latn} تقييمًا بانتظار الموافقة} other {{count, number, latn} تقييم بانتظار الموافقة}}",
     "reviews": {
       "title": "التقييمات",
       "intro": "راجع تقييمات العملاء وصورهم قبل ظهورها في المتجر.",
@@ -1600,7 +1602,7 @@
         "reviewer": "العميل",
         "date": "التاريخ"
       },
-      "photosCount": "{count, plural, =0 {لا صور} zero {لا صور} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}",
+      "photosCount": "{count, plural, =0 {لا صور} zero {لا صور} one {صورة واحدة} two {صورتان} few {{count, number, latn} صور} many {{count, number, latn} صورة} other {{count, number, latn} صورة}}",
       "open": "افتح تقييم {product}",
       "empty": {
         "pending": "لا توجد تقييمات بانتظار الموافقة.",
@@ -1762,6 +1764,61 @@
         "enabled": "تم تفعيل القسيمة.",
         "disabled": "تم تعطيل القسيمة."
       }
+    },
+    "customers": {
+      "title": "العملاء",
+      "description": "كل الحسابات في المتجر، مع طلباتها ومبالغ إنفاقها.",
+      "listLabel": "العملاء",
+      "search": {
+        "label": "ابحث بالاسم أو البريد الإلكتروني",
+        "placeholder": "الاسم أو البريد الإلكتروني",
+        "submit": "بحث",
+        "clear": "امسح البحث"
+      },
+      "sort": {
+        "label": "ترتيب العملاء",
+        "joined": "الأحدث",
+        "orders": "الأكثر طلبات",
+        "spent": "الأعلى إنفاقًا"
+      },
+      "count": "{count, plural, =0 {لا عملاء} zero {لا عملاء} one {عميل واحد} two {عميلان} few {{count, number, latn} عملاء} many {{count, number, latn} عميلًا} other {{count, number, latn} عميل}}",
+      "columns": {
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "joined": "تاريخ الانضمام",
+        "orders": "الطلبات",
+        "spent": "إجمالي الإنفاق",
+        "caption": "العملاء، مع تاريخ انضمامهم وعدد طلباتهم وإجمالي إنفاقهم"
+      },
+      "labels": {
+        "staff": "موظف",
+        "unverified": "غير مؤكد"
+      },
+      "empty": "لا يوجد عملاء بعد.",
+      "noMatch": "لا يوجد عملاء يطابقون «<term>{query}</term>».",
+      "errors": {
+        "queryTooLong": "ابحث بما لا يزيد على {max, number, latn} حرف."
+      },
+      "detail": {
+        "back": "كل العملاء",
+        "details": "التفاصيل",
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "phoneNotGiven": "غير مُدخل",
+        "joined": "تاريخ الانضمام",
+        "language": "اللغة",
+        "labels": "الصفات",
+        "summary": "الملخص",
+        "orders": "الطلبات",
+        "ordersCount": "{count, plural, =0 {لا طلبات} zero {لا طلبات} one {طلب واحد} two {طلبان} few {{count, number, latn} طلبات} many {{count, number, latn} طلبًا} other {{count, number, latn} طلب}}",
+        "spent": "إجمالي الإنفاق",
+        "spentHint": "الطلبات المدفوعة، دون المبالغ المستردة."
+      },
+      "languages": {
+        "en": "English",
+        "ar": "العربية"
+      }
     }
   },
   "account": {
@@ -1834,7 +1891,7 @@
       "unexpected": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
       "passwordUnchanged": "اختر كلمة مرور مختلفة عن كلمة المرور الحالية.",
       "currentPasswordWrong": "كلمة المرور الحالية غير صحيحة.",
-      "tooManyAttempts": "محاولات كثيرة جداً. حاول مرة أخرى بعد {minutes, plural, one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}."
+      "tooManyAttempts": "محاولات كثيرة جداً. حاول مرة أخرى بعد {minutes, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, latn} دقائق} many {{minutes, number, latn} دقيقة} other {{minutes, number, latn} دقيقة}}."
     }
   },
   "payments": {
@@ -1865,12 +1922,12 @@
     },
     "stars": {
       "label": "التقييم {average} من 5",
-      "option": "{count, plural, zero {# نجمة} one {نجمة واحدة} two {نجمتان} few {# نجوم} many {# نجمة} other {# نجمة}}"
+      "option": "{count, plural, zero {{count, number, latn} نجمة} one {نجمة واحدة} two {نجمتان} few {{count, number, latn} نجوم} many {{count, number, latn} نجمة} other {{count, number, latn} نجمة}}"
     },
     "summary": {
-      "label": "التقييم {average} من 5، {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}",
+      "label": "التقييم {average} من 5، {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {{count, number, latn} تقييمات} many {{count, number, latn} تقييمًا} other {{count, number, latn} تقييم}}",
       "cardText": "{average} ({count})",
-      "pageText": "{average} · {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}"
+      "pageText": "{average} · {count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {{count, number, latn} تقييمات} many {{count, number, latn} تقييمًا} other {{count, number, latn} تقييم}}"
     },
     "status": {
       "pending": "بانتظار الموافقة",
@@ -1888,7 +1945,7 @@
     "section": {
       "heading": "التقييمات",
       "empty": "لا توجد تقييمات بعد.",
-      "seeAll": "{count, plural, zero {اعرض التقييمات} one {اعرض التقييم} two {اعرض التقييمين} few {اعرض التقييمات الـ# كلها} many {اعرض التقييمات الـ# كلها} other {اعرض التقييمات الـ# كلها}}",
+      "seeAll": "{count, plural, zero {اعرض التقييمات} one {اعرض التقييم} two {اعرض التقييمين} few {اعرض التقييمات الـ{count, number, latn} كلها} many {اعرض التقييمات الـ{count, number, latn} كلها} other {اعرض التقييمات الـ{count, number, latn} كلها}}",
       "allHeading": "تقييمات {product}",
       "backToProduct": "العودة إلى {product}"
     },
@@ -1901,7 +1958,7 @@
       "write": "اكتب تقييمًا",
       "ineligible": "لا يمكن تقييم هذه الباقة إلا للعملاء الذين استلموها.",
       "yourReview": "تقييمك",
-      "yourRating": "{count, plural, zero {قيّمتها بـ# نجمة.} one {قيّمتها بنجمة واحدة.} two {قيّمتها بنجمتين.} few {قيّمتها بـ# نجوم.} many {قيّمتها بـ# نجمة.} other {قيّمتها بـ# نجمة.}}",
+      "yourRating": "{count, plural, zero {قيّمتها بـ{count, number, latn} نجمة.} one {قيّمتها بنجمة واحدة.} two {قيّمتها بنجمتين.} few {قيّمتها بـ{count, number, latn} نجوم.} many {قيّمتها بـ{count, number, latn} نجمة.} other {قيّمتها بـ{count, number, latn} نجمة.}}",
       "edit": "عدّل تقييمك",
       "loading": "نتحقق مما إذا كان بإمكانك تقييم هذه الباقة…"
     },

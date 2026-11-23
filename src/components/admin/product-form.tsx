@@ -33,6 +33,7 @@ import { PhotoManager, type PhotoItemInput } from "./photo-manager";
 import { parsePhotoChoice } from "@/lib/admin/photo-roles";
 import { SlugField } from "./slug-field";
 import { SubmitButton } from "./submit-button";
+import { formatCount } from "@/lib/locale-format";
 
 export type ProductFormOption = { id: string; name: string };
 
@@ -438,7 +439,7 @@ export function ProductForm({
               aria-describedby={describedBy("stockChange", `${fieldId("stockChange")}-hint`)}
             />
             <p id={`${fieldId("stockChange")}-hint`} className="text-sm text-muted-foreground">
-              {t("stock.changeHint", { example: format.number(12) })}
+              {t("stock.changeHint", { example: formatCount(format, 12) })}
             </p>
             <FieldError id={`${fieldId("stockChange")}-error`} text={errorText("stockChange")} />
           </div>

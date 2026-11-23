@@ -14,7 +14,7 @@ import {
   type DeliverySettingsFormValues,
 } from "@/lib/admin/delivery-settings-input";
 import { slotParam, type DeliverySlotKeyValue } from "@/lib/checkout/delivery-slots";
-import { formatSlotTime } from "@/lib/checkout/format";
+import { formatSlotTime } from "@/lib/locale-format";
 import { AdminNotice } from "./admin-notice";
 import { SubmitButton } from "./submit-button";
 

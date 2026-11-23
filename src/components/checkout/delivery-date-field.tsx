@@ -10,8 +10,9 @@ import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getDirection } from "@/i18n/locale-config";
 import type { AppLocale } from "@/i18n/routing";
-import { isoDateToUtcDate, isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
+import { isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
 import type { DayStatus } from "@/lib/checkout/delivery-slots";
+import { formatDeliveryDate } from "@/lib/locale-format";
 import { FieldError, type FieldState } from "./field-parts";
 
 /**
@@ -91,7 +92,7 @@ export function DeliveryDateField({
                 <CalendarIcon strokeWidth={1.25} className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span data-slot="delivery-date-value" className={chosen ? "text-foreground" : "text-muted-foreground"}>
                   {chosen
-                    ? format.dateTime(isoDateToUtcDate(chosen), { dateStyle: "full", timeZone: "UTC", numberingSystem: "latn" })
+                    ? formatDeliveryDate(format, chosen)
                     : t("choose")}
                 </span>
               </button>
@@ -127,11 +128,7 @@ export function DeliveryDateField({
                   previousMonth: t("previousMonth"),
                   nextMonth: t("nextMonth"),
                   dayButton: (date) => {
-                    const label = format.dateTime(isoDateToUtcDate(fromLocalDate(date)), {
-                      dateStyle: "full",
-                      timeZone: "UTC",
-                      numberingSystem: "latn",
-                    });
+                    const label = formatDeliveryDate(format, fromLocalDate(date));
                     return dayStatus(date) === "full" ? t("fullyBookedDay", { date: label }) : label;
                   },
                 }}

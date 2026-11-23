@@ -1,7 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { formatPlacedDate } from "@/lib/checkout/format";
 import { env } from "@/lib/env";
+import { formatDate } from "@/lib/locale-format";
 import type { ReviewView } from "@/lib/reviews/localize-review";
 import { cn } from "@/lib/utils";
 import { ReviewPhotos } from "./review-photos";
@@ -39,7 +39,7 @@ export function ReviewCard({ review, footer, showPhotoStates = false, headingLev
           {review.displayName}
         </Heading>
         <time dateTime={review.date} className="text-sm text-muted-foreground">
-          {formatPlacedDate(format, new Date(review.date), env.STORE_TIME_ZONE)}
+          {formatDate(format, new Date(review.date), env.STORE_TIME_ZONE)}
         </time>
       </div>
       <p dir="auto" className="text-start leading-relaxed break-words whitespace-pre-line text-foreground">

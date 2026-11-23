@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { AdminProductRow, CatalogOption } from "@/lib/admin/product-store";
+import { formatCount } from "@/lib/locale-format";
 
 type AdminProductTableProps = {
   rows: readonly AdminProductRow[];
@@ -44,7 +45,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
 
   const stockCount = (row: AdminProductRow) => (
     <span data-slot="admin-product-stock" className="tabular-nums">
-      {format.number(row.stock)}
+      {formatCount(format, row.stock)}
     </span>
   );
 

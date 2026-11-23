@@ -4,7 +4,7 @@ import { StarRating } from "@/components/reviews/star-rating";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { localizeReviewProduct } from "@/lib/catalog/localize";
-import { formatPlacedDate } from "@/lib/checkout/format";
+import { formatDate } from "@/lib/locale-format";
 import { env } from "@/lib/env";
 import type { AdminReviewListRow } from "@/lib/reviews/review-moderation-store";
 import { ADMIN_REVIEW_TABS, type AdminReviewTab } from "@/lib/reviews/review-schemas";
@@ -59,7 +59,7 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
       ...row,
       productName: product.name,
       displayName: reviewerDisplayName(row.userName),
-      date: formatPlacedDate(format, tab === "pending" ? row.submittedAt : row.updatedAt, env.STORE_TIME_ZONE),
+      date: formatDate(format, tab === "pending" ? row.submittedAt : row.updatedAt, env.STORE_TIME_ZONE),
     };
   });
 

@@ -23,7 +23,7 @@ import { parseCheckoutAddressParam, type CheckoutField } from "@/lib/checkout/ch
 import type { IsoDate } from "@/lib/checkout/delivery-date";
 import { dayStatus, isTooLate, slotLastOrderMinute, slotParam, type DayStatus } from "@/lib/checkout/delivery-slots";
 import { readDeliveryAvailability, type DeliveryAvailability } from "@/lib/checkout/delivery-store";
-import { formatCalendarDate, formatSlotTime } from "@/lib/checkout/format";
+import { formatDeliveryDate, formatSlotTime } from "@/lib/locale-format";
 import { orderTotals } from "@/lib/checkout/order-pricing";
 import { orderLimitError } from "@/lib/checkout/order-rules";
 import { chooseCheckoutAddress } from "@/lib/checkout/saved-address-choice";
@@ -158,8 +158,8 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
               accountPhone={profile.phone}
               addressSource={choice.addressSource}
               dateRange={{
-                earliest: formatCalendarDate(format, window.earliest, "long"),
-                latest: formatCalendarDate(format, window.latest, "long"),
+                earliest: formatDeliveryDate(format, window.earliest),
+                latest: formatDeliveryDate(format, window.latest),
               }}
               date={dateOptions}
               slots={delivery.config.slots.map(({ key, startMinute, endMinute, enabled }) => ({ key, startMinute, endMinute, enabled }))}
