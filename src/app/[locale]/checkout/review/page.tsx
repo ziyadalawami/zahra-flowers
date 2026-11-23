@@ -5,6 +5,8 @@ import { formatStorePrice } from "@/lib/money";
 import { CheckoutAddressNotice } from "@/components/checkout/checkout-address-notice";
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { CouponForm, type CouponPageNotice } from "@/components/checkout/coupon-form";
+import { CouponNotice } from "@/components/checkout/coupon-notice";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { PlaceOrderForm } from "@/components/checkout/place-order-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -19,7 +21,10 @@ import { readDeliveryAvailability } from "@/lib/checkout/delivery-store";
 import { orderTotals } from "@/lib/checkout/order-pricing";
 import type { ReviewedCart } from "@/lib/checkout/order-rules";
 import { readDraft } from "@/lib/checkout/order-store";
+import { evaluateCouponById } from "@/lib/coupons/coupon-store";
 import { env } from "@/lib/env";
+import { CARD_MINIMUM_MINOR, cardPaymentAllowed } from "@/lib/payments/payment-rules";
+import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = {
@@ -46,9 +51,17 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
   const session = await requireCustomer(locale, "/checkout/review", "checkout");
   const userId = session.user.id;
   // "Save to my addresses" result (specs/009-user-profile research R6).
-  const addressNotice = parseCheckoutAddressNotice((await searchParams).address);
+  const query = await searchParams;
+  const addressNotice = parseCheckoutAddressNotice(query.address);
+  // After applying, replacing or removing a code (specs/018-discount-coupons contracts/routes.md).
+  const couponNotice: CouponPageNotice | null =
+    query.coupon === "applied" || query.coupon === "replaced" || query.coupon === "removed" ? query.coupon : null;
   const t = await getTranslations({ locale, namespace: "checkout" });
   const tCart = await getTranslations({ locale, namespace: "cart.summary" });
+
+  // Lapsed card orders give their coupon uses back before the coupon is checked (CLAUDE.md
+  // "Payments"; specs/018-discount-coupons FR-006).
+  await sweepOverduePayments("render", { userId });
 
   const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
   // A short or sold-out line is fixed on the cart page first (specs/011-product-inventory FR-012).
@@ -84,9 +97,26 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
     content = <CheckoutEmpty />;
   } else {
     const format = await getFormatter({ locale });
-    // The total includes the current fee; "Place order" compares it with the live one (012 R7).
-    const totals = orderTotals({ lines: cart.lines, deliveryFeeMinor: delivery.config.feeMinor });
+    // The draft's coupon, checked again on every render; nothing is written here (018 research R5).
+    const evaluated = draft.couponId
+      ? await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor: cart.totalMinor, now: new Date() })
+      : null;
+    const evaluation = evaluated?.evaluation ?? null;
+    const discount =
+      evaluated?.coupon && evaluation?.ok ? { code: evaluated.coupon.code, amountMinor: evaluation.discountMinor } : null;
+    const refused = evaluated?.coupon && evaluation && !evaluation.ok ? { code: evaluated.coupon.code, evaluation } : null;
+    // The total includes the current fee and discount; "Place order" compares it with the live one
+    // (012 R7, 018 R6).
+    const totals = orderTotals({
+      lines: cart.lines,
+      deliveryFeeMinor: delivery.config.feeMinor,
+      discountMinor: discount?.amountMinor ?? 0,
+    });
     const total = formatStorePrice(format, totals.totalMinor, env.STORE_CURRENCY);
+    const nothingDue = totals.totalMinor === 0;
+    // Card payment needs a total the provider accepts (018 FR-017, research R10).
+    const cardAllowed = cardPaymentAllowed(totals.totalMinor, env.STORE_CURRENCY);
+    const cardMinimum = CARD_MINIMUM_MINOR[env.STORE_CURRENCY.toUpperCase()] ?? 0;
     const slotView = slot ? { key: slot.key, startMinute: slot.startMinute, endMinute: slot.endMinute } : null;
     const reviewed: ReviewedCart = {
       lines: cart.lines.map((line) => ({ slug: line.slug, quantity: line.quantity, unitPriceMinor: line.unitPriceMinor })),
@@ -97,6 +127,7 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
         startMinute: slot?.startMinute ?? 0,
         endMinute: slot?.endMinute ?? 0,
       },
+      coupon: discount && draft.couponId ? { couponId: draft.couponId, discountMinor: discount.amountMinor } : null,
     };
     content = (
       <div className="flex max-w-3xl flex-col gap-10">
@@ -106,17 +137,59 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
             <AlertDescription>{t(`errors.${problem ?? "deliveryDateUnavailable"}`)}</AlertDescription>
           </Alert>
         )}
-        <OrderSummary cart={cart} details={{ ...draft, slot: slotView }} totals={totals} showPayment={false} />
+        <OrderSummary
+          cart={cart}
+          details={{ ...draft, slot: slotView }}
+          totals={totals}
+          discount={discount}
+          showPayment={false}
+        />
+        <div className="flex flex-col gap-4 border-t border-border pt-8">
+          {refused && !refused.evaluation.ok ? (
+            <CouponNotice
+              code={refused.code}
+              reason={refused.evaluation.reason}
+              minimumMinor={refused.evaluation.minimumMinor}
+              shortfallMinor={refused.evaluation.shortfallMinor}
+              currency={env.STORE_CURRENCY}
+            />
+          ) : null}
+          <CouponForm
+            checkoutKey={draft.checkoutKey}
+            currency={env.STORE_CURRENCY}
+            applied={discount}
+            removable={refused ? refused.code : null}
+            notice={couponNotice}
+          />
+        </div>
         {dateAllowed ? (
           <div className="border-t border-border pt-8">
             <PlaceOrderForm
               checkoutKey={draft.checkoutKey}
               reviewedLines={JSON.stringify(reviewed)}
               confirmLabel={
-                draft.recipientIsBuyer ? t("confirm.buyerPays", { total }) : t("confirm.recipientPays", { total })
+                nothingDue
+                  ? t("confirm.nothingDue")
+                  : draft.recipientIsBuyer
+                    ? t("confirm.buyerPays", { total })
+                    : t("confirm.recipientPays", { total })
               }
               cashNote={
-                draft.recipientIsBuyer ? t("payment.buyerPays", { total }) : t("payment.recipientPays", { total })
+                nothingDue
+                  ? t("payment.nothingDue")
+                  : draft.recipientIsBuyer
+                    ? t("payment.buyerPays", { total })
+                    : t("payment.recipientPays", { total })
+              }
+              cardAllowed={cardAllowed}
+              cardUnavailableNote={
+                cardAllowed
+                  ? null
+                  : nothingDue
+                    ? t("payment.cardUnavailableFree")
+                    : t("payment.cardUnavailableSmall", {
+                        minimum: formatStorePrice(format, cardMinimum, env.STORE_CURRENCY),
+                      })
               }
               cardNote={t("payment.cardNote", { total })}
               recipientPaysNothing={draft.recipientIsBuyer ? null : t("payment.recipientPaysNothing")}

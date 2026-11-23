@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_CART_LINES, MAX_QUANTITY_PER_PRODUCT } from "@/lib/cart/cart-rules";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
+import type { CouponRefusalReason } from "@/lib/coupons/coupon-rules";
 import { DELIVERY_SLOT_KEYS } from "./delivery-slots";
 
 /**
@@ -75,14 +76,24 @@ const reviewedDeliverySchema = z.object({
 
 export type ReviewedDelivery = z.infer<typeof reviewedDeliverySchema>;
 
+/** The coupon the customer reviewed, if any (specs/018-discount-coupons research R6). */
+const reviewedCouponSchema = z.object({
+  couponId: z.string().min(1).max(64),
+  discountMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+});
+
+export type ReviewedCoupon = z.infer<typeof reviewedCouponSchema>;
+
 /**
  * The cart as the customer reviewed it, sent back with "Place order" (research R6). Its
- * `totalMinor` includes the delivery fee (012 research R7).
+ * `totalMinor` includes the delivery fee (012 research R7) and the coupon discount
+ * (specs/018-discount-coupons research R6).
  */
 export const reviewedCartSchema = z.object({
   lines: z.array(reviewedLineSchema).max(MAX_CART_LINES),
   totalMinor: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
   delivery: reviewedDeliverySchema,
+  coupon: reviewedCouponSchema.nullable(),
 });
 
 export type ReviewedCart = z.infer<typeof reviewedCartSchema>;
@@ -137,6 +148,27 @@ export function diffReviewedCart(
     changes.removed.length + changes.added.length + changes.quantityChanged.length + changes.priceChanged.length > 0 ||
     reviewed.totalMinor !== live.totalMinor;
   return changed ? changes : null;
+}
+
+/** Why the coupon differs from the one reviewed: its refusal reason, or `changed`. */
+export type CouponChange = CouponRefusalReason | "changed";
+
+/**
+ * Compares the reviewed coupon with the live one (specs/018-discount-coupons FR-012, research R6).
+ * Null when both are absent, or the same coupon gives the same discount; a staff edit that leaves
+ * the discount unchanged is not a change. `liveRefusal` is why the draft's coupon doesn't apply
+ * now, when it doesn't. Run it before `diffReviewedCart`: a coupon change explains a different
+ * total, so the cart diff then compares lines only.
+ */
+export function diffReviewedCoupon(
+  reviewed: ReviewedCoupon | null,
+  live: ReviewedCoupon | null,
+  liveRefusal: CouponRefusalReason | null = null,
+): CouponChange | null {
+  if (reviewed === null && live === null) return null;
+  if (reviewed && live && reviewed.couponId === live.couponId && reviewed.discountMinor === live.discountMinor) return null;
+  if (reviewed && live === null) return liveRefusal ?? "changed";
+  return "changed";
 }
 
 export type DeliveryChanges = { feeChanged: boolean; slotTimesChanged: boolean };

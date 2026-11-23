@@ -30,6 +30,12 @@ type PlaceOrderFormProps = {
    * page refreshes after a change, so this is the new fee (specs/012-delivery-slots-fee FR-014).
    */
   deliveryFeeText: string;
+  /**
+   * Whether card payment can take this total (specs/018-discount-coupons FR-017, research R10).
+   * When false, only cash on delivery is offered, with `cardUnavailableNote` saying why.
+   */
+  cardAllowed?: boolean;
+  cardUnavailableNote?: string | null;
 };
 
 /**
@@ -47,6 +53,8 @@ export function PlaceOrderForm({
   cardNote,
   recipientPaysNothing,
   deliveryFeeText,
+  cardAllowed = true,
+  cardUnavailableNote = null,
 }: PlaceOrderFormProps) {
   const t = useTranslations("checkout");
   const locale = useLocale();
@@ -91,6 +99,12 @@ export function PlaceOrderForm({
       */}
       <fieldset data-slot="payment-method" className="flex flex-col gap-3">
         <legend className="mb-3 font-display text-2xl text-foreground">{t("payment.methodLegend")}</legend>
+        {cardAllowed ? null : (
+          <p data-slot="payment-card-unavailable" className="text-muted-foreground">
+            {cardUnavailableNote}
+          </p>
+        )}
+        {cardAllowed ? (
         <PaymentOption value="CARD" label={t("payment.card")}>
           <span data-slot="payment-card-note" className="flex flex-col gap-2 text-muted-foreground">
             <span>{cardNote}</span>
@@ -101,6 +115,7 @@ export function PlaceOrderForm({
             </span>
           </span>
         </PaymentOption>
+        ) : null}
         <PaymentOption value="CASH_ON_DELIVERY" label={t("payment.cashOption")} defaultChecked>
           <span data-slot="payment-cash-note" className="text-muted-foreground">
             {cashNote}
@@ -131,6 +146,9 @@ export function PlaceOrderForm({
               ))}
               {changes?.feeChanged ? <p>{t("changed.fee", { fee: deliveryFeeText })}</p> : null}
               {changes?.slotTimesChanged ? <p>{t("changed.slotTimes")}</p> : null}
+              {changes?.couponChanged ? (
+                <p data-slot="coupon-changed">{t(`errors.couponChanged.${changes.couponChanged}`)}</p>
+              ) : null}
               <p>{t("changed.reviewAgain")}</p>
             </AlertDescription>
           ) : null}

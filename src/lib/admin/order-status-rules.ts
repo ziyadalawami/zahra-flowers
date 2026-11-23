@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { normalizeCouponCode } from "@/lib/coupons/coupon-rules";
 import { isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
 import { parseSlotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
 import { ORDER_STATUSES, type OrderStatusValue } from "@/lib/checkout/order-status";
@@ -65,6 +66,19 @@ export const orderListQuerySchema = z.object({
     .catch(undefined),
   /** Payment status (specs/015-card-payments FR-021). */
   payment: z.enum(["paid", "unpaid", "failed"]).optional().catch(undefined),
+  /** A coupon code (specs/018-discount-coupons FR-019a); invalid codes are dropped. */
+  coupon: z
+    .string()
+    .transform((value, context) => {
+      const code = normalizeCouponCode(value);
+      if (!code) {
+        context.addIssue({ code: "custom", message: "coupon" });
+        return z.NEVER;
+      }
+      return code;
+    })
+    .optional()
+    .catch(undefined),
 });
 
 export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
@@ -88,4 +102,35 @@ export function slotOverflowOnRestore({
   capacity: number;
 }): boolean {
   return from === "CANCELLED" && to !== "CANCELLED" && hasSlot && booked >= capacity;
+}
+
+export type CouponRestoreReason = "disabled" | "expired" | "overTotal" | "overCustomer";
+
+/**
+ * Whether restoring a cancelled order would bring back a coupon use the coupon can no longer give
+ * (specs/018-discount-coupons research R12): the restore is allowed, the order keeps its copied
+ * discount, but the confirm step warns. `totalUses` and `customerUses` count the coupon's other
+ * live orders (the cancelled one isn't among them).
+ */
+export function couponRestoreWarning({
+  from,
+  to,
+  coupon,
+  totalUses,
+  customerUses,
+  today,
+}: {
+  from: OrderStatusValue;
+  to: OrderStatusValue;
+  coupon: { enabled: boolean; expiresOn: IsoDate; usageLimit: number; perCustomerLimit: number } | null;
+  totalUses: number;
+  customerUses: number;
+  today: IsoDate;
+}): CouponRestoreReason | null {
+  if (from !== "CANCELLED" || to === "CANCELLED" || !coupon) return null;
+  if (!coupon.enabled) return "disabled";
+  if (coupon.expiresOn < today) return "expired";
+  if (totalUses + 1 > coupon.usageLimit) return "overTotal";
+  if (customerUses + 1 > coupon.perCustomerLimit) return "overCustomer";
+  return null;
 }

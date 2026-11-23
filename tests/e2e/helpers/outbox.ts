@@ -28,15 +28,17 @@ async function readOutbox(): Promise<OutboxEmail[]> {
   const emails = await Promise.all(
     files
       .filter((file) => file.endsWith(".json"))
-      .map(async (file) => {
-        const content = JSON.parse(await readFile(join(OUTBOX_DIR, file), "utf8")) as Omit<
-          OutboxEmail,
-          "sentAt"
-        >;
-        return { ...content, sentAt: Number(file.split("-", 1)[0]) };
+      .map(async (file): Promise<OutboxEmail | null> => {
+        try {
+          const content = JSON.parse(await readFile(join(OUTBOX_DIR, file), "utf8")) as Omit<OutboxEmail, "sentAt">;
+          return { ...content, sentAt: Number(file.split("-", 1)[0]) };
+        } catch {
+          // A file the server is still writing: the next poll reads it whole.
+          return null;
+        }
       }),
   );
-  return emails.sort((a, b) => a.sentAt - b.sentAt);
+  return emails.filter((email): email is OutboxEmail => email !== null).sort((a, b) => a.sentAt - b.sentAt);
 }
 
 /** All emails of a type sent to an address, oldest first. */

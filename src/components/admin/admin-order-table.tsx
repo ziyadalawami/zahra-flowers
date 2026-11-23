@@ -9,7 +9,8 @@ import { Link } from "@/i18n/navigation";
 import type { AdminOrderRow } from "@/lib/admin/order-admin-store";
 import { utcDateToIsoDate } from "@/lib/checkout/delivery-date";
 import { formatCalendarDate, formatPlacedDate } from "@/lib/checkout/format";
-import { orderSlot } from "@/lib/checkout/localize-order";
+import { orderDiscount, orderSlot } from "@/lib/checkout/localize-order";
+import { CouponLine } from "@/components/orders/coupon-line";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
 import { env } from "@/lib/env";
 
@@ -41,6 +42,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
     placed: formatPlacedDate(format, row.placedAt, env.STORE_TIME_ZONE),
     delivery: formatCalendarDate(format, utcDateToIsoDate(row.deliveryDate), "medium"),
     slot: orderSlot(row),
+    discount: orderDiscount(row),
   }));
 
   // The method, its status and a refund still owed (specs/015-card-payments FR-021, FR-022).
@@ -96,8 +98,9 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
                 <DeliverySlotText slot={item.slot} className="text-muted-foreground" />
               </dd>
               <dt className="text-muted-foreground">{t("columns.total")}</dt>
-              <dd className="text-foreground">
+              <dd className="flex flex-col text-foreground">
                 <Price amountMinor={item.totalMinor} currency={item.currency} />
+                <CouponLine discount={item.discount} currency={item.currency} />
               </dd>
               <dt className="text-muted-foreground">{t("columns.payment")}</dt>
               <dd>{payment(item)}</dd>
@@ -134,7 +137,10 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
                   <bdi>{item.recipientName}</bdi>
                 </td>
                 <td className="px-4 py-3 text-foreground">
-                  <Price amountMinor={item.totalMinor} currency={item.currency} />
+                  <span className="flex flex-col">
+                    <Price amountMinor={item.totalMinor} currency={item.currency} />
+                    <CouponLine discount={item.discount} currency={item.currency} />
+                  </span>
                 </td>
                 <td className="px-4 py-3">{payment(item)}</td>
                 <td className="px-4 py-3">

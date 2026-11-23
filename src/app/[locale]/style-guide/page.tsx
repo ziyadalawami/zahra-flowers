@@ -500,7 +500,7 @@ export default async function StyleGuidePage({ params }: PageProps) {
         {/* A zero fee reads "Free delivery" (specs/012-delivery-slots-fee FR-012). */}
         <div className="max-w-sm">
           <DeliveryCharges
-            totals={{ subtotalMinor: CART_SAMPLE.priceMinor, deliveryFeeMinor: 0, totalMinor: CART_SAMPLE.priceMinor }}
+            totals={{ subtotalMinor: CART_SAMPLE.priceMinor, discountMinor: 0, deliveryFeeMinor: 0, totalMinor: CART_SAMPLE.priceMinor }}
             totalSlot="style-guide-total"
           />
         </div>
@@ -527,6 +527,7 @@ export default async function StyleGuidePage({ params }: PageProps) {
             }}
             totals={{
               subtotalMinor: CART_SAMPLE.priceMinor * 2,
+              discountMinor: 0,
               deliveryFeeMinor: 1500,
               totalMinor: CART_SAMPLE.priceMinor * 2 + 1500,
             }}

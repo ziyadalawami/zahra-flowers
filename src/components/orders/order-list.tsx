@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
+import { CouponLine } from "./coupon-line";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
@@ -55,6 +56,7 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
               <span className="flex items-center gap-4 sm:flex-col sm:items-end sm:gap-2">
                 <OrderStatusBadge status={order.status} />
                 <Price amountMinor={order.totalMinor} currency={order.currency} className="text-lg text-foreground" />
+                <CouponLine discount={order.discount} currency={order.currency} />
               </span>
               <PendingLinkIndicator />
             </Link>

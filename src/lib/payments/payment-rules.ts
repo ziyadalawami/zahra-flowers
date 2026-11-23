@@ -146,3 +146,40 @@ export function canSwitchToCash(order: PayableOrder, now: Date): boolean {
 export function minutesLeftToPay(deadline: Date, now: Date): number {
   return Math.max(0, Math.ceil((deadline.getTime() - now.getTime()) / MINUTE_MS));
 }
+
+/**
+ * The smallest amount the card provider charges, in minor units of each currency
+ * (specs/018-discount-coupons FR-017, research R10). From Stripe's "Minimum charge amount by
+ * currency" list, https://docs.stripe.com/currencies (checked 2026-11-23). A currency left out
+ * here only excludes a total of 0; if the provider still refuses, the existing "payment
+ * unavailable" path lets the customer retry or switch to cash.
+ */
+export const CARD_MINIMUM_MINOR: Readonly<Record<string, number>> = {
+  USD: 50,
+  AED: 200,
+  AUD: 50,
+  CAD: 50,
+  CHF: 50,
+  CZK: 1500,
+  DKK: 250,
+  EUR: 50,
+  GBP: 30,
+  HKD: 400,
+  INR: 50,
+  JPY: 50,
+  MXN: 1000,
+  MYR: 200,
+  NOK: 300,
+  NZD: 50,
+  PLN: 200,
+  SEK: 300,
+  SGD: 50,
+  ZAR: 50,
+};
+
+/** Whether card payment can be offered for this total (FR-017): never at 0 or below the minimum. */
+export function cardPaymentAllowed(totalMinor: number, currency: string): boolean {
+  if (totalMinor <= 0) return false;
+  const minimum = CARD_MINIMUM_MINOR[currency.toUpperCase()];
+  return minimum === undefined || totalMinor >= minimum;
+}

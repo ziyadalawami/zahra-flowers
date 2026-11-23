@@ -24,6 +24,11 @@ export type AdminEvent =
   | "delivery settings stale"
   | "order restored over capacity"
   | "payment refund recorded"
+  | "coupon created"
+  | "coupon updated"
+  | "coupon stale"
+  | "coupon enabled"
+  | "coupon disabled"
   | "access refused"
   | "unexpected error";
 
@@ -32,6 +37,8 @@ type AdminLogFields = {
   productId?: string;
   categoryId?: string;
   occasionId?: string;
+  /** specs/018-discount-coupons FR-026. */
+  couponId?: string;
   orderId?: string;
   orderNumber?: string;
   fileId?: string;

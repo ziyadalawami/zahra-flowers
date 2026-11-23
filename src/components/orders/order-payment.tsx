@@ -41,7 +41,13 @@ export async function OrderPayment({
   const tCheckout = await getTranslations("checkout.payment");
   const format = await getFormatter();
   const total = formatStorePrice(format, totalMinor, currency);
-  const cashNote = recipientIsBuyer ? tCheckout("buyerPays", { total }) : tCheckout("recipientPays", { total });
+  // A coupon can bring the total to 0: nothing is due (specs/018-discount-coupons FR-017).
+  const cashNote =
+    totalMinor === 0
+      ? tCheckout("nothingDue")
+      : recipientIsBuyer
+        ? tCheckout("buyerPays", { total })
+        : tCheckout("recipientPays", { total });
   const isCard = payment.method === "CARD";
   const paidCard = isCard && payment.status === "PAID";
   const order = { status, paymentMethod: payment.method, paymentStatus: payment.status, paymentDeadline: payment.deadline };

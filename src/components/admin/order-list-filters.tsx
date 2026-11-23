@@ -12,6 +12,8 @@ type OrderListFiltersProps = {
   slot?: SlotParam | "none";
   /** Payment status filter (specs/015-card-payments FR-021). */
   payment?: "paid" | "unpaid" | "failed";
+  /** Coupon code filter (specs/018-discount-coupons FR-019a). */
+  coupon?: string;
   /** True when `q` isn't an order number; the field shows the error. */
   invalidNumber: boolean;
 };
@@ -23,7 +25,7 @@ const RADIO_CLASSES =
  * The order list's status filter and number search (specs/008-admin-panel FR-018, research R12):
  * a plain GET form, so it works without JavaScript and the choice stays in the address.
  */
-export function OrderListFilters({ status, q, date, slot, payment, invalidNumber }: OrderListFiltersProps) {
+export function OrderListFilters({ status, q, date, slot, payment, coupon, invalidNumber }: OrderListFiltersProps) {
   const t = useTranslations("admin.orders");
   const tSlots = useTranslations("delivery.slots");
   const options: { value: string; label: string }[] = [
@@ -91,6 +93,21 @@ export function OrderListFilters({ status, q, date, slot, payment, invalidNumber
             <option value="unpaid">{t("payment.status.unpaid")}</option>
             <option value="failed">{t("payment.status.failed")}</option>
           </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="order-coupon" className="text-sm font-medium text-foreground">
+            {t("filters.coupon")}
+          </label>
+          <Input
+            id="order-coupon"
+            name="coupon"
+            dir="ltr"
+            defaultValue={coupon ?? ""}
+            maxLength={64}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+          />
         </div>
       </div>
       <div className="flex flex-col gap-2">

@@ -34,6 +34,8 @@ type OrderRowInput = OrderSlotColumns & {
   totalMinor: number;
   subtotalMinor: number;
   deliveryFeeMinor: number;
+  discountMinor: number;
+  couponCode: string | null;
   recipientName: string;
   recipientPhone: string;
   recipientIsBuyer: boolean;
@@ -79,8 +81,12 @@ export type OrderView = {
   status: OrderStatusValue;
   currency: string;
   subtotalMinor: number;
+  /** The coupon discount (0 without one), for `DeliveryCharges` (specs/018-discount-coupons FR-016). */
+  discountMinor: number;
   deliveryFeeMinor: number;
   totalMinor: number;
+  /** The coupon and its discount, or null for orders without one. */
+  discount: OrderDiscountView | null;
   placedAt: Date;
   deliveryDate: IsoDate;
   slot: OrderSlotView | null;
@@ -92,6 +98,13 @@ export type OrderView = {
   lines: OrderLineView[];
   payment: OrderPaymentView;
 };
+
+/** The copied coupon code and the discount given (specs/018-discount-coupons research R7). */
+export type OrderDiscountView = { code: string; amountMinor: number };
+
+export function orderDiscount(row: { couponCode: string | null; discountMinor: number }): OrderDiscountView | null {
+  return row.couponCode !== null ? { code: row.couponCode, amountMinor: row.discountMinor } : null;
+}
 
 /** specs/015-card-payments contracts/ui.md "Customer order page" and "Admin order page". */
 export type OrderPaymentView = {
@@ -112,6 +125,7 @@ export type OrderListItem = {
   status: OrderStatusValue;
   currency: string;
   totalMinor: number;
+  discount: OrderDiscountView | null;
   placedAt: Date;
   deliveryDate: IsoDate;
   slot: OrderSlotView | null;
@@ -125,8 +139,10 @@ export function localizeOrder(row: OrderRowInput, locale: AppLocale): OrderView 
     status: row.status,
     currency: row.currency,
     subtotalMinor: row.subtotalMinor,
+    discountMinor: row.discountMinor,
     deliveryFeeMinor: row.deliveryFeeMinor,
     totalMinor: row.totalMinor,
+    discount: orderDiscount(row),
     placedAt: row.placedAt,
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
     slot: orderSlot(row),
@@ -178,6 +194,8 @@ export function localizeOrderListItem(row: OrderSlotColumns & {
   status: OrderStatusValue;
   currency: string;
   totalMinor: number;
+  discountMinor: number;
+  couponCode: string | null;
   placedAt: Date;
   deliveryDate: Date;
   paymentMethod: PaymentMethodValue;
@@ -190,6 +208,7 @@ export function localizeOrderListItem(row: OrderSlotColumns & {
     status: row.status,
     currency: row.currency,
     totalMinor: row.totalMinor,
+    discount: orderDiscount(row),
     placedAt: row.placedAt,
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
     slot: orderSlot(row),

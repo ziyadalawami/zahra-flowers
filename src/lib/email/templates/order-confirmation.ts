@@ -51,6 +51,15 @@ export function buildOrderConfirmationEmail(
       kind: "totals",
       rows: [
         { label: site("cart.summary.subtotal"), value: price(view.subtotalMinor) },
+        // The coupon discount, between the subtotal and the fee (specs/018-discount-coupons FR-016).
+        ...(view.discount
+          ? [
+              {
+                label: t("orderConfirmation.discountLabel", { code: isolate(view.discount.code) }),
+                value: t("orderConfirmation.discountAmount", { amount: price(view.discount.amountMinor) }),
+              },
+            ]
+          : []),
         {
           label: site("cart.summary.deliveryFee"),
           value: view.deliveryFeeMinor === 0 ? site("cart.summary.freeDelivery") : price(view.deliveryFeeMinor),
@@ -65,7 +74,9 @@ export function buildOrderConfirmationEmail(
       text:
         view.payment.method === "CARD" && view.payment.status === "PAID"
           ? t("orderConfirmation.paidOnline")
-          : view.recipient.isBuyer
+          : view.totalMinor === 0
+            ? site("checkout.payment.nothingDue")
+            : view.recipient.isBuyer
             ? site("checkout.payment.buyerPays", { total })
             : site("checkout.payment.recipientPays", { total }),
     },
