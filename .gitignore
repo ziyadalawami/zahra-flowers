@@ -63,3 +63,7 @@ next-env.d.ts
 
 # design working files: photo originals, references and the photo brief (kept locally)
 /design/
+
+# Skill installer symlink (real copy is in .agents/skills) and taste-skill run output
+/.claude/skills/design-taste-frontend
+/.taste-skill/
