@@ -5,6 +5,7 @@ import { CheckoutCartList } from "@/components/checkout/checkout-cart-list";
 import { CheckoutDetailsForm } from "@/components/checkout/checkout-details-form";
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
+import { PageIntro } from "@/components/page-intro";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
 import { SavedAddressPicker, type PickerAddress } from "@/components/checkout/saved-address-picker";
 import type { DeliveryDateOptions } from "@/components/checkout/delivery-date-field";
@@ -180,11 +181,15 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
-      {cart.lines.length > 0 ? <CheckoutSteps current="details" /> : null}
-      {content}
-    </div>
+    <>
+      <PageIntro
+        id="checkout-title"
+        rule={false}
+        eyebrow={cart.lines.length > 0 ? <CheckoutSteps current="details" /> : undefined}
+        title={t("title")}
+      />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">{content}</div>
+    </>
   );
 }
 

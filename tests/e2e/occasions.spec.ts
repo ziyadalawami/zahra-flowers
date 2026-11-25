@@ -63,12 +63,11 @@ test.describe("occasions (US1)", () => {
   });
 
   for (const locale of ["en", "ar"] as const) {
-    test(`the overview opens with a photo and lists the eight occasions in order (${locale})`, async ({
+    test(`the overview lists the eight occasions in order, each with its photo (${locale})`, async ({
       page,
     }) => {
       await page.goto(`/${locale}/occasions`);
-      const hero = page.locator('[data-slot="occasion-hero"] img');
-      await expect(hero).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       const tiles = page.locator('[data-slot="occasion-tile"]');
       await expect(tiles).toHaveCount(8);
       await expect(tiles.getByRole("heading")).toHaveText(
@@ -81,15 +80,12 @@ test.describe("occasions (US1)", () => {
         );
         // Each occasion has its own photo; it is decorative, the name labels the link.
         await expect(tiles.nth(index).locator("img")).toHaveAttribute("alt", "");
+        await expect(tiles.nth(index).locator("img")).toBeVisible();
       }
-      // The photo comes before the tiles (constitution VII: photos lead).
-      const heroBox = await page.locator('[data-slot="occasion-hero"]').boundingBox();
-      const gridBox = await page.locator('[data-slot="occasion-grid"]').boundingBox();
-      expect(heroBox!.y).toBeLessThan(gridBox!.y);
     });
   }
 
-  test("each occasion page lists exactly its products, under the occasion's own photo", async ({
+  test("each occasion page lists exactly its products, under its name and description", async ({
     page,
   }) => {
     for (const occasion of ORDERED) {
@@ -99,8 +95,6 @@ test.describe("occasions (US1)", () => {
       const expected = productsFor(occasion.slug);
       await expect(page.locator('[data-slot="product-card-link"]')).toHaveCount(expected.length);
       expect(await cardSlugs(page)).toEqual(expected.map((product) => product.slug));
-      await expect(page.locator('[data-slot="occasion-hero"] img')).toHaveAttribute("alt", /.+/);
-      await expect(page.locator('[data-slot="occasion-hero"] img')).toBeVisible();
     }
   });
 

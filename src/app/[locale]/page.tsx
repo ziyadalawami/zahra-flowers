@@ -2,12 +2,10 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { FlowerGallery } from "@/components/home/flower-gallery";
-import { FlowerMarquee } from "@/components/home/flower-marquee";
 import { HeroSlider } from "@/components/home/hero-slider";
 import { NoteBand } from "@/components/home/note-band";
 import { ShopByOccasion } from "@/components/home/shop-by-occasion";
 import { StudioSteps } from "@/components/home/studio-steps";
-import { StudioStory } from "@/components/home/studio-story";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion, localizeProductCard } from "@/lib/catalog/localize";
 import { getFeaturedProducts, getOccasions } from "@/lib/catalog/queries";
@@ -32,9 +30,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * The home page as a gallery (specs/005-shop-discovery US4; design polish 2026-11-18/19): hero,
- * a small gallery of real-life photos, featured bouquets, a ribbon of flower names, the occasions gallery, the
- * studio story, how a bouquet comes together, and the gift-note band.
+ * The home page (specs/005-shop-discovery US4; redesign 2026-11-25): the hero, the gallery of
+ * real-life photos, featured bouquets, the occasions gallery, how a bouquet comes together, and
+ * the closing envelope that opens on scroll to show the gift-note message.
  */
 export default async function HomePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
@@ -44,9 +42,7 @@ export default async function HomePage({ params }: PageProps) {
       <HeroSlider />
       <FlowerGallery />
       <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
-      <FlowerMarquee />
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />
-      <StudioStory />
       <StudioSteps />
       <NoteBand />
     </>

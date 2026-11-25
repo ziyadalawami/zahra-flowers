@@ -6,30 +6,30 @@
  * values for the style guide and MUST stay in sync (the test enforces it).
  */
 :root {
-  --background: #fbf7f2;
-  --foreground: #24302a;
+  --background: #fcf8f6;
+  --foreground: #33282a;
   --card: #ffffff;
-  --card-foreground: #24302a;
+  --card-foreground: #33282a;
   --popover: #ffffff;
-  --popover-foreground: #24302a;
-  --primary: #9b3b60;
+  --popover-foreground: #33282a;
+  --primary: #a24a5b;
   --primary-foreground: #ffffff;
-  --secondary: #f7e6ea;
-  --secondary-foreground: #6b2443;
-  --accent: #e4eee3;
-  --accent-foreground: #2f4a37;
-  --leaf: #4d6b50;
-  --muted: #f3ede6;
-  --muted-foreground: #5f5a55;
-  --border: #e7ddd2;
-  --input: #8e8279;
-  --ring: #9b3b60;
+  --secondary: #f8e7e4;
+  --secondary-foreground: #7d3a45;
+  --accent: #ebeee5;
+  --accent-foreground: #3f4c3d;
+  --leaf: #5f7357;
+  --muted: #f5eeea;
+  --muted-foreground: #74625f;
+  --border: #eee1dc;
+  --input: #958581;
+  --ring: #a24a5b;
   --destructive: #b42318;
   --success: #2e6b3b;
   --warning: #8a5300;
 
-  /* Small, crisp corners read as more elegant than pills (design review 2026-11-15). */
-  --radius: 0.5rem;
+  /* Soft, rounded frames (redesign 2026-11-25); buttons are pills. */
+  --radius: 0.75rem;
 }
 
 /*
@@ -41,7 +41,7 @@
 :lang(en) {
   --font-body: var(--font-latin), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display-latin), ui-serif, Georgia, serif;
-  --font-engraved: var(--font-caps-latin), var(--font-display-latin), ui-serif, Georgia, serif;
+  --font-engraved: var(--font-display-latin), ui-serif, Georgia, serif;
 }
 
 :lang(ar) {
@@ -73,17 +73,18 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
 
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.75);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.25);
-  --radius-2xl: calc(var(--radius) * 1.5);
+  /* Softened site-wide (redesign 2026-11-25): even the smallest corners read as rounded. */
+  --radius-sm: calc(var(--radius) * 0.8);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.2);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 1.8);
 
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
   --font-caps: var(--font-engraved);
 
-  --shadow-soft: 0 1px 2px rgb(107 36 67 / 0.04), 0 8px 24px -6px rgb(107 36 67 / 0.12);
+  --shadow-soft: 0 1px 2px rgb(90 40 48 / 0.04), 0 10px 30px -10px rgb(90 40 48 / 0.14);
 }
 
 @layer base {
@@ -98,18 +99,36 @@
     color: var(--color-foreground);
   }
 
+  /* Tailwind 4 leaves buttons with the arrow cursor; every enabled button here shows the hand,
+     like links. A busy (disabled) button keeps its own cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 500;
+    font-weight: 400;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
-  /* Amiri is already rich at regular weight; bold would feel heavy, not delicate. */
+  /* An accent word in a heading (`<em>` from the messages) is set in the display italic. */
+  :is(h1, h2, h3) em {
+    font-style: italic;
+  }
+  :lang(ar) :is(h1, h2, h3) em {
+    font-style: normal;
+  }
+
+  /* The Arabic display face is slender; keep it at its regular weight. */
   :lang(ar) :is(h1, h2, h3) {
     font-weight: 400;
     line-height: 1.5;
+    letter-spacing: normal;
   }
 
   :focus-visible {
@@ -124,14 +143,16 @@
  * one step larger.
  */
 @utility label-caps {
-  font-size: 0.78rem;
+  /* Always the text face, also on headings that use it as a small label. */
+  font-family: var(--font-body);
+  font-size: 0.72rem;
   line-height: 1.25rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-weight: 500;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 
   &:lang(ar) {
-    font-size: 1rem;
+    font-size: 0.95rem;
     line-height: 1.5rem;
     font-weight: 500;
     letter-spacing: normal;
@@ -216,53 +237,6 @@
  * decoration only; with reduced motion the page is complete and still.
  */
 
-/*
- * Sections drift up and fade in as they enter the viewport, driven by scroll with CSS only
- * (no JavaScript, nothing hidden before hydration). Browsers without scroll-driven animations
- * simply show the content.
- */
-@keyframes reveal-rise {
-  from {
-    opacity: 0;
-    transform: translateY(2.5rem);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
-
-/* A slow, endless ribbon of flower names. The track holds the list twice, so -50% loops. */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-/* In Arabic the track grows leftwards from the right edge, so it travels right instead. */
-@keyframes marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
-}
-.marquee-track {
-  animation: marquee 60s linear infinite;
-}
-[dir="rtl"] .marquee-track {
-  animation-name: marquee-rtl;
-}
-
-/* The round studio stamp turns once a minute. */
-@keyframes slow-spin {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -271,20 +245,241 @@
 }
 
 /*
- * The thread joining the home page's steps draws itself in as the section scrolls into view.
- * Without scroll-driven animations, or with reduced motion, it is simply drawn.
+ * Home hero (redesign 2026-11-25). The shade rises from the frame's foot so the words read on any
+ * photo. On load the first photo settles from a slight zoom and the words rise in one after
+ * another, once; nothing is hidden before it runs, and reduced motion ends it at once.
  */
-@keyframes thread-draw {
+.hero-shade {
+  background: linear-gradient(
+    to top,
+    rgb(30 18 20 / 0.78) 0%,
+    rgb(30 18 20 / 0.5) 40%,
+    rgb(30 18 20 / 0.14) 72%,
+    transparent 100%
+  );
+}
+/* On a phone the words fill most of the frame's height, so the shade is deeper and reaches higher. */
+@media (max-width: 639px) {
+  .hero-shade {
+    background: linear-gradient(
+      to top,
+      rgb(30 18 20 / 0.86) 0%,
+      rgb(30 18 20 / 0.7) 45%,
+      rgb(30 18 20 / 0.25) 75%,
+      rgb(30 18 20 / 0.1) 100%
+    );
+  }
+}
+@keyframes hero-photo-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+.hero-photo-enter {
+  animation: hero-photo-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-enter > * {
+  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-enter > :nth-child(2) {
+  animation-delay: 0.12s;
+}
+.hero-enter > :nth-child(3) {
+  animation-delay: 0.24s;
+}
+.hero-enter > :nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+/*
+ * "How your bouquet comes together" (studio-steps.tsx, redesign 2026-11-25). InViewStage marks
+ * the list `waiting` below the fold and `shown` once it comes on screen; only then does it move.
+ * Step by step (`--step`, 0 to 3): the outline traces round the arch, the drawing rises into the
+ * window, the number opens and the thread to the next step draws on. On hover the drawing's
+ * flowers sway gently for as long as the pointer stays.
+ */
+.steps-arch-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.steps-stage[data-stage="waiting"] .steps-arch-line {
+  stroke-dashoffset: 1;
+}
+.steps-stage[data-stage="waiting"] :is(.steps-drawing, .steps-number) {
+  opacity: 0;
+}
+.steps-stage[data-stage="waiting"] .steps-thread {
+  transform: scaleX(0);
+}
+@keyframes steps-trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes steps-bloom {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.94);
+  }
+}
+@keyframes steps-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes steps-thread {
   from {
     transform: scaleX(0);
   }
 }
+.steps-stage[data-stage="shown"] .steps-arch-line {
+  animation: steps-trace 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: calc(var(--step) * 0.22s);
+}
+.steps-stage[data-stage="shown"] .steps-drawing {
+  animation: steps-bloom 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--step) * 0.22s + 0.35s);
+}
+.steps-stage[data-stage="shown"] .steps-number {
+  animation: steps-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--step) * 0.22s + 0.6s);
+}
+.steps-stage[data-stage="shown"] .steps-thread {
+  animation: steps-thread 0.7s ease-out both;
+  animation-delay: calc(var(--step) * 0.22s + 0.8s);
+}
+@keyframes steps-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  30% {
+    transform: rotate(-1.6deg);
+  }
+  70% {
+    transform: rotate(1.6deg);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .steps-drawing svg {
+    transform-origin: 50% 85%;
+    animation: steps-sway 3s ease-in-out infinite;
+  }
+}
+
+/*
+ * The home page's closing envelope (note-band.tsx). At rest it is open: the flap folded back,
+ * the seal gone and the card standing out of it. Where scroll-driven animations work and motion
+ * is welcome, the section grows to a little over two screens, its stage stays on screen, and the
+ * scroll plays it from sealed to open: the seal lifts, the flap folds back (passing behind the
+ * card half way), then the card slides out. The card starts below the front's V opening, so
+ * the front hides it, and the pocket clips it at the envelope's bottom edge.
+ */
+.note-envelope {
+  --env-h: calc(min(30rem, 100vw - 2rem) * 0.62);
+  perspective: 1600px;
+}
+.note-flap {
+  transform-origin: top;
+  transform: rotateX(180deg);
+}
+.note-seal {
+  opacity: 0;
+  transform: translateY(-1.5rem) scale(0.6);
+}
+@keyframes note-seal {
+  0%,
+  6% {
+    opacity: 1;
+    transform: none;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(0.6);
+  }
+}
+@keyframes note-flap {
+  0%,
+  14% {
+    transform: rotateX(0deg);
+    z-index: 5;
+  }
+  29% {
+    z-index: 5;
+  }
+  30% {
+    z-index: 2;
+  }
+  44%,
+  100% {
+    transform: rotateX(180deg);
+    z-index: 2;
+  }
+}
+@keyframes note-card {
+  0%,
+  40% {
+    transform: translateY(calc(100% - var(--env-h) * 0.3));
+  }
+  86%,
+  100% {
+    transform: none;
+  }
+}
+/* The sealed envelope starts near the middle of the screen and settles as the card comes out. */
+@keyframes note-envelope {
+  0%,
+  40% {
+    transform: translateY(-18svh);
+  }
+  86%,
+  100% {
+    transform: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .steps-thread {
-      animation: thread-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 40% cover 45%;
+    .note-scroll {
+      view-timeline: --note block;
+      height: 230svh;
+    }
+    .note-stage {
+      position: sticky;
+      top: 4rem;
+      height: calc(100svh - 4rem);
+    }
+    .note-envelope,
+    .note-seal,
+    .note-flap,
+    .note-card {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --note;
+      animation-range: contain 0% contain 100%;
+    }
+    .note-seal {
+      animation-name: note-seal;
+    }
+    .note-flap {
+      animation-name: note-flap;
+    }
+    .note-card {
+      animation-name: note-card;
+    }
+    .note-envelope {
+      animation-name: note-envelope;
+    }
+    /* A keyboard visitor on the card's link always sees the card. */
+    .note-scroll:focus-within :is(.note-envelope, .note-seal, .note-flap, .note-card) {
+      animation: none;
     }
   }
 }
@@ -324,6 +519,152 @@
   [data-slot="product-card-link"] [data-slot="product-card-hover-photo"] {
     transition: none;
     transform: none;
+  }
+}
+
+/*
+ * The shop's category tabs (category-nav.tsx, redesign 2026-11-25). The row never wraps: when it
+ * is wider than its column it scrolls on its own, with no scrollbar, and fades out at whichever
+ * edge still has tabs past it. The fades follow the row's own scroll position through a scroll
+ * timeline, only while `CategoryTabsScroll` marks the row `data-overflow` (a row that fits, or
+ * is a pixel over from rounding, shows no fade). Without JavaScript or scroll timelines the row
+ * scrolls plainly.
+ */
+@property --tabs-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tabs-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.category-tabs {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .category-tabs[data-overflow] {
+    /* A scroll timeline's progress is logical (0 at the row's start in both directions), so the
+       gradient runs from the inline start: to the right, or to the left in Arabic. */
+    --tabs-fade-direction: to right;
+    mask-image: linear-gradient(
+      var(--tabs-fade-direction),
+      transparent,
+      #000 var(--tabs-fade-start),
+      #000 calc(100% - var(--tabs-fade-end)),
+      transparent
+    );
+    animation: category-tabs-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+  [dir="rtl"] .category-tabs[data-overflow] {
+    --tabs-fade-direction: to left;
+  }
+}
+@keyframes category-tabs-fade {
+  from {
+    --tabs-fade-start: 0px;
+    --tabs-fade-end: 3.5rem;
+  }
+  12% {
+    --tabs-fade-start: 3.5rem;
+    --tabs-fade-end: 3.5rem;
+  }
+  88% {
+    --tabs-fade-start: 3.5rem;
+    --tabs-fade-end: 3.5rem;
+  }
+  to {
+    --tabs-fade-start: 3.5rem;
+    --tabs-fade-end: 0px;
+  }
+}
+
+/*
+ * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25). The row marked
+ * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
+ * its name in the brand colour and its arrow filled; its photo fades into the arched window while
+ * settling from a slight zoom. Hovering any row slides its words a little toward the arrow.
+ */
+.occasion-index-photo {
+  opacity: 0;
+  scale: 1.16;
+  translate: var(--window-x, 0px) var(--window-y, 0px);
+  transition:
+    opacity 600ms ease-out,
+    scale 1400ms cubic-bezier(0.16, 1, 0.3, 1),
+    translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.occasion-index-photo[data-current] {
+  opacity: 1;
+  /* Large enough that the pan never shows an edge. */
+  scale: 1.08;
+}
+.occasion-window-reveal {
+  box-shadow:
+    inset 0 0 0 1px rgb(51 40 42 / 0.08),
+    inset 0 18px 40px -12px rgb(30 18 20 / 0.35),
+    inset 0 0 60px -20px rgb(30 18 20 / 0.3);
+}
+.occasion-index-text,
+.occasion-index-number,
+.occasion-index-text h3 {
+  transition:
+    translate 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 200ms ease-out;
+}
+.occasion-index-arrow {
+  transition:
+    background-color 200ms ease-out,
+    border-color 200ms ease-out,
+    color 200ms ease-out,
+    rotate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.occasion-index-row:is(:hover, :focus-visible) .occasion-index-text {
+  translate: 0.5rem 0;
+}
+.occasion-index-row:is(:hover, :focus-visible) .occasion-index-arrow {
+  rotate: 45deg;
+}
+:dir(rtl) .occasion-index-row:is(:hover, :focus-visible) .occasion-index-text {
+  translate: -0.5rem 0;
+}
+:dir(rtl) .occasion-index-row:is(:hover, :focus-visible) .occasion-index-arrow {
+  rotate: -45deg;
+}
+.occasion-index-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+@media (min-width: 1024px) {
+  .occasion-index-row[data-current] :is(.occasion-index-number, h3) {
+    color: var(--primary);
+  }
+  .occasion-index-row[data-current] .occasion-index-arrow {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .occasion-index-photo {
+    scale: 1;
+    translate: none;
+    transition: opacity 200ms linear;
+  }
+  .occasion-index-photo[data-current] {
+    scale: 1;
+  }
+  .occasion-index-row:is(:hover, :focus-visible) .occasion-index-text {
+    translate: none;
   }
 }
 

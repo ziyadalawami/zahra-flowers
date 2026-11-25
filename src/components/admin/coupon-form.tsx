@@ -145,7 +145,7 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
               <label
                 key={option}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-sm border border-input bg-card px-4 text-foreground",
+                  "flex min-h-11 items-center gap-3 rounded-full border border-input bg-card px-4 text-foreground",
                   "has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:border-primary",
                   locked ? "opacity-70" : "cursor-pointer",
                 )}

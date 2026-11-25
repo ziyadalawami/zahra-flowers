@@ -1,69 +1,60 @@
 import Image from "next/image";
+import { ArrowRightIcon } from "lucide-react";
+import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
-import { cn } from "@/lib/utils";
-import { OccasionBadge } from "./occasion-badge";
 import { OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionTileProps = {
   occasion: OccasionView;
-  /** Heading level of the name: 2 on the overview, 3 inside a home page section. */
-  headingLevel?: 2 | 3;
-  /** Its place in the list ("01"), shown beside the name in the home gallery. */
-  number?: string;
-  /** Show the one-line description under the name. */
-  showDescription?: boolean;
+  /** How many products it has, already worded ("6 products"). */
+  countLabel: string;
   /** `sizes` for the photo, which depends on the layout around the tile. */
   sizes: string;
-  className?: string;
 };
 
 /**
- * One occasion as its own studio photo with the name below, linking to its page
- * (specs/005-shop-discovery FR-005, FR-032; constitution VII as amended 2026-11-18). The photo
- * is decorative; the name is the link's accessible name. It slowly zooms on hover or focus.
+ * One occasion on the overview: its studio photo with the name and description below, linking
+ * to its page (specs/005-shop-discovery FR-005; constitution VII as amended 2026-11-18). Drawn
+ * like a product card (redesign 2026-11-25, consistency pass): the same frame and radius,
+ * start-aligned text, the photo zooming slightly on hover or focus. Under the description, the
+ * number of products and an arrow, whose underline draws in and arrow steps on hover. The photo
+ * is decorative.
  */
-export function OccasionTile({
-  occasion,
-  headingLevel = 2,
-  number,
-  showDescription = false,
-  sizes,
-  className,
-}: OccasionTileProps) {
-  const Heading = headingLevel === 2 ? "h2" : "h3";
+export function OccasionTile({ occasion, countLabel, sizes }: OccasionTileProps) {
   return (
     <Link
       href={`/occasions/${occasion.slug}`}
       data-slot="occasion-tile"
-      className={cn("group flex h-full flex-col rounded-sm", className)}
+      className="group relative flex h-full flex-col gap-3 rounded-xl"
     >
-      <span className="relative block aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-muted">
         <Image
           src={OCCASION_PHOTOS[occasion.slug]}
           alt={""}
           fill
           sizes={sizes}
           placeholder={"blur"}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] group-focus-visible:scale-[1.04]"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:transition-none"
         />
-        <OccasionBadge slug={occasion.slug} className="absolute start-3 bottom-3" />
       </span>
-      <span className={cn("mt-4 flex items-baseline gap-3", !number && "justify-center")}>
-        {number ? (
-          <span aria-hidden="true" className="font-display text-lg text-primary italic tabular-nums">
-            {number}
-          </span>
-        ) : null}
-        <Heading className="text-2xl leading-snug break-words text-foreground transition-colors duration-150 group-hover:text-primary">
+      <span className="flex flex-col gap-1.5">
+        <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-150 group-hover:text-primary sm:text-2xl">
           {occasion.name}
-        </Heading>
+        </h2>
+        <span className="text-base leading-relaxed text-muted-foreground">{occasion.description}</span>
       </span>
-      {showDescription ? (
-        <span className={cn("mt-1.5 block text-base leading-relaxed text-muted-foreground", !number && "text-center")}>
-          {occasion.description}
+      <span className="label-caps mt-auto inline-flex w-fit items-center gap-2 pt-1 text-primary">
+        <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-200 group-hover:bg-[length:100%_1px] group-focus-visible:bg-[length:100%_1px] rtl:bg-right-bottom">
+          {countLabel}
         </span>
-      ) : null}
+        <ArrowRightIcon
+          aria-hidden="true"
+          strokeWidth={1.25}
+          className="size-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+        />
+      </span>
+      <PendingLinkIndicator />
     </Link>
   );
 }

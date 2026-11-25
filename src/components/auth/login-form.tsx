@@ -108,7 +108,7 @@ export function LoginForm({ next, reason, wishlistProduct }: LoginFormProps) {
         <SubmitButton label={t("login.submit")} pendingLabel={t("login.pending")} />
       </form>
 
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1 border-t border-border pt-4">
         {forgotPasswordLink}
         <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
           <span>{t("login.newHere")}</span>

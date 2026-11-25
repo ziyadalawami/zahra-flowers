@@ -7,6 +7,7 @@ import { rejectReasonKey } from "@/lib/reviews/review-status";
 import { DeleteReviewForm } from "./delete-review-form";
 import { ReviewCard } from "./review-card";
 import { ReviewStatusBadge } from "./review-status-badge";
+import { Button } from "@/components/ui/button";
 
 export type MyReviewItem = { review: OwnReviewView; product: ReviewProductView };
 
@@ -23,7 +24,7 @@ export async function MyReviewsList({ items }: { items: readonly MyReviewItem[] 
   return (
     <ul data-slot="my-reviews-list" className="flex flex-col gap-6">
       {items.map(({ review, product }) => (
-        <li key={review.id} data-review-id={review.id} className="rounded-sm border border-border bg-card p-4 sm:p-6">
+        <li key={review.id} data-review-id={review.id} className="rounded-md border border-border bg-card p-4 sm:p-6">
           <h3 className="mb-3 font-display text-xl text-foreground">
             <Link href={`/products/${product.slug}`} className="relative hover:text-primary hover:underline">
               {product.name}
@@ -44,14 +45,12 @@ export async function MyReviewsList({ items }: { items: readonly MyReviewItem[] 
                   </p>
                 ) : null}
                 <div className="flex flex-wrap items-start gap-2">
-                  <Link
-                    href={`/reviews/${product.slug}`}
-                    aria-label={t("mine.editFor", { product: product.name })}
-                    className="relative inline-flex min-h-11 items-center rounded-sm border border-input px-4 label-caps text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
-                  >
-                    {t("mine.edit")}
-                    <PendingLinkIndicator />
-                  </Link>
+                  <Button asChild variant="outline" className="relative">
+                    <Link href={`/reviews/${product.slug}`} aria-label={t("mine.editFor", { product: product.name })}>
+                      {t("mine.edit")}
+                      <PendingLinkIndicator />
+                    </Link>
+                  </Button>
                   <DeleteReviewForm reviewId={review.id} />
                 </div>
               </div>

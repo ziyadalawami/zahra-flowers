@@ -17,9 +17,9 @@ import { Link } from "@/i18n/navigation";
 import { HERO_AUTOPLAY_DELAY_MS, HERO_SLIDES } from "@/lib/hero-slides";
 import { cn } from "@/lib/utils";
 
-/** Bare, thin chevrons: no circle, just a soft shadow so they read on any photo. */
+/** Round, frosted arrows side by side at the bottom end of the frame (redesign 2026-11-25). */
 const ARROW_CLASSES =
-  "hidden size-14 border-0 bg-transparent text-white/75 shadow-none drop-shadow-[0_1px_3px_rgb(0_0_0/0.45)] transition-colors duration-150 hover:bg-transparent hover:text-white focus-visible:text-white sm:inline-flex [&_svg]:size-9 [&_svg]:stroke-1";
+  "static hidden size-12 rounded-full border border-white/40 bg-white/10 text-white shadow-none backdrop-blur-md transition-colors duration-200 hover:border-white hover:bg-white hover:text-foreground sm:inline-flex [&_svg]:size-5 [&_svg]:stroke-[1.25]";
 
 /**
  * Photos after the first wait this long (or for the first interaction) before loading, so they
@@ -48,8 +48,10 @@ function usePrefersReducedMotion(): boolean {
 type PlayChoice = "auto" | "paused";
 
 /**
- * Home hero: full-bleed studio photos (specs/003-design-system US1, FR-011–FR-017,
- * contracts/ui-design-system.md "Home hero"). Arrows, dots, swipe/drag, and arrow keys change
+ * Home hero: studio photos in a rounded frame inset from the screen's edges (specs/003-design-system
+ * US1, FR-011–FR-017, contracts/ui-design-system.md "Home hero"; redesign 2026-11-25: the words sit
+ * at the frame's foot on the reading-start side and rise in once on load, with the slide count,
+ * one line per slide and round arrows along the foot). Arrows, dots, swipe/drag, and arrow keys change
  * slides and mirror in RTL. Autoplay is slow and shows no timer or progress line. It keeps
  * playing under the pointer (design polish 2026-11-19: the hero is large, so pausing on hover
  * kept it still most of the time), pauses while keyboard focus is inside, stops for good once
@@ -151,7 +153,7 @@ export function HeroSlider() {
       data-slot="hero-slider"
       aria-labelledby="hero-heading"
       data-ready={api ? "true" : undefined}
-      className="relative isolate h-[min(64svh,34rem)] min-h-[25rem] overflow-hidden bg-foreground sm:h-[min(78svh,46rem)] sm:min-h-[30rem] lg:h-[min(86svh,56rem)]"
+      className="relative bg-background"
       onFocus={() => setHasFocusInside(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -159,126 +161,135 @@ export function HeroSlider() {
         }
       }}
     >
-      <Carousel
-        setApi={setApi}
-        plugins={[autoplay]}
-        // A brisk glide: quick enough to feel light, slow enough to follow.
-        opts={{ loop: true, duration: 22 }}
-        aria-label={t("label")}
-        roleDescription={t("roleCarousel")}
-        className="h-full"
-      >
-        <CarouselContent>
-          {HERO_SLIDES.map((slide, index) => {
-            const Heading = index === 0 ? "h1" : "h2";
-            return (
-              <CarouselItem
-                key={slide.id}
-                roleDescription={t("roleSlide")}
-                aria-label={positionText(index)}
-                inert={index !== selectedIndex}
-                className="relative h-full overflow-hidden"
-              >
-                {index > 0 && !canLoadAllPhotos ? (
-                  // Until then, the photo's tiny preview stands in for it (stretched, it reads as a
-                  // soft blur; a CSS blur filter here would be costly to paint).
-                  <div
-                    role="img"
-                    aria-label={t(`slides.${slide.id}.alt`)}
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${slide.image.blurDataURL})` }}
-                  />
-                ) : (
-                  <Image
-                    src={slide.image}
-                    alt={t(`slides.${slide.id}.alt`)}
-                    fill
-                    sizes="100vw"
-                    // An image mode, not placeholder text (the lint rule only means the latter).
-                    placeholder={"blur"}
-                    preload={index === 0}
-                    draggable={false}
-                    className="object-cover select-none"
-                  />
-                )}
-                {/* An even veil, as in the references, so white text reads on any photo. */}
-                <div aria-hidden="true" className="absolute inset-0 bg-black/40" />
+      {/* The photos run edge to edge, straight under the header. */}
+      <div className="relative isolate h-[calc(100svh-4rem)] max-h-[60rem] min-h-[34rem] overflow-hidden bg-foreground">
+        <Carousel
+          setApi={setApi}
+          plugins={[autoplay]}
+          // A brisk glide: quick enough to feel light, slow enough to follow.
+          opts={{ loop: true, duration: 22 }}
+          aria-label={t("label")}
+          roleDescription={t("roleCarousel")}
+          className="h-full"
+        >
+          <CarouselContent>
+            {HERO_SLIDES.map((slide, index) => {
+              const Heading = index === 0 ? "h1" : "h2";
+              return (
+                <CarouselItem
+                  key={slide.id}
+                  roleDescription={t("roleSlide")}
+                  aria-label={positionText(index)}
+                  inert={index !== selectedIndex}
+                  className="relative h-full overflow-hidden"
+                >
+                  {index > 0 && !canLoadAllPhotos ? (
+                    // Until then, the photo's tiny preview stands in for it (stretched, it reads as
+                    // a soft blur; a CSS blur filter here would be costly to paint).
+                    <div
+                      role="img"
+                      aria-label={t(`slides.${slide.id}.alt`)}
+                      className="absolute inset-0 bg-cover bg-center"
+                      style={{ backgroundImage: `url(${slide.image.blurDataURL})` }}
+                    />
+                  ) : (
+                    <Image
+                      src={slide.image}
+                      alt={t(`slides.${slide.id}.alt`)}
+                      fill
+                      // Below 768px the frame is taller than the photo is wide, so object-cover shows
+                      // only a middle slice: ask for a source wide enough for that slice to stay sharp.
+                      sizes="(max-width: 767px) 360vw, 100vw"
+                      // An image mode, not placeholder text (the lint rule only means the latter).
+                      placeholder={"blur"}
+                      preload={index === 0}
+                      draggable={false}
+                      className={cn("object-cover select-none", index === 0 && "hero-photo-enter")}
+                    />
+                  )}
+                  {/* A soft shade rising from the foot, so the words read on any photo. */}
+                  <div aria-hidden="true" className="hero-shade absolute inset-0" />
 
-                {/* This slide's own text; it travels with the photo. */}
-                <div className="absolute inset-0 flex items-center justify-center px-6 pb-8 text-center select-none sm:px-24 sm:pb-10">
-                  <div className="flex max-w-3xl flex-col items-center text-white">
-                    <p className="label-caps font-caps font-normal text-white/85">
-                      {t(`slides.${slide.id}.eyebrow`)}
-                    </p>
-                    <Heading
-                      id={index === 0 ? "hero-heading" : undefined}
-                      className="mt-4 font-caps text-[1.7rem] leading-[1.25] font-normal tracking-[0.14em] text-white uppercase sm:text-5xl lg:text-6xl [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.45] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-7xl"
-                    >
-                      {t(`slides.${slide.id}.heading`)}
-                    </Heading>
-                    <p className="mt-4 max-w-lg text-base leading-relaxed text-white/90 sm:mt-5 sm:text-lg">
-                      {t(`slides.${slide.id}.body`)}
-                    </p>
-                    <Button
-                      asChild
-                      variant="outline"
-                      size="lg"
-                      className="mt-6 border-white/90 bg-transparent text-white hover:border-white hover:bg-white hover:text-foreground sm:mt-8"
-                    >
-                      <Link href={slide.href} draggable={false}>
-                        {t(`slides.${slide.id}.cta`)}
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </CarouselItem>
-            );
-          })}
-        </CarouselContent>
-
-        {hasControls ? (
-          <>
-            {/* Side arrows from the small breakpoint up; phones swipe or use the dots. */}
-            <CarouselPrevious
-              label={t("previous")}
-              onClick={() => goTo(selectedIndex - 1)}
-              className={cn(ARROW_CLASSES, "lg:start-6")}
-            />
-            <CarouselNext
-              label={t("next")}
-              onClick={() => goTo(selectedIndex + 1)}
-              className={cn(ARROW_CLASSES, "lg:end-6")}
-            />
-
-            <div className="absolute inset-x-0 bottom-2 z-20 flex items-center justify-center sm:bottom-4">
-              <ol className="flex items-center">
-                {HERO_SLIDES.map((slide, index) => {
-                  const isCurrent = index === selectedIndex;
-                  return (
-                    <li key={slide.id}>
-                      <button
-                        type="button"
-                        aria-label={t("goToSlide", { number: String(index + 1) })}
-                        aria-current={isCurrent ? "true" : undefined}
-                        onClick={() => goTo(index)}
-                        className="group inline-flex h-11 w-7 items-center justify-center"
+                  {/* This slide's own text; it travels with its photo and rises in once on load. */}
+                  <div className="absolute inset-x-0 bottom-0 px-6 pb-24 select-none sm:px-12 sm:pb-28 lg:px-16 lg:pb-32">
+                    <div className="hero-enter flex max-w-2xl flex-col items-start text-start text-white">
+                      <p className="label-caps flex items-center gap-3 text-white/85">
+                        <span aria-hidden="true" className="h-px w-10 bg-white/60" />
+                        {t(`slides.${slide.id}.eyebrow`)}
+                      </p>
+                      <Heading
+                        id={index === 0 ? "hero-heading" : undefined}
+                        className="mt-5 text-[3.25rem] leading-[0.98] text-white sm:text-7xl lg:text-[6.25rem] [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.35] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-7xl"
                       >
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "block size-1.5 rounded-full transition-all duration-200 group-hover:bg-white",
-                            isCurrent ? "scale-150 bg-white" : "bg-white/50",
-                          )}
-                        />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
+                        {t.rich(`slides.${slide.id}.heading`, { em: (chunks) => <em>{chunks}</em> })}
+                      </Heading>
+                      <p className="mt-5 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
+                        {t(`slides.${slide.id}.body`)}
+                      </p>
+                      <Button
+                        asChild
+                        size="lg"
+                        className="mt-8 bg-white text-foreground shadow-none hover:bg-secondary hover:text-secondary-foreground"
+                      >
+                        <Link href={slide.href} draggable={false}>
+                          {t(`slides.${slide.id}.cta`)}
+                        </Link>
+                      </Button>
+                    </div>
+                  </div>
+                </CarouselItem>
+              );
+            })}
+          </CarouselContent>
+
+          {hasControls ? (
+            <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-4 pb-4 sm:px-12 sm:pb-8 lg:px-16">
+              {/* The slide count and one fine line per photo; the current one is long and solid. */}
+              <div className="flex items-center gap-2 text-white">
+                <span aria-hidden="true" className="w-7 font-display text-xl italic tabular-nums">
+                  {String(selectedIndex + 1).padStart(2, "0")}
+                </span>
+                <ol className="flex items-center">
+                  {HERO_SLIDES.map((slide, index) => {
+                    const isCurrent = index === selectedIndex;
+                    return (
+                      <li key={slide.id}>
+                        <button
+                          type="button"
+                          aria-label={t("goToSlide", { number: String(index + 1) })}
+                          aria-current={isCurrent ? "true" : undefined}
+                          onClick={() => goTo(index)}
+                          className="group inline-flex h-11 items-center px-1.5"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "block h-px transition-all duration-500 ease-out group-hover:bg-white",
+                              isCurrent ? "w-12 bg-white" : "w-6 bg-white/45",
+                            )}
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+                <span aria-hidden="true" className="w-7 text-end font-display text-xl text-white/60 italic tabular-nums">
+                  {String(total).padStart(2, "0")}
+                </span>
+              </div>
+              {/* The arrows, from the small breakpoint up; phones swipe or use the lines. */}
+              <div className="flex items-center gap-2">
+                <CarouselPrevious
+                  label={t("previous")}
+                  onClick={() => goTo(selectedIndex - 1)}
+                  className={ARROW_CLASSES}
+                />
+                <CarouselNext label={t("next")} onClick={() => goTo(selectedIndex + 1)} className={ARROW_CLASSES} />
+              </div>
             </div>
-          </>
-        ) : null}
-      </Carousel>
+          ) : null}
+        </Carousel>
+      </div>
 
       {/* Announces the current slide when the visitor changes it, not while it plays itself. */}
       <p aria-live={shouldPlay ? "off" : "polite"} aria-atomic="true" className="sr-only">

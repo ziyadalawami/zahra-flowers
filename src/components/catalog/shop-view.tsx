@@ -9,15 +9,28 @@ import { MobileFilters } from "@/components/catalog/mobile-filters";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ShopFilters } from "@/components/catalog/shop-filters";
 import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
+import { PageIntro } from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import type { CategoryView, OccasionView, ProductCardView } from "@/lib/catalog/localize";
+import type {
+  CategoryView,
+  OccasionView,
+  ProductCardView,
+} from "@/lib/catalog/localize";
 import type { PageWindow } from "@/lib/catalog/pagination";
-import { EMPTY_QUERY, isActive, toQueryString, type ProductFacets, type ShopQuery } from "@/lib/catalog/shop-query";
+import {
+  EMPTY_QUERY,
+  isActive,
+  toQueryString,
+  type ProductFacets,
+  type ShopQuery,
+} from "@/lib/catalog/shop-query";
 
 type ShopViewProps = {
   /** The page heading: the shop title, or the category's name. */
   title: string;
+  /** One line under the heading. */
+  intro: string;
   categories: readonly CategoryView[];
   occasions: readonly OccasionView[];
   /** The products shown on this page. */
@@ -34,12 +47,15 @@ type ShopViewProps = {
 
 /**
  * The shop page body, shared by `/shop` and `/shop/{category}` (specs/004-product-catalog US1,
- * specs/005-shop-discovery US2, US3, contracts/ui-discovery.md `ShopView`): heading, category
- * choices, then the filters beside (desktop) or above (phones) the results, with their empty
- * and no-results states.
+ * specs/005-shop-discovery US2, US3, contracts/ui-discovery.md `ShopView`; redesign 2026-11-25):
+ * the shared `PageIntro` (heading and its line of text), then the filters beside (desktop) or above
+ * (phones) the results column, which opens with the
+ * category tabs, then the count and sort, the active filters, the products, and the empty and
+ * no-results states.
  */
 export async function ShopView({
   title,
+  intro,
   categories,
   occasions,
   products,
@@ -52,13 +68,17 @@ export async function ShopView({
   const t = await getTranslations("shop");
   const tFilters = await getTranslations("filters");
   const tSearch = await getTranslations("search");
-  const basePath = currentCategorySlug === null ? "/shop" : `/shop/${currentCategorySlug}`;
+  const basePath =
+    currentCategorySlug === null ? "/shop" : `/shop/${currentCategorySlug}`;
   const active = isActive(query);
   const filterOccasions = occasions.map(({ slug, name }) => ({ slug, name }));
 
   const controls = (
     <>
-      <aside aria-label={tFilters("title")} className="hidden w-64 shrink-0 lg:block">
+      <aside
+        aria-label={tFilters("title")}
+        className="hidden w-64 shrink-0 lg:block"
+      >
         <ShopFilters
           query={query}
           occasions={filterOccasions}
@@ -80,61 +100,101 @@ export async function ShopView({
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-center text-4xl leading-tight break-words text-foreground sm:text-5xl">
-        {title}
-      </h1>
-      <div className="mt-8 sm:mt-10">
-        <CategoryNav
-          label={t("categoriesLabel")}
-          allLabel={t("allProducts")}
-          categories={categories}
-          currentSlug={currentCategorySlug}
-          preserveQuery={toQueryString(query)}
-        />
-      </div>
-      <ShopResultsShell controls={controls} className="mt-10 flex flex-col gap-6 sm:mt-12 lg:flex-row lg:gap-10">
-        <div id="results" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-8 outline-none">
-          <div className="flex flex-col gap-3">
-            <ListingResultsBar
-              summary={<ListingSummary window={window} active={active} />}
-              sort={window.total > 0 ? <ListingSort query={query} basePath={basePath} idPrefix="shop" /> : null}
-            />
-            <ActiveFilters query={query} basePath={basePath} occasions={occasions} currency={currency} />
-          </div>
-          {products.length > 0 ? (
-            <>
-              <ProductGrid products={products} />
-              <ListingPagination basePath={basePath} query={query} window={window} />
-            </>
-          ) : active ? (
-            <div
-              data-slot="shop-no-results"
-              className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center"
-            >
-              <p className="text-lg leading-relaxed text-muted-foreground">
-                {query.qDisplay ? tSearch("noResults", { query: query.qDisplay }) : tFilters("noResults")}
-              </p>
-              <Button asChild variant="outline">
-                <Link href={`${basePath}${toQueryString({ ...EMPTY_QUERY, sort: query.sort })}`}>
-                  {tFilters("clearAll")}
-                </Link>
-              </Button>
+    <>
+      <PageIntro
+        id="shop-title"
+        eyebrow={t("eyebrow")}
+        title={title}
+        body={intro}
+      />
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <ShopResultsShell
+          controls={controls}
+          className="flex flex-col gap-6 lg:flex-row lg:gap-10"
+        >
+          <div
+            id="results"
+            tabIndex={-1}
+            className="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-8 outline-none"
+          >
+            {/* The category tabs open the results column, so they start after the filters; the
+              count and sort sit close under them as one header for the grid. */}
+            <div className="flex flex-col gap-5">
+              <CategoryNav
+                label={t("categoriesLabel")}
+                allLabel={t("allProducts")}
+                categories={categories}
+                currentSlug={currentCategorySlug}
+                preserveQuery={toQueryString(query)}
+              />
+              <div className="flex flex-col gap-3">
+                <ListingResultsBar
+                  summary={<ListingSummary window={window} active={active} />}
+                  sort={
+                    window.total > 0 ? (
+                      <ListingSort
+                        query={query}
+                        basePath={basePath}
+                        idPrefix="shop"
+                      />
+                    ) : null
+                  }
+                />
+                <ActiveFilters
+                  query={query}
+                  basePath={basePath}
+                  occasions={occasions}
+                  currency={currency}
+                />
+              </div>
             </div>
-          ) : (
-            <div data-slot="shop-empty" className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center">
-              <p className="text-lg leading-relaxed text-muted-foreground">
-                {currentCategorySlug === null ? t("empty") : t("emptyCategory")}
-              </p>
-              {currentCategorySlug === null ? null : (
+            {products.length > 0 ? (
+              <>
+                <ProductGrid products={products} />
+                <ListingPagination
+                  basePath={basePath}
+                  query={query}
+                  window={window}
+                />
+              </>
+            ) : active ? (
+              <div
+                data-slot="shop-no-results"
+                className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center"
+              >
+                <p className="text-lg leading-relaxed text-muted-foreground">
+                  {query.qDisplay
+                    ? tSearch("noResults", { query: query.qDisplay })
+                    : tFilters("noResults")}
+                </p>
                 <Button asChild variant="outline">
-                  <Link href="/shop">{t("backToAll")}</Link>
+                  <Link
+                    href={`${basePath}${toQueryString({ ...EMPTY_QUERY, sort: query.sort })}`}
+                  >
+                    {tFilters("clearAll")}
+                  </Link>
                 </Button>
-              )}
-            </div>
-          )}
-        </div>
-      </ShopResultsShell>
-    </div>
+              </div>
+            ) : (
+              <div
+                data-slot="shop-empty"
+                className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center"
+              >
+                <p className="text-lg leading-relaxed text-muted-foreground">
+                  {currentCategorySlug === null
+                    ? t("empty")
+                    : t("emptyCategory")}
+                </p>
+                {currentCategorySlug === null ? null : (
+                  <Button asChild variant="outline">
+                    <Link href="/shop">{t("backToAll")}</Link>
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </ShopResultsShell>
+      </div>
+    </>
   );
 }

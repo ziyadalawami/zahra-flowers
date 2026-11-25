@@ -31,7 +31,8 @@
   "footer": {
     "tagline": "Hand-tied flowers, delivered with care.",
     "copyright": "© {year} Zahra Flowers. All rights reserved.",
-    "footerNavigation": "Footer navigation"
+    "footerNavigation": "Footer navigation",
+    "madeWith": "Arranged by hand, every morning."
   },
   "home": {
     "description": "Fresh flowers and bouquets for every occasion.",
@@ -46,21 +47,21 @@
       "slides": {
         "studioMorning": {
           "eyebrow": "Welcome to Zahra",
-          "heading": "Flowers, softly said",
+          "heading": "Flowers, <em>softly said</em>",
           "body": "Seasonal bouquets arranged by hand each morning and delivered on the day you choose.",
           "cta": "Shop bouquets",
           "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
         },
         "flowerShop": {
           "eyebrow": "Fresh every morning",
-          "heading": "The flower market",
+          "heading": "The <em>flower market</em>",
           "body": "Tulips, peonies and ranunculus, just cut, wrapped and ready to go.",
           "cta": "Browse the shop",
           "alt": "A florist’s stall packed with wrapped bouquets of pink, plum and yellow tulips"
         },
         "everyOccasion": {
           "eyebrow": "For every occasion",
-          "heading": "Something to celebrate",
+          "heading": "Something to <em>celebrate</em>",
           "body": "From a new home to a quiet thank-you, find flowers that say it for you.",
           "cta": "Shop by occasion",
           "alt": "Rows of mixed tulip bouquets wrapped in kraft paper, seen from above"
@@ -68,50 +69,32 @@
       }
     },
     "gallery": {
-      "title": "Around the studio",
+      "title": "Gathered fresh, <em>every morning</em>",
       "photos": {
         "wrappedOnLinen": "A bouquet of peach and cream flowers wrapped in paper, resting on white linen",
         "roseBasket": "Pink spray roses tucked into a white metal basket on a wooden floor",
         "chalkboard": "A chalkboard sign reading “Fresh cut flowers” beside wrapped tulips",
         "workbench": "A florist’s workbench seen from above, with lavender, paper rolls, twine and scissors",
         "marketStall": "Buckets of orange and magenta chrysanthemums at a flower stall"
-      }
+      },
+      "eyebrow": "Around the studio",
+      "body": "From the market buckets to our workbench: a glimpse of where every Zahra bouquet begins."
     },
     "featured": {
       "eyebrow": "This week’s favourites",
-      "title": "Featured bouquets",
-      "viewAll": "See all products"
-    },
-    "marquee": {
-      "peony": "Peonies",
-      "gardenRose": "Garden roses",
-      "ranunculus": "Ranunculus",
-      "tulip": "Tulips",
-      "anemone": "Anemones",
-      "sweetPea": "Sweet peas",
-      "lisianthus": "Lisianthus",
-      "hydrangea": "Hydrangeas"
+      "title": "Featured <em>bouquets</em>",
+      "viewAll": "See all products",
+      "body": "Our favourites this week, tied by hand and delivered on the day you choose."
     },
     "occasions": {
       "eyebrow": "Something to celebrate",
-      "title": "Shop by occasion",
+      "title": "Shop by <em>occasion</em>",
       "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
-      "viewAll": "See all occasions",
-      "previous": "Previous occasions",
-      "next": "More occasions"
-    },
-    "story": {
-      "eyebrow": "Our studio",
-      "title": "Every bouquet begins on our workbench",
-      "body": "Each morning we sort the freshest stems, pair soft colours with fresh greens, and tie every bouquet by hand. No two are quite the same, and that is the point.",
-      "cta": "Read our story",
-      "stamp": "Zahra Flowers · Hand-tied · Fresh every morning · ",
-      "bouquetAlt": "A drawing of a hand-tied bouquet of peonies, roses, ranunculus, anemones and eucalyptus in cream paper with a plum silk bow",
-      "turnLabel": "Turn the bouquet"
+      "viewAll": "See all occasions"
     },
     "steps": {
       "eyebrow": "From our studio to their door",
-      "title": "How your bouquet comes together",
+      "title": "How your bouquet <em>comes together</em>",
       "items": {
         "pick": {
           "title": "Chosen fresh",
@@ -129,7 +112,8 @@
           "title": "At their door",
           "body": "Delivered on the day you choose."
         }
-      }
+      },
+      "cta": "Read our story"
     },
     "note": {
       "eyebrow": "A note with every bouquet",
@@ -146,17 +130,20 @@
     "categoryDescription": "{category} from Zahra Flowers, fresh and ready to send.",
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
-    "backToAll": "See all products"
+    "backToAll": "See all products",
+    "eyebrow": "The shop",
+    "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose."
   },
   "occasions": {
     "title": "Occasions",
+    "heading": "Flowers for <em>every reason</em>",
     "description": "Flowers and plants for new homes, graduations, new babies and every other good reason.",
     "intro": "Whatever the reason, there is a flower for it. Choose an occasion to see what suits it.",
-    "bannerAlt": "Rows of mixed tulip bouquets wrapped in kraft paper, seen from above",
     "pageDescription": "Flowers for {occasion} from Zahra Flowers, fresh and ready to send.",
     "empty": "Nothing is available for this occasion yet. Please check back soon.",
     "backToShop": "Browse the shop",
     "listLabel": "All occasions",
+    "productCount": "{count, plural, =0 {Coming soon} one {{count, number, latn} product} other {{count, number, latn} products}}",
     "photoAlt": {
       "wedding": "A round bridal bouquet of white roses and peonies with a long ivory ribbon, lying on a white linen tablecloth",
       "newHome": "Blue and white hydrangeas in a white ceramic jug on an oak shelf against a sage green wall, a brass key beside it",
@@ -237,6 +224,12 @@
   "product": {
     "backToCategory": "Back to {category}",
     "descriptionHeading": "About this product",
+    "deliveryLabel": "Delivery and payment",
+    "delivery": {
+      "slots": "Delivered in the morning, afternoon or evening slot you choose",
+      "sameDay": "Same-day delivery when you order {hours, number, latn} hours before a slot starts",
+      "payment": "Pay by card, or in cash when it arrives"
+    },
     "gallery": {
       "label": "Product photos",
       "showPhoto": "Show photo {number} of {total}",
@@ -275,13 +268,102 @@
   },
   "about": {
     "title": "About us",
-    "description": "Learn about Zahra Flowers.",
-    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered."
+    "description": "Zahra is a flower studio that chooses stems fresh, ties every bouquet by hand and delivers on the day you choose.",
+    "eyebrow": "About Zahra",
+    "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
+    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
+    "heroAlt": "A florist's wooden table with cream ranunculus, deep plum anemones and scissors, buckets of hydrangeas and roses behind",
+    "journey": {
+      "eyebrow": "How it works",
+      "title": "From the market <em>to their door</em>",
+      "steps": {
+        "source": {
+          "title": "Chosen at the market",
+          "body": "Each morning we pick stems for their colour, their scent and the season.",
+          "alt": "Galvanised buckets of blush peonies, white roses and eucalyptus on a studio floor"
+        },
+        "arrange": {
+          "title": "Tied by hand",
+          "body": "Every bouquet is arranged and tied by hand in our studio.",
+          "alt": "Two hands tying the stems of a rose and anemone bouquet with twine, cut leaves and scissors on the table"
+        },
+        "card": {
+          "title": "A card for your words",
+          "body": "Add a gift message at checkout and we write it on a card that travels with the flowers.",
+          "alt": "A bouquet of blush roses and plum anemones in a glass vase beside a blank folded card"
+        },
+        "deliver": {
+          "title": "At their door on your day",
+          "body": "Pick a morning, afternoon or evening slot. Same-day orders are open until two hours before a slot starts.",
+          "alt": "A wrapped bouquet tied with a plum ribbon, resting in an open delivery box on a jute rug"
+        }
+      }
+    },
+    "numbers": {
+      "eyebrow": "Delivery, in numbers",
+      "slots": {
+        "value": "{count, number, latn}",
+        "body": "Morning, afternoon or evening. You choose."
+      },
+      "ahead": {
+        "value": "{count, number, latn}",
+        "body": "Pick any delivery date up to two months from today."
+      },
+      "sameDay": {
+        "value": "{count, number, latn}h",
+        "body": "Order for today until two hours before the delivery time you want."
+      }
+    },
+    "close": {
+      "title": "Find flowers <em>for someone</em>",
+      "body": "Browse this week's bouquets, or start from the reason you're sending them.",
+      "shop": "Shop bouquets",
+      "occasions": "Shop by occasion"
+    }
   },
   "contact": {
     "title": "Contact us",
-    "description": "Get in touch with Zahra Flowers.",
-    "body": "Our contact details are coming soon."
+    "description": "Email the Zahra flower studio about an order, a delivery or flowers for an occasion.",
+    "eyebrow": "Contact",
+    "heading": "Questions about an order? <em>Write to us</em>",
+    "body": "Send a note about an order, a delivery, or flowers for an occasion, and the studio will reply by email.",
+    "emailLabel": "Email",
+    "emailButton": "Email the studio",
+    "phoneLabel": "Phone",
+    "phoneButton": "Call the studio",
+    "districtLabel": "Studio",
+    "districtValue": "Garden Quarter",
+    "hoursLabel": "Studio hours",
+    "hoursValue": "Every day, {open} to {close}",
+    "photoAlt": "A posy of blush roses, cream ranunculus and plum anemones on linen by a window, beside blank cards, kraft envelopes and a fountain pen",
+    "help": {
+      "eyebrow": "Before you write",
+      "title": "Quick <em>answers</em>",
+      "body": "Most questions about an order can be answered from its own page.",
+      "myOrders": "Go to My orders",
+      "items": {
+        "track": {
+          "question": "Where is my order?",
+          "answer": "Open the order from My orders. Its page shows each step as it happens: placed, preparing, out for delivery and delivered, with the time of each."
+        },
+        "cancel": {
+          "question": "Can I change or cancel an order?",
+          "answer": "While an order is still pending, you can cancel it from its page and its items are released. Once the studio starts preparing it, it can no longer be cancelled online, so email us."
+        },
+        "delivery": {
+          "question": "When can my flowers arrive?",
+          "answer": "Choose a morning, afternoon or evening slot on any day up to {days, number, latn} days ahead. Same-day orders are open until {hours, number, latn} hours before a slot starts."
+        },
+        "payment": {
+          "question": "How can I pay?",
+          "answer": "Pay by card or in cash on delivery. A card payment has {minutes, number, latn} minutes to go through; if it doesn't, you can try again or switch to cash from the order page."
+        },
+        "gift": {
+          "question": "Can I add a message?",
+          "answer": "Yes. Write a gift message at checkout and it travels with the flowers. The recipient can be someone other than you."
+        }
+      }
+    }
   },
   "cart": {
     "title": "Your cart",
@@ -401,6 +483,8 @@
     }
   },
   "notFound": {
+    "eyebrow": "Error 404",
+    "heading": "Page <em>not found</em>",
     "title": "Page not found",
     "description": "Sorry, we could not find the page you were looking for.",
     "backHome": "Back to home",
@@ -414,6 +498,7 @@
   },
   "auth": {
     "loading": "Loading…",
+    "eyebrow": "Your account",
     "fields": {
       "name": "Name",
       "email": "Email",
@@ -523,6 +608,7 @@
     }
   },
   "accountMenu": {
+    "pagesLabel": "Account pages",
     "label": "Account menu for {name}",
     "signedInAs": "Signed in as",
     "logOut": "Log out",
@@ -785,11 +871,11 @@
       "arabic": "حديقة من الزهور الطازجة، نجمعها بعناية"
     },
     "fonts": {
-      "displayLatin": "Cormorant Garamond",
-      "bodyLatin": "Mulish",
-      "displayArabic": "Amiri",
-      "bodyArabic": "Tajawal",
-      "capsLatin": "Cinzel"
+      "displayLatin": "Instrument Serif",
+      "bodyLatin": "Instrument Sans",
+      "displayArabic": "El Messiri",
+      "bodyArabic": "IBM Plex Sans Arabic",
+      "capsLatin": "Instrument Serif"
     },
     "fontLabel": "{role} · {font}",
     "cartSample": {
@@ -1179,6 +1265,9 @@
     "home": {
       "title": "Admin panel",
       "intro": "Choose what you want to manage.",
+      "customersDescription": "See every customer, their orders and what they spent.",
+      "deliveryDescription": "Set the delivery slots, their capacity and the fee.",
+      "couponsDescription": "Create discount codes and turn them on or off.",
       "ordersDescription": "See every order and change its status.",
       "productsDescription": "Add, edit and delete products and their photos.",
       "categoriesDescription": "Edit the names of the four categories.",
@@ -1822,6 +1911,7 @@
     }
   },
   "account": {
+    "sectionsLabel": "Sections of this page",
     "title": "My account",
     "description": "Your details, saved addresses and password.",
     "details": {

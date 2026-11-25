@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice } from "@/lib/money";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
@@ -30,6 +31,10 @@ export type OrderSummaryDetails = {
  * contracts/ui-checkout.md "OrderSummary"): products, recipient and address, date, gift message
  * and how payment works. Text the customer typed keeps its own direction (`<bdi>`, or `dir="auto"`
  * for the gift message) while lines stay aligned with the page.
+ *
+ * `split` lays it out like the details page (redesign 2026-11-25): the delivery details and the
+ * `children` (the coupon and payment forms) on the left, the products and totals in the same
+ * "Your order" card on the right, which stays in view on wide screens.
  */
 export async function OrderSummary({
   cart,
@@ -37,6 +42,9 @@ export async function OrderSummary({
   totals,
   discount = null,
   showPayment = true,
+  split = false,
+  cardHeading,
+  children,
 }: {
   cart: Pick<CartView, "lines" | "totalMinor">;
   details: OrderSummaryDetails;
@@ -46,15 +54,29 @@ export async function OrderSummary({
   discount?: { code: string; amountMinor: number } | null;
   /** The review page shows the payment choice in its form instead (specs/015-card-payments R14). */
   showPayment?: boolean;
+  /** Two columns with the products in a card (the review page). */
+  split?: boolean;
+  /** The card's heading when `split` ("Your order"); otherwise the list says "Products". */
+  cardHeading?: string;
+  /** Shown under the details when `split`. */
+  children?: ReactNode;
 }) {
   const t = await getTranslations("checkout.summary");
   const tPayment = await getTranslations("checkout.payment");
   const format = await getFormatter();
   const total = formatStorePrice(format, totals.totalMinor, env.STORE_CURRENCY);
 
-  return (
-    <div data-slot="order-summary" className="flex flex-col gap-8">
-      <CheckoutCartList cart={cart} heading={t("products")} headingId="summary-products" totals={totals} discount={discount} />
+  const products = (
+    <CheckoutCartList
+      cart={cart}
+      heading={split && cardHeading ? cardHeading : t("products")}
+      headingId="summary-products"
+      totals={totals}
+      discount={discount}
+    />
+  );
+  const recap = (
+    <>
 
       <section aria-labelledby="summary-deliver-to" className="flex flex-col gap-2">
         <h2 id="summary-deliver-to" className="font-display text-2xl text-foreground">
@@ -123,6 +145,27 @@ export async function OrderSummary({
           <PendingLinkIndicator />
         </Link>
       </p>
+    </>
+  );
+
+  if (!split) {
+    return (
+      <div data-slot="order-summary" className="flex flex-col gap-8">
+        {products}
+        {recap}
+        {children}
+      </div>
+    );
+  }
+  return (
+    <div data-slot="order-summary" className="flex flex-col gap-10 lg:flex-row lg:items-start">
+      <div className="flex min-w-0 flex-1 flex-col gap-8">
+        {recap}
+        {children}
+      </div>
+      <div className="order-first w-full rounded-md border border-border bg-card p-6 lg:sticky lg:top-24 lg:order-none lg:w-96">
+        {products}
+      </div>
     </div>
   );
 }

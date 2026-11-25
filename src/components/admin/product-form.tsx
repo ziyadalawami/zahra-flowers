@@ -82,9 +82,9 @@ const FIELD_ORDER = [
 ] as const;
 
 const SELECT_CLASSES =
-  "min-h-11 w-full rounded-sm border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary aria-invalid:border-destructive";
+  "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary aria-invalid:border-destructive";
 const CHOICE_CLASSES =
-  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-border bg-card px-3 has-[:checked]:border-primary has-[:checked]:bg-secondary";
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-3 has-[:checked]:border-primary has-[:checked]:bg-secondary";
 
 function fieldId(name: string): string {
   return `product-${name}`;

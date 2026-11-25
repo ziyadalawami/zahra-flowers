@@ -11,7 +11,11 @@ export default async function LocaleNotFound() {
   const t = await getTranslations("notFound");
 
   return (
-    <PageSection title={t("title")} body={t("description")}>
+    <PageSection
+      eyebrow={t("eyebrow")}
+      title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
+      body={t("description")}
+    >
       <Button asChild>
         <Link href="/">{t("backHome")}</Link>
       </Button>

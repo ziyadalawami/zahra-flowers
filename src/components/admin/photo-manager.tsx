@@ -215,7 +215,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
 
   return (
     <div id="product-photos" data-slot="photo-manager" className="flex flex-col gap-4" tabIndex={-1}>
-      <p id={`${baseId}-reminder`} className="rounded-sm border border-border bg-secondary/40 p-3 text-sm text-foreground">
+      <p id={`${baseId}-reminder`} className="rounded-md border border-border bg-secondary/40 p-3 text-sm text-foreground">
         {t("reminder")}
       </p>
       <p className="text-sm text-muted-foreground">
@@ -375,7 +375,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
                         min={1}
                         max={MAX_PRODUCT_IMAGES}
                         defaultValue={item.position ?? String(n)}
-                        className="min-h-11 w-20 rounded-sm border border-input bg-card px-3"
+                        className="min-h-11 w-20 rounded-lg border border-input bg-card px-3"
                       />
                     </label>
                     <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
@@ -408,7 +408,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
             multiple
             data-slot="photo-add"
             onChange={(event) => void addFiles(event.currentTarget.files)}
-            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-sm file:border file:border-border file:bg-card file:px-4 file:text-foreground"
+            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-full file:border file:border-border file:bg-card file:px-4 file:text-foreground"
           />
         </div>
       ) : (

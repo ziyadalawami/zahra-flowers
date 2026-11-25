@@ -215,7 +215,7 @@ function OrderStatusFormSteps({
             {others.map((value) => (
               <label
                 key={value}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-border px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary"
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary"
               >
                 <input type="radio" name="newStatus" value={value} required className="size-4 accent-primary" />
                 {statusName(value)}

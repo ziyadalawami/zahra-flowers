@@ -2,12 +2,13 @@
 
 import { LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { moveToCartAction, removeFromWishlistAction } from "@/app/[locale]/wishlist/actions";
 import { useCart } from "@/components/cart/cart-provider";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { INITIAL_WISHLIST_ACTION_STATE, type WishlistActionState } from "@/lib/wishlist/action-state";
+import { useHideRow } from "./wishlist-item-row";
 import { useWishlist } from "./wishlist-provider";
 
 type ItemProps = { productSlug: string; productName: string };
@@ -24,7 +25,12 @@ function useHydrated(): boolean {
  * row disappears (after the notice, like the cart line: the row's removal unmounts this form). Without JavaScript the action redirects back to the
  * page with the result in the address instead, and the page shows it (`WishlistPageNotice`).
  */
-function useAnswer(state: WishlistActionState, productSlug: string, productName: string) {
+function useAnswer(
+  state: WishlistActionState,
+  productSlug: string,
+  productName: string,
+  onFailed?: () => void,
+) {
   const hydrated = useHydrated();
   const { setTotalQuantity, showNotice } = useCart();
   const { markRemoved } = useWishlist();
@@ -42,11 +48,13 @@ function useAnswer(state: WishlistActionState, productSlug: string, productName:
         productName: state.productName ?? productName,
       });
     } else {
+      // "notSaved": it was already gone, so the row stays hidden until the refresh drops it.
       if (state.error === "notSaved") markRemoved(productSlug);
+      else onFailed?.();
       showNotice({ kind: "wishlistError", error: state.error });
     }
     router.refresh();
-  }, [hydrated, state, productSlug, productName, markRemoved, setTotalQuantity, showNotice, router]);
+  }, [hydrated, state, productSlug, productName, onFailed, markRemoved, setTotalQuantity, showNotice, router]);
 
   return hydrated;
 }
@@ -84,15 +92,25 @@ export function MoveToCartForm({ productSlug, productName, available }: ItemProp
   );
 }
 
-/** "Remove" (FR-015): no confirmation step, since saving again is one press. */
+/**
+ * "Remove" (FR-015): no confirmation step, since saving again is one press. Once hydrated the row
+ * hides as soon as it is pressed and comes back with the error notice if the removal fails.
+ */
 export function RemoveFromWishlistForm({ productSlug, productName }: ItemProps) {
   const t = useTranslations("wishlist");
   const locale = useLocale();
   const [state, formAction, isPending] = useActionState(removeFromWishlistAction, INITIAL_WISHLIST_ACTION_STATE);
-  const hydrated = useAnswer(state, productSlug, productName);
+  const hideRow = useHideRow();
+  const showRow = useCallback(() => hideRow(false), [hideRow]);
+  const hydrated = useAnswer(state, productSlug, productName, showRow);
 
   return (
-    <form action={formAction} data-slot="wishlist-remove" className="contents">
+    <form
+      action={formAction}
+      onSubmit={hydrated ? () => hideRow(true) : undefined}
+      data-slot="wishlist-remove"
+      className="contents"
+    >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
       <input type="hidden" name="enhanced" value={hydrated ? "1" : ""} />

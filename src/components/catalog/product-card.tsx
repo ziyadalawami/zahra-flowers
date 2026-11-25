@@ -35,9 +35,9 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
     <Link
       href={`/products/${product.slug}`}
       data-slot="product-card-link"
-      className="group flex flex-col gap-3 rounded-sm"
+      className="group flex flex-col gap-3 rounded-xl"
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-muted">
         <Image
           src={product.mainImage.path}
           alt={product.mainImage.alt}

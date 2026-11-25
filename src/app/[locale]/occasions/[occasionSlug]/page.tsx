@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { CategoryNav } from "@/components/catalog/category-nav";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
 import { ListingResultsBar } from "@/components/catalog/listing-results-bar";
 import { ListingSort } from "@/components/catalog/listing-sort";
@@ -15,7 +16,7 @@ import { localizeOccasion } from "@/lib/catalog/localize";
 import { getShopOccasions } from "@/lib/catalog/queries";
 import { parseListingPage } from "@/lib/catalog/pagination";
 import { listingRedirectQuery, loadListing } from "@/lib/catalog/shop-page";
-import { isIndexableView, parseShopQuery } from "@/lib/catalog/shop-query";
+import { EMPTY_QUERY, isIndexableView, parseShopQuery, toQueryString } from "@/lib/catalog/shop-query";
 import { isValidSlug } from "@/lib/catalog/slug";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -36,11 +37,16 @@ async function loadOccasion(params: PageProps["params"]) {
   if (!isValidSlug(occasionSlug)) {
     notFound();
   }
-  const row = (await getShopOccasions()).find((occasion) => occasion.slug === occasionSlug);
+  const rows = await getShopOccasions();
+  const row = rows.find((occasion) => occasion.slug === occasionSlug);
   if (!row) {
     notFound();
   }
-  return { locale, occasion: localizeOccasion(row, locale) };
+  return {
+    locale,
+    occasion: localizeOccasion(row, locale),
+    occasions: rows.map((occasion) => localizeOccasion(occasion, locale)),
+  };
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
@@ -60,11 +66,12 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 }
 
 /**
- * One occasion: its own studio photo beside its name and description, then the products that
- * suit it (specs/005-shop-discovery US1, FR-006).
+ * One occasion (specs/005-shop-discovery US1, FR-006): the shared page opening with its name and
+ * description, then, like the shop, the occasions as tabs, the sort and the products that suit it
+ * (redesign 2026-11-25).
  */
 export default async function OccasionPage({ params, searchParams }: PageProps) {
-  const { locale, occasion } = await loadOccasion(params);
+  const { locale, occasion, occasions } = await loadOccasion(params);
   const t = await getTranslations({ locale, namespace: "occasions" });
   const listing = await loadListing(locale, { kind: "occasion", occasionSlug: occasion.slug }, await searchParams);
   const { products, window, query } = listing;
@@ -76,29 +83,43 @@ export default async function OccasionPage({ params, searchParams }: PageProps) 
   return (
     <>
       <OccasionHeader occasion={occasion} />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
-        {window.total > 0 ? (
-          <ShopResultsShell>
-            <div id="results" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-8 outline-none">
-              <ListingResultsBar
-                summary={<ListingSummary window={window} active={false} />}
-                sort={<ListingSort query={query} basePath={basePath} idPrefix="occasion" />}
+      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+        <ShopResultsShell>
+          <div id="results" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-8 outline-none">
+            {/* The occasions as tabs, like the shop's categories; switching keeps the sort. */}
+            <div className="flex flex-col gap-5">
+              <CategoryNav
+                label={t("listLabel")}
+                categories={occasions}
+                basePath="/occasions"
+                currentSlug={occasion.slug}
+                preserveQuery={toQueryString({ ...EMPTY_QUERY, sort: query.sort })}
               />
-              <ProductGrid products={products} />
-              <ListingPagination basePath={basePath} query={query} window={window} />
+              {window.total > 0 ? (
+                <ListingResultsBar
+                  summary={<ListingSummary window={window} active={false} />}
+                  sort={<ListingSort query={query} basePath={basePath} idPrefix="occasion" />}
+                />
+              ) : null}
             </div>
-          </ShopResultsShell>
-        ) : (
-          <div
-            data-slot="occasion-empty"
-            className="mx-auto flex max-w-xl flex-col items-center gap-6 py-6 text-center"
-          >
-            <p className="text-lg leading-relaxed text-muted-foreground">{t("empty")}</p>
-            <Button asChild variant="outline">
-              <Link href="/shop">{t("backToShop")}</Link>
-            </Button>
+            {window.total > 0 ? (
+              <>
+                <ProductGrid products={products} />
+                <ListingPagination basePath={basePath} query={query} window={window} />
+              </>
+            ) : (
+              <div
+                data-slot="occasion-empty"
+                className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center"
+              >
+                <p className="text-lg leading-relaxed text-muted-foreground">{t("empty")}</p>
+                <Button asChild variant="outline">
+                  <Link href="/shop">{t("backToShop")}</Link>
+                </Button>
+              </div>
+            )}
           </div>
-        )}
+        </ShopResultsShell>
       </div>
     </>
   );

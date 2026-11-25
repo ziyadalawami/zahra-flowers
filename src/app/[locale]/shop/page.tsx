@@ -49,6 +49,7 @@ export default async function ShopPage({ params, searchParams }: PageProps) {
   return (
     <ShopView
       title={t("title")}
+      intro={t("intro")}
       categories={categories.map((category) => localizeCategory(category, locale))}
       occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))}
       currentCategorySlug={null}

@@ -20,7 +20,7 @@ test.describe("switching language (US2)", () => {
 
     await expect(page).toHaveURL(/\/ar\/contact$/);
     await expectDocument(page, "ar", "rtl");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("تواصل معنا");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("لديك سؤال عن طلب؟ راسلنا");
     await expect(
       page.getByRole("banner").getByRole("link", { name: "التبديل إلى الإنجليزية" }),
     ).toHaveText(/EN/);

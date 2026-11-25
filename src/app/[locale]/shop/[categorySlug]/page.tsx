@@ -61,10 +61,12 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     redirect({ href: { pathname: `/shop/${current.slug}`, query: listingRedirectQuery(shop) }, locale });
   }
   const category = localizeCategory(current, locale);
+  const t = await getTranslations({ locale, namespace: "shop" });
 
   return (
     <ShopView
       title={category.name}
+      intro={t("categoryDescription", { category: category.name })}
       categories={categories.map((item) => localizeCategory(item, locale))}
       occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))}
       currentCategorySlug={category.slug}

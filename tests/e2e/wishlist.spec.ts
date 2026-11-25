@@ -42,7 +42,7 @@ test.describe("the heart (US1)", () => {
     );
     await expect(page).toHaveURL(/\/en\/shop$/);
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
-    expect(await savedSlugs(account.email)).toEqual([ROSE]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([ROSE]);
 
     // The product page agrees (FR-003), in both languages.
     await page.goto(`/en/products/${ROSE}`);
@@ -79,7 +79,7 @@ test.describe("the heart (US1)", () => {
     await heart.click();
     await expect(heart).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator(TOAST)).toContainText(`أُزيل ${nameOf(ROSE, "ar")} من قائمة أمنياتك.`);
-    expect(await savedSlugs(account.email)).toEqual([]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([]);
   });
 
   test("a pressed heart on the shop has no serious accessibility issues", async ({ page }) => {
@@ -119,14 +119,14 @@ test.describe("guests are asked to log in (US2)", () => {
     await expect(page.locator('[data-slot="login-reason"]')).toContainText(
       "Please log in to save products to your wishlist.",
     );
-    expect(await savedSlugs(account.email)).toEqual([]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([]);
 
     await logInHere(page, account.email);
 
     await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search).toBe(view);
     await waitForHearts(page);
     await expect(cardHeart(page, ROSE)).toHaveAttribute("aria-pressed", "true");
-    expect(await savedSlugs(account.email)).toEqual([ROSE]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([ROSE]);
   });
 
   test("an already saved product stays saved once, and an unknown one is ignored", async ({ page, context }) => {
@@ -137,13 +137,13 @@ test.describe("guests are asked to log in (US2)", () => {
     await page.goto(`/en/login?reason=wishlist&next=${encodeURIComponent("/en/shop")}&wishlist=${ROSE}`);
     await logInHere(page, account.email);
     await expect(page).toHaveURL(/\/en\/shop$/);
-    expect(await savedSlugs(account.email)).toEqual([ROSE]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([ROSE]);
 
     await context.clearCookies();
     await page.goto(`/en/login?reason=wishlist&next=${encodeURIComponent("/en/occasions")}&wishlist=no-such-product`);
     await logInHere(page, account.email);
     await expect(page).toHaveURL(/\/en\/occasions$/);
-    expect(await savedSlugs(account.email)).toEqual([ROSE]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([ROSE]);
   });
 
   test("the login note is in Arabic on Arabic pages", async ({ page }) => {
@@ -197,7 +197,7 @@ test.describe("the wishlist page (US3)", () => {
     await expect(rows).toHaveCount(2);
     await expect(page.locator('[data-slot="wishlist-count"]')).toHaveText("2 products saved");
     expect(await cartCount(page)).toBe(before + 1);
-    expect(await savedSlugs(account.email)).toEqual([FIRST, THIRD]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([FIRST, THIRD]);
 
     // Remove (FR-015), then the empty state (FR-017).
     for (const slug of [FIRST, THIRD]) {
@@ -208,7 +208,7 @@ test.describe("the wishlist page (US3)", () => {
     const empty = page.locator('[data-slot="wishlist-empty"]');
     await expect(empty).toBeVisible();
     await expect(empty.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/en/shop");
-    expect(await savedSlugs(account.email)).toEqual([]);
+    await expect.poll(() => savedSlugs(account.email)).toEqual([]);
   });
 
   test("guests opening the page log in and come back to it", async ({ page, context }) => {

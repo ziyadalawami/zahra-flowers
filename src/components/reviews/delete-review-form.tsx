@@ -60,7 +60,7 @@ function ConfirmStep({
     <form
       action={formAction}
       data-slot="delete-review-confirm"
-      className="flex w-full flex-col gap-3 rounded-sm border border-destructive/30 p-4"
+      className="flex w-full flex-col gap-3 rounded-md border border-destructive/30 p-4"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="reviewId" value={reviewId} />

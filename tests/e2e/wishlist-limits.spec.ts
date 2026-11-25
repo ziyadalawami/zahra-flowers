@@ -64,7 +64,7 @@ test("a sold-out product can be saved, stays listed and can't be moved", async (
   await waitForHearts(page);
   await pageHeart(page).click();
   await expect(pageHeart(page)).toHaveAttribute("aria-pressed", "true");
-  expect(await savedSlugs(account.email)).toEqual([product.slug]);
+  await expect.poll(() => savedSlugs(account.email)).toEqual([product.slug]);
 
   // FR-014: listed with "Out of stock", and "Move to cart" is unavailable.
   await page.goto("/en/wishlist");
@@ -92,7 +92,7 @@ test("a product already at the cart limit is refused and kept in both places", a
   await expect(page.locator(TOAST)).toContainText("Your cart already has the most of this product you can add");
   await expect(row(page, product.slug)).toBeVisible();
   expect(await cartCount(page)).toBe(10);
-  expect(await savedSlugs(account.email)).toEqual([product.slug]);
+  await expect.poll(() => savedSlugs(account.email)).toEqual([product.slug]);
 });
 
 test("a deleted product disappears from the wishlist and its count", async ({ page }) => {
@@ -107,7 +107,7 @@ test("a deleted product disappears from the wishlist and its count", async ({ pa
   await page.reload();
   await expect(page.locator('[data-slot="wishlist-item"]')).toHaveCount(1);
   await expect(page.locator('[data-slot="wishlist-count"]')).toHaveText("1 product saved");
-  expect(await savedSlugs(account.email)).toEqual(["blush-rose-posy"]);
+  await expect.poll(() => savedSlugs(account.email)).toEqual(["blush-rose-posy"]);
 });
 
 test("a full wishlist refuses a new product but keeps confirming saved ones", async ({ page }) => {

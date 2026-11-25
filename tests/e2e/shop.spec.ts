@@ -86,6 +86,8 @@ test.describe("shop page (US1)", () => {
     await page.goto("/en/shop");
     const card = page.locator(CARD).first();
     const photo = card.locator(HOVER_PHOTO);
+    // Bring the card fully into view first, so hovering doesn't scroll the page under it.
+    await card.scrollIntoViewIfNeeded();
     const before = await card.boundingBox();
     await expect(photo).toHaveCSS("opacity", "0");
 
@@ -96,9 +98,13 @@ test.describe("shop page (US1)", () => {
     await page.getByRole("heading", { level: 1 }).hover();
     await expect(photo).toHaveCSS("opacity", "0");
 
-    // The filter column comes before the results: Tab from the last filter field reaches the
-    // "Sort by" select (specs/010-product-extras), then the first card.
+    // The filter column comes before the results, which open with the category tabs (redesign
+    // 2026-11-25): Tab from the last filter field reaches the first tab, and from the last tab
+    // the "Sort by" select (specs/010-product-extras), then the first card.
     await page.getByRole("complementary", { name: "Filters" }).getByLabel("Highest").focus();
+    await page.keyboard.press("Tab");
+    await expect(categoryNav(page).getByRole("link").first()).toBeFocused();
+    await categoryNav(page).getByRole("link").last().focus();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("combobox", { name: "Sort by" })).toBeFocused();
     await page.keyboard.press("Tab");

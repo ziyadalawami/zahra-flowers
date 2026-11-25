@@ -31,7 +31,7 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
     <ul aria-label={t("listLabel")} data-slot="order-list" className="flex flex-col gap-4">
       {orders.map((order) => (
         <li key={order.orderNumber}>
-          <Card className="relative gap-0 py-0 transition-colors duration-150 hover:border-primary/50 sm:py-0">
+          <Card className="relative gap-0 rounded-md py-0 shadow-none! transition-colors duration-150 hover:border-primary/50 sm:py-0">
             <Link
               href={`/orders/${order.orderNumber}`}
               data-slot="order-card"

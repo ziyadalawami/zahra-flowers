@@ -8,6 +8,7 @@ import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { CouponForm, type CouponPageNotice } from "@/components/checkout/coupon-form";
 import { CouponNotice } from "@/components/checkout/coupon-notice";
 import { OrderSummary } from "@/components/checkout/order-summary";
+import { PageIntro } from "@/components/page-intro";
 import { PlaceOrderForm } from "@/components/checkout/place-order-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { redirect } from "@/i18n/navigation";
@@ -130,20 +131,24 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
       coupon: discount && draft.couponId ? { couponId: draft.couponId, discountMinor: discount.amountMinor } : null,
     };
     content = (
-      <div className="flex max-w-3xl flex-col gap-10">
+      <div className="flex flex-col gap-10">
         {dateAllowed ? null : (
           <Alert role="alert" variant="destructive" data-slot="date-unavailable">
             <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
             <AlertDescription>{t(`errors.${problem ?? "deliveryDateUnavailable"}`)}</AlertDescription>
           </Alert>
         )}
+        {/* Two columns like the details page: the details, coupon and payment on the left, the
+            products and totals in the "Your order" card on the right (redesign 2026-11-25). */}
         <OrderSummary
           cart={cart}
           details={{ ...draft, slot: slotView }}
           totals={totals}
           discount={discount}
           showPayment={false}
-        />
+          split
+          cardHeading={t("cart.heading")}
+        >
         <div className="flex flex-col gap-4 border-t border-border pt-8">
           {refused && !refused.evaluation.ok ? (
             <CouponNotice
@@ -201,16 +206,23 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
             />
           </div>
         ) : null}
+        </OrderSummary>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("reviewTitle")}</h1>
-      {cart.lines.length > 0 ? <CheckoutSteps current="review" /> : null}
-      {addressNotice ? <CheckoutAddressNotice notice={addressNotice} /> : null}
-      {content}
-    </div>
+    <>
+      <PageIntro
+        id="review-title"
+        rule={false}
+        eyebrow={cart.lines.length > 0 ? <CheckoutSteps current="review" /> : undefined}
+        title={t("reviewTitle")}
+      />
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-16 sm:px-6 sm:pb-24">
+        {addressNotice ? <CheckoutAddressNotice notice={addressNotice} /> : null}
+        {content}
+      </div>
+    </>
   );
 }

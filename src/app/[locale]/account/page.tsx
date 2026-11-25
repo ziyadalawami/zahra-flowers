@@ -8,6 +8,7 @@ import { addressDisplayName } from "@/components/account/saved-address-card";
 import { SavedAddressList } from "@/components/account/saved-address-list";
 import { ProfileForm } from "@/components/account/profile-form";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { canAddAddress } from "@/lib/account/address-rules";
@@ -16,6 +17,8 @@ import { parseAccountNotice } from "@/lib/account/notices";
 import { readProfile } from "@/lib/account/profile-store";
 import { requireCustomer } from "@/lib/checkout/access";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { AccountShell } from "@/components/account/account-shell";
+import { AccountSectionNav } from "@/components/account/account-section-nav";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -43,29 +46,35 @@ export default async function AccountPage({ params, searchParams }: PageProps) {
   const newDefaultName = addresses[0] ? addressDisplayName(addresses[0]) : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
-      <AccountSection id="details" heading={t("details.heading")} description={t("details.description")}>
-        <ProfileForm defaults={{ name: profile.name, phone: profile.phone ?? "" }} email={profile.email} />
-      </AccountSection>
-      <AccountSection id="addresses" heading={t("addresses.heading")} description={t("addresses.description")}>
-        {notice ? <AccountNotice notice={notice} newDefaultName={newDefaultName} /> : null}
-        <SavedAddressList addresses={addresses} />
-        {canAddAddress(addresses.length) ? (
-          <Link
-            href="/account/addresses/new"
-            className="label-caps relative inline-flex min-h-12 items-center justify-center self-stretch rounded-sm bg-primary px-9 py-3 text-primary-foreground transition-colors duration-150 hover:bg-secondary-foreground sm:self-start"
-          >
-            {t("addresses.add")}
-            <PendingLinkIndicator />
-          </Link>
-        ) : (
-          <AddressLimitNotice />
-        )}
-      </AccountSection>
-      <AccountSection id="password" heading={t("password.heading")} description={t("password.description")}>
-        <ChangePasswordForm />
-      </AccountSection>
-    </div>
+    <AccountShell current="account" id="account-title" title={t("title")} body={t("description")}>
+      {/* The section list first: beside the forms on wide screens, above them on phones. */}
+      <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
+        <div className="lg:col-span-3 lg:self-stretch">
+          <AccountSectionNav />
+        </div>
+        <div className="flex max-w-3xl flex-col gap-10 lg:col-span-8 lg:col-start-5">
+          <AccountSection id="details" heading={t("details.heading")} description={t("details.description")}>
+            <ProfileForm defaults={{ name: profile.name, phone: profile.phone ?? "" }} email={profile.email} />
+          </AccountSection>
+          <AccountSection id="addresses" heading={t("addresses.heading")} description={t("addresses.description")}>
+            {notice ? <AccountNotice notice={notice} newDefaultName={newDefaultName} /> : null}
+            <SavedAddressList addresses={addresses} />
+            {canAddAddress(addresses.length) ? (
+              <Button asChild size="lg" className="relative self-stretch sm:self-start">
+                <Link href="/account/addresses/new">
+                  {t("addresses.add")}
+                  <PendingLinkIndicator />
+                </Link>
+              </Button>
+            ) : (
+              <AddressLimitNotice />
+            )}
+          </AccountSection>
+          <AccountSection id="password" heading={t("password.heading")} description={t("password.description")}>
+            <ChangePasswordForm />
+          </AccountSection>
+        </div>
+      </div>
+    </AccountShell>
   );
 }

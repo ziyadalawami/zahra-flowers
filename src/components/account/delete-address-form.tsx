@@ -70,7 +70,7 @@ function ConfirmStep({
 }) {
   const t = useTranslations("account");
   return (
-    <form action={formAction} className="flex w-full flex-col gap-3 rounded-sm border border-destructive/30 p-4" data-slot="delete-confirm">
+    <form action={formAction} className="flex w-full flex-col gap-3 rounded-md border border-destructive/30 p-4" data-slot="delete-confirm">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="addressId" value={addressId} />
       <p ref={questionRef} tabIndex={-1} role="alert" className="font-medium text-foreground">

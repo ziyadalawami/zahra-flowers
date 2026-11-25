@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { Amiri, Cinzel, Cormorant_Garamond, Mulish, Tajawal } from "next/font/google";
+import { El_Messiri, IBM_Plex_Sans_Arabic, Instrument_Sans, Instrument_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -13,42 +13,35 @@ import { routing } from "@/i18n/routing";
 import { env } from "@/lib/env";
 import "../globals.css";
 
-// Typefaces (specs/003-design-system research R9, revised 2026-11-15): soft, light body faces
-// and classical display faces, close in spirit to the design references.
-const latinFont = Mulish({
+// Typefaces (specs/003-design-system research R9; redesign 2026-11-25): a fine, high-contrast
+// serif for headings with an italic for soft accents, and a clean, light sans for text. The
+// Arabic faces are chosen to match: a slender, modern display face and a crisp sans.
+const latinFont = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-latin",
   display: "swap",
 });
 
-const arabicFont = Tajawal({
+const arabicFont = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["300", "400", "500", "700"],
+  weight: ["300", "400", "500", "600"],
   variable: "--font-arabic",
   display: "swap",
 });
 
-// Headings.
-const latinDisplayFont = Cormorant_Garamond({
+// Headings, the logo and the hero.
+const latinDisplayFont = Instrument_Serif({
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: "400",
+  style: ["normal", "italic"],
   variable: "--font-display-latin",
   display: "swap",
 });
 
-const arabicDisplayFont = Amiri({
+const arabicDisplayFont = El_Messiri({
   subsets: ["arabic"],
-  weight: ["400", "700"],
-  variable: "--font-display-arabic",
-  display: "swap",
-});
-
-// Engraved capitals for the logo, hero titles, and small labels (Latin only; Arabic has no
-// capitals and uses its display face there).
-const latinCapsFont = Cinzel({
-  subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-caps-latin",
+  variable: "--font-display-arabic",
   display: "swap",
 });
 
@@ -89,7 +82,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     <html
       lang={locale}
       dir={getDirection(locale)}
-      className={`${latinFont.variable} ${arabicFont.variable} ${latinDisplayFont.variable} ${arabicDisplayFont.variable} ${latinCapsFont.variable}`}
+      className={`${latinFont.variable} ${arabicFont.variable} ${latinDisplayFont.variable} ${arabicDisplayFont.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <a

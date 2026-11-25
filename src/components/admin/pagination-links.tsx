@@ -12,7 +12,7 @@ type PaginationLinksProps = {
 };
 
 const LINK_CLASSES =
-  "label-caps relative inline-flex min-h-11 items-center gap-2 rounded-sm border border-border bg-card px-4 transition-colors duration-150 hover:border-primary hover:text-primary";
+  "label-caps relative inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 transition-colors duration-150 hover:border-primary hover:text-primary";
 
 /** Previous/Next links that keep the filters, with "Page X of Y" (research R12). */
 export function PaginationLinks({ pathname, page, pageCount, query }: PaginationLinksProps) {

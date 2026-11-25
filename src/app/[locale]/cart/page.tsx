@@ -5,6 +5,7 @@ import { CartLine } from "@/components/cart/cart-line";
 import { CartNotices } from "@/components/cart/cart-notices";
 import { CartSummary } from "@/components/cart/cart-summary";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { PageIntro } from "@/components/page-intro";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows, resolveCartOwner } from "@/lib/cart/cart-store";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
@@ -44,30 +45,29 @@ export default async function CartPage({ params, searchParams }: PageProps) {
   const cart = localizeCart(await readCartRows(await resolveCartOwner()), locale);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
+    <>
+    <PageIntro id="cart-title" title={t("title")} />
+    <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
       {stockChanged ? (
-        <Alert variant="warning" data-slot="cart-stock-changed" className="mt-8">
+        <Alert variant="warning" data-slot="cart-stock-changed" className="mb-8">
           <AlertDescription>{t("notices.stockChanged")}</AlertDescription>
         </Alert>
       ) : null}
       {cart.notices.length > 0 ? (
-        <div className="mt-8">
+        <div className="mb-8">
           <CartNotices notices={cart.notices} />
         </div>
       ) : null}
       {cart.lines.length === 0 ? (
-        <div className="mt-10">
-          <CartEmpty />
-        </div>
+        <CartEmpty />
       ) : (
-        <div className="mt-10 flex flex-col gap-10 lg:flex-row lg:items-start">
+        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
           <ul aria-label={t("line.listLabel")} data-slot="cart-lines" className="flex min-w-0 flex-1 flex-col">
             {cart.lines.map((line) => (
               <CartLine key={line.slug} line={line} />
             ))}
           </ul>
-          <div className="w-full lg:w-80">
+          <div className="w-full lg:w-96">
             <CartSummary
               totalQuantity={cart.totalQuantity}
               totals={orderTotals({ lines: cart.lines, deliveryFeeMinor: (await readDeliveryConfig()).feeMinor })}
@@ -77,5 +77,6 @@ export default async function CartPage({ params, searchParams }: PageProps) {
         </div>
       )}
     </div>
+    </>
   );
 }
