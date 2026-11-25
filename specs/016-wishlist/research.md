@@ -85,6 +85,10 @@ the set stays empty, so every heart shows as an outline (FR-007).
   remove a product while meaning to save it.
 - Optimistic updates (`useOptimistic`): the save takes well under a second (SC-002), and showing
   a pending state is what FR-004 asks for. A rollback flicker on errors is worse.
+  **Revised 2026-11-25 (owner's choice):** the heart now changes at once after hydration. It
+  stays disabled while the post is in flight (still FR-004's pending state and single press),
+  and a failure restores the previous state through `WishlistProvider` and shows the error
+  notice. Without JavaScript nothing changes.
 
 ## R4. Where the heart sits
 

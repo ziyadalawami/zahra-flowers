@@ -28,7 +28,9 @@ const subscribeNothing = () => () => {};
  * can never flip the state the wrong way.
  *
  * After hydration the shown state comes from `WishlistProvider`, so every heart for a product
- * agrees. Before hydration, or without JavaScript, the server-rendered heart is an outline (the
+ * agrees. A press changes it at once (the owner's choice, 2026-11-25, recorded in research R3);
+ * the heart stays disabled until the server answers, and a failure puts it back and shows the
+ * error notice (FR-004). Before hydration, or without JavaScript, the server-rendered heart is an outline (the
  * static page doesn't know the visitor) and shows the result after a post (FR-006). Guests post
  * like anyone else; the action sends them to log in (FR-007).
  */
@@ -44,11 +46,19 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
   );
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
   const handledNonce = useRef<string | undefined>(undefined);
+  /** The state before the press being sent, to put back if it fails. */
+  const savedBeforePress = useRef<boolean | undefined>(undefined);
   const returnToRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!hydrated || state.status === "idle" || handledNonce.current === state.nonce) return;
     handledNonce.current = state.nonce;
+    const before = savedBeforePress.current;
+    savedBeforePress.current = undefined;
+    if (state.status !== "success" && before !== undefined) {
+      if (before) markSaved(productSlug);
+      else markRemoved(productSlug);
+    }
     if (state.status === "success") {
       if (state.saved) markSaved(productSlug);
       else markRemoved(productSlug);
@@ -70,8 +80,15 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
       strokeWidth={1.25}
       className={cn(
         "size-5 shrink-0 transition-colors duration-150",
-        saved ? "fill-current text-primary" : "fill-transparent text-foreground",
-        isPending && "animate-pulse motion-reduce:animate-none",
+        // On the page the heart takes the button's own colour, so it turns white with the text
+        // on hover; on a card it sits on a pale disc and keeps its own colours.
+        variant === "page"
+          ? saved
+            ? "fill-current"
+            : "fill-transparent"
+          : saved
+            ? "fill-current text-primary"
+            : "fill-transparent text-foreground",
       )}
     />
   );
@@ -83,6 +100,13 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
       data-variant={variant}
       data-saved={saved}
       onSubmit={() => {
+        // Show the result at once (the hidden intent was already rendered from the old state,
+        // and React reads the form before this update renders).
+        if (hydrated) {
+          savedBeforePress.current = saved;
+          if (saved) markRemoved(productSlug);
+          else markSaved(productSlug);
+        }
         // The static render can't know the query (filters, sort, page): add it as the form is
         // sent, so a guest comes back to exactly this view after logging in (research R5).
         if (returnToRef.current) returnToRef.current.value = `${pathname}${window.location.search}`;

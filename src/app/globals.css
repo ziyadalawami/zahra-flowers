@@ -99,6 +99,14 @@
     color: var(--color-foreground);
   }
 
+  /* Tailwind 4 leaves buttons with the arrow cursor; every enabled button here shows the hand,
+     like links. A busy (disabled) button keeps its own cursor. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
   h1,
   h2,
   h3 {
