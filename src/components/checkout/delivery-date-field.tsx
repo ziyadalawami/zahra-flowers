@@ -87,7 +87,7 @@ export function DeliveryDateField({
                 data-slot="delivery-date-trigger"
                 data-invalid={field.error ? true : undefined}
                 aria-describedby={describedBy}
-                className="inline-flex min-h-11 w-full items-center gap-3 rounded-sm border border-input bg-card px-4 py-2 text-start text-base transition-[border-color,box-shadow] duration-150 hover:border-primary/60 focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(155_59_96/0.15)] aria-expanded:border-primary data-invalid:border-destructive sm:max-w-sm"
+                className="inline-flex min-h-11 w-full items-center gap-3 rounded-sm border border-input bg-card px-4 py-2 text-start text-base transition-[border-color,box-shadow] duration-150 hover:border-primary/60 focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] aria-expanded:border-primary data-invalid:border-destructive sm:max-w-sm"
               >
                 <CalendarIcon strokeWidth={1.25} className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span data-slot="delivery-date-value" className={chosen ? "text-foreground" : "text-muted-foreground"}>

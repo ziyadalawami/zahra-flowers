@@ -16,7 +16,8 @@ type NavLinkProps = {
 };
 
 const BASE_CLASSES =
-  "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-3 text-foreground decoration-primary/50 decoration-1 underline-offset-[9px] transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary aria-[current=page]:underline";
+  // The underline draws in from the reading start on hover and stays under the current page.
+  "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary after:absolute after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-primary/60 after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
 
 export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();

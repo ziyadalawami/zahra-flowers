@@ -19,7 +19,7 @@ type CategoryNavProps = {
 
 // Filled when current, so the current choice differs by shape and not by color alone (FR-005).
 const LINK_CLASSES =
-  "label-caps relative inline-flex min-h-11 items-center rounded-sm border border-border px-4 text-foreground transition-colors duration-150 hover:border-primary hover:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
+  "label-caps relative inline-flex min-h-11 items-center rounded-full border border-border px-5 text-foreground transition-colors duration-150 hover:border-primary hover:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 
 /**
  * The category choices above the product grid (specs/004-product-catalog FR-005, FR-006):

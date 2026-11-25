@@ -77,7 +77,7 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
           name="sort"
           defaultValue={query.sort}
           onChange={handleChange}
-          className="min-h-11 w-full min-w-48 cursor-pointer appearance-none rounded-sm border border-input bg-card ps-3 pe-9 text-base text-foreground transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+          className="min-h-11 w-full min-w-48 cursor-pointer appearance-none rounded-full border border-input bg-card ps-5 pe-10 text-base text-foreground transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           {SHOP_SORTS.map((sort) => (
             <option key={sort} value={sort}>
@@ -88,7 +88,7 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
         <ChevronDownIcon
           aria-hidden="true"
           strokeWidth={1.25}
-          className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         />
       </div>
       <Button type="submit" variant="outline" className={hydrated ? "hidden" : undefined}>

@@ -82,7 +82,7 @@ const LISTING_QUERY = { ...EMPTY_QUERY, sort: "price-asc" as const };
 const LISTING_WINDOW = paginate(240, 5);
 /** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
 const FOCUS_DEMO_CLASSES =
-  "border-primary shadow-[0_0_0_4px_rgb(155_59_96/0.15)] outline-2 outline-offset-2 outline-ring";
+  "border-primary shadow-[0_0_0_4px_rgb(162_74_91/0.15)] outline-2 outline-offset-2 outline-ring";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);

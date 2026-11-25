@@ -36,8 +36,9 @@ test.describe("home page (US4)", () => {
       expect(await cardSlugs(page)).toEqual(FEATURED);
 
       const tiles = occasions.locator('[data-slot="occasion-tile"]');
-      await expect(tiles).toHaveCount(8);
-      for (const [index, occasion] of OCCASIONS.entries()) {
+      // The home page shows the first four; the overview link leads to the rest.
+      await expect(tiles).toHaveCount(4);
+      for (const [index, occasion] of OCCASIONS.slice(0, 4).entries()) {
         await expect(tiles.nth(index)).toHaveAttribute("href", `/${locale}/occasions/${occasion.slug}`);
       }
     });

@@ -31,7 +31,8 @@
   "footer": {
     "tagline": "Hand-tied flowers, delivered with care.",
     "copyright": "© {year} Zahra Flowers. All rights reserved.",
-    "footerNavigation": "Footer navigation"
+    "footerNavigation": "Footer navigation",
+    "madeWith": "Arranged by hand, every morning."
   },
   "home": {
     "description": "Fresh flowers and bouquets for every occasion.",
@@ -46,21 +47,21 @@
       "slides": {
         "studioMorning": {
           "eyebrow": "Welcome to Zahra",
-          "heading": "Flowers, softly said",
+          "heading": "Flowers, <em>softly said</em>",
           "body": "Seasonal bouquets arranged by hand each morning and delivered on the day you choose.",
           "cta": "Shop bouquets",
           "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
         },
         "flowerShop": {
           "eyebrow": "Fresh every morning",
-          "heading": "The flower market",
+          "heading": "The <em>flower market</em>",
           "body": "Tulips, peonies and ranunculus, just cut, wrapped and ready to go.",
           "cta": "Browse the shop",
           "alt": "A florist’s stall packed with wrapped bouquets of pink, plum and yellow tulips"
         },
         "everyOccasion": {
           "eyebrow": "For every occasion",
-          "heading": "Something to celebrate",
+          "heading": "Something to <em>celebrate</em>",
           "body": "From a new home to a quiet thank-you, find flowers that say it for you.",
           "cta": "Shop by occasion",
           "alt": "Rows of mixed tulip bouquets wrapped in kraft paper, seen from above"
@@ -68,50 +69,32 @@
       }
     },
     "gallery": {
-      "title": "Around the studio",
+      "title": "Gathered fresh, <em>every morning</em>",
       "photos": {
         "wrappedOnLinen": "A bouquet of peach and cream flowers wrapped in paper, resting on white linen",
         "roseBasket": "Pink spray roses tucked into a white metal basket on a wooden floor",
         "chalkboard": "A chalkboard sign reading “Fresh cut flowers” beside wrapped tulips",
         "workbench": "A florist’s workbench seen from above, with lavender, paper rolls, twine and scissors",
         "marketStall": "Buckets of orange and magenta chrysanthemums at a flower stall"
-      }
+      },
+      "eyebrow": "Around the studio",
+      "body": "From the market buckets to our workbench: a glimpse of where every Zahra bouquet begins."
     },
     "featured": {
       "eyebrow": "This week’s favourites",
-      "title": "Featured bouquets",
-      "viewAll": "See all products"
-    },
-    "marquee": {
-      "peony": "Peonies",
-      "gardenRose": "Garden roses",
-      "ranunculus": "Ranunculus",
-      "tulip": "Tulips",
-      "anemone": "Anemones",
-      "sweetPea": "Sweet peas",
-      "lisianthus": "Lisianthus",
-      "hydrangea": "Hydrangeas"
+      "title": "Featured <em>bouquets</em>",
+      "viewAll": "See all products",
+      "body": "Our favourites this week, tied by hand and delivered on the day you choose."
     },
     "occasions": {
       "eyebrow": "Something to celebrate",
-      "title": "Shop by occasion",
+      "title": "Shop by <em>occasion</em>",
       "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
-      "viewAll": "See all occasions",
-      "previous": "Previous occasions",
-      "next": "More occasions"
-    },
-    "story": {
-      "eyebrow": "Our studio",
-      "title": "Every bouquet begins on our workbench",
-      "body": "Each morning we sort the freshest stems, pair soft colours with fresh greens, and tie every bouquet by hand. No two are quite the same, and that is the point.",
-      "cta": "Read our story",
-      "stamp": "Zahra Flowers · Hand-tied · Fresh every morning · ",
-      "bouquetAlt": "A drawing of a hand-tied bouquet of peonies, roses, ranunculus, anemones and eucalyptus in cream paper with a plum silk bow",
-      "turnLabel": "Turn the bouquet"
+      "viewAll": "See all occasions"
     },
     "steps": {
       "eyebrow": "From our studio to their door",
-      "title": "How your bouquet comes together",
+      "title": "How your bouquet <em>comes together</em>",
       "items": {
         "pick": {
           "title": "Chosen fresh",
@@ -129,7 +112,8 @@
           "title": "At their door",
           "body": "Delivered on the day you choose."
         }
-      }
+      },
+      "cta": "Read our story"
     },
     "note": {
       "eyebrow": "A note with every bouquet",
@@ -785,11 +769,11 @@
       "arabic": "حديقة من الزهور الطازجة، نجمعها بعناية"
     },
     "fonts": {
-      "displayLatin": "Cormorant Garamond",
-      "bodyLatin": "Mulish",
-      "displayArabic": "Amiri",
-      "bodyArabic": "Tajawal",
-      "capsLatin": "Cinzel"
+      "displayLatin": "Instrument Serif",
+      "bodyLatin": "Instrument Sans",
+      "displayArabic": "El Messiri",
+      "bodyArabic": "IBM Plex Sans Arabic",
+      "capsLatin": "Instrument Serif"
     },
     "fontLabel": "{role} · {font}",
     "cartSample": {

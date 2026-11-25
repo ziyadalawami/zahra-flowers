@@ -36,9 +36,9 @@ export function OccasionTile({
     <Link
       href={`/occasions/${occasion.slug}`}
       data-slot="occasion-tile"
-      className={cn("group flex h-full flex-col rounded-sm", className)}
+      className={cn("group flex h-full flex-col rounded-2xl", className)}
     >
-      <span className="relative block aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
         <Image
           src={OCCASION_PHOTOS[occasion.slug]}
           alt={""}

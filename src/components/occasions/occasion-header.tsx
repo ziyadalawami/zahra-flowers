@@ -16,7 +16,7 @@ export async function OccasionHeader({ occasion }: OccasionHeaderProps) {
   const t = await getTranslations("occasions");
   return (
     <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-14 sm:px-6 md:grid-cols-[5fr_6fr] md:gap-16 md:pt-14 md:pb-20">
-      <div data-slot="occasion-hero" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-muted">
+      <div data-slot="occasion-hero" className="relative aspect-[4/5] overflow-hidden rounded-t-[16rem] rounded-b-[2rem] bg-muted">
         <Image
           src={OCCASION_PHOTOS[occasion.slug]}
           alt={t(`photoAlt.${OCCASION_PHOTO_ALT_KEYS[occasion.slug]}`)}

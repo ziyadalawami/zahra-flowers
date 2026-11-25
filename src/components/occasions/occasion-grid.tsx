@@ -9,8 +9,8 @@ type OccasionGridProps = {
 };
 
 /**
- * The eight occasion photos on the overview page: two columns on phones, four from `lg`. Every
- * other column sits lower, so the grid reads like a gallery wall rather than a table.
+ * The eight occasion photos on the overview page: two columns on phones, four from `lg`, every
+ * row level (redesign 2026-11-25: the staggered columns left ragged gaps).
  */
 export function OccasionGrid({ occasions, label, headingLevel = 2 }: OccasionGridProps) {
   return (
@@ -20,7 +20,7 @@ export function OccasionGrid({ occasions, label, headingLevel = 2 }: OccasionGri
       className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-14"
     >
       {occasions.map((occasion) => (
-        <li key={occasion.slug} className="min-w-0 even:translate-y-8 lg:even:translate-y-14">
+        <li key={occasion.slug} className="min-w-0">
           <OccasionTile
             occasion={occasion}
             headingLevel={headingLevel}

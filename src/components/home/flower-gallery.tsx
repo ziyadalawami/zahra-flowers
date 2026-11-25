@@ -5,24 +5,27 @@ import marketStall from "@/assets/images/gallery/market-stall.jpg";
 import roseBasket from "@/assets/images/gallery/rose-basket.jpg";
 import workbench from "@/assets/images/gallery/workbench.jpg";
 import wrappedOnLinen from "@/assets/images/gallery/wrapped-on-linen.jpg";
-import { SprigMark } from "@/components/brand/botanical-marks";
 import { cn } from "@/lib/utils";
+import { SectionHeading } from "./section-heading";
 
-type GalleryPhotoId = "wrappedOnLinen" | "roseBasket" | "chalkboard" | "workbench" | "marketStall";
+type GalleryPhotoId =
+  "wrappedOnLinen" | "roseBasket" | "chalkboard" | "workbench" | "marketStall";
 
 type GalleryPhoto = {
   /** Also the message key: `home.gallery.photos.<id>`. */
   id: GalleryPhotoId;
   image: StaticImageData;
-  /** Where the tile sits in the mosaic, on phones and from `lg` up. */
+  /** Where the tile sits in the mosaic, on phones and from `lg` up, and its shape. */
   tile: string;
   /** Which part of the photo stays in view when the tile crops it. */
   focus: string;
   sizes: string;
 };
 
-const SMALL = "(min-width: 1024px) 17rem, 50vw";
-const WIDE = "(min-width: 1024px) 35rem, 100vw";
+// Every tile crops its photo (object-cover), the tall ones deeply, so each asks for a source
+// wider than the tile itself to stay sharp once cropped.
+const SMALL = "(min-width: 1024px) 34rem, 100vw";
+const WIDE = "(min-width: 1024px) 50rem, 150vw";
 
 /*
  * The mosaic, four columns by two rows from `lg` up:
@@ -31,9 +34,27 @@ const WIDE = "(min-width: 1024px) 35rem, 100vw";
  * On phones, two columns: the first photo tall beside two small ones, then two wide ones.
  */
 const PHOTOS: readonly GalleryPhoto[] = [
-  { id: "wrappedOnLinen", image: wrappedOnLinen, tile: "row-span-2", focus: "object-[50%_60%]", sizes: SMALL },
-  { id: "roseBasket", image: roseBasket, tile: "", focus: "object-[45%_40%]", sizes: SMALL },
-  { id: "chalkboard", image: chalkboard, tile: "", focus: "object-[38%_50%]", sizes: SMALL },
+  {
+    id: "wrappedOnLinen",
+    image: wrappedOnLinen,
+    tile: "row-span-2",
+    focus: "object-[50%_60%]",
+    sizes: SMALL,
+  },
+  {
+    id: "roseBasket",
+    image: roseBasket,
+    tile: "",
+    focus: "object-[45%_40%]",
+    sizes: SMALL,
+  },
+  {
+    id: "chalkboard",
+    image: chalkboard,
+    tile: "",
+    focus: "object-[38%_50%]",
+    sizes: SMALL,
+  },
   {
     id: "workbench",
     image: workbench,
@@ -51,10 +72,11 @@ const PHOTOS: readonly GalleryPhoto[] = [
 ];
 
 /**
- * The first thing under the hero (design polish 2026-11-19): a small mosaic of real-life photos
- * from around the flower market and the studio, so the page opens with the place before the
- * products. A quiet label rather than a big heading. The photos are real (sources in
- * src/assets/images/CREDITS.md) and show no people (constitution VII). They slowly zoom on hover.
+ * The first thing under the hero (design polish 2026-11-19; redesign 2026-11-25): a heading and
+ * a mosaic of real-life photos from around the flower market and the studio, so the page opens
+ * with the place before the products. Every photo has the same soft corners as the hero frame,
+ * and the heading and its line of text share one row, so the mosaic sits close under them. The photos are real (sources in src/assets/images/CREDITS.md) and
+ * show no people (constitution VII). Each one drifts a little closer on hover.
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
@@ -62,18 +84,27 @@ export async function FlowerGallery() {
     <section
       data-slot="home-gallery"
       aria-labelledby="home-gallery-title"
-      className="mx-auto w-full max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20"
+      className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
     >
-      <div className="mb-8 flex items-center justify-center gap-3 sm:mb-10">
-        <SprigMark className="w-12 text-leaf" />
-        <h2 id="home-gallery-title" className="label-caps text-primary">
-          {t("title")}
-        </h2>
-        <SprigMark className="w-12 -scale-x-100 text-leaf rtl:scale-x-100" />
-      </div>
-      <ul className="grid auto-rows-[11rem] grid-cols-2 gap-3 sm:auto-rows-[15rem] sm:gap-4 lg:grid-cols-4 lg:grid-rows-[16rem_16rem] lg:gap-5">
+      <SectionHeading
+        id="home-gallery-title"
+        eyebrow={t("eyebrow")}
+        title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
+        action={
+          <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">
+            {t("body")}
+          </p>
+        }
+      />
+      <ul className="mt-12 grid auto-rows-[11rem] grid-cols-2 gap-3 sm:mt-16 sm:auto-rows-[15rem] sm:gap-4 lg:grid-cols-4 lg:grid-rows-[16rem_16rem] lg:gap-4">
         {PHOTOS.map((photo) => (
-          <li key={photo.id} className={cn("group relative overflow-hidden rounded-sm bg-muted", photo.tile)}>
+          <li
+            key={photo.id}
+            className={cn(
+              "group relative overflow-hidden rounded-md bg-muted",
+              photo.tile,
+            )}
+          >
             <Image
               src={photo.image}
               alt={t(`photos.${photo.id}`)}
@@ -81,7 +112,7 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none",
+                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
                 photo.focus,
               )}
             />

@@ -73,19 +73,45 @@ export function SprigMark({ className }: MarkProps) {
   );
 }
 
-/** The single flower on its own, for small places (the header, the favicon, ornaments). */
+/**
+ * The petal line (redesign 2026-11-25): five petals drawn as one unbroken stroke, a rose curve
+ * r = cos(5θ) with rounded petals, traced once round. Computed once; two decimals are plenty
+ * at icon sizes.
+ */
+const PETAL_LINE = (() => {
+  const steps = 180;
+  const points: string[] = [];
+  for (let i = 0; i <= steps; i += 1) {
+    const angle = (Math.PI * i) / steps;
+    // The square root rounds the petals out; a plain rose curve reads as a thin star when small.
+    const wave = Math.cos(5 * angle);
+    const radius = 9.4 * Math.sign(wave) * Math.sqrt(Math.abs(wave));
+    // Turned so one petal points straight up.
+    const x = radius * Math.sin(angle);
+    const y = -radius * Math.cos(angle);
+    points.push(`${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+  return `M${points.join("L")}Z`;
+})();
+
+/**
+ * The brand mark (the logo, the seal, small ornaments): the petal line with a dot at its heart,
+ * the "zahra" (flower) of the name. Decorative; the store name is always given as text with it.
+ */
 export function BloomMark({ className }: MarkProps) {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="-10 -10 20 20"
+      viewBox="-11 -11 22 22"
       fill="none"
       stroke="currentColor"
-      strokeWidth={0.9}
+      strokeWidth={0.8}
+      strokeLinejoin="round"
       className={className}
     >
-      <Bloom />
+      <path d={PETAL_LINE} fill="currentColor" fillOpacity={0.1} />
+      <circle r={1.3} fill="currentColor" stroke="none" />
     </svg>
   );
 }
