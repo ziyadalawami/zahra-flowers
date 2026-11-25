@@ -13,6 +13,7 @@ import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { wishlistPageNoticeSchema } from "@/lib/wishlist/page-notice";
 import { pendingWishlistProductSchema } from "@/lib/wishlist/schemas";
 import { readWishlist } from "@/lib/wishlist/wishlist-store";
+import { AccountShell } from "@/components/account/account-shell";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -46,28 +47,30 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
   const noticeProduct = noticeSlug ? await getProductBySlug(noticeSlug) : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
-        <p data-slot="wishlist-count" className="text-muted-foreground">
-          {t("count", { count: items.length })}
-        </p>
+    <AccountShell
+      current="wishlist"
+      id="wishlist-title"
+      title={t("title")}
+      body={t("count", { count: items.length })}
+      bodySlot="wishlist-count"
+    >
+      <div className="flex flex-col gap-8">
+        {notice ? (
+          <WishlistPageNotice
+            notice={notice}
+            productName={noticeProduct ? localizeProductName(noticeProduct, locale) : null}
+          />
+        ) : null}
+        {items.length === 0 ? (
+          <WishlistEmpty />
+        ) : (
+          <ul aria-label={t("listLabel")} data-slot="wishlist-list" className="grid gap-4 md:grid-cols-2">
+            {items.map((item) => (
+              <WishlistItem key={item.slug} item={item} />
+            ))}
+          </ul>
+        )}
       </div>
-      {notice ? (
-        <WishlistPageNotice
-          notice={notice}
-          productName={noticeProduct ? localizeProductName(noticeProduct, locale) : null}
-        />
-      ) : null}
-      {items.length === 0 ? (
-        <WishlistEmpty />
-      ) : (
-        <ul aria-label={t("listLabel")} data-slot="wishlist-list" className="grid gap-4 md:grid-cols-2">
-          {items.map((item) => (
-            <WishlistItem key={item.slug} item={item} />
-          ))}
-        </ul>
-      )}
-    </div>
+    </AccountShell>
   );
 }

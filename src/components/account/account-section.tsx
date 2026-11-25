@@ -12,7 +12,7 @@ type AccountSectionProps = {
 export function AccountSection({ id, heading, description, children }: AccountSectionProps) {
   const headingId = `${id}-heading`;
   return (
-    <section id={id} aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-6 border-t border-border pt-10">
+    <section id={id} aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-6 border-t border-border pt-10 first:border-t-0 first:pt-0">
       <div className="flex flex-col gap-2">
         <h2 id={headingId} className="font-display text-2xl text-foreground sm:text-3xl">
           {heading}

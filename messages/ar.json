@@ -606,6 +606,7 @@
     }
   },
   "accountMenu": {
+    "pagesLabel": "صفحات الحساب",
     "label": "قائمة حساب {name}",
     "signedInAs": "مسجّل الدخول باسم",
     "logOut": "تسجيل الخروج",
@@ -1905,6 +1906,7 @@
     }
   },
   "account": {
+    "sectionsLabel": "أقسام هذه الصفحة",
     "title": "حسابي",
     "description": "بياناتك وعناوينك المحفوظة وكلمة المرور.",
     "details": {

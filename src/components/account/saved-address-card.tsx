@@ -4,6 +4,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Link } from "@/i18n/navigation";
 import { DeleteAddressForm } from "./delete-address-form";
 import { SetDefaultForm } from "./set-default-form";
+import { Button } from "@/components/ui/button";
 
 /** The name that identifies an address: its label, or the recipient when it has none. */
 export function addressDisplayName(address: Pick<SavedAddress, "label" | "recipientName">): string {
@@ -55,14 +56,12 @@ export async function SavedAddressCard({ address }: { address: SavedAddress }) {
         ) : null}
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start">
-        <Link
-          href={`/account/addresses/${address.id}`}
-          aria-label={t("editLabel", { name })}
-          className="label-caps relative inline-flex min-h-11 items-center justify-center rounded-sm border border-primary/50 px-6 text-primary transition-colors duration-150 hover:border-primary hover:bg-primary hover:text-primary-foreground"
-        >
-          {t("edit")}
-          <PendingLinkIndicator />
-        </Link>
+        <Button asChild variant="outline" className="relative">
+          <Link href={`/account/addresses/${address.id}`} aria-label={t("editLabel", { name })}>
+            {t("edit")}
+            <PendingLinkIndicator />
+          </Link>
+        </Button>
         {address.isDefault ? null : <SetDefaultForm addressId={address.id} name={name} />}
         <DeleteAddressForm addressId={address.id} name={name} />
       </div>

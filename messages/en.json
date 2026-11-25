@@ -606,6 +606,7 @@
     }
   },
   "accountMenu": {
+    "pagesLabel": "Account pages",
     "label": "Account menu for {name}",
     "signedInAs": "Signed in as",
     "logOut": "Log out",
@@ -1905,6 +1906,7 @@
     }
   },
   "account": {
+    "sectionsLabel": "Sections of this page",
     "title": "My account",
     "description": "Your details, saved addresses and password.",
     "details": {

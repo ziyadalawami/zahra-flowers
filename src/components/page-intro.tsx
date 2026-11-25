@@ -18,6 +18,8 @@ type PageIntroProps = {
   /** The page's one heading; an `<em>` in it is the accent word. */
   title: ReactNode;
   body?: string;
+  /** `data-slot` of the body line. */
+  bodySlot?: string;
   slot?: string;
 };
 
@@ -29,7 +31,7 @@ type PageIntroProps = {
  * pages (About, Contact) open with a photo instead but share the eyebrow, rule and heading. The
  * words rise in once on load (`hero-enter`).
  */
-export function PageIntro({ id, eyebrow, rule = true, title, body, slot }: PageIntroProps) {
+export function PageIntro({ id, eyebrow, rule = true, title, body, bodySlot, slot }: PageIntroProps) {
   return (
     <section
       data-slot={slot}
@@ -49,7 +51,7 @@ export function PageIntro({ id, eyebrow, rule = true, title, body, slot }: PageI
           {title}
         </h1>
         {body ? (
-          <p className="mt-5 max-w-lg text-lg leading-relaxed break-words text-muted-foreground">{body}</p>
+          <p data-slot={bodySlot} className="mt-5 max-w-lg text-lg leading-relaxed break-words text-muted-foreground">{body}</p>
         ) : null}
       </div>
     </section>

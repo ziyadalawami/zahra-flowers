@@ -8,6 +8,7 @@ import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { localizeOrderListItem } from "@/lib/checkout/localize-order";
 import { listOrders } from "@/lib/checkout/order-store";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { AccountShell } from "@/components/account/account-shell";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -30,9 +31,8 @@ export default async function OrdersPage({ params }: PageProps) {
   const orders = (await listOrders(session.user.id)).map(localizeOrderListItem);
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
-      {orders.length === 0 ? <OrdersEmpty /> : <OrderList orders={orders} />}
-    </div>
+    <AccountShell current="orders" id="orders-title" title={t("title")}>
+      <div className="max-w-4xl">{orders.length === 0 ? <OrdersEmpty /> : <OrderList orders={orders} />}</div>
+    </AccountShell>
   );
 }

@@ -14,6 +14,7 @@ import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { toOwnReviewView } from "@/lib/reviews/localize-review";
 import { reviewProductSlugSchema } from "@/lib/reviews/review-schemas";
 import { readMyReviews, readReadyToReview } from "@/lib/reviews/review-store";
+import { AccountShell } from "@/components/account/account-shell";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -58,29 +59,27 @@ export default async function MyReviewsPage({ params, searchParams }: PageProps)
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 py-10 sm:px-6 sm:py-14">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("description")}</p>
-      </div>
-      {noticeText ? <AccountStatus focusKey={notice}>{noticeText}</AccountStatus> : null}
+    <AccountShell current="reviews" id="reviews-title" title={t("title")} body={t("description")}>
+      <div className="flex max-w-4xl flex-col gap-10">
+        {noticeText ? <AccountStatus focusKey={notice}>{noticeText}</AccountStatus> : null}
 
-      <section aria-labelledby="ready-heading" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id="ready-heading" className="text-2xl text-foreground">
-            {t("readyHeading")}
+        <section aria-labelledby="ready-heading" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="ready-heading" className="text-2xl text-foreground">
+              {t("readyHeading")}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t("readyIntro")}</p>
+          </div>
+          <ReadyToReviewList products={readyProducts} />
+        </section>
+
+        <section aria-labelledby="mine-heading" className="flex flex-col gap-4">
+          <h2 id="mine-heading" className="text-2xl text-foreground">
+            {t("heading")}
           </h2>
-          <p className="text-sm text-muted-foreground">{t("readyIntro")}</p>
-        </div>
-        <ReadyToReviewList products={readyProducts} />
-      </section>
-
-      <section aria-labelledby="mine-heading" className="flex flex-col gap-4">
-        <h2 id="mine-heading" className="text-2xl text-foreground">
-          {t("heading")}
-        </h2>
-        <MyReviewsList items={items} />
-      </section>
-    </div>
+          <MyReviewsList items={items} />
+        </section>
+      </div>
+    </AccountShell>
   );
 }

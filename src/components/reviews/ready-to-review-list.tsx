@@ -13,7 +13,7 @@ export async function ReadyToReviewList({ products }: { products: readonly Revie
   return (
     <ul data-slot="ready-to-review-list" className="grid gap-4 sm:grid-cols-2">
       {products.map((product) => (
-        <li key={product.id} className="flex items-center gap-4 rounded-sm border border-border bg-card p-3">
+        <li key={product.id} className="flex items-center gap-4 rounded-md border border-border bg-card p-3">
           {product.image ? (
             <Image
               src={product.image.path}

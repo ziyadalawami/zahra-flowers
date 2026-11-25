@@ -16,7 +16,7 @@ import { WishlistItemRow } from "./wishlist-item-row";
 export function WishlistItem({ item }: { item: WishlistItemView }) {
   return (
     <WishlistItemRow productSlug={item.slug}>
-      <Card className="h-full flex-row gap-4 p-4 sm:py-4">
+      <Card className="h-full flex-row gap-4 rounded-md p-4 shadow-none! sm:py-4">
         <Link
           href={`/products/${item.slug}`}
           tabIndex={-1}
