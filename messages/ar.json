@@ -223,6 +223,12 @@
   "product": {
     "backToCategory": "العودة إلى {category}",
     "descriptionHeading": "عن هذا المنتج",
+    "deliveryLabel": "التوصيل والدفع",
+    "delivery": {
+      "slots": "يصل في الموعد الذي تختاره: صباحًا أو ظهرًا أو مساءً",
+      "sameDay": "توصيل في اليوم نفسه عند الطلب قبل {hours, number, latn} ساعة من بدء الموعد",
+      "payment": "ادفع بالبطاقة، أو نقدًا عند الاستلام"
+    },
     "gallery": {
       "label": "صور المنتج",
       "showPhoto": "عرض الصورة {number} من {total}",

@@ -223,6 +223,12 @@
   "product": {
     "backToCategory": "Back to {category}",
     "descriptionHeading": "About this product",
+    "deliveryLabel": "Delivery and payment",
+    "delivery": {
+      "slots": "Delivered in the morning, afternoon or evening slot you choose",
+      "sameDay": "Same-day delivery when you order {hours, number, latn} hours before a slot starts",
+      "payment": "Pay by card, or in cash when it arrives"
+    },
     "gallery": {
       "label": "Product photos",
       "showPhoto": "Show photo {number} of {total}",

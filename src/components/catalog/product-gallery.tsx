@@ -13,8 +13,8 @@ type ProductGalleryProps = {
 
 const subscribeNothing = () => () => {};
 
-const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden rounded-2xl bg-muted";
-const PHOTO_SIZES = "(min-width: 1024px) 50vw, 100vw";
+const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden rounded-md bg-muted";
+const PHOTO_SIZES = "(min-width: 1024px) 42rem, 100vw";
 const NAV_BUTTON =
   "absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 backdrop-blur-sm text-foreground shadow-sm transition-[opacity,color] duration-150 hover:text-primary disabled:pointer-events-none disabled:opacity-0";
 
@@ -109,7 +109,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
           aria-label={t("strip")}
           tabIndex={0}
           data-slot="product-gallery-strip"
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-md [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
         >
           {images.map((image, index) => (
             <figure
@@ -168,7 +168,7 @@ export function ProductGallery({ images }: ProductGalleryProps) {
               onClick={hydrated ? (event) => handleThumbnailClick(event, index) : undefined}
               data-slot="product-gallery-thumbnail"
               className={cn(
-                "relative block size-16 overflow-hidden rounded-xl border-2 border-transparent bg-muted opacity-70 transition-[opacity,border-color] duration-150 hover:opacity-100 sm:size-20",
+                "relative block size-16 overflow-hidden rounded-sm border-2 border-transparent bg-muted opacity-70 transition-[opacity,border-color] duration-150 hover:opacity-100 sm:size-20",
                 "aria-[current=true]:border-primary aria-[current=true]:opacity-100",
               )}
             >

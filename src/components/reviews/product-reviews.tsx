@@ -27,16 +27,31 @@ export async function ProductReviews({
 }) {
   const t = await getTranslations("reviews.section");
   return (
-    <section id="reviews" aria-labelledby="reviews-heading" className={`flex scroll-mt-24 flex-col gap-6 ${className ?? ""}`}>
-      <div className="flex flex-col gap-3 border-t border-border pt-8">
-        <h2 id="reviews-heading" className="text-3xl text-foreground sm:text-4xl">
+    <section
+      id="reviews"
+      aria-labelledby="reviews-heading"
+      className={`flex scroll-mt-24 flex-col gap-6 ${className ?? ""}`}
+    >
+      <div className="flex flex-col gap-4">
+        <h2
+          id="reviews-heading"
+          className="text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl"
+        >
           {t("heading")}
         </h2>
-        {rating ? <RatingSummary rating={rating} variant="page" href="#reviews-list" /> : <p className="text-muted-foreground">{t("empty")}</p>}
+        {rating ? (
+          <RatingSummary rating={rating} variant="page" href="#reviews-list" />
+        ) : (
+          <p className="text-muted-foreground">{t("empty")}</p>
+        )}
       </div>
       <ReviewPrompt productSlug={productSlug} />
       {reviews.length > 0 ? (
-        <div id="reviews-list" data-slot="reviews-list" className="flex flex-col gap-6">
+        <div
+          id="reviews-list"
+          data-slot="reviews-list"
+          className="flex flex-col gap-6"
+        >
           {reviews.map((review) => (
             <ReviewCard key={review.id} review={review} />
           ))}
