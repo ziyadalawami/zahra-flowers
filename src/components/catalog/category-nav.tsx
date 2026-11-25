@@ -1,4 +1,5 @@
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { CategoryTabsScroll } from "@/components/catalog/category-tabs-scroll";
 import { Link } from "@/i18n/navigation";
 import type { CategoryView } from "@/lib/catalog/localize";
 
@@ -17,19 +18,22 @@ type CategoryNavProps = {
   preserveQuery?: string;
 };
 
-// Filled when current, so the current choice differs by shape and not by color alone (FR-005).
+// Text tabs on a hairline (redesign 2026-11-25). The current one is underlined as well as rose,
+// so it differs by shape and not by colour alone (FR-005); hover draws the same underline in.
 const LINK_CLASSES =
-  "label-caps relative inline-flex min-h-11 items-center rounded-full border border-border px-5 text-foreground transition-colors duration-150 hover:border-primary hover:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
+  "label-caps relative inline-flex min-h-12 shrink-0 text-[0.8125rem] [&:lang(ar)]:text-base items-center whitespace-nowrap text-foreground/75 transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
 
 /**
  * The category choices above the product grid (specs/004-product-catalog FR-005, FR-006):
  * "all" first, then the categories in their fixed order. Each is a real link with its own
- * address, and the row wraps instead of scrolling sideways (FR-008).
+ * address. The row stays on one line: when it is wider than the screen it scrolls on its own,
+ * fading out at the edge that has more tabs (`category-tabs` in globals.css), so the page itself
+ * never scrolls sideways (FR-008).
  */
 export function CategoryNav({ label, allLabel, categories, currentSlug, preserveQuery = "" }: CategoryNavProps) {
   return (
-    <nav aria-label={label}>
-      <ul className="flex flex-wrap justify-center gap-2">
+    <nav aria-label={label} className="border-b border-border">
+      <ul id="category-tabs" className="category-tabs flex gap-x-7 sm:gap-x-9">
         <li>
           <Link
             href={`/shop${preserveQuery}`}
@@ -53,6 +57,7 @@ export function CategoryNav({ label, allLabel, categories, currentSlug, preserve
           </li>
         ))}
       </ul>
+      <CategoryTabsScroll listId="category-tabs" />
     </nav>
   );
 }

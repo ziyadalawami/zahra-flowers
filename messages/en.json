@@ -130,7 +130,9 @@
     "categoryDescription": "{category} from Zahra Flowers, fresh and ready to send.",
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
-    "backToAll": "See all products"
+    "backToAll": "See all products",
+    "eyebrow": "The shop",
+    "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose."
   },
   "occasions": {
     "title": "Occasions",

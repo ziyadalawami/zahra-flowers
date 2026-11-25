@@ -67,7 +67,7 @@ function toggle<T>(list: readonly T[], value: T, on: boolean): T[] {
 
 const subscribeNothing = () => () => {};
 
-const FIELDSET_CLASSES = "flex flex-col gap-1 border-t border-border pt-4 first:border-t-0 first:pt-0";
+const FIELDSET_CLASSES = "flex flex-col gap-1 pt-4 first:pt-0";
 const LEGEND_CLASSES = "label-caps mb-2 text-foreground";
 const OPTION_CLASSES =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 text-base text-foreground transition-colors duration-150 hover:text-primary";
