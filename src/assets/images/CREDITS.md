@@ -4,7 +4,7 @@ Placeholder photos, to be replaced by the store's own photography. Every image f
 constitution Principle VII: people may appear, from hands to full bodies, but never facial
 details, and there are no religious themes. Each was checked by eye before it was added.
 
-## Hero, gallery and occasion photos (`hero/`, `gallery/`, `occasions/`)
+## Hero, gallery, occasion and About photos (`hero/`, `gallery/`, `occasions/`, `about/`)
 
 Real-life photos (design polish 2026-11-19), cropped and resized by `npm run photos:prepare`
 (originals in `design/photos-raw/`, brief: `design/photo-brief.md`). Each shows flowers or a
@@ -28,6 +28,11 @@ still life only, with no people, hands or faces, and no readable brand names.
 | `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
 | `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
 | `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `about/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
+| `about/journey-source.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
+| `about/journey-arrange.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
+| `about/journey-fresh.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
+| `about/journey-deliver.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
 
 When a photo is replaced, replace its row with the new source (for AI-generated images: the
 tool and the date).

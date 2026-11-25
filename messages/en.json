@@ -259,8 +259,58 @@
   },
   "about": {
     "title": "About us",
-    "description": "Learn about Zahra Flowers.",
-    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered."
+    "description": "Zahra is a flower studio that chooses stems fresh, ties every bouquet by hand and delivers on the day you choose.",
+    "eyebrow": "About Zahra",
+    "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
+    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
+    "heroAlt": "A florist's wooden table with cream ranunculus, deep plum anemones and scissors, buckets of hydrangeas and roses behind",
+    "journey": {
+      "eyebrow": "How it works",
+      "title": "From the market <em>to their door</em>",
+      "steps": {
+        "source": {
+          "title": "Chosen at the market",
+          "body": "Each morning we pick stems for their colour, their scent and the season.",
+          "alt": "Galvanised buckets of blush peonies, white roses and eucalyptus on a studio floor"
+        },
+        "arrange": {
+          "title": "Tied by hand",
+          "body": "Every bouquet is arranged and tied by hand in our studio.",
+          "alt": "Two hands tying the stems of a rose and anemone bouquet with twine, cut leaves and scissors on the table"
+        },
+        "card": {
+          "title": "A card for your words",
+          "body": "Add a gift message at checkout and we write it on a card that travels with the flowers.",
+          "alt": "A bouquet of blush roses and plum anemones in a glass vase beside a blank folded card"
+        },
+        "deliver": {
+          "title": "At their door on your day",
+          "body": "Pick a morning, afternoon or evening slot. Same-day orders are open until two hours before a slot starts.",
+          "alt": "A wrapped bouquet tied with a plum ribbon, resting in an open delivery box on a jute rug"
+        }
+      }
+    },
+    "numbers": {
+      "eyebrow": "Delivery, in numbers",
+      "slots": {
+        "value": "{count, number, latn}",
+        "body": "Morning, afternoon or evening. You choose."
+      },
+      "ahead": {
+        "value": "{count, number, latn}",
+        "body": "Pick any delivery date up to two months from today."
+      },
+      "sameDay": {
+        "value": "{count, number, latn}h",
+        "body": "Order for today until two hours before the delivery time you want."
+      }
+    },
+    "close": {
+      "title": "Find flowers <em>for someone</em>",
+      "body": "Browse this week's bouquets, or start from the reason you're sending them.",
+      "shop": "Shop bouquets",
+      "occasions": "Shop by occasion"
+    }
   },
   "contact": {
     "title": "Contact us",
