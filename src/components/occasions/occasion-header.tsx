@@ -1,45 +1,40 @@
-import Image from "next/image";
+import { ArrowLeftIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { PageIntro } from "@/components/page-intro";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
-import { OCCASION_PHOTO_ALT_KEYS, OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionHeaderProps = { occasion: OccasionView };
 
 /**
- * The top of an occasion page: the occasion's own studio photo beside its name and description
- * (specs/005-shop-discovery FR-006; constitution VII as amended 2026-11-18). Photo first on
- * phones; side by side from `md`, with the text at the reading end.
+ * The top of an occasion page (specs/005-shop-discovery FR-006 as amended 2026-11-25): the
+ * shared `PageIntro`, with a link back to every occasion as its eyebrow (like the product page's
+ * category link), then the occasion's name and description. The products follow straight away.
  */
 export async function OccasionHeader({ occasion }: OccasionHeaderProps) {
   const t = await getTranslations("occasions");
   return (
-    <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-14 sm:px-6 md:grid-cols-[5fr_6fr] md:gap-16 md:pt-14 md:pb-20">
-      <div data-slot="occasion-hero" className="relative aspect-[4/5] overflow-hidden rounded-t-[16rem] rounded-b-[2rem] bg-muted">
-        <Image
-          src={OCCASION_PHOTOS[occasion.slug]}
-          alt={t(`photoAlt.${OCCASION_PHOTO_ALT_KEYS[occasion.slug]}`)}
-          fill
-          priority
-          sizes="(min-width: 768px) 30rem, 100vw"
-          placeholder={"blur"}
-          className="object-cover"
-        />
-      </div>
-      <div className="flex flex-col items-start gap-5">
+    <PageIntro
+      id="occasion-title"
+      slot="occasion-header"
+      rule={false}
+      eyebrow={
         <Link
           href="/occasions"
-          className="label-caps relative inline-flex min-h-11 items-center text-primary underline-offset-8 hover:underline"
+          className="group/back relative -my-3 inline-flex min-h-11 w-fit items-center gap-2 transition-colors duration-150 hover:text-foreground"
         >
+          <ArrowLeftIcon
+            aria-hidden="true"
+            strokeWidth={1.25}
+            className="size-4 transition-transform duration-200 group-hover/back:-translate-x-1 rtl:-scale-x-100 rtl:group-hover/back:translate-x-1"
+          />
           {t("title")}
           <PendingLinkIndicator />
         </Link>
-        <h1 className="text-5xl leading-[1.1] text-foreground break-words sm:text-6xl [&:lang(ar)]:leading-[1.4]">
-          {occasion.name}
-        </h1>
-        <p className="max-w-md text-lg leading-relaxed text-muted-foreground break-words">{occasion.description}</p>
-      </div>
-    </section>
+      }
+      title={occasion.name}
+      body={occasion.description}
+    />
   );
 }

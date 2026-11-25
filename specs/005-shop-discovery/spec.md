@@ -237,17 +237,18 @@ sample data, and every tile and card links to the right page.
   VII). The eight illustrations MUST share one style, look right in both languages without
   mirroring problems, and are decorative, since the occasion's name always appears with them.
   Illustrations support photos and never replace them: every page that shows occasion tiles
-  MUST also have a large real flower photo as its main visual (FR-005, FR-006, and the home
-  page's hero slider).
+  MUST also have real flower photos as its main visual (each occasion's own studio photo on the
+  overview, FR-005, and the home page's hero slider).
 - **FR-004**: A product MUST be assignable to any number of occasions, including none; an
   occasion MAY have any number of products.
-- **FR-005**: The site MUST have an occasions overview page that opens with a large flower photo
-  (with translated alt text) and lists all eight occasions in order, each linking to its own
-  occasion page.
-- **FR-006**: Each occasion MUST have its own page that opens with a large photo (the main photo
-  of its first product in display order, with that photo's alt text), followed by its name,
-  description, and all products assigned to it, in the store's product display order, using the
-  shop's product card.
+- **FR-005**: The site MUST have an occasions overview page that lists all eight occasions in
+  order, each with its own studio photo and linking to its own occasion page. (Amended
+  2026-11-25 by the redesign: the overview opens with the shop's text header, as the photos
+  follow straight away; it no longer opens with a separate large photo.)
+- **FR-006**: Each occasion MUST have its own page that opens with its name and description,
+  followed by all products assigned to it, in the store's product display order, using the
+  shop's product card. (Amended 2026-11-25 by the redesign: like the shop's category pages, it
+  opens with words and goes straight to the product photos, without a large photo of its own.)
 - **FR-007**: The header navigation and the mobile menu MUST include an "Occasions" item leading to
   the overview, placed after "Shop", and marked current on the overview and on every occasion
   page.

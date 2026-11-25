@@ -38,7 +38,10 @@ export async function ContactIntro() {
       className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-16"
     >
       <div className="hero-enter flex flex-col items-start lg:col-span-7">
-        <p className="label-caps text-primary">{t("eyebrow")}</p>
+        <p className="label-caps flex items-center gap-3 text-primary">
+          <span aria-hidden="true" className="h-px w-10 bg-primary/50" />
+          {t("eyebrow")}
+        </p>
         <h1
           id="contact-title"
           className="mt-4 text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl lg:text-7xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl lg:[&:lang(ar)]:text-6xl [&_em]:text-primary"

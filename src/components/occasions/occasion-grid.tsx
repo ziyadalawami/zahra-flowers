@@ -5,28 +5,22 @@ type OccasionGridProps = {
   occasions: readonly OccasionView[];
   /** Translated name of the list, for assistive tech. */
   label: string;
-  headingLevel?: 2 | 3;
 };
 
 /**
- * The eight occasion photos on the overview page: two columns on phones, four from `lg`, every
- * row level (redesign 2026-11-25: the staggered columns left ragged gaps).
+ * The eight occasions on the overview page, spaced like the product grid: two columns on phones,
+ * four from `lg`, every row level.
  */
-export function OccasionGrid({ occasions, label, headingLevel = 2 }: OccasionGridProps) {
+export function OccasionGrid({ occasions, label }: OccasionGridProps) {
   return (
     <ul
       data-slot="occasion-grid"
       aria-label={label}
-      className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4 lg:gap-y-14"
+      className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4"
     >
       {occasions.map((occasion) => (
         <li key={occasion.slug} className="min-w-0">
-          <OccasionTile
-            occasion={occasion}
-            headingLevel={headingLevel}
-            sizes="(min-width: 1024px) 25vw, 50vw"
-            showDescription
-          />
+          <OccasionTile occasion={occasion} sizes="(min-width: 1024px) 18rem, 50vw" />
         </li>
       ))}
     </ul>
