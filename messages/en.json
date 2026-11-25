@@ -496,6 +496,7 @@
   },
   "auth": {
     "loading": "Loading…",
+    "eyebrow": "Your account",
     "fields": {
       "name": "Name",
       "email": "Email",

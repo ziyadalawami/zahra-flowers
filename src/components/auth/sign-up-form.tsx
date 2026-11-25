@@ -104,7 +104,7 @@ export function SignUpForm() {
         <SubmitButton label={t("signUp.submit")} pendingLabel={t("signUp.pending")} />
       </form>
 
-      <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
+      <p className="flex flex-wrap items-center gap-x-2 border-t border-border pt-4 text-muted-foreground">
         <span>{t("signUp.haveAccount")}</span>
         <Link href="/login" className={AUTH_LINK_CLASSES}>
           {t("signUp.logIn")}

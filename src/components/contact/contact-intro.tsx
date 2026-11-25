@@ -1,7 +1,8 @@
-import Image from "next/image";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import contactPhoto from "@/assets/images/contact/intro.jpg";
+import { PAGE_TITLE_CLASSES } from "@/components/page-intro";
+import { ArchedPhoto } from "@/components/arched-photo";
 import { Button } from "@/components/ui/button";
 import { formatSlotTime } from "@/lib/locale-format";
 import { STORE_CONTACT } from "@/lib/store-contact";
@@ -44,7 +45,7 @@ export async function ContactIntro() {
         </p>
         <h1
           id="contact-title"
-          className="mt-4 text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl lg:text-7xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl lg:[&:lang(ar)]:text-6xl [&_em]:text-primary"
+          className={`mt-4 ${PAGE_TITLE_CLASSES}`}
         >
           {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
         </h1>
@@ -77,37 +78,12 @@ export async function ContactIntro() {
         </div>
       </div>
 
-      <div className="relative mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
-        <div className="relative mx-3 aspect-[4/5]">
-          <svg
-            aria-hidden="true"
-            focusable="false"
-            viewBox="0 0 100 125"
-            preserveAspectRatio="none"
-            className="absolute -inset-3 size-[calc(100%+1.5rem)] overflow-visible text-primary/35"
-          >
-            <path
-              d="M1 124V50A49 49 0 0 1 99 50V124"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1}
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <div className="group absolute inset-0 overflow-hidden rounded-t-full rounded-b-sm bg-muted">
-            <Image
-              src={contactPhoto}
-              alt={t("photoAlt")}
-              fill
-              preload
-              sizes="(min-width: 1024px) 28rem, 24rem"
-              placeholder={"blur"}
-              className="hero-photo-enter object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
-            />
-          </div>
-          <span aria-hidden="true" className="absolute inset-x-[-1.25rem] -bottom-4 h-2 rounded-full bg-border" />
-        </div>
-      </div>
+      <ArchedPhoto
+        src={contactPhoto}
+        alt={t("photoAlt")}
+        sizes="(min-width: 1024px) 28rem, 24rem"
+        className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none"
+      />
     </section>
   );
 }

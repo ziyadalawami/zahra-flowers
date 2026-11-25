@@ -1,4 +1,12 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * The size of every page's one heading (redesign 2026-11-25): shopping pages, About, Contact, the
+ * cart and checkout, and the auth pages. An `<em>` in it is the accent word.
+ */
+export const PAGE_TITLE_CLASSES =
+  "text-[2.75rem] leading-[1.02] break-words text-foreground sm:text-6xl lg:text-7xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl lg:[&:lang(ar)]:text-6xl [&_em]:text-primary";
 
 type PageIntroProps = {
   /** Id of the `<h1>`, which names the section. */
@@ -30,14 +38,13 @@ export function PageIntro({ id, eyebrow, rule = true, title, body, slot }: PageI
     >
       <div className="hero-enter flex flex-col items-start">
         {eyebrow ? (
-          <div className="label-caps mb-5 flex items-center gap-3 text-primary">
-            {rule ? <span aria-hidden="true" className="h-px w-10 bg-primary/50" /> : null}
+          <PageEyebrow rule={rule} className="mb-5">
             {eyebrow}
-          </div>
+          </PageEyebrow>
         ) : null}
         <h1
           id={id}
-          className="max-w-3xl text-[2.75rem] leading-[1.02] break-words text-foreground sm:text-6xl lg:text-7xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl lg:[&:lang(ar)]:text-6xl [&_em]:text-primary"
+          className={`max-w-3xl ${PAGE_TITLE_CLASSES}`}
         >
           {title}
         </h1>
@@ -46,5 +53,23 @@ export function PageIntro({ id, eyebrow, rule = true, title, body, slot }: PageI
         ) : null}
       </div>
     </section>
+  );
+}
+
+/** The small tracked line above a page heading, after a short rule (PageIntro, the auth pages). */
+export function PageEyebrow({
+  children,
+  rule = true,
+  className,
+}: {
+  children: ReactNode;
+  rule?: boolean;
+  className?: string;
+}) {
+  return (
+    <div className={cn("label-caps flex items-center gap-3 text-primary", className)}>
+      {rule ? <span aria-hidden="true" className="h-px w-10 bg-primary/50" /> : null}
+      {children}
+    </div>
   );
 }
