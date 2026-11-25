@@ -6,7 +6,7 @@
  *
  *   npm run photos:prepare            # process every photo that is there
  *   npm run photos:prepare -- --check # only list which photos are still missing
- *   npm run photos:prepare -- --only=occasions  # one group: hero, gallery, occasions, about or products
+ *   npm run photos:prepare -- --only=occasions  # one group: hero, gallery, occasions, about, contact or products
  *
  * Each photo is auto-oriented, cropped to its target ratio around the most interesting area,
  * resized, and saved as a JPEG (quality 82, metadata removed). Missing originals are skipped,
@@ -21,7 +21,7 @@ type Target = {
   raw: string;
   /** Other accepted names for the same original (tried after `raw`). */
   aliases?: string[];
-  group: "hero" | "gallery" | "occasions" | "about" | "products";
+  group: "hero" | "gallery" | "occasions" | "about" | "contact" | "products";
   /** Output file, relative to the repository root. */
   out: string;
   width: number;
@@ -103,6 +103,8 @@ const TARGETS: Target[] = [
     out: `src/assets/images/about/${name}.jpg`,
     ...PORTRAIT,
   })),
+  // The Contact page's still life, in the arched window (4:5).
+  { raw: "intro", group: "contact" as const, out: "src/assets/images/contact/intro.jpg", ...PORTRAIT },
   // Photo 1: front view on the studio backdrop (`<slug>-1` or `<slug>`). Photo 2: the same
   // product from directly above (`<slug>-2` or `<slug>-above`).
   ...PRODUCTS.flatMap((slug) =>

@@ -314,8 +314,47 @@
   },
   "contact": {
     "title": "Contact us",
-    "description": "Get in touch with Zahra Flowers.",
-    "body": "Our contact details are coming soon."
+    "description": "Email the Zahra flower studio about an order, a delivery or flowers for an occasion.",
+    "eyebrow": "Contact",
+    "heading": "Questions about an order? <em>Write to us</em>",
+    "body": "Send a note about an order, a delivery, or flowers for an occasion, and the studio will reply by email.",
+    "emailLabel": "Email",
+    "emailButton": "Email the studio",
+    "phoneLabel": "Phone",
+    "phoneButton": "Call the studio",
+    "districtLabel": "Studio",
+    "districtValue": "Garden Quarter",
+    "hoursLabel": "Studio hours",
+    "hoursValue": "Every day, {open} to {close}",
+    "photoAlt": "A posy of blush roses, cream ranunculus and plum anemones on linen by a window, beside blank cards, kraft envelopes and a fountain pen",
+    "help": {
+      "eyebrow": "Before you write",
+      "title": "Quick <em>answers</em>",
+      "body": "Most questions about an order can be answered from its own page.",
+      "myOrders": "Go to My orders",
+      "items": {
+        "track": {
+          "question": "Where is my order?",
+          "answer": "Open the order from My orders. Its page shows each step as it happens: placed, preparing, out for delivery and delivered, with the time of each."
+        },
+        "cancel": {
+          "question": "Can I change or cancel an order?",
+          "answer": "While an order is still pending, you can cancel it from its page and its items are released. Once the studio starts preparing it, it can no longer be cancelled online, so email us."
+        },
+        "delivery": {
+          "question": "When can my flowers arrive?",
+          "answer": "Choose a morning, afternoon or evening slot on any day up to {days, number, latn} days ahead. Same-day orders are open until {hours, number, latn} hours before a slot starts."
+        },
+        "payment": {
+          "question": "How can I pay?",
+          "answer": "Pay by card or in cash on delivery. A card payment has {minutes, number, latn} minutes to go through; if it doesn't, you can try again or switch to cash from the order page."
+        },
+        "gift": {
+          "question": "Can I add a message?",
+          "answer": "Yes. Write a gift message at checkout and it travels with the flowers. The recipient can be someone other than you."
+        }
+      }
+    }
   },
   "cart": {
     "title": "Your cart",
