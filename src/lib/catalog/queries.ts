@@ -59,6 +59,17 @@ export const getOccasions = cache(async () =>
   prisma.occasion.findMany({ orderBy: { position: "asc" } }),
 );
 
+/**
+ * How many products each occasion has, by slug, for the occasions overview (redesign 2026-11-25).
+ * Sold-out products count, since they stay in the occasion's listing (011).
+ */
+export const getOccasionProductCounts = cache(async (): Promise<Map<string, number>> => {
+  const rows = await prisma.occasion.findMany({
+    select: { slug: true, _count: { select: { products: true } } },
+  });
+  return new Map(rows.map((row) => [row.slug, row._count.products]));
+});
+
 /** Up to `limit` featured products in display order, for the home page (FR-031). */
 export const getFeaturedProducts = cache(async (limit = 4) =>
   prisma.product.findMany({

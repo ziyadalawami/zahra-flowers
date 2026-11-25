@@ -6,9 +6,12 @@ import type { CategoryView } from "@/lib/catalog/localize";
 type CategoryNavProps = {
   /** Translated name of the navigation landmark. */
   label: string;
-  /** Translated text of the "all products" choice. */
-  allLabel: string;
-  categories: readonly CategoryView[];
+  /** Translated text of the "all products" choice; without it the row has no "all" tab. */
+  allLabel?: string;
+  /** The tabs' entries: the shop's categories, or the occasions. */
+  categories: readonly Pick<CategoryView, "slug" | "name">[];
+  /** Where the tabs lead: `{basePath}` for "all", `{basePath}/{slug}` for each entry. */
+  basePath?: string;
   /** `null` when all products are showing. */
   currentSlug: string | null;
   /**
@@ -25,29 +28,39 @@ const LINK_CLASSES =
 
 /**
  * The category choices above the product grid (specs/004-product-catalog FR-005, FR-006):
- * "all" first, then the categories in their fixed order. Each is a real link with its own
+ * "all" first, then the categories in their fixed order. The occasion pages use the same row for
+ * the eight occasions, without "all" (redesign 2026-11-25). Each is a real link with its own
  * address. The row stays on one line: when it is wider than the screen it scrolls on its own,
  * fading out at the edge that has more tabs (`category-tabs` in globals.css), so the page itself
  * never scrolls sideways (FR-008).
  */
-export function CategoryNav({ label, allLabel, categories, currentSlug, preserveQuery = "" }: CategoryNavProps) {
+export function CategoryNav({
+  label,
+  allLabel,
+  categories,
+  basePath = "/shop",
+  currentSlug,
+  preserveQuery = "",
+}: CategoryNavProps) {
   return (
     <nav aria-label={label} className="border-b border-border">
       <ul id="category-tabs" className="category-tabs flex gap-x-7 sm:gap-x-9">
-        <li>
-          <Link
-            href={`/shop${preserveQuery}`}
-            aria-current={currentSlug === null ? "page" : undefined}
-            className={LINK_CLASSES}
-          >
-            {allLabel}
-            <PendingLinkIndicator />
-          </Link>
-        </li>
+        {allLabel ? (
+          <li>
+            <Link
+              href={`${basePath}${preserveQuery}`}
+              aria-current={currentSlug === null ? "page" : undefined}
+              className={LINK_CLASSES}
+            >
+              {allLabel}
+              <PendingLinkIndicator />
+            </Link>
+          </li>
+        ) : null}
         {categories.map((category) => (
           <li key={category.slug}>
             <Link
-              href={`/shop/${category.slug}${preserveQuery}`}
+              href={`${basePath}/${category.slug}${preserveQuery}`}
               aria-current={currentSlug === category.slug ? "page" : undefined}
               className={LINK_CLASSES}
             >

@@ -143,6 +143,7 @@
     "empty": "Nothing is available for this occasion yet. Please check back soon.",
     "backToShop": "Browse the shop",
     "listLabel": "All occasions",
+    "productCount": "{count, plural, =0 {Coming soon} one {{count, number, latn} product} other {{count, number, latn} products}}",
     "photoAlt": {
       "wedding": "A round bridal bouquet of white roses and peonies with a long ivory ribbon, lying on a white linen tablecloth",
       "newHome": "Blue and white hydrangeas in a white ceramic jug on an oak shelf against a sage green wall, a brass key beside it",
