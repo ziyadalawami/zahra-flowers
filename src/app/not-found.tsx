@@ -25,7 +25,7 @@ export default async function RootNotFound() {
           <p className="mt-4 text-lg text-muted-foreground">{t("description")}</p>
           <a
             href={`/${FALLBACK_LOCALE}`}
-            className="mt-8 inline-flex min-h-11 items-center rounded-sm bg-primary px-6 font-medium text-primary-foreground hover:bg-secondary-foreground"
+            className="label-caps mt-8 inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-primary-foreground transition-colors duration-150 hover:bg-secondary-foreground"
           >
             {t("backHome")}
           </a>
