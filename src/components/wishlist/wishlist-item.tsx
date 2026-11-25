@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { WishlistItemView } from "@/lib/catalog/localize";
 import { MoveToCartForm, RemoveFromWishlistForm } from "./wishlist-item-actions";
+import { WishlistItemRow } from "./wishlist-item-row";
 
 /**
  * One saved product on the wishlist page (specs/016-wishlist FR-011, FR-012, FR-014, FR-015,
@@ -14,7 +15,7 @@ import { MoveToCartForm, RemoveFromWishlistForm } from "./wishlist-item-actions"
  */
 export function WishlistItem({ item }: { item: WishlistItemView }) {
   return (
-    <li data-slot="wishlist-item" data-product-slug={item.slug}>
+    <WishlistItemRow productSlug={item.slug}>
       <Card className="h-full flex-row gap-4 p-4 sm:py-4">
         <Link
           href={`/products/${item.slug}`}
@@ -47,6 +48,6 @@ export function WishlistItem({ item }: { item: WishlistItemView }) {
           </div>
         </div>
       </Card>
-    </li>
+    </WishlistItemRow>
   );
 }
