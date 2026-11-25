@@ -71,7 +71,7 @@ export function ModerationForm({ reviewId, version, status, photos }: Moderation
               const preset = photo.state === "APPROVED" ? "approve" : photo.state === "REJECTED" ? "reject" : undefined;
               return (
                 <li key={photo.id}>
-                  <fieldset data-slot="moderation-photo" className="flex gap-3 rounded-sm border border-border p-3">
+                  <fieldset data-slot="moderation-photo" className="flex gap-3 rounded-md border border-border p-3">
                     <legend className="px-1 text-sm font-medium text-foreground">{t("photoLegend", { number: index + 1 })}</legend>
                     <a
                       href={photo.fullPath}
@@ -119,7 +119,7 @@ export function ModerationForm({ reviewId, version, status, photos }: Moderation
             id="moderation-reason"
             name="reason"
             defaultValue=""
-            className="min-h-11 w-full rounded-sm border border-input bg-card px-3 text-foreground focus-visible:border-primary focus-visible:outline-none sm:w-auto"
+            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 text-foreground focus-visible:border-primary focus-visible:outline-none sm:w-auto"
           >
             <option value="">{t("reasonPlaceholder")}</option>
             {REJECT_REASONS.map((reason) => (

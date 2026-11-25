@@ -1265,6 +1265,9 @@
     "home": {
       "title": "Admin panel",
       "intro": "Choose what you want to manage.",
+      "customersDescription": "See every customer, their orders and what they spent.",
+      "deliveryDescription": "Set the delivery slots, their capacity and the fee.",
+      "couponsDescription": "Create discount codes and turn them on or off.",
       "ordersDescription": "See every order and change its status.",
       "productsDescription": "Add, edit and delete products and their photos.",
       "categoriesDescription": "Edit the names of the four categories.",

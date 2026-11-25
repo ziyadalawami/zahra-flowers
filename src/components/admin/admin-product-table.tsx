@@ -19,7 +19,7 @@ type AdminProductTableProps = {
 };
 
 const SELECT_CLASSES =
-  "min-h-11 w-full rounded-sm border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary sm:w-auto";
+  "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary sm:w-auto";
 
 /**
  * The product list with its search and category filter (specs/008-admin-panel FR-007, US3-1,
@@ -62,7 +62,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
     <Link
       href={`/admin/products/${row.id}`}
       aria-label={tCommon("editNamed", { name: row.name })}
-      className="label-caps relative inline-flex min-h-11 items-center rounded-sm border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
+      className="label-caps relative inline-flex min-h-11 items-center rounded-full border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
     >
       {tCommon("edit")}
       <PendingLinkIndicator />

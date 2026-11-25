@@ -19,7 +19,7 @@ type OrderListFiltersProps = {
 };
 
 const RADIO_CLASSES =
-  "label-caps inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-border bg-card px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
+  "label-caps inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
 
 /**
  * The order list's status filter and number search (specs/008-admin-panel FR-018, research R12):
@@ -67,7 +67,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
             id="order-slot"
             name="slot"
             defaultValue={slot ?? ""}
-            className="min-h-11 w-full rounded-sm border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
+            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
           >
             <option value="">{t("filters.slotAny")}</option>
             {DELIVERY_SLOT_KEYS.map((key) => (
@@ -86,7 +86,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
             id="order-payment"
             name="payment"
             defaultValue={payment ?? ""}
-            className="min-h-11 w-full rounded-sm border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
+            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
           >
             <option value="">{t("filters.paymentAny")}</option>
             <option value="paid">{t("payment.status.paid")}</option>

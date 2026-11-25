@@ -1265,6 +1265,9 @@
     "home": {
       "title": "لوحة الإدارة",
       "intro": "اختر ما تريد إدارته.",
+      "customersDescription": "اطّلع على كل العملاء وطلباتهم وما أنفقوه.",
+      "deliveryDescription": "اضبط فترات التوصيل وسعتها ورسوم التوصيل.",
+      "couponsDescription": "أنشئ رموز الخصم وفعّلها أو أوقفها.",
       "ordersDescription": "اطّلع على كل الطلبات وغيّر حالتها.",
       "productsDescription": "أضف المنتجات وعدّلها واحذفها مع صورها.",
       "categoriesDescription": "عدّل أسماء الفئات الأربع.",

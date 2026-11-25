@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { COUPON_LIST_STATUSES, type CouponListQuery } from "@/lib/coupons/coupon-schemas";
 
 const SELECT_CLASSES =
-  "min-h-11 w-full rounded-sm border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary sm:w-auto";
+  "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary sm:w-auto";
 
 /** Status and code search for the coupon list: a plain GET form, so it works without JavaScript. */
 export async function CouponListFilters({ query }: { query: CouponListQuery }) {

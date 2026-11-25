@@ -74,7 +74,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
     <Link
       href={`/admin/coupons/${row.id}`}
       aria-label={tCommon("editNamed", { name: row.code })}
-      className="label-caps relative inline-flex min-h-11 items-center rounded-sm border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
+      className="label-caps relative inline-flex min-h-11 items-center rounded-full border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
     >
       {tCommon("edit")}
       <PendingLinkIndicator />
