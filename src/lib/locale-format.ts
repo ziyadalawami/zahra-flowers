@@ -10,7 +10,7 @@ import { isoDateToUtcDate, type IsoDate } from "./checkout/delivery-date";
  *   Western digits, older browsers Arabic-Indic ones).
  * - Messages use the named number format `latn` (`{count, number, latn}`), never `#` or a bare
  *   `{count, number}`, which would take the runtime default.
- * - Five date kinds, each with one style everywhere. Arabic dates carry Arabic month names
+ * - Six date kinds, each with one style everywhere. Arabic dates carry Arabic month names
  *   (يناير … ديسمبر); `dateStyle: "medium"` is avoided because it is numeric in Arabic.
  *
  * Registered as next-intl's global `formats` (`src/i18n/request.ts`, the email translators) and
@@ -32,6 +32,11 @@ export const INTL_FORMATS = {
     time: { hour: "numeric", minute: "2-digit", numberingSystem: "latn" },
     /** The footer year. */
     year: { year: "numeric", numberingSystem: "latn" },
+    /**
+     * The admin dashboard chart's day labels: "Nov 23" / "23 نوفمبر", short enough to wrap under a
+     * bar on a phone (specs/022-admin-dashboard research R14).
+     */
+    chartDay: { month: "short", day: "numeric", numberingSystem: "latn" },
   },
 } as const satisfies Formats;
 
@@ -58,6 +63,11 @@ export function formatDeliveryDate(format: LocaleFormatter, date: IsoDate): stri
 /** Any other calendar-only date (coupon expiry) in the short date style. */
 export function formatCalendarDay(format: LocaleFormatter, date: IsoDate): string {
   return format.dateTime(isoDateToUtcDate(date), { ...DATE.date, timeZone: "UTC" });
+}
+
+/** A calendar date under a chart bar ("Nov 23"), the same day whatever the viewer's time zone. */
+export function formatChartDay(format: LocaleFormatter, date: IsoDate): string {
+  return format.dateTime(isoDateToUtcDate(date), { ...DATE.chartDay, timeZone: "UTC" });
 }
 
 /** A moment shown as a date in the given (store) time zone: order placed, joined, reviews. */

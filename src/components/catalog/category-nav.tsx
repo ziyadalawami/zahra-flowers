@@ -2,6 +2,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { CategoryTabsScroll } from "@/components/catalog/category-tabs-scroll";
 import { Link } from "@/i18n/navigation";
 import type { CategoryView } from "@/lib/catalog/localize";
+import { cn } from "@/lib/utils";
 
 type CategoryNavProps = {
   /** Translated name of the navigation landmark. */
@@ -19,6 +20,8 @@ type CategoryNavProps = {
    * category keeps the search and the other filters (specs/005-shop-discovery research R9).
    */
   preserveQuery?: string;
+  /** Tighter gaps, so a longer row (the admin panel's nine sections) fits a desktop screen. */
+  compact?: boolean;
 };
 
 // Text tabs on a hairline (redesign 2026-11-25). The current one is underlined as well as rose,
@@ -41,10 +44,14 @@ export function CategoryNav({
   basePath = "/shop",
   currentSlug,
   preserveQuery = "",
+  compact = false,
 }: CategoryNavProps) {
   return (
     <nav aria-label={label} className="border-b border-border">
-      <ul id="category-tabs" className="category-tabs flex gap-x-7 sm:gap-x-9">
+      <ul
+        id="category-tabs"
+        className={cn("category-tabs flex", compact ? "gap-x-6 sm:gap-x-7" : "gap-x-7 sm:gap-x-9")}
+      >
         {allLabel ? (
           <li>
             <Link

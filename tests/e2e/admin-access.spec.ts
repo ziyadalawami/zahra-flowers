@@ -114,6 +114,8 @@ test("admins see the panel in both languages and the account menu link (US1-3, U
   await page.getByRole("menuitem", { name: "Admin panel" }).click();
   await expect(page).toHaveURL(/\/en\/admin$/);
   const nav = page.getByRole("navigation", { name: "Admin sections" });
+  // The first tab, Dashboard, is the panel's home (specs/022-admin-dashboard FR-001).
+  await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
   for (const name of ["Orders", "Delivery", "Products", "Categories", "Occasions"]) {
     await expect(nav.getByRole("link", { name })).toBeVisible();
   }
@@ -121,7 +123,7 @@ test("admins see the panel in both languages and the account menu link (US1-3, U
 
   await page.goto("/ar/admin");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("لوحة الإدارة");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("لوحة المعلومات");
   await expect(page.getByRole("navigation", { name: "أقسام الإدارة" })).toBeVisible();
   await expectNoSeriousA11yIssues(page);
 

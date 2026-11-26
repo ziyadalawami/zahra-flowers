@@ -772,7 +772,8 @@
       "brand": "الشعار",
       "stock": "المخزون",
       "dialog": "نافذة حوار",
-      "googleLogin": "تسجيل الدخول عبر Google"
+      "googleLogin": "تسجيل الدخول عبر Google",
+      "dashboard": "لوحة معلومات الإدارة"
     },
     "colorGroups": {
       "surface": "الخلفيات",
@@ -929,6 +930,13 @@
       "close": "أغلق نافذة الحوار",
       "title": "نافذة حوار",
       "body": "نافذة في الوسط لنظرة أقرب، مثل صورة من عميل. يغلقها مفتاح Escape."
+    },
+    "dashboardSample": {
+      "note": "أرقام الصفحة الرئيسية للإدارة، هنا بأرقام تجريبية. تظهر كل قطعة ممتلئة وفارغة.",
+      "cardsNote": "بطاقات الملخّص، ومنها إجمالي كبير جدًا",
+      "pickerNote": "اختيار الفترة، عاديًا ومع فترة مخصّصة مرفوضة",
+      "chartNote": "الطلبات المقدّمة يوميًا: 7 أيام و30 يومًا وفترة بلا طلبات",
+      "listsNote": "الأكثر مبيعًا والطلبات حسب الحالة وتنبيهات المخزون، ممتلئة وفارغة"
     }
   },
   "checkout": {
@@ -1274,6 +1282,7 @@
     "nav": {
       "label": "أقسام الإدارة",
       "home": "نظرة عامة",
+      "dashboard": "لوحة المعلومات",
       "orders": "الطلبات",
       "customers": "العملاء",
       "products": "المنتجات",
@@ -1285,21 +1294,11 @@
     },
     "home": {
       "title": "لوحة الإدارة",
-      "intro": "اختر ما تريد إدارته.",
-      "customersDescription": "اطّلع على كل العملاء وطلباتهم وما أنفقوه.",
-      "deliveryDescription": "اضبط فترات التوصيل وسعتها ورسوم التوصيل.",
-      "couponsDescription": "أنشئ رموز الخصم وفعّلها أو أوقفها.",
-      "ordersDescription": "اطّلع على كل الطلبات وغيّر حالتها.",
-      "productsDescription": "أضف المنتجات وعدّلها واحذفها مع صورها.",
-      "categoriesDescription": "عدّل أسماء الفئات الأربع.",
-      "occasionsDescription": "عدّل أسماء المناسبات الثماني وأوصافها.",
+      "attention": "بحاجة إلى متابعة",
       "stock": {
-        "title": "المخزون",
         "outOfStock": "{count, plural, zero {لا منتجات نافدة} one {منتج واحد نافد} two {منتجان نافدان} few {{count, number, latn} منتجات نافدة} many {{count, number, latn} منتجًا نافدًا} other {{count, number, latn} منتج نافد}}",
-        "lowStock": "{count, plural, zero {لا منتجات مخزونها منخفض} one {منتج واحد مخزونه منخفض} two {منتجان مخزونهما منخفض} few {{count, number, latn} منتجات مخزونها منخفض} many {{count, number, latn} منتجًا مخزونها منخفض} other {{count, number, latn} منتج مخزونها منخفض}}",
-        "allInStock": "جميع المنتجات متوفرة في المخزون."
-      },
-      "reviewsDescription": "اقبل تقييمات العملاء وصورهم أو ارفضها."
+        "lowStock": "{count, plural, zero {لا منتجات مخزونها منخفض} one {منتج واحد مخزونه منخفض} two {منتجان مخزونهما منخفض} few {{count, number, latn} منتجات مخزونها منخفض} many {{count, number, latn} منتجًا مخزونها منخفض} other {{count, number, latn} منتج مخزونها منخفض}}"
+      }
     },
     "common": {
       "save": "حفظ",
@@ -1928,6 +1927,64 @@
       "languages": {
         "en": "English",
         "ar": "العربية"
+      }
+    },
+    "dashboard": {
+      "periodLabel": "{range} · {from} – {to}",
+      "periodLabelDay": "{range} · {date}",
+      "period": {
+        "groupLabel": "الفترة",
+        "today": "اليوم",
+        "last7": "آخر 7 أيام",
+        "last30": "آخر 30 يومًا",
+        "custom": "مخصّصة",
+        "customRange": "فترة مخصّصة",
+        "from": "من",
+        "to": "إلى",
+        "apply": "تطبيق",
+        "applying": "جارٍ التطبيق…"
+      },
+      "errors": {
+        "title": "تحقّق من الفترة المخصّصة",
+        "customMissing": "أدخل التاريخين لعرض فترة مخصّصة.",
+        "customOrder": "تاريخ البداية بعد تاريخ النهاية. اختر بداية أبكر.",
+        "customFuture": "لا يمكن أن تشمل الفترة أيامًا قادمة. اجعلها تنتهي اليوم أو قبله.",
+        "customTooLong": "اختر فترة لا تزيد على 366 يومًا.",
+        "showingDefault": "نعرض آخر 7 أيام بدلًا منها."
+      },
+      "cards": {
+        "label": "ملخّص الفترة",
+        "totalSales": "إجمالي المبيعات",
+        "paidOrders": "الطلبات المدفوعة",
+        "paidOrdersHint": "طلبات البطاقة بعد الدفع، وطلبات الدفع عند الاستلام بعد التوصيل",
+        "averageOrder": "متوسط قيمة الطلب",
+        "newCustomers": "العملاء الجدد"
+      },
+      "chart": {
+        "title": "الطلبات المقدّمة يوميًا",
+        "hint": "كل طلب قُدّم في ذلك اليوم، مدفوعًا أو لا، عدا الطلبات الملغاة",
+        "summary": "{count, plural, zero {لا طلبات مقدّمة في هذه الفترة} one {طلب واحد مقدّم في هذه الفترة} two {طلبان مقدّمان في هذه الفترة} few {{count, number, latn} طلبات مقدّمة في هذه الفترة} many {{count, number, latn} طلبًا مقدّمًا في هذه الفترة} other {{count, number, latn} طلب مقدّم في هذه الفترة}}",
+        "empty": "لم يُقدَّم أي طلب في هذه الفترة.",
+        "showNumbers": "اعرض الأرقام",
+        "dayColumn": "اليوم",
+        "ordersColumn": "الطلبات المقدّمة"
+      },
+      "topProducts": {
+        "title": "الأكثر مبيعًا",
+        "note": "حسب الوحدات المبيعة في هذه الفترة",
+        "units": "{count, plural, zero {لم يُبع شيء} one {وحدة واحدة مبيعة} two {وحدتان مبيعتان} few {{count, number, latn} وحدات مبيعة} many {{count, number, latn} وحدةً مبيعة} other {{count, number, latn} وحدة مبيعة}}",
+        "deleted": "لم يعد في المتجر",
+        "empty": "لم يُبع شيء في هذه الفترة."
+      },
+      "statusCounts": {
+        "title": "الطلبات حسب الحالة",
+        "note": "الطلبات المقدّمة في هذه الفترة."
+      },
+      "stock": {
+        "title": "تنبيهات المخزون",
+        "note": "المخزون الآن",
+        "stockCount": "{count, plural, zero {نفد} one {بقيت قطعة واحدة} two {بقيت قطعتان} few {بقيت {count, number, latn} قطع} many {بقيت {count, number, latn} قطعة} other {بقيت {count, number, latn} قطعة}}",
+        "empty": "المخزون جيد: لا يوجد منتج منخفض المخزون أو نافد."
       }
     }
   },

@@ -111,6 +111,14 @@ function pick<T>(locale: AppLocale, en: T, ar: T): T {
   return locale === "ar" ? ar : en;
 }
 
+/**
+ * A bare bilingual name in the page's language: the admin dashboard's top products (current or
+ * sold name) and stock alerts (specs/022-admin-dashboard research R5).
+ */
+export function localizeName(item: { nameEn: string; nameAr: string }, locale: AppLocale): string {
+  return pick(locale, item.nameEn, item.nameAr);
+}
+
 function localizeImage(image: BilingualImage, locale: AppLocale): ImageView {
   return { path: image.path, alt: pick(locale, image.altEn, image.altAr) };
 }

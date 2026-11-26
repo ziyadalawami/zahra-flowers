@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { AdminNav } from "@/components/admin/admin-nav";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 
 type LayoutProps = { children: ReactNode; params: Promise<{ locale: string }> };
@@ -24,15 +22,12 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24 [&_.shadow-soft]:shadow-none">
       <div className="flex flex-col gap-2">
-        {/* The site's eyebrow (a short rule and tracked caps), here a link back to the overview. */}
-        <Link
-          href="/admin"
-          className="label-caps relative inline-flex min-h-11 w-fit items-center gap-3 text-primary transition-colors duration-150 hover:text-secondary-foreground"
-        >
+        {/* The site's eyebrow (a short rule and tracked caps). A label, not a link: the first tab,
+            Dashboard, is the panel's home (2026-11-26). */}
+        <p className="label-caps inline-flex min-h-11 items-center gap-3 text-primary">
           <span aria-hidden="true" className="h-px w-10 bg-primary/50" />
           {t("panelTitle")}
-          <PendingLinkIndicator />
-        </Link>
+        </p>
         <AdminNav />
       </div>
       {children}
