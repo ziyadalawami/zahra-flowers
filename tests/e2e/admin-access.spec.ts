@@ -3,7 +3,9 @@ import type { Page } from "@playwright/test";
 import { ageSessions, makeAdmin, removeAdmin, signUpAdminAndLogIn } from "./helpers/admin";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
 import { createOrdersFor } from "./helpers/checkout";
-import { expect, logIn, PASSWORD, signUp, signUpAndVerify, sql, test } from "./helpers/users";
+import { createCoupon } from "./helpers/coupons";
+import { captureForm, replayForm } from "./helpers/replay";
+import { expect, logIn, PASSWORD, randomIp, signUp, signUpAndVerify, sql, test } from "./helpers/users";
 
 // specs/008-admin-panel US1 (FR-001–FR-006, SC-001). Runs in the parallel `chromium` project, so
 // it only reads existing catalog rows and never creates or deletes products.
@@ -15,6 +17,13 @@ async function adminPaths(orderNumber: string): Promise<string[]> {
   const [product] = await sql<{ id: string }>("select id from products order by position limit 1");
   const [category] = await sql<{ id: string }>("select id from categories order by position limit 1");
   const [occasion] = await sql<{ id: string }>("select id from occasions order by position limit 1");
+  const [customer] = await sql<{ id: string }>(
+    "select u.id from users u join orders o on o.user_id = u.id where o.order_number = $1",
+    [orderNumber],
+  );
+  const coupon = await createCoupon();
+  // Any review id works: the page refuses before it reads the review (specs/020 contracts/admin-entries.md).
+  const reviewId = "rev0000000000000000000000";
   return [
     "/admin",
     "/admin/orders",
@@ -27,6 +36,13 @@ async function adminPaths(orderNumber: string): Promise<string[]> {
     `/admin/categories/${category.id}`,
     "/admin/occasions",
     `/admin/occasions/${occasion.id}`,
+    "/admin/reviews",
+    `/admin/reviews/${reviewId}`,
+    "/admin/coupons",
+    "/admin/coupons/new",
+    `/admin/coupons/${coupon.id}`,
+    "/admin/customers",
+    `/admin/customers/${customer.id}`,
   ];
 }
 
@@ -140,6 +156,43 @@ test("an admin login older than 12 hours must log in again; the storefront keeps
     [admin.id],
   );
   expect(Number(count)).toBe(0);
+});
+
+test("granting the role takes effect on the next request, without logging out (specs/020 FR-003)", async ({ page }) => {
+  const account = await signUpAndVerify(page);
+  await logIn(page, { email: account.email });
+  await page.goto("/en/admin");
+  await expect(page).toHaveURL(/\/en$/);
+  await makeAdmin(account.email);
+  await page.goto("/en/admin");
+  await expect(page).toHaveURL(/\/en\/admin$/);
+});
+
+test("an admin action sent with a login older than 12 hours is refused (specs/020 US1-4)", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const admin = await signUpAdminAndLogIn(page);
+  const coupon = await createCoupon();
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    storageState: await page.context().storageState(),
+    extraHTTPHeaders: { "X-Forwarded-For": randomIp() },
+  });
+  const noJs = await context.newPage();
+  await noJs.goto(`/en/admin/coupons/${coupon.id}`);
+  const form = noJs.locator('[data-slot="coupon-enabled-form"]');
+  const captured = await captureForm(form, form.locator('button[type="submit"]').last());
+  const before = await sql<{ enabled: boolean; version: number }>("select enabled, version from coupons where id = $1", [coupon.id]);
+
+  await ageSessions(admin.email, 13);
+  const response = await replayForm(noJs.request, captured);
+  expect(response.status()).toBe(303);
+  expect(response.headers().location ?? "").toContain("reason=adminReauth");
+  expect(await sql("select enabled, version from coupons where id = $1", [coupon.id])).toEqual(before);
+  await context.close();
 });
 
 test("removing the role takes effect on the next request (US1-8)", async ({ page }) => {

@@ -1,11 +1,13 @@
 "use server";
 
+import { headers } from "next/headers";
 import { auth } from "@/lib/auth/auth";
 import { formText, parseActionLocale, unexpectedErrorState, withNonce } from "@/lib/auth/action-helpers";
 import type { ActionState } from "@/lib/auth/action-state";
 import { didEmailSendFail, runWithEmailLocale } from "@/lib/auth/email-context";
 import { logAuthEvent } from "@/lib/auth/log";
 import { formDataToObject, signUpSchema, toFieldErrors } from "@/lib/auth/schemas";
+import { checkDeviceRequests, deviceKey, getClientIp, recordDeviceRequest } from "@/lib/auth/throttle-store";
 import { prisma } from "@/lib/db";
 
 async function emailTakenState(
@@ -28,13 +30,10 @@ async function emailTakenState(
 /**
  * Creates an unverified account and sends the verification email in the page's language
  * (US1, FR-001–FR-007, research R9).
+ * The locale comes in the hidden `locale` field, never through `.bind()` (specs/020 FR-036).
  */
-export async function signUpAction(
-  localeInput: unknown,
-  previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  return withNonce(await signUp(localeInput, previous, formData));
+export async function signUpAction(previous: ActionState, formData: FormData): Promise<ActionState> {
+  return withNonce(await signUp(formData.get("locale"), previous, formData));
 }
 
 async function signUp(
@@ -54,6 +53,21 @@ async function signUp(
   const normalizedValues = { name, email };
 
   try {
+    // At most 5 sign-ups per device an hour (specs/020 FR-015). Counted before the lookup below,
+    // so the count never depends on whether the address has an account (FR-019).
+    const ip = getClientIp(await headers());
+    const decision = await checkDeviceRequests("SIGN_UP_REQUEST", ip);
+    if (!decision.allowed) {
+      logAuthEvent("throttled", "failure", { deviceKey: deviceKey(ip), reason: "throttle.signUp" });
+      return {
+        status: "error",
+        formError: "tooManyAttempts",
+        retryAfterSeconds: decision.retryAfterSeconds,
+        values: normalizedValues,
+      };
+    }
+    await recordDeviceRequest("SIGN_UP_REQUEST", email, ip);
+
     // Our own lookup runs first, so "email already used" (FR-007) doesn't depend on Better
     // Auth's duplicate handling, which answers with a fake success.
     const taken = await emailTakenState(email, normalizedValues);

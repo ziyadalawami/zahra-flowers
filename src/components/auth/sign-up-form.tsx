@@ -17,7 +17,7 @@ import { useErrorText } from "./use-error-text";
 export function SignUpForm() {
   const t = useTranslations("auth");
   const errorText = useErrorText();
-  const [state, formAction] = useAuthAction(signUpAction);
+  const [state, formAction, , locale] = useAuthAction(signUpAction);
 
   const sentTo =
     state.status === "success"
@@ -52,7 +52,7 @@ export function SignUpForm() {
       </h1>
 
       {error?.formError ? (
-        <FormAlert focusKey={state.nonce} message={errorText(error.formError)}>
+        <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
           {error.formError === "emailTaken" ? (
             <>
               <Link href="/login" className={AUTH_LINK_CLASSES}>
@@ -70,6 +70,8 @@ export function SignUpForm() {
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-5" noValidate>
+
+        <input type="hidden" name="locale" value={locale} />
         <FormField
           id="signup-name"
           name="name"

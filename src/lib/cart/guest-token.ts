@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
+import { identityCookieOptions } from "@/lib/auth/cookie-policy";
 import { GUEST_CART_MAX_AGE_DAYS } from "./cart-rules";
 
 /**
@@ -22,14 +23,9 @@ export function hashGuestToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
 }
 
-export function guestCookieOptions() {
-  return {
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: GUEST_CART_MAX_AGE_DAYS * DAY_SECONDS,
-  };
+/** The session cookie's rules plus the guest cart's lifetime (specs/020 FR-033, research R8). */
+export function guestCookieOptions(secure: boolean) {
+  return { ...identityCookieOptions(secure), maxAge: GUEST_CART_MAX_AGE_DAYS * DAY_SECONDS };
 }
 
 /** The guest token from the request's cookies, or null when missing or malformed. */

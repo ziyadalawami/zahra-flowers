@@ -17,7 +17,7 @@ import { useErrorText } from "./use-error-text";
 export function ForgotPasswordForm() {
   const t = useTranslations("auth");
   const errorText = useErrorText();
-  const [state, formAction] = useAuthAction(requestPasswordResetAction);
+  const [state, formAction, , locale] = useAuthAction(requestPasswordResetAction);
 
   const backToLogin = (
     <Link href="/login" className={AUTH_LINK_CLASSES}>
@@ -43,10 +43,12 @@ export function ForgotPasswordForm() {
   return (
     <AuthPanel heading={t("forgotPassword.heading")} body={t("forgotPassword.intro")}>
       {error?.formError && error.formError !== "resendTooSoon" ? (
-        <FormAlert focusKey={state.nonce} message={errorText(error.formError)} />
+        <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-5" noValidate>
+
+        <input type="hidden" name="locale" value={locale} />
         <FormField
           id="forgot-password-email"
           name="email"

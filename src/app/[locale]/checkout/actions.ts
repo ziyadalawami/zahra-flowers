@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { refresh, updateTag } from "next/cache";
+import { headers } from "next/headers";
 import { redirect as redirectOutside } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
@@ -10,6 +11,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { parseActionLocale } from "@/lib/auth/action-helpers";
 import { describeError } from "@/lib/auth/log";
 import { getSession } from "@/lib/auth/session";
+import { deviceKey, getClientIp } from "@/lib/auth/throttle-store";
 import { readCartRows, readCartSummary } from "@/lib/cart/cart-store";
 import { loginHref } from "@/lib/checkout/access";
 import type { CheckoutActionState, CheckoutFormError, CheckoutFormValueKey } from "@/lib/checkout/action-state";
@@ -40,7 +42,7 @@ import type { CouponActionState } from "@/lib/coupons/action-state";
 import { decideCouponAttempt, normalizeCouponCode } from "@/lib/coupons/coupon-rules";
 import { applyCouponSchema } from "@/lib/coupons/coupon-schemas";
 import {
-  countRecentCouponFailures,
+  recentCouponFailures,
   evaluateCouponRecord,
   findCouponByCode,
   recordCouponFailure,
@@ -376,10 +378,11 @@ export async function applyCouponAction(_previous: CouponActionState, formData: 
     if (!code) return couponFailure({ code: typed, fieldError: "format" });
 
     const now = new Date();
-    const attempt = decideCouponAttempt(await countRecentCouponFailures(userId, now));
+    const device = deviceKey(getClientIp(await headers()));
+    const attempt = decideCouponAttempt({ ...(await recentCouponFailures({ userId, deviceKey: device }, now)), now });
     if (!attempt.ok) {
-      logCouponEvent("coupon attempts limited", { userId });
-      return couponFailure({ code: typed, formError: attempt.error });
+      logCouponEvent("coupon attempts limited", { userId, reason: "throttle.coupon" });
+      return couponFailure({ code: typed, formError: attempt.error, retryAfterSeconds: attempt.retryAfterSeconds });
     }
 
     const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
@@ -392,7 +395,7 @@ export async function applyCouponAction(_previous: CouponActionState, formData: 
     const coupon = await findCouponByCode(code);
     const { evaluation } = await evaluateCouponRecord({ coupon, userId, subtotalMinor, now });
     if (!evaluation.ok) {
-      await recordCouponFailure(userId, now);
+      await recordCouponFailure({ userId, deviceKey: device }, now);
       logCouponEvent("coupon refused", { userId, couponId: coupon?.id, code, reason: evaluation.reason });
       return couponFailure({
         code: typed,

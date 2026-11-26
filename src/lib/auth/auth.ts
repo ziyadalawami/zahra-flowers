@@ -3,7 +3,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/db";
-import { env } from "@/lib/env";
+import { env, SECURE_COOKIES } from "@/lib/env";
 import { buildEmailLink } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send-email";
 import { buildPasswordChangedEmail } from "@/lib/email/templates/password-changed";
@@ -147,6 +147,10 @@ export const auth = betterAuth({
       logAuthEvent("verification sent", "success", { userId: user.id, emailKey: emailKey(user.email) });
     },
   },
+  // Stated, not inferred: the session cookie is Secure exactly when the site is https, the same
+  // rule as the guest cart cookie (specs/020-roles-security-hardening FR-029, research R8). There
+  // is deliberately no `session.cookieCache`, so a role change applies on the next request (FR-003).
+  advanced: { useSecureCookies: SECURE_COOKIES },
   plugins: [nextCookies()],
 });
 

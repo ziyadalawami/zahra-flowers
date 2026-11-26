@@ -71,7 +71,7 @@ export async function cancelOrderAction(_previous: CancelOrderState, formData: F
       return answer("error");
     }
     // Someone else's order and an unknown number look alike: the order page 404s (FR-015).
-    if (status === null) return toOrderPage(locale, orderNumber);
+    if (status === null) return orderGone(locale, orderNumber, userId, "cancel");
     if (status === "CANCELLED") return toOrderPage(locale, orderNumber, "alreadyCancelled");
     if (status !== "PENDING") return toOrderPage(locale, orderNumber, "notCancellable");
     return answer("confirm");
@@ -109,7 +109,7 @@ export async function cancelOrderAction(_previous: CancelOrderState, formData: F
       logCheckoutEvent("order cancel refused", { userId, orderNumber, status: result.currentStatus });
       return toOrderPage(locale, orderNumber, "notCancellable");
     case "notFound":
-      return toOrderPage(locale, orderNumber);
+      return orderGone(locale, orderNumber, userId, "cancel");
   }
 }
 
@@ -118,6 +118,15 @@ export type PaymentNotice = "returned" | "cancelled" | "unavailable" | "alreadyP
 
 function toPaymentNotice(locale: AppLocale, orderNumber: string, payment: PaymentNotice): never {
   return redirect({ href: { pathname: `/orders/${orderNumber}`, query: { payment } }, locale });
+}
+
+/**
+ * The order is missing or another customer's; both look the same to the customer (FR-010). The
+ * log keeps only the record kind and the session user (specs/020 FR-035).
+ */
+function orderGone(locale: AppLocale, orderNumber: string, userId: string, step: string): never {
+  logCheckoutEvent("owner not found", { userId, kind: "order", reason: `owner.notFound:${step}` });
+  return toOrderPage(locale, orderNumber);
 }
 
 /** Reads the posted locale and order number, and the session; redirects when either is missing. */
@@ -144,7 +153,7 @@ export async function retryPaymentAction(_previous: RetryPaymentState, formData:
   const { locale, orderNumber, userId } = context;
 
   const order = await readOrderForOwner(userId, orderNumber);
-  if (!order) return toOrderPage(locale, orderNumber);
+  if (!order) return orderGone(locale, orderNumber, userId, "retryPayment");
   const started = await startPaymentAttempt({ orderId: order.id, userId, locale });
   switch (started.result) {
     case "redirect":
@@ -161,8 +170,9 @@ export async function retryPaymentAction(_previous: RetryPaymentState, formData:
     case "unavailable":
       return toPaymentNotice(locale, orderNumber, "unavailable");
     case "notPayable":
-    case "notFound":
       return toOrderPage(locale, orderNumber);
+    case "notFound":
+      return orderGone(locale, orderNumber, userId, "retryPayment");
   }
 }
 
@@ -205,7 +215,8 @@ export async function switchToCashAction(_previous: SwitchToCashState, formData:
     case "unavailable":
       return toPaymentNotice(locale, orderNumber, "unavailable");
     case "notPayable":
-    case "notFound":
       return toOrderPage(locale, orderNumber);
+    case "notFound":
+      return orderGone(locale, orderNumber, userId, "switchToCash");
   }
 }

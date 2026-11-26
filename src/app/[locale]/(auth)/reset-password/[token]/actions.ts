@@ -16,13 +16,10 @@ const INVALID_LINK_CODES = new Set(["INVALID_TOKEN", "USER_NOT_FOUND"]);
  * email and sends the "password changed" email in this page's language.
  *
  * Passwords are never sent back, so a rejected form always clears them (FR-028).
+ * The locale comes in the hidden `locale` field, never through `.bind()` (specs/020 FR-036).
  */
-export async function resetPasswordAction(
-  localeInput: unknown,
-  previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  return withNonce(await resetPassword(localeInput, previous, formData));
+export async function resetPasswordAction(previous: ActionState, formData: FormData): Promise<ActionState> {
+  return withNonce(await resetPassword(formData.get("locale"), previous, formData));
 }
 
 async function resetPassword(

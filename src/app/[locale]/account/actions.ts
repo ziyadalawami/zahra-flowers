@@ -113,8 +113,8 @@ function toAddresses(locale: AppLocale, notice?: AccountNotice): never {
  * The address is gone: deleted elsewhere, never existed, or another customer's. All three look
  * the same (SC-004), and the redirect shows the refreshed list (spec Edge Cases "Two tabs").
  */
-function addressGone(locale: AppLocale, userId: string, reason: string): never {
-  logAccountEvent("unexpected error", "failure", { userId, reason: `${reason}:missing` });
+function addressGone(locale: AppLocale, userId: string, step: string): never {
+  logAccountEvent("owner not found", "failure", { userId, kind: "address", reason: `owner.notFound:${step}` });
   return toAddresses(locale, "missing");
 }
 

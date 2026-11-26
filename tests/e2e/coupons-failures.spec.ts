@@ -99,6 +99,8 @@ test("the 11th failed try within 15 minutes is refused, even with a valid code",
     await expect(couponError(page)).toContainText("isn't valid");
   }
   await expectRefused(page, good.code, "Too many codes");
+  // The wait is the time until the oldest counted failure is 15 minutes old (specs/020 FR-019).
+  await expect(couponError(page)).toContainText(/Try again in 1[45] minutes/);
   await expect(discountRow(page)).toHaveCount(0);
 });
 

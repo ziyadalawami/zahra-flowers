@@ -34,6 +34,9 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "next-env.d.ts",
     "generated/**",
+    // Vendored design-skill assets and local-only skill files, not store code.
+    ".agents/**",
+    ".taste-skill/**",
   ]),
 ]);
 

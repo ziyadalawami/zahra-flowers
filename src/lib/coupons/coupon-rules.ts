@@ -1,3 +1,4 @@
+import { decideWindowLimit, longestWait } from "@/lib/auth/throttle";
 import { toLatinDigits } from "@/lib/catalog/price-input";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
 
@@ -13,6 +14,8 @@ export const COUPON_CODE_INPUT_MAX = 64;
 
 /** At most this many unsuccessful attempts per customer in the window (FR-010, research R9). */
 export const MAX_COUPON_FAILURES = 10;
+/** And per device across all accounts (specs/020-roles-security-hardening FR-018, research R3). */
+export const MAX_COUPON_DEVICE_FAILURES = 30;
 export const COUPON_FAILURE_WINDOW_MINUTES = 15;
 /** Failure rows older than this are deleted when a new one is recorded. */
 export const COUPON_FAILURE_RETENTION_HOURS = 24;
@@ -153,7 +156,28 @@ export function countsAsCouponUse(
   return !overdueCard;
 }
 
-/** The attempt limit (FR-010): refused once the customer has 10 failures in the window. */
-export function decideCouponAttempt(recentFailures: number): { ok: true } | { ok: false; error: "tooManyAttempts" } {
-  return recentFailures >= MAX_COUPON_FAILURES ? { ok: false, error: "tooManyAttempts" } : { ok: true };
+export type CouponAttemptDecision = { ok: true } | { ok: false; error: "tooManyAttempts"; retryAfterSeconds: number };
+
+/**
+ * The attempt limits: refused while the customer has 10 unsuccessful codes in the last 15 minutes
+ * (018 FR-010) or the device has 30 across all accounts (020 FR-018), until the oldest counted
+ * failure leaves the window; the longer wait wins. Failure times are newest first.
+ */
+export function decideCouponAttempt({
+  customerFailures,
+  deviceFailures,
+  now,
+}: {
+  customerFailures: readonly Date[];
+  deviceFailures: readonly Date[];
+  now: Date;
+}): CouponAttemptDecision {
+  const windowMs = COUPON_FAILURE_WINDOW_MINUTES * 60_000;
+  const decision = longestWait(
+    decideWindowLimit({ recent: customerFailures, limit: MAX_COUPON_FAILURES, windowMs, now }),
+    decideWindowLimit({ recent: deviceFailures, limit: MAX_COUPON_DEVICE_FAILURES, windowMs, now }),
+  );
+  return decision.allowed
+    ? { ok: true }
+    : { ok: false, error: "tooManyAttempts", retryAfterSeconds: decision.retryAfterSeconds };
 }

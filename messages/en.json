@@ -1095,7 +1095,7 @@
         "usedUp": "This code has been used up.",
         "alreadyUsed": "You've already used this code.",
         "belowMinimum": "This code needs an order of at least {minimum}. Add {shortfall} more to use it.",
-        "tooManyAttempts": "Too many codes tried. Please try again in a few minutes.",
+        "tooManyAttempts": "Too many codes tried. Try again in {minutes, plural, one {{minutes, number, latn} minute} other {{minutes, number, latn} minutes}}.",
         "unexpected": "Something went wrong and the code wasn't checked. Please try again."
       },
       "keepShopping": "Continue shopping",

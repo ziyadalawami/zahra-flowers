@@ -24,7 +24,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
   const { refetch } = useSession();
-  const [state, formAction] = useAuthAction(resetPasswordAction);
+  const [state, formAction, , locale] = useAuthAction(resetPasswordAction);
 
   // A reset logs the account out everywhere (FR-026), so the header must stop showing it.
   useEffect(() => {
@@ -54,6 +54,8 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       {error?.formError ? <FormAlert focusKey={state.nonce} message={errorText(error.formError)} /> : null}
 
       <form action={formAction} className="flex flex-col gap-5" noValidate>
+
+        <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="token" value={token} />
         <PasswordField
           id="reset-password"

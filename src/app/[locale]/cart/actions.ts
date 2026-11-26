@@ -20,6 +20,7 @@ import {
   type CartWriteResult,
 } from "@/lib/cart/cart-store";
 import { CART_TOKEN_COOKIE, createGuestToken, guestCookieOptions, hashGuestToken } from "@/lib/cart/guest-token";
+import { SECURE_COOKIES } from "@/lib/env";
 import { localizeProductName } from "@/lib/cart/localize-cart";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
 
@@ -122,7 +123,7 @@ export async function addToCartAction(
       const previous = result.previousUpdatedAt;
       const due = newToken !== null || result.createdGuestCart || !previous || Date.now() - previous.getTime() > DAY_MS;
       if (token && due) {
-        cookieStore.set(CART_TOKEN_COOKIE, token, guestCookieOptions());
+        cookieStore.set(CART_TOKEN_COOKIE, token, guestCookieOptions(SECURE_COOKIES));
       }
     }
 

@@ -4,6 +4,13 @@ import { AuthThrottleKind } from "../../../generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import {
+  RESEND_REQUEST_DEVICE_LIMIT,
+  RESEND_REQUEST_WINDOW_MS,
+  RESET_REQUEST_DEVICE_LIMIT,
+  RESET_REQUEST_WINDOW_MS,
+  SIGN_UP_DEVICE_LIMIT,
+  SIGN_UP_WINDOW_MS,
+  decideWindowLimit,
   LOGIN_DEVICE_WINDOW_MS,
   LOGIN_EMAIL_WINDOW_MS,
   PASSWORD_CHANGE_WINDOW_MS,
@@ -133,6 +140,43 @@ export async function checkPasswordChange(email: string): Promise<ThrottleDecisi
 export async function recordPasswordChangeFailure(email: string): Promise<void> {
   await prisma.authThrottleEvent.create({
     data: { kind: AuthThrottleKind.PASSWORD_CHANGE_FAILURE, emailKey: emailKey(email) },
+  });
+  await deleteExpiredEvents();
+}
+
+/** Requests counted per device (specs/020-roles-security-hardening FR-015–FR-017, research R3). */
+export type DeviceRequestKind = "SIGN_UP_REQUEST" | "RESET_REQUEST" | "VERIFICATION_REQUEST";
+
+const DEVICE_REQUEST_RULES: Record<DeviceRequestKind, { limit: number; windowMs: number }> = {
+  SIGN_UP_REQUEST: { limit: SIGN_UP_DEVICE_LIMIT, windowMs: SIGN_UP_WINDOW_MS },
+  RESET_REQUEST: { limit: RESET_REQUEST_DEVICE_LIMIT, windowMs: RESET_REQUEST_WINDOW_MS },
+  VERIFICATION_REQUEST: { limit: RESEND_REQUEST_DEVICE_LIMIT, windowMs: RESEND_REQUEST_WINDOW_MS },
+};
+
+/** Checked before the request is recorded, so a refused request never extends the wait. */
+export async function checkDeviceRequests(kind: DeviceRequestKind, ip: string): Promise<ThrottleDecision> {
+  const { limit, windowMs } = DEVICE_REQUEST_RULES[kind];
+  const now = new Date();
+  const rows = await prisma.authThrottleEvent.findMany({
+    where: {
+      kind: AuthThrottleKind[kind],
+      deviceKey: deviceKey(ip),
+      createdAt: { gt: new Date(now.getTime() - windowMs) },
+    },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: { createdAt: true },
+  });
+  return decideWindowLimit({ recent: rows.map((row) => row.createdAt), limit, windowMs, now });
+}
+
+/**
+ * Records one accepted request before any account lookup or email, for every address alike, so
+ * the next answer never depends on whether an account exists (FR-019).
+ */
+export async function recordDeviceRequest(kind: DeviceRequestKind, email: string, ip: string): Promise<void> {
+  await prisma.authThrottleEvent.create({
+    data: { kind: AuthThrottleKind[kind], emailKey: emailKey(email), deviceKey: deviceKey(ip) },
   });
   await deleteExpiredEvents();
 }

@@ -34,6 +34,17 @@ async function decide(): Promise<{ access: AdminAccess; session: AdminSession | 
   return { access: adminAccess({ session: input, now: new Date() }), session };
 }
 
+/**
+ * Logs a refusal with a reason key and the user id when there is one, never an email or name
+ * (specs/020-roles-security-hardening FR-035, research R11).
+ */
+function logRefusal(access: Exclude<AdminAccess, "ok">, session: AdminSession | null): void {
+  logAdminEvent("access refused", "failure", {
+    ...(session ? { adminId: session.user.id } : {}),
+    reason: `admin.refused.${access}`,
+  });
+}
+
 function redirectAway(access: Exclude<AdminAccess, "ok">, locale: AppLocale, returnPath: string): never {
   if (access === "home") return redirect({ href: "/", locale });
   return redirect({ href: adminLoginHref(locale, returnPath, access === "login" ? "admin" : "adminReauth"), locale });
@@ -42,7 +53,11 @@ function redirectAway(access: Exclude<AdminAccess, "ok">, locale: AppLocale, ret
 /** For admin pages: returns the admin's session, or redirects (307) as the access matrix says. */
 export async function requireAdmin(locale: AppLocale, returnPath: string): Promise<AdminSession> {
   const { access, session } = await decide();
-  if (access !== "ok" || !session) return redirectAway(access === "ok" ? "login" : access, locale, returnPath);
+  if (access !== "ok" || !session) {
+    const refused = access === "ok" ? "login" : access;
+    logRefusal(refused, session);
+    return redirectAway(refused, locale, returnPath);
+  }
   return session;
 }
 
@@ -59,9 +74,8 @@ export async function authorizeAdminAction(
 ): Promise<AdminActionAuthorization> {
   const { access, session } = await decide();
   if (access === "ok" && session) return { ok: true, adminId: session.user.id };
-  if (access === "home" && session) {
-    logAdminEvent("access refused", "failure", { adminId: session.user.id });
-    return { ok: false, status: "forbidden" };
-  }
-  return redirectAway(access === "ok" ? "login" : access, locale, returnPath);
+  const refused = access === "ok" ? "login" : access;
+  logRefusal(refused, session);
+  if (refused === "home" && session) return { ok: false, status: "forbidden" };
+  return redirectAway(refused, locale, returnPath);
 }

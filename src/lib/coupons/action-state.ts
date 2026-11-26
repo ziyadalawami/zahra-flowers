@@ -20,6 +20,8 @@ export type CouponActionState =
       /** For `belowMinimum` (FR-009). */
       minimumMinor?: number;
       shortfallMinor?: number;
+      /** For `tooManyAttempts`: when the next code may be tried (specs/020 FR-019). */
+      retryAfterSeconds?: number;
     };
 
 export const INITIAL_COUPON_STATE: CouponActionState = { status: "idle" };

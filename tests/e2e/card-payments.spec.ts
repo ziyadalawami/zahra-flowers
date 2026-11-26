@@ -11,6 +11,7 @@ import {
   payOnFakeGateway,
   placeCardOrder,
   postFakeWebhook,
+  postRawWebhook,
   runExpiry,
 } from "./helpers/payments";
 import { expect, sql, test } from "./helpers/users";
@@ -257,6 +258,10 @@ test.describe("US2 when a payment doesn't go through", () => {
     };
     expect(await postFakeWebhook(request, event, { secret: "x".repeat(40) })).toBe(400);
     expect(await postFakeWebhook(request, event, { timestamp: Math.floor(Date.now() / 1000) - 600 })).toBe(400);
+    // Unsigned, and signed but not an event (specs/020-roles-security-hardening FR-027, US4-5).
+    expect(await postRawWebhook(request, JSON.stringify(event), { signed: false })).toBe(400);
+    expect(await postRawWebhook(request, "{not json", { signed: true })).toBe(400);
+    expect(await postRawWebhook(request, JSON.stringify({ id: "fake_evt_x", type: 42 }), { signed: true })).toBe(400);
     expect((await findPayment(orderNumber)).payment_status).toBe("UNPAID");
 
     expect(await postFakeWebhook(request, event)).toBe(200);
