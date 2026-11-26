@@ -2,6 +2,7 @@ import { createFormatter } from "next-intl";
 import { describe, expect, it } from "vitest";
 import {
   formatCalendarDay,
+  formatChartDay,
   formatCount,
   formatDate,
   formatDateTime,
@@ -40,6 +41,7 @@ describe("Western digits in Arabic", () => {
     ["formatDecimal", () => formatDecimal(ar, 4.5, 1)],
     ["formatDeliveryDate", () => formatDeliveryDate(ar, "2026-11-23")],
     ["formatCalendarDay", () => formatCalendarDay(ar, "2026-11-23")],
+    ["formatChartDay", () => formatChartDay(ar, "2026-11-23")],
     ["formatDate", () => formatDate(ar, MOMENT, "Asia/Riyadh")],
     ["formatDateTime", () => formatDateTime(ar, MOMENT, "Asia/Riyadh")],
     ["formatTime", () => formatTime(ar, MOMENT, "Asia/Riyadh")],
@@ -88,6 +90,7 @@ describe("each date kind", () => {
     expect(formatDateTime(en, MOMENT, "UTC")).toBe("Nov 23, 2026, 2:05 PM");
     expect(formatTime(en, MOMENT, "UTC")).toBe("2:05 PM");
     expect(formatYear(en, MOMENT, "UTC")).toBe("2026");
+    expect(formatChartDay(en, "2026-11-23")).toBe("Nov 23");
   });
 
   it("formats in Arabic", () => {
@@ -97,6 +100,11 @@ describe("each date kind", () => {
     expect(delivery).toContain("2026");
     expect(formatDate(ar, MOMENT, "UTC")).toMatch(/23 نوفمبر 2026/);
     expect(formatTime(ar, MOMENT, "UTC")).toContain("م");
+    // specs/022-admin-dashboard research R14: day and month only, for chart labels.
+    const chartDay = formatChartDay(ar, "2026-11-23");
+    expect(chartDay).toContain("نوفمبر");
+    expect(chartDay).toContain("23");
+    expect(chartDay).not.toContain("2026");
   });
 
   it("uses the store time zone for moments", () => {
@@ -112,6 +120,7 @@ describe("each date kind", () => {
       expect(formatDeliveryDate(formatter("en", timeZone), "2026-11-23")).toBe("Monday, November 23, 2026");
       expect(formatCalendarDay(formatter("en", timeZone), "2026-01-01")).toBe("Jan 1, 2026");
       expect(formatDeliveryDate(formatter("ar-u-nu-arab", timeZone), "2026-11-23")).toContain("الاثنين");
+      expect(formatChartDay(formatter("en", timeZone), "2026-11-23")).toBe("Nov 23");
     },
   );
 });

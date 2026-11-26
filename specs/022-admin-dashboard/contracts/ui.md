@@ -9,16 +9,20 @@ languages. Every piece appears on `/style-guide` with sample data.
 
 ## Page order (`src/app/[locale]/admin/page.tsx`)
 
-1. `AdminPageHeader`: the title stays `admin.home.title` ("Admin panel" / "لوحة الإدارة", the name the
-   account menu uses and `admin-access.spec.ts` checks); the description names the shown period, e.g.
-   "Last 7 days · Nov 20, 2026 – Nov 26, 2026".
-2. `DashboardPeriodPicker`.
-3. Existing notices: refunds needed, reviews awaiting (unchanged).
+Above every admin page (layout): the "Admin panel" eyebrow, a plain label, and the section tabs, whose
+first tab, Dashboard (`admin.nav.dashboard`), is this page (revised 2026-11-26).
+
+1. `AdminPageHeader`: the title is `admin.nav.dashboard` ("Dashboard" / "لوحة المعلومات"); the
+   description names the shown period, e.g. "Last 7 days · Nov 20, 2026 – Nov 26, 2026".
+2. "Needs attention" (`admin.home.attention`): one strip with the existing notices, refunds needed and
+   reviews awaiting, shown only when one of them is above 0.
+3. `DashboardPeriodPicker`.
 4. `DashboardSummaryCards`.
 5. `DashboardOrdersChart`.
 6. `DashboardTopProducts` and `DashboardStatusCounts`: stacked on phones, two columns from `lg`.
 7. `DashboardStockAlerts` (replaces `AdminStockPanel` on this page).
-8. "Sections" heading and the existing section link cards (FR-002).
+
+The section link cards are removed (2026-11-26): they repeated the tabs (FR-002).
 
 ## Components (`src/components/admin/dashboard/`)
 
@@ -26,16 +30,16 @@ languages. Every piece appears on `/style-guide` with sample data.
 
 - A row of four pill links: Today, Last 7 days, Last 30 days, Custom. The active one has
   `aria-current="page"` and the selected look; each shows `PendingLinkIndicator`. Wraps on phones.
-- "Custom" opens nothing by itself: the custom form is always shown below the pills when `range=custom`
-  or an error is present; otherwise it is inside a `<details>` ("Custom range") so it works without
-  JavaScript.
-- Custom form: `method="get"`, hidden `range=custom`, two labelled `<input type="date">` (From, To),
+- The custom form is always shown beside the pills (below them on phones), so a custom range is one
+  step (SC-003); "Custom" links to `range=custom` with the shown period's dates. (Changed while
+  implementing T019: the form is three controls, so hiding it in a `<details>` only added a click.)
+- Custom form: Next's `<Form action="">` (a plain GET without JavaScript, a soft navigation with it), hidden `range=custom`, two labelled `<input type="date">` (From, To),
   `max` = today (store time), an Apply submit button with a pending state.
 - Error: an `Alert` (destructive) with the message for the key (routes.md), focused when shown.
 
 ### `DashboardSummaryCards`
 
-- Four cards in a grid: 2 columns on phones, 4 from `lg`. Each: icon, `label-caps` label, the figure in
+- Four cards in a grid: 1 column on small phones (long amounts stay whole), 2 from `sm`, 4 from `lg`. Each: icon, `label-caps` label, the figure in
   `font-display` (money through `Price`, counts through `formatCount`), never cut off (wraps or scales
   down on narrow cards).
 - Labels: Total sales, Paid orders, Average order value, New customers. A one-line hint under "Paid
@@ -46,8 +50,8 @@ languages. Every piece appears on `/style-guide` with sample data.
 - Card titled "Orders placed per day", with a hint "Every order placed that day, paid or not, except
   cancelled ones".
 - Bars per day in a logical flex row (right to left in Arabic), heights from `chartScale`, gridlines at
-  the ticks with their numbers at the start edge. Values above bars for up to 14 days. Date labels:
-  every day for up to 7 days (short weekday and day), otherwise first, middle and last day. Bars for
+  the ticks with their numbers at the start edge. Only the busiest day's value is printed above its bar; every bar shows its date and value on hover (CSS only). Date labels:
+  every day for up to 7 days (`formatChartDay`, "Nov 23"), otherwise first, middle and last day. Bars for
   zero show as a thin baseline mark.
 - `<details>` "Show the numbers" with a table: Day | Orders (all days).
 - The bar area is `aria-hidden`; the card has a text summary for screen readers ("{total} orders placed
@@ -72,6 +76,8 @@ languages. Every piece appears on `/style-guide` with sample data.
 - Card "Stock alerts", independent of the period (note: "Stock right now"). Totals line with links:
   "{n} out of stock" (`?stock=out`), "{n} low on stock" (`?stock=low`).
 - Up to 10 rows: name (link), stock count with an "Out of stock" or "Low stock" badge.
+- The two totals are also the links to the full lists when there are more than 10 alerts (the
+  product list filters one level at a time, so there is no single "view all" link).
 - Empty: "Stock is fine: no product is low or out of stock."
 
 ## Messages

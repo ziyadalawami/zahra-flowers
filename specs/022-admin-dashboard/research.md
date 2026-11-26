@@ -101,9 +101,10 @@ All six reads run in parallel after `requireAdmin` and `sweepOverduePayments("re
 - **Decision**: a Server Component that draws bars with HTML and CSS: an ordered list of days, each a
   flex column whose bar height is `count / scaleMax` (a percentage). It uses a logical flex row, so in
   Arabic (`dir="rtl"`) the days run right to left with no extra code (FR-013). A pure `chartScale(max)`
-  picks a round top value and gridlines (0, half, top). Labels: every day for up to 7 days (short
-  weekday + day), otherwise the first, middle and last day; each bar's value is printed above it for up
-  to 14 days. The same numbers are in a `<details>` disclosure ("Show the numbers") with a real table,
+  picks a round top value and gridlines (0, half, top). Labels: every day for up to 7 days (month and
+  day, research R14), otherwise the first, middle and last day; only the busiest day's value is printed above
+  its bar (the `dataviz` skill: label the extreme, never every bar); every bar shows its date and
+  value on hover (CSS only, no JavaScript). The same numbers are in a `<details>` disclosure ("Show the numbers") with a real table,
   so keyboard and screen-reader users get them as text (FR-013), also without JavaScript. Bars use the
   theme's primary color token; motion only on hover (150–200 ms).
 - **Rationale**: no new runtime dependency (constitution: dependencies must be justified), renders on
@@ -120,6 +121,11 @@ All six reads run in parallel after `requireAdmin` and `sweepOverduePayments("re
   current stock panel, keeping its two counts and links to `?stock=out` and `?stock=low`); then the
   existing section links under a "Sections" heading (FR-002).
 - **Rationale**: figures first, as requested; nothing the home page offers today is lost.
+- **Revised 2026-11-26** (user review): the page read as two menus, since the section cards repeated the
+  tabs and the "Admin panel" eyebrow linked back to them. The tabs are now the only menu, with Dashboard
+  as the first tab; the eyebrow is a plain label; the notices sit in one "Needs attention" strip above
+  the period picker; the section cards are gone. The chart scale was also changed (R9 "Chart scale"):
+  at most four even steps of 1, 2 or 5 × 10ⁿ, so the busiest day fills most of the chart.
 
 ## R11. Design process
 
@@ -157,14 +163,17 @@ All six reads run in parallel after `requireAdmin` and `sweepOverduePayments("re
 ## R14. Date formats on the dashboard
 
 - **Decision**: the period label, the "Show the numbers" table and the chart's first/middle/last labels
-  use the existing `formatCalendarDay` ("Nov 23, 2026" / "23 نوفمبر 2026"). The short labels under each
-  bar (periods of up to 7 days) need a shorter form, so `INTL_FORMATS.dateTime` gains one sixth kind,
-  `chartDay` (`{ weekday: "short", day: "numeric", numberingSystem: "latn" }`, read with
-  `timeZone: "UTC"` like the other calendar dates), with a `formatChartDay(format, date: IsoDate)`
-  helper in `src/lib/locale-format.ts`, typed in `src/types/next-intl.d.ts` and unit tested in both
-  languages beside the existing format tests.
+  for long periods use the existing `formatCalendarDay` ("Nov 23, 2026" / "23 نوفمبر 2026"). The labels
+  under each bar (periods of up to 7 days) and the long-period labels need a shorter form, so
+  `INTL_FORMATS.dateTime` gains one sixth kind, `chartDay` (`{ month: "short", day: "numeric",
+  numberingSystem: "latn" }`, "Nov 23" / "23 نوفمبر", read with `timeZone: "UTC"` like the other
+  calendar dates), with a `formatChartDay(format, date: IsoDate)` helper in
+  `src/lib/locale-format.ts`, typed through `INTL_FORMATS` in `src/types/next-intl.d.ts` and unit
+  tested in both languages beside the existing format tests.
 - **Rationale**: 019 keeps one style per date kind and forbids formatting outside the helpers
   (`no-direct-formatting.test.ts`); a new kind added through the helpers keeps both rules. The full
-  date is too long for seven bars at 320 px.
-- **Alternatives considered**: the full date under every bar (overflows on phones); day numbers only
-  (ambiguous across a month boundary and gives no weekday, which is what staff plan couriers by).
+  date is too long for seven bars at 320 px, and "Nov 23" wraps onto two short lines when a bar is
+  narrow.
+- **Alternatives considered**: the full date under every bar (overflows on phones); a short weekday
+  and day (ICU orders it "23 Mon" in English, which reads poorly; checked while implementing T002);
+  day numbers only (ambiguous across a month boundary).

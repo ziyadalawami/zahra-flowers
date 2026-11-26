@@ -46,6 +46,7 @@ stay in the fields):
 | A top product that still exists | `/{locale}/admin/products/{id}` |
 | A stock alert | `/{locale}/admin/products/{id}` |
 | "Out of stock" / "Low stock" totals | `/{locale}/admin/products?stock=out` / `?stock=low` (existing filters) |
-| Notices and section links | unchanged from today's admin home |
+| Notices | unchanged from today's admin home |
+| Section links | the section tabs at the top of every admin page; Dashboard is the first tab (`/{locale}/admin`) |
 
 Every link into a dynamic admin page shows `PendingLinkIndicator`.

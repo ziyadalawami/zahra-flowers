@@ -200,7 +200,9 @@ level, then check the counts, the alert list, and that each link opens the match
   same access rules as every other admin page (including logging in again after the existing admin
   session limit).
 - **FR-002**: The links to every admin section and the notices (stock, refunds needed, reviews awaiting)
-  that the admin home page shows today MUST remain reachable from the dashboard.
+  that the admin home page shows today MUST remain reachable from the dashboard. (Revised 2026-11-26:
+  the section tabs at the top, with Dashboard as the first tab, are the links to every section; the
+  section cards that repeated them are removed.)
 
 **Period**
 
@@ -304,7 +306,8 @@ level, then check the counts, the alert list, and that each link opens the match
 
 ## Assumptions
 
-- The admin panel's home page becomes the dashboard; the existing section links and notices stay on it.
+- The admin panel's home page becomes the dashboard; the notices stay on it, and the section tabs are
+  its links to every section (the repeated section cards were removed on 2026-11-26).
 - "Sales" means the amount the customer pays for the order (after discount, including the delivery fee).
   Refunds are never partial in this store, and a refunded order is always a cancelled one.
 - A sale belongs to the day it was paid (store time zone); orders by status and the orders placed per

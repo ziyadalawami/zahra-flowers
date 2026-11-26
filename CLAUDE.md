@@ -31,6 +31,7 @@ Zahra, a bilingual flower store: English and Arabic, with full right-to-left (RT
 | 019 admin-customers-formatting | read-only admin customer list; one set of number and date rules |
 | 020 roles-security-hardening | admin-only checks on every admin entry, ownership checks, device rate limits, input review, cookies and headers |
 | 021 google-login | "Log in / Sign up with Google", linking by email, "Set a password" for Google-only accounts |
+| 022 admin-dashboard | admin home dashboard: period picker, sales cards, orders placed per day, top products, orders by status, stock alerts |
 
 The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has no spec. Its rules are under **Design system** below.
 
@@ -66,7 +67,7 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
   - Only `src/lib/catalog/localize.ts` reads `*En`/`*Ar` fields, with no fallback to the other language.
   - Sample product photos are `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000). Admin and review uploads are re-encoded by `sharp`, stored in the database, and served by `src/app/media/`.
   - Customer views get `inStock`, never the stock count.
-- **Formatting** (019, `src/lib/locale-format.ts`): every number and date uses the helpers (`formatCount`, `formatDate`, `formatDeliveryDate`, `formatTime`, …) and prices use `Price`/`formatStorePrice`. They pin `numberingSystem: "latn"`, so both languages show Western digits. Messages write `{x, number, latn}`, and Arabic plurals need all six forms. `no-direct-formatting.test.ts` rejects `format.number(`, `toLocale*String(` and `new Intl.*Format(` elsewhere.
+- **Formatting** (019, `src/lib/locale-format.ts`): every number and date uses the helpers (`formatCount`, `formatDate`, `formatDeliveryDate`, `formatTime`, `formatChartDay` for the dashboard chart's labels, …) and prices use `Price`/`formatStorePrice`. They pin `numberingSystem: "latn"`, so both languages show Western digits. Messages write `{x, number, latn}`, and Arabic plurals need all six forms. `no-direct-formatting.test.ts` rejects `format.number(`, `toLocale*String(` and `new Intl.*Format(` elsewhere.
 - **Logs** in each `log.ts` carry ids, order numbers and reason keys, never emails, names, phones, addresses, gift messages, tokens or card details.
 - **Design system** (003 plus the 2026-11 redesign):
   - Theme colors are hex variables in `:root` of `src/app/globals.css`, mapped by `@theme inline`. There is no `tailwind.config`. When you change a color, also change `src/lib/design-tokens.ts`; `theme-contrast.test.ts` checks that they match and meet WCAG AA.

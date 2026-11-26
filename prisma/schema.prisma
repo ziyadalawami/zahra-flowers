@@ -60,6 +60,8 @@ model User {
   /// Unsuccessful coupon code attempts, for the 10-in-15-minutes limit (specs/018-discount-coupons FR-010).
   couponAttemptFailures  CouponAttemptFailure[]
 
+  /// New customers on the admin dashboard (specs/022-admin-dashboard research R4).
+  @@index([createdAt])
   @@map("users")
 }
 
@@ -568,6 +570,10 @@ model Order {
   /// Coupon use counts (specs/018-discount-coupons research R2) and the admin coupon filter (R11).
   @@index([couponId, status])
   @@index([couponCode, placedAt(sort: Desc)])
+  /// The admin dashboard's orders placed per day and orders by status (specs/022-admin-dashboard
+  /// research R4). Its sales figures use the partial index orders_sales_paid_at_idx on (paid_at)
+  /// WHERE payment_status = 'PAID' AND status <> 'CANCELLED', added by hand in the migration.
+  @@index([placedOnStoreDate, status])
   @@map("orders")
 }
 

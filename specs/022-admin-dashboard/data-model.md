@@ -52,9 +52,10 @@ counted: placed that day (`placed_on_store_date`) and not cancelled, paid or not
 
 ### Chart scale
 
-`{ top: number; ticks: number[] }` from the largest day count: `top` is the smallest "round" value
-(1, 2, 5 × 10ⁿ) at or above the maximum, at least 1; `ticks` are `[0, top / 2, top]` when `top` is even,
-otherwise `[0, top]`.
+`{ top: number; ticks: number[] }` from the largest day count: evenly spaced ticks from 0, at most
+four steps, each step the smallest 1, 2 or 5 × 10ⁿ that fits; `top` is the first tick at or above the
+maximum, at least 1. Examples: 5 → 0, 2, 4, 6; 536 → 0, 200, 400, 600 (revised 2026-11-26; the earlier
+rule gave 536 a 1,000 scale, leaving half the chart empty).
 
 ### Status count
 

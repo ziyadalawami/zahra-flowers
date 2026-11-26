@@ -32,9 +32,12 @@ export function AdminNav() {
   return (
     <CategoryNav
       label={t("label")}
+      // The first tab is the dashboard, the panel's home (`/admin`, specs/022-admin-dashboard FR-001).
+      allLabel={t("dashboard")}
       basePath="/admin"
       categories={ADMIN_SECTIONS.map((slug) => ({ slug, name: t(slug) }))}
       currentSlug={current}
+      compact
     />
   );
 }

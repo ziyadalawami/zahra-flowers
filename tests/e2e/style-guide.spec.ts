@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { COLOR_TOKENS } from "../../src/lib/design-tokens";
+import { waitForAuthFormHydration } from "./helpers/users";
 
 // specs/003-design-system US3, FR-021, FR-022, SC-005.
 
 const SECTIONS = {
-  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Sorting, pages and gallery", "Flower facts panel", "Product colors", "Side panel", "Cart"],
-  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "الترتيب والصفحات والمعرض", "لوحة حقائق الزهور", "ألوان المنتجات", "لوحة جانبية", "السلة"],
+  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Sorting, pages and gallery", "Flower facts panel", "Product colors", "Side panel", "Cart", "Admin dashboard"],
+  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "الترتيب والصفحات والمعرض", "لوحة حقائق الزهور", "ألوان المنتجات", "لوحة جانبية", "السلة", "لوحة معلومات الإدارة"],
 } as const;
 
 for (const locale of ["en", "ar"] as const) {
@@ -57,10 +58,15 @@ test("style guide has no sideways scrolling at 360 px", async ({ page }) => {
 test("the side panel opens from the inline end and closes with Escape (specs/005-shop-discovery T055)", async ({ page }) => {
   for (const [locale, open] of [["en", "Open the side panel"], ["ar", "افتح اللوحة الجانبية"]] as const) {
     await page.goto(`/${locale}/style-guide`);
+    await waitForAuthFormHydration(page);
     const trigger = page.getByRole("button", { name: open });
-    await trigger.click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+    // The long page (with the dashboard samples, specs/022-admin-dashboard) hydrates in parts, and
+    // a click on a part that is not interactive yet is dropped, so click again until it opens.
+    await expect(async () => {
+      if ((await dialog.count()) === 0) await trigger.click();
+      await expect(dialog).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
     const width = page.viewportSize()!.width;
     // The panel slides in, so wait for it to settle against the inline end.
     await expect

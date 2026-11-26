@@ -772,7 +772,8 @@
       "brand": "Logo",
       "stock": "Stock",
       "dialog": "Dialog",
-      "googleLogin": "Google login"
+      "googleLogin": "Google login",
+      "dashboard": "Admin dashboard"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -929,6 +930,13 @@
       "close": "Close the dialog",
       "title": "Dialog",
       "body": "A centred window for a closer look, such as a customer photo. Escape closes it."
+    },
+    "dashboardSample": {
+      "note": "The admin home page's figures, here with sample numbers. Each piece is shown filled and empty.",
+      "cardsNote": "Summary cards, including a very large total",
+      "pickerNote": "Period picker, normal and with a refused custom range",
+      "chartNote": "Orders placed per day: 7 days, 30 days and a period without orders",
+      "listsNote": "Top products, orders by status and stock alerts, filled and empty"
     }
   },
   "checkout": {
@@ -1274,6 +1282,7 @@
     "nav": {
       "label": "Admin sections",
       "home": "Overview",
+      "dashboard": "Dashboard",
       "orders": "Orders",
       "customers": "Customers",
       "products": "Products",
@@ -1285,21 +1294,11 @@
     },
     "home": {
       "title": "Admin panel",
-      "intro": "Choose what you want to manage.",
-      "customersDescription": "See every customer, their orders and what they spent.",
-      "deliveryDescription": "Set the delivery slots, their capacity and the fee.",
-      "couponsDescription": "Create discount codes and turn them on or off.",
-      "ordersDescription": "See every order and change its status.",
-      "productsDescription": "Add, edit and delete products and their photos.",
-      "categoriesDescription": "Edit the names of the four categories.",
-      "occasionsDescription": "Edit the names and descriptions of the eight occasions.",
+      "attention": "Needs attention",
       "stock": {
-        "title": "Stock",
         "outOfStock": "{count, plural, one {{count, number, latn} product out of stock} other {{count, number, latn} products out of stock}}",
-        "lowStock": "{count, plural, one {{count, number, latn} product low on stock} other {{count, number, latn} products low on stock}}",
-        "allInStock": "All products are in stock."
-      },
-      "reviewsDescription": "Approve or reject customer reviews and photos."
+        "lowStock": "{count, plural, one {{count, number, latn} product low on stock} other {{count, number, latn} products low on stock}}"
+      }
     },
     "common": {
       "save": "Save",
@@ -1928,6 +1927,64 @@
       "languages": {
         "en": "English",
         "ar": "العربية"
+      }
+    },
+    "dashboard": {
+      "periodLabel": "{range} · {from} – {to}",
+      "periodLabelDay": "{range} · {date}",
+      "period": {
+        "groupLabel": "Period",
+        "today": "Today",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "custom": "Custom",
+        "customRange": "Custom range",
+        "from": "From",
+        "to": "To",
+        "apply": "Apply",
+        "applying": "Applying…"
+      },
+      "errors": {
+        "title": "Check the custom range",
+        "customMissing": "Enter both dates to see a custom range.",
+        "customOrder": "The start date is after the end date. Choose an earlier start.",
+        "customFuture": "The range can't include future days. End it today or earlier.",
+        "customTooLong": "Choose a range of 366 days or fewer.",
+        "showingDefault": "Showing the last 7 days instead."
+      },
+      "cards": {
+        "label": "Summary for the period",
+        "totalSales": "Total sales",
+        "paidOrders": "Paid orders",
+        "paidOrdersHint": "Card orders once paid, cash orders once delivered",
+        "averageOrder": "Average order value",
+        "newCustomers": "New customers"
+      },
+      "chart": {
+        "title": "Orders placed per day",
+        "hint": "Every order placed that day, paid or not, except cancelled ones",
+        "summary": "{count, plural, one {{count, number, latn} order placed in this period} other {{count, number, latn} orders placed in this period}}",
+        "empty": "No orders were placed in this period.",
+        "showNumbers": "Show the numbers",
+        "dayColumn": "Day",
+        "ordersColumn": "Orders placed"
+      },
+      "topProducts": {
+        "title": "Top products",
+        "note": "By units sold in this period",
+        "units": "{count, plural, one {{count, number, latn} sold} other {{count, number, latn} sold}}",
+        "deleted": "No longer in the shop",
+        "empty": "Nothing was sold in this period."
+      },
+      "statusCounts": {
+        "title": "Orders by status",
+        "note": "Orders placed in this period."
+      },
+      "stock": {
+        "title": "Stock alerts",
+        "note": "Stock right now",
+        "stockCount": "{count, plural, =0 {None left} one {{count, number, latn} left} other {{count, number, latn} left}}",
+        "empty": "Stock is fine: no product is low or out of stock."
       }
     }
   },
