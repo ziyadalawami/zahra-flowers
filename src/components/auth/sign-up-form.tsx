@@ -7,14 +7,20 @@ import { NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib
 import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES, AuthPanel } from "./auth-panel";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
+import { GoogleLoginSection, type GoogleLoginOptions } from "./google-login-section";
 import { PasswordField } from "./password-field";
 import { ResendVerificationForm } from "./resend-verification-form";
 import { SubmitButton } from "./submit-button";
 import { useAuthAction } from "./use-auth-action";
 import { useErrorText } from "./use-error-text";
 
+type SignUpFormProps = {
+  /** Present when Google login is on (specs/021-google-login FR-006). */
+  google?: GoogleLoginOptions & { next: string; wishlistProduct?: string };
+};
+
 /** Sign-up form; after success it is replaced by the "check your email" panel (US1). */
-export function SignUpForm() {
+export function SignUpForm({ google }: SignUpFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
   const [state, formAction, , locale] = useAuthAction(signUpAction);
@@ -50,6 +56,10 @@ export function SignUpForm() {
       <h1 className={AUTH_HEADING_CLASSES}>
         {t("signUp.heading")}
       </h1>
+
+      {google ? (
+        <GoogleLoginSection from="signup" next={google.next} wishlistProduct={google.wishlistProduct} error={google.error} />
+      ) : null}
 
       {error?.formError ? (
         <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>

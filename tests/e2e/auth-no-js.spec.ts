@@ -1,7 +1,8 @@
 import type { Browser, Page } from "@playwright/test";
 import { linkPath, waitForEmail } from "./helpers/outbox";
-import { noJsForm, replayForm, type CapturedForm } from "./helpers/replay";
-import { expect, PASSWORD, randomIp, signUpAndVerify, test, uniqueEmail } from "./helpers/users";
+import { answerFakeGoogle, providerIds } from "./helpers/google";
+import { captureForm, noJsForm, replayForm, type CapturedForm } from "./helpers/replay";
+import { expect, findUser, PASSWORD, randomIp, signUpAndVerify, test, uniqueEmail } from "./helpers/users";
 
 // specs/020-roles-security-hardening FR-036, SC-009, research R10. Each auth form is posted 20
 // times as a plain form post (what a browser without JavaScript, or a script, sends). Before the
@@ -92,4 +93,31 @@ test("resend verification answers every plain form post", async ({ browser, base
     () => ({ email: uniqueEmail("nojs-resend") }),
     new RegExp(`If this address needs verifying, we(&#x27;|')ve sent a new link|${LIMIT_TEXT}`),
   );
+});
+
+test("the Google button works as a plain form post (specs/021-google-login FR-005)", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    extraHTTPHeaders: { "X-Forwarded-For": randomIp() },
+  });
+  const page = await context.newPage();
+  await page.goto("/en/login");
+  const google = page.locator('form[data-slot="google-login"]');
+  await expect(google).toBeAttached();
+  const form = await captureForm(google, google.locator('button[type="submit"]'));
+
+  // The action answers the plain post with a redirect to (fake) Google; cookies stay in the context.
+  const response = await replayForm(page.request, form);
+  expect(response.status()).toBe(303);
+  const location = response.headers().location ?? "";
+  expect(location).toContain("/test-google/authorize");
+
+  const email = uniqueEmail("nojs-google");
+  await page.goto(location);
+  await answerFakeGoogle(page, { email, name: "Salma" });
+  await expect(page).toHaveURL(/\/en$/);
+  expect(await findUser(email)).toMatchObject({ name: "Salma", email_verified: true });
+  expect(await providerIds(email)).toEqual(["google"]);
+  await context.close();
 });

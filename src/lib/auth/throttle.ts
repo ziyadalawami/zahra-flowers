@@ -24,6 +24,9 @@ export const RESET_REQUEST_DEVICE_LIMIT = 5;
 export const RESET_REQUEST_WINDOW_MS = 15 * MINUTE_MS;
 export const RESEND_REQUEST_DEVICE_LIMIT = 5;
 export const RESEND_REQUEST_WINDOW_MS = 15 * MINUTE_MS;
+/** Google login starts from one device (specs/021-google-login FR-018). */
+export const GOOGLE_LOGIN_DEVICE_LIMIT = 20;
+export const GOOGLE_LOGIN_WINDOW_MS = 15 * MINUTE_MS;
 
 /** Failures counted for one rule inside its window, and the newest of them. */
 export type FailureCount = {

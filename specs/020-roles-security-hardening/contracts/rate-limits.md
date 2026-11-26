@@ -23,6 +23,8 @@ Decisions: [research.md](../research.md) R3, R4.
 | `resendVerificationAction` | resend device, verification email | as reset |
 | `applyCouponAction` | coupon customer, coupon device | coupon `error: "tooManyAttempts"` + `retryAfterSeconds` |
 | `changePasswordAction` | password change (unchanged) | unchanged |
+| `googleLoginAction` (specs/021) | Google login start device: 20 per 15 minutes | `formError: "tooManyAttempts"`, `retryAfterSeconds` |
+| `requestPasswordLinkAction` (specs/021) | reset device, reset email (shared with `requestPasswordResetAction`) | as reset |
 
 ## Messages (both `messages/en.json` and `messages/ar.json`)
 

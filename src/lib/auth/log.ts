@@ -15,6 +15,11 @@ export type AuthEvent =
   | "logout"
   | "email failure"
   | "cart merge failure"
+  | "google login start"
+  | "google login success"
+  | "google login failure"
+  | "google linked"
+  | "google link removed unverified password"
   | "unexpected error";
 
 type AuthLogDetails = {

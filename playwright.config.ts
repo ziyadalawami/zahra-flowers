@@ -65,6 +65,8 @@ export default defineConfig({
       PAYMENT_PROVIDER: "fake",
       PAYMENT_WEBHOOK_SECRET: E2E_PAYMENT_WEBHOOK_SECRET,
       CRON_SECRET: E2E_CRON_SECRET,
+      // The stand-in Google (specs/021-google-login research R13): same callback, no network.
+      GOOGLE_LOGIN: "fake",
     },
   },
 });

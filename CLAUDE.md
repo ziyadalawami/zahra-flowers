@@ -30,6 +30,7 @@ Zahra, a bilingual flower store: English and Arabic, with full right-to-left (RT
 | 018 discount-coupons | staff-managed coupons applied at checkout |
 | 019 admin-customers-formatting | read-only admin customer list; one set of number and date rules |
 | 020 roles-security-hardening | admin-only checks on every admin entry, ownership checks, device rate limits, input review, cookies and headers |
+| 021 google-login | "Log in / Sign up with Google", linking by email, "Set a password" for Google-only accounts |
 
 The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has no spec. Its rules are under **Design system** below.
 
@@ -48,8 +49,9 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
 - **Static vs dynamic.** Catalog pages (`/shop`, `/shop/{category}`, `/products/{slug}`, `/occasions`) are prerendered from the database with `revalidate = 300`, so **`npm run build` needs the database running and migrated**. Shop and occasion pages with query strings are dynamic, and their reads go through `unstable_cache` (tag `catalog`). Account-specific data reaches static pages from the browser: the header session (`useSession`), the cart count (`GET /api/cart`), saved hearts (`GET /api/wishlist`) and the review prompt (`GET /api/reviews/status`). Cart, checkout, orders, account, wishlist, reviews and admin pages are dynamic and `noindex`.
 - **No `loading.tsx`** on catalog, cart, checkout, order, account or admin routes. Streamed content never appears without JavaScript, and unknown slugs would return status 200 (004 research R15). Links into dynamic pages show `PendingLinkIndicator` instead. Only the `(auth)` group has a `loading.tsx`.
 - **Forms and Server Actions.** Every form posts to a Server Action next to its page and works without JavaScript. Pass the action straight to `useActionState` and send `locale` as a hidden field (see `src/components/cart/add-to-cart-form.tsx`). **Don't `.bind()` Server Actions in client components**: on a no-JavaScript post, React's server renderer suspends forever and pins a CPU core. `no-bound-actions.test.ts` rejects it. Two-step actions (delete, status change, cancel) post `intent=review`, then `intent=confirm`. Stale writes are refused through `version` columns or an expected status.
-- **Auth** (`src/lib/auth/`): Better Auth (`auth.ts`) uses the Prisma adapter and 30-day sessions that are never extended. Forms call `auth.api.*` from Server Actions inside `runWithEmailLocale`, not Better Auth's HTTP API. `src/app/api/auth/[...all]/route.ts` serves only `GET get-session` and `POST sign-out`. Never reveal whether an email has an account (FR-035).
-  - Limits (`throttle.ts`, `throttle-store.ts`): login per email and device; per device, 5 sign-ups an hour, 5 reset requests and 5 verification resends in 15 minutes; coupons 10 failures per customer and 30 per device in 15 minutes. Refusals say how long to wait.
+- **Auth** (`src/lib/auth/`): Better Auth (`auth.ts`) uses the Prisma adapter and 30-day sessions that are never extended. Forms call `auth.api.*` from Server Actions inside `runWithEmailLocale`, not Better Auth's HTTP API. `src/app/api/auth/[...all]/route.ts` serves only `GET get-session`, `POST sign-out` and, while Google login is on, `GET callback/google`. Never reveal whether an email has an account (FR-035).
+  - Google login (021): `GOOGLE_LOGIN` is `google` (real client), `fake` (tests and local; refused in production) or unset (no button). The start action `src/app/[locale]/(auth)/google-actions.ts` sets the short-lived `google_login` cookie (return path, pending heart) and redirects to Google; Better Auth's callback ends at the finish route `src/app/[locale]/(auth)/login/google/route.ts`, which runs the shared post-login steps (`after-login.ts`: guest cart, heart) or shows one of four `?google=` messages. The hooks in `google-hooks.ts` refuse emails Google hasn't verified, keep no Google tokens, allow one Google account per user, remove the password of an unverified account they link, and send the `googleLinked` email. The fake provider (`fake-google.ts`, page `src/app/test-google/authorize/`) uses the same callback. Google-only accounts get "Set a password" on My account, which sends the reset email (`password-reset-request.ts`).
+  - Limits (`throttle.ts`, `throttle-store.ts`): login per email and device; per device, 5 sign-ups an hour, 5 reset requests and 5 verification resends in 15 minutes, 20 Google login starts in 15 minutes; coupons 10 failures per customer and 30 per device in 15 minutes. Refusals say how long to wait.
   - Cookies: the session and guest cart cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` exactly when `BETTER_AUTH_URL` is https (`SECURE_COOKIES` in `env.ts`, rule in `cookie-policy.ts`). Production must be https. There is no session cookie cache, so a role change applies on the next request.
   - `next.config.ts` sends basic browser protections on every response (no framing, `nosniff`, HSTS, referrer policy) and no `X-Powered-By`. There is deliberately no script content security policy.
 - **Admin access** (`src/lib/admin/`): every admin page calls `requireAdmin(locale, returnPath)` and every admin action calls `authorizeAdminAction` first (`admin-entries.test.ts` checks every listed page and action; add new ones to its lists). The layout checks nothing. The role is `users.isAdmin`, changed only by `npm run admin:grant` or `npm run admin:revoke`. Admin logins older than 12 hours must log in again.
@@ -72,7 +74,7 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
   - Page openings: the home page has the full-bleed hero slider (`src/lib/hero-slides.ts`). About and Contact are story pages. Shopping pages use the text-only `PageIntro` (`src/components/page-intro.tsx`). Contact uses `ArchedPhoto`, and auth pages use a centred card. New pages follow one of these patterns.
   - Logo: `SiteLogo` (`src/components/brand/`) is the `BloomMark` petal line beside "Zahra". The email logo image is drawn from `SprigMark` by `npm run email:logo`.
   - Each occasion has one studio photo (`src/components/occasions/occasion-photos.ts`), not an illustration. Every photo is listed in `src/assets/images/CREDITS.md`.
-  - Icons are Lucide at `strokeWidth={1.25}`. Motion takes 150–200 ms, except the entrances defined in `globals.css`.
+  - Icons are Lucide at `strokeWidth={1.25}`. The one exception is Google's own "G" on the Google button (`public/images/brand/google-g.svg`, unaltered). Motion takes 150–200 ms, except the entrances defined in `globals.css`.
   - `/style-guide` (not indexed, not in the navigation) shows every UI piece. Check new pieces on `/en/style-guide` and `/ar/style-guide`.
 - **Folders:**
   - `messages/en.json`, `messages/ar.json`: all text. `src/types/next-intl.d.ts` types the keys from `en.json`.
@@ -102,7 +104,7 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
 
 ## Environment
 
-Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (also the site origin for links), `EMAIL_TRANSPORT`, `EMAIL_FROM`, `RESEND_API_KEY`, `STORE_CURRENCY` (default `USD`), `STORE_TIME_ZONE` (required; the build fails without it), `PAYMENT_PROVIDER` with its secrets, and `CRON_SECRET` (required when `VERCEL_ENV` is set).
+Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (also the site origin for links), `EMAIL_TRANSPORT`, `EMAIL_FROM`, `RESEND_API_KEY`, `STORE_CURRENCY` (default `USD`), `STORE_TIME_ZONE` (required; the build fails without it), `PAYMENT_PROVIDER` with its secrets, `CRON_SECRET` (required when `VERCEL_ENV` is set), and `GOOGLE_LOGIN` with `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (optional; see Auth).
 
 Emails (there is no local mail server):
 
@@ -141,7 +143,7 @@ npx playwright install chromium                     # one-time e2e setup
 ```
 
 - **Seeding** is create-only (008 research R15). It never overwrites rows, so admin edits survive. Deployments don't seed: after the first production deploy, run `npm run db:seed` once against the production database. To reset a development catalog, run `DELETE FROM products;` in psql and seed again.
-- **E2E tests** reuse any server already on port 3000. That server must run with `EMAIL_TRANSPORT=file`, `PAYMENT_PROVIDER=fake`, and the secrets from `tests/e2e/helpers/payment-secrets.ts`. Stop it when you're done. Global setup clears `.outbox/` and resets delivery settings. Specs that change products or delivery settings run in the serial `catalog-mutating` project after the others. Each test uses fresh accounts and its own `X-Forwarded-For` IP.
+- **E2E tests** reuse any server already on port 3000. That server must run with `EMAIL_TRANSPORT=file`, `PAYMENT_PROVIDER=fake`, `GOOGLE_LOGIN=fake`, and the secrets from `tests/e2e/helpers/payment-secrets.ts`. Stop it when you're done. Global setup clears `.outbox/` and resets delivery settings. Specs that change products or delivery settings run in the serial `catalog-mutating` project after the others. Each test uses fresh accounts and its own `X-Forwarded-For` IP.
 
 ## Skills
 
@@ -174,7 +176,7 @@ Project skills are in `.claude/skills/`:
 
 Naming (constitution table): kebab-case files and folders, PascalCase components, types and Prisma models, camelCase variables, functions, Prisma fields and translation keys (grouped by feature, `cart.emptyMessage`), UPPER_SNAKE_CASE constants and env vars, snake_case tables and columns via `@@map`/`@map`.
 
-Workflow: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`). Use the Spec Kit steps for each feature. `params` is a Promise in Next 16 and has to be awaited. Use `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`. The one exception is redirects to the payment provider, which use `next/navigation`. Server Components by default; use `"use client"` only for interactivity.
+Workflow: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`). Use the Spec Kit steps for each feature. `params` is a Promise in Next 16 and has to be awaited. Use `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`. The exceptions are redirects to the payment provider and to Google (the Google start action), which use `next/navigation`. Server Components by default; use `"use client"` only for interactivity.
 
 ## Do
 

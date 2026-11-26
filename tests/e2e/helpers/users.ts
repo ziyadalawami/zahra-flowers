@@ -146,7 +146,7 @@ export async function signUpAndVerify(
  * file). An auth form submitted before hydration is a plain post to a `.bind()`-bound action,
  * which never answers (CLAUDE.md "Forms"), so the test would sit on the form until it times out.
  */
-async function waitForAuthFormHydration(page: Page): Promise<void> {
+export async function waitForAuthFormHydration(page: Page): Promise<void> {
   const javaScriptOn = await page.evaluate(() => "__next_f" in self).catch(() => false);
   if (!javaScriptOn) return;
   await expect(page.locator('[data-slot="cart-toasts"]')).toBeAttached();

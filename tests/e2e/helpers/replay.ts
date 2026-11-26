@@ -68,7 +68,8 @@ export async function noJsForm(
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false, extraHTTPHeaders: { "X-Forwarded-For": ip } });
   const page = await context.newPage();
   await page.goto(path);
-  const form = page.locator('form:has(input[name="locale"])').first();
+  // The page's own form, not the Google button's form above it (specs/021-google-login).
+  const form = page.locator('form:has(input[name="locale"]):not([data-slot="google-login"])').first();
   await expect(form).toBeAttached();
   return { page, form: await captureForm(form, form.locator('button[type="submit"]').last()) };
 }

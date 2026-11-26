@@ -53,6 +53,7 @@ function withoutLocaleCookie(response: NextResponse): NextResponse {
 }
 
 export const config = {
-  // Skip API routes, Next.js/Vercel internals and any path with a file extension.
-  matcher: "/((?!api|trpc|_next|_vercel|.*\\..*).*)",
+  // Skip API routes, Next.js/Vercel internals, the test-only Google stand-in page (which has no
+  // locale; specs/021-google-login research R13) and any path with a file extension.
+  matcher: "/((?!api|trpc|_next|_vercel|test-google|.*\\..*).*)",
 };

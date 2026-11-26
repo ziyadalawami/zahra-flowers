@@ -26,6 +26,7 @@ import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { CartSample } from "@/components/style-guide/cart-sample";
 import { CheckoutSample } from "@/components/style-guide/checkout-sample";
 import { DialogSample } from "@/components/style-guide/dialog-sample";
+import { GoogleLoginSample } from "@/components/style-guide/google-login-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { StockBadge } from "@/components/catalog/stock-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -292,6 +293,10 @@ export default async function StyleGuidePage({ params }: PageProps) {
             );
           })}
         </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="google-login" title={t("sections.googleLogin")}>
+        <GoogleLoginSample />
       </StyleGuideSection>
 
       <StyleGuideSection id="alerts" title={t("sections.alerts")}>
