@@ -6,234 +6,128 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-A bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Nineteen features exist:
+Zahra, a bilingual flower store: English and Arabic, with full right-to-left (RTL) support for Arabic. Each feature has its spec, plan, research and contracts in `specs/NNN-name/`. Read that folder before changing a feature:
 
-- **Site foundation** (`specs/001-site-foundation/`): locale routing, a shared header and footer, a language switch, and placeholder pages for home, shop, about, contact and cart.
-- **Customer accounts** (`specs/002-user-auth/`): sign-up with email verification, login and logout, password reset, login throttling, and a header account menu. Data lives in PostgreSQL through Prisma; auth is Better Auth; emails go through Resend in production.
-- **Design system** (`specs/003-design-system/`): the "garden" theme, shadcn/ui components, a full-bleed home hero photo slider straight under the header (each slide carries its own text; slides not showing are `inert`), the logo (the "petal line" `BloomMark`, a five-petal flower drawn as one stroke, beside "Zahra" in the display italic), a soft cream-to-blush footer (tagline, one row of links) that ends on the name set large in a fading rose, home bands that run edge to edge (no inset rounded panels), a "Shop by occasion" index whose arched window shows the hovered occasion's photo with a slight pointer parallax (`occasion-index.tsx`), an About page (studio hero, four steps from market to door beside their photos, delivery figures read from the checkout rules) and a Contact page (fictional demo details in `src/lib/store-contact.ts` and `contact.districtValue`, then quick answers in native `<details>`; no contact form), and a `/style-guide` page (not indexed, not in the navigation).
-- **Product catalog** (`specs/004-product-catalog/`): four categories, a shop page with category pages, product pages with a photo gallery and "flower info" (scent, meaning, care tips, how long it lasts), all in both languages, plus seeded sample products.
+| Spec | Feature |
+|------|---------|
+| 001 site-foundation | locale routing, header, footer, language switch |
+| 002 user-auth | sign-up with email verification, login, password reset, throttling |
+| 003 design-system | the garden theme, shadcn/ui, logo, hero slider, `/style-guide` |
+| 004 product-catalog | categories, shop, product pages with gallery and flower info, seed data |
+| 005 shop-discovery | eight occasions, name search, filters, home page |
+| 006 shopping-cart | guest (cookie) and account carts, merged at login |
+| 007 checkout | checkout, orders, "My orders" |
+| 008 admin-panel | staff orders, products, photos, category and occasion text |
+| 009 user-profile | "My account": name, phone, saved addresses, password |
+| 010 product-extras | sorting, pagination, swipe gallery, main and hover photos |
+| 011 product-inventory | stock counts, sold-out, low-stock admin views |
+| 012 delivery-slots-fee | Morning/Afternoon/Evening slots with capacity, one delivery fee |
+| 013 order-tracking-cancel | five statuses, customer timeline, cancelling a Pending order |
+| 014 order-emails | order confirmation and status emails, one branded email layout |
+| 015 card-payments | card (test mode) or cash on delivery, payment status, expiry |
+| 016 wishlist | hearts, "My wishlist" (100 max) |
+| 017 product-reviews | reviews with photos, staff approval, ratings |
+| 018 discount-coupons | staff-managed coupons applied at checkout |
+| 019 admin-customers-formatting | read-only admin customer list; one set of number and date rules |
 
-- **Shop discovery** (`specs/005-shop-discovery/`): eight general, non-religious occasions (many-to-many with products) with an overview page and one page each, each with its own garden illustration; name search in both languages from the header; shop filters for occasion, color and price range (instant on desktop, a "Show N products" sheet on phones, a plain GET form without JavaScript); and a home page with the hero slider, featured bouquets and shop by occasion.
-
-- **Shopping cart** (`specs/006-shopping-cart/`): "Add to cart" on product cards and product pages with a short notice, a cart page (change quantity, remove, prices and total, empty state), an item count on the header's cart icon, guest carts kept by a cookie, account carts, and the guest cart merged into the account at login.
-
-- **Checkout and orders** (`specs/007-checkout/`): logged-in customers check out with cash on delivery. They enter the recipient (who may be someone else), address, a delivery date from a calendar and an optional gift message, review a summary, tick a cash-on-delivery confirmation and place the order. The order is saved as pending and the cart is emptied. There is an order page and a read-only "My orders" list in the account menu.
-
-- **Admin panel** (`specs/008-admin-panel/`): staff accounts (`isAdmin`, granted by a script) manage orders (list, filter, search by number, change status with a two-step confirmation), products (list, search, add, edit, delete, photos uploaded in the browser), and the names and descriptions of the fixed categories and occasions. Every page works in both languages and without JavaScript.
-
-- **User profile** (`specs/009-user-profile/`): a "My account" page (first item in the account menu) where customers edit their name and an optional phone, keep up to 10 saved addresses (add, edit, delete with confirmation, one default), and change their password (current password required; other devices are logged out and a "password changed" email is sent). At checkout they pick a saved address or enter a new one, optionally saving it. Email changes, account deletion and social login are out of scope.
-
-- **Product extras** (`specs/010-product-extras/`): sorting (recommended, price up or down, newest, most popular) and pagination (24 per page) on the shop, category, search and occasion pages; a product gallery that swipes on phones, with thumbnails, previous/next buttons and arrow keys; and staff choose each product's main and hover photos and can upload several photos at once. 360° views and videos are out of scope.
-
-- **Product inventory** (`specs/011-product-inventory/`): each product has a stock count (0–9999). Staff set a starting stock on new products and change it by a signed amount ("+12", "-3") applied when saving. Sold-out products show an "Out of stock" label and can't be added; cart quantities are capped at the stock; placing an order takes its units, cancelling a pending order returns them, and a delivered order's units never come back. The admin overview and product list show low (5 or fewer) and sold-out products. Variants and suppliers are out of scope.
-
-- **Delivery slots and fee** (`specs/012-delivery-slots-fee/`): customers choose Morning, Afternoon or Evening at checkout. Each slot has a daily capacity, and full slots, switched-off slots and fully booked days can't be chosen. Same-day slots close 2 hours before they start. One delivery fee (0 shows "Free delivery") appears on the cart, the review and the order, and is stored with the order. Staff edit the slot times, capacities and the fee at `/admin/delivery`, see the next 7 days' bookings, and filter the order list by delivery date and slot. Fees per area, couriers and live tracking are out of scope.
-
-- **Order tracking and cancellation** (`specs/013-order-tracking-cancel/`): five statuses (Pending, Preparing, Out for delivery, Delivered, Cancelled). Staff move an order between any two, and the customer's order page shows a timeline of Placed, Preparing, Out for delivery and Delivered with the time each was reached. While an order is Pending, the customer can cancel it after a confirmation, which returns its items to stock and frees its slot. Only cancelling a Pending order returns stock. The 5-orders limit counts every open order (Pending, Preparing, Out for delivery). Emails and refunds are out of scope.
-
-- **Order emails** (`specs/014-order-emails/`): a confirmation email when an order is placed (items, prices, fee, total, cash on delivery, recipient, address, date and slot, gift message) and one email per status change, worded per status and by who cancelled. Emails use the language of the page the order was placed from. Staff can untick "Notify the customer by email" when changing a status. Every store email, including the three account emails, shares one branded layout with the Zahra logo. SMS, newsletters, marketing emails and retries are out of scope.
-
-- **Card payments** (`specs/015-card-payments/`): at checkout customers choose card (test mode only) or cash on delivery. A card order is saved Unpaid and held for 30 minutes while the customer pays on the provider's page; a failed or cancelled payment can be retried, or switched to cash; an unpaid order is cancelled automatically when the time runs out. Orders have a payment status (Unpaid, Paid, Failed); a cash order becomes Paid when delivered. A paid card order tells the recipient nothing is due on delivery, and its confirmation email is sent once it is paid. Staff see the method, status and attempts, filter by payment, and mark refunds made by hand on paid orders that were cancelled. Real money, saved cards, wallets and automatic refunds are out of scope.
-
-- **Wishlist** (`specs/016-wishlist/`): logged-in customers save products with a heart on every product card and product page, and see them on a "My wishlist" page (in the account menu) where they can move a product to the cart (one unit, under the cart's rules) or remove it. Guests who press a heart are sent to log in and come back to the same page with the product saved. At most 100 products. Sharing, named lists and alerts are out of scope.
-
-- **Product reviews** (`specs/017-product-reviews/`): customers with a Delivered order containing a product write one review of it (1–5 stars, 10–2,000 characters, up to 4 photos). Every review and photo waits for staff approval at `/admin/reviews` (publish with a decision per photo, reject or take down with a reason). Published reviews show on the product page (newest 10, then an all-reviews page), and the average and count show on product cards, wishlist rows and the product page, plus JSON-LD. Customers see, edit (back to awaiting approval) and delete their reviews on "My reviews". At most 10 saves an hour. Replies and "helpful" votes are out of scope.
-
-- **Discount coupons** (`specs/018-discount-coupons/`): staff create, edit, disable and enable coupons at `/admin/coupons` (percentage with an optional maximum discount, or a fixed amount; expiry date, total and per-customer limits, optional minimum order). Logged-in customers enter one code on the checkout summary (a new code replaces the current one) and see the discount there, on the order, in "My orders" and in the confirmation email; each refusal (invalid, expired, used up, already used, below the minimum) has its own message, and 10 failed codes in 15 minutes pause trying. Cancelling an order gives its use back. Automatic promotions and gift cards are out of scope.
-
-- **Admin customers and formatting** (`specs/019-admin-customers-formatting/`): a read-only customer list at `/admin/customers` (every account, with "Staff" and "Not verified" labels, joined date, order count and total spent; search by part of a name or email; sort by newest, most orders or highest spending; 25 a page) and a customer page with their details and every order. Total spent counts only Paid orders that weren't refunded. Every price, number and date on the site and in emails follows one set of rules: Western digits in both languages and Arabic month names in Arabic dates. Editing or deleting customers and role management are out of scope.
+The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has no spec. Its rules are under **Design system** below.
 
 ## Architecture
 
 - **Locale routing.** Every URL starts with `/en` (default, LTR) or `/ar` (RTL), set by `localePrefix: "always"` in `src/i18n/routing.ts`. `src/proxy.ts` (Next 16's replacement for `middleware.ts`) wraps next-intl's middleware and changes two things:
-  - It removes `Accept-Language`, so a URL without a prefix redirects to the remembered `NEXT_LOCALE` cookie, or to English if there is none. The browser language is never used.
-  - It removes any `NEXT_LOCALE` Set-Cookie header, so opening a shared `/en/...` or `/ar/...` link doesn't change the saved choice. Only `LanguageSwitch` (a next-intl `Link` with `locale`) writes that cookie.
-- **Auth** (`src/lib/auth/`, research and contracts in `specs/002-user-auth/`):
-  - Better Auth is configured in `auth.ts` (Prisma adapter, 30-day sessions that are never extended, required email verification). Its email callbacks send the emails and record throttle events.
-  - Forms submit to **Server Actions** next to their pages, not to Better Auth's HTTP API. Each action validates with Zod (`schemas.ts`, errors are translation keys), checks throttling (`throttle-store.ts`), calls `auth.api.*` inside `runWithEmailLocale` so emails use the page's language, and returns an `ActionState` stamped by `withNonce`.
-  - `src/app/api/auth/[...all]/route.ts` is an allowlist: only `GET get-session` (trimmed to public fields) and `POST sign-out` are served; everything else is 404.
-  - The header reads the session in the browser (`useSession` in `header-account.tsx`), so pages stay static. Auth pages are dynamic and live in the `src/app/[locale]/(auth)/` route group.
-  - Never reveal whether an email has an account (FR-035): same answers, and the same 60-second email wait, for every address. Logs (`log.ts`) carry user ids or HMAC email keys, never emails, passwords or tokens.
-- **Catalog** (`src/lib/catalog/`, `src/components/catalog/`, contracts in `specs/004-product-catalog/`):
-  - Routes: `/shop` (all products), `/shop/{categorySlug}`, `/products/{productSlug}`. The Shop nav item is also current under `/products` (`alsoActiveUnder` in `nav-items.ts`).
-  - These pages are prerendered from the database and refreshed every five minutes (`revalidate = 300`, `generateStaticParams`), so **`npm run build` needs the database running and migrated**. A product added later is rendered on its first visit. Don't add `loading.tsx` to these routes: it hides the prerendered content until JavaScript runs and turns unknown slugs into status-200 pages (004 research R15).
-  - `queries.ts` (server-only) reads Prisma rows; `localize.ts` turns bilingual rows (`nameEn`/`nameAr`, …) into one-language views. Only `localize.ts` reads `*En`/`*Ar` fields, and there is no fallback to the other language.
-  - Sample data is in `prisma/seed-data/`, validated by `product-schema.ts` and loaded by `prisma/seed.ts` (safe to run again; it updates by slug). The seed is **create-only** (008 research R15): it adds missing categories and occasions and, only when the store has no products, the sample products. It never overwrites rows, so admin edits survive. Deployments do not seed: after the first production deploy, run `npm run db:seed` once with `DATABASE_URL` pointing at the production database. To reset a development catalog to the samples, run `DELETE FROM products;` in psql and seed again (see `specs/008-admin-panel/quickstart.md`).
-  - Photos (010 research R1): the main photo is position 1; the hover photo is the one row with `product_images.is_hover` (a partial unique index `product_images_one_hover` and the CHECK `product_images_hover_not_main`, both added by hand to the migration). Card reads load only those two (`CARD_IMAGES` in `queries.ts`).
-  - The product gallery (`product-gallery.tsx`, 010 research R4) is a native CSS scroll-snap strip: swiping, stopping at the ends, RTL and the arrow keys come from the browser; thumbnails are `#photo-n` links, so it works without JavaScript. After hydration an `IntersectionObserver` tracks the current photo and previous/next buttons appear.
-  - Sample product photos are files in `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000), because database rows point at them by path. Photos uploaded in the admin panel live in the database and are served from `/media/products/{id}.jpg` (see **Admin panel**). The card's second photo appears on hover or focus with CSS only and is `display: none` on devices that cannot hover.
-  - Product cards are an `<article>` holding the product link and an `AddToCartForm` (a button can't sit inside a link).
-  - Stock (011): `products.stock` (CHECK `products_stock_range`, 0–9999). The pure rules (`LOW_STOCK_THRESHOLD` 5, `stockLevel`, `findStockShortages`) are in `stock-rules.ts`; locked stock writes shared by checkout and the admin panel are in `stock-store.ts` (`takeStock`, `releaseStock`). Customer views only get `inStock: boolean`, never the count; the one exception is a cart line above the stock ("Only N available"). Sold-out products stay in listings, sorting and counts, with `StockBadge`; the `catalog` tag is expired only when a product sells out or comes back.
-- **Discovery** (contracts in `specs/005-shop-discovery/`):
-  - Routes: `/occasions` (prerendered), `/occasions/{occasionSlug}`, and the query string of the shop and occasion pages: `q`, repeated `occasion` and `color`, `min`, `max` (whole amounts in the store currency), `sort` (`price-asc`, `price-desc`, `newest`, `popular`; the default `recommended` is left out) and `page` (24 products a page).
-  - The shop and occasion pages read `searchParams`, so they are dynamic; their database reads go through `unstable_cache` (tag `catalog`, 300 s) in `queries.ts`. `loadListing` (`shop-page.ts`) filters, sorts (`shop-sort.ts`) and slices (`pagination.ts`) in memory and localizes only the page shown; a page past the end redirects to the last page. A filtered, searched, sorted or paged view is `noindex, follow` with a canonical link to the plain path (`isIndexableView`).
-  - `sort` is part of `ShopQuery`, so every link builder keeps it; `page` is separate, so a filter, sort or category change returns to page 1. Page numbers use Western digits in both languages, like prices.
-  - "Most popular" counts units in non-cancelled orders of the last 90 days (`getPopularity`, cached 1 h with tag `popularity`, expired by `updateTag("popularity")` when an order is placed and when staff change a status).
-  - `shop-query.ts` is the single parser and matcher (`parseShopQuery`, `matchesShopQuery`), used by the server and by the phone sheet's live count. Search matches product names only, through `normalizeSearchText` (case, Arabic diacritics and letter forms). Invalid values are ignored; an invalid price is shown back with an error.
-  - `ShopResultsShell` shares one pending state between the filters and the results; links show `PendingLinkIndicator` while the next page loads. `LanguageSwitch` and the category links keep the query.
-  - Occasion slugs (`occasions.ts`) and colors (`colors.ts`, the only place with swatch hex values) are fixed lists; each occasion has an illustration in `src/components/decor/occasions/`, and `catalog-seed.test.ts` checks the registry is complete. Occasion rules (no religious occasions, no birthdays) are checked by `content-rules.test.ts`.
-- **Cart** (`src/lib/cart/`, `src/components/cart/`, contracts in `specs/006-shopping-cart/`):
-  - Tables `carts` (one owner: `userId` or `guestTokenHash`, enforced by a CHECK) and `cart_items` (one line per product, quantity 1–10 by a CHECK; `productId` becomes null when a product is deleted, and such lines are hidden and announced on the cart page until dismissed).
-  - Guests are identified by the HttpOnly `cart_token` cookie (32 random bytes); only its SHA-256 hash is stored (`guest-token.ts`). A logged-in session always wins over the cookie (`resolveCartOwner`). Guest carts expire after 30 days without changes; one IP (keyed hash) can start at most 30 guest carts an hour.
-  - Pages stay static: `CartProvider` (in the locale layout) reads the count from `GET /api/cart` in the browser, refetches it when the user changes, on back/forward and when the tab becomes visible, and shows one Radix Toast at a time. Only `/cart` is dynamic. It has no `loading.tsx` (the streamed content would never appear without JavaScript, as in 004 research R15); the header cart link shows `PendingLinkIndicator` instead.
-  - Changes go through Server Actions in `src/app/[locale]/cart/actions.ts`. Forms send a hidden `locale` field and the product slug; **don't bind Server Actions with `.bind()` in client components**: on a no-JavaScript post React's server renderer then suspends forever and pins a CPU core.
-  - Reads never write. Limits and pure rules (10 per product, 50 lines, totals, badge "99+", the login merge) are in `cart-rules.ts`, tested in `cart-rules.test.ts`. Adding uses one parameterized `INSERT … ON CONFLICT` capped with `LEAST`.
-  - Stock (011 research R5, R6): every write caps a line at `maxCartQuantity(stock)` (`min(stock, 10)`) and never lowers a line by itself; an out-of-stock product is refused (`outOfStock`). `localizeCart` marks each line `ok`, `short` or `outOfStock` and sets `needsAttention`; the cart page then shows "Only N available" with "Change to N" (`fitCartLineAction`, which reads the stock again) or "Out of stock" (Remove only), and disables Checkout. `/checkout` and `/checkout/review` redirect to `/cart` while it needs attention.
-  - The login action merges the guest cart into the account (`mergeGuestCartIntoAccount`) and deletes the cookie only after the merge succeeds.
-  - `tests/e2e/cart-limits.spec.ts` creates temporary products, so it runs in the serial `catalog-mutating` Playwright project (with the admin product, admin photo, catalog-text, no-JS and shop pagination specs) after all other specs.
-- **Checkout and orders** (`src/lib/checkout/`, `src/components/checkout/`, `src/components/orders/`, contracts in `specs/007-checkout/`):
-  - Routes: `/checkout` (details form), `/checkout/review` (summary and Place order), `/orders` (My orders) and `/orders/{orderNumber}`. All are dynamic and `noindex`, and none has a `loading.tsx`: every link into them shows `PendingLinkIndicator` (research R11). Guests are redirected to `/login?next=…&reason=checkout|orders`, and the login page shows a note for the reason.
-  - The details form saves a `checkout_drafts` row (one per user, ignored and swept after 24 hours) and redirects to the review page. The draft's `checkoutKey` is created once and kept across edits, so every tab reviewing it places the same order.
-  - Delivery dates come from `deliveryWindow(now, timeZone, slots)` (`delivery-date.ts`) in the store's time zone (`STORE_TIME_ZONE`): today while any offered slot is still bookable, otherwise tomorrow, up to 60 days ahead. Dates are stored as calendar dates (`@db.Date`, midnight UTC) and checked again when saving and when placing. Without JavaScript the form uses a native date input; with it, a react-day-picker `Calendar` in a `Popover`.
-  - Slots (012): `delivery_slots` (three fixed rows, `DeliverySlotKey` MORNING/AFTERNOON/EVENING, times in minutes after midnight in store time, multiples of 30, capacity 0–999, `enabled`) and the single-row `delivery_settings` (`fee_minor`, `version`); the migration inserts them. The pure rules are in `delivery-slots.ts`: `SAME_DAY_LEAD_MINUTES` (120, replacing the old 2 pm cut-off), `slotStatus` (off > tooLate > full > available), `dayStatus` and `availabilityMap`. Bookings are counted from non-cancelled orders, never stored (`readBookingCounts` in `delivery-store.ts`, never cached). The checkout page sends the whole window's availability map to the form, so the calendar disables full and closed days and the native slot radios follow the chosen date; the details action checks again (`dateFull`, `slotFull`, `slotOff`, `slotTooLate`). `orderTotals` (`order-pricing.ts`) is the only place prices are added up.
-  - `placeOrder` (`order-store.ts`) is one transaction: it locks the user row (`SELECT … FOR UPDATE`), returns the existing order for a repeated `checkoutKey`, checks the draft (it must have a slot), the date and the limits, then locks `delivery_settings` `FOR SHARE` and the slot row `FOR UPDATE` (lock order is always user → settings → slot → products), counts the slot's bookings (`slotUnavailable` with a reason writes nothing; the action clears the draft's slot and redirects to `/checkout?notice=slotFull|slotOff|slotTooLate`), compares the hidden `reviewedLines` snapshot (lines, total with the fee, and `delivery`: fee and slot times) with the live values (compared only, never charged; a change returns `cartChanged` with `feeChanged`/`slotTimesChanged` and the summary refreshes), then locks the cart's product rows in id order and takes their stock (`takeStock`), copies names, prices, subtotal, fee, total, slot and slot times into `orders`/`order_items` (CHECKs `orders_total_parts`, `orders_slot_complete`), empties the cart and deletes the draft. Too little stock returns `stockShort`, writes nothing, and the action redirects to `/cart?notice=stockChanged` (the draft is kept).
-  - Limits: at most 5 open orders (`MAX_OPEN_ORDERS`: Pending, Preparing, Out for delivery, `OPEN_ORDER_STATUSES`) per customer and 10 orders per store day (`order-rules.ts`), shown as a notice instead of the form. The refusal reason is still called `pendingLimit`.
-  - Order numbers are 8 Crockford Base32 characters, shown as `XXXX-XXXX`. An order page that isn't the viewer's (or has no session) is a 404, the same as an unknown number.
-  - Statuses (013) are `PENDING`, `PREPARING`, `OUT_FOR_DELIVERY`, `DELIVERED` and `CANCELLED`, in that order in the enum. Checkout only creates `PENDING`; staff change the status in the admin panel; customers can only cancel their own Pending order. Orders from before 012 have no slot and a fee of 0.
-  - Status rules shared by the storefront and the admin panel are pure in `order-status.ts` (`ORDER_STATUSES`, `OPEN_ORDER_STATUSES`, `orderStatusKey` with camelCase message keys, `stockEffect`, `cancelStockNote`, `canCustomerCancel`, `buildOrderTimeline`). Every status write goes through `applyStatusChange` (`order-status-store.ts`): a guarded `updateMany` on the expected status (plus the user for customers), the stock move and an `order_status_changes` row with its `actor` (`STAFF` or `CUSTOMER`), in one transaction, so a customer cancel and a staff change can't both succeed (013 research R4).
-  - `orders.stock_held` says whether the order's units are out of stock now. `stockEffect` (011 research R7, 013 clarification): only Pending → Cancelled releases them; Preparing, Out for delivery or Delivered → Cancelled doesn't; Cancelled → any other status takes them again unless they were never returned (refused with `stockShort`, rolling the status back); moves among the four other statuses change nothing. The confirmation step says which (`stockNoRestock` names the old status).
-  - Customer timeline and cancel (013): the order page reads the status changes (`readOrderForOwner`) and `localizeOrderTimeline` builds the four steps (`OrderTimeline`, `aria-current="step"` on the current one, times in `STORE_TIME_ZONE`); customers see "Cancelled by you" or "by the store", never an admin's name. `CancelOrderForm` posts to `cancelOrderAction` (`orders/[orderNumber]/actions.ts`) with `intent=review|confirm|keep`; a confirm always redirects to `/orders/{n}?notice=cancelled|alreadyCancelled|notCancellable`. Preparing and Out for delivery orders show a "can no longer be cancelled online" note with a contact link instead.
-  - Logs (`log.ts`) carry ids, order numbers and statuses only, never names, phones, addresses or gift messages.
-- **Admin panel** (`src/lib/admin/`, `src/components/admin/`, contracts in `specs/008-admin-panel/`):
-  - Routes under `/admin`: `/admin` (overview), `/admin/orders` and `/admin/orders/{orderNumber}`, `/admin/products`, `/admin/products/new` and `/admin/products/{id}`, `/admin/categories[/{id}]`, `/admin/occasions[/{id}]`. All are dynamic and `noindex, nofollow`, and none has a `loading.tsx` (links show `PendingLinkIndicator`). Admin paths are not in `NAV_ITEMS`; the account menu shows an "Admin panel" link to admins.
-  - Access: every page calls `requireAdmin(locale, returnPath)` and every Server Action calls `authorizeAdminAction` first (the layout checks nothing). Logged-out visitors go to `/login?reason=admin` and customers go home (actions return `forbidden`). An admin whose login is older than 12 hours must log in again (`reason=adminReauth`); the login action then revokes the replaced session through Better Auth's adapter (not `auth.api.revokeSession`, which would delete the new cookie). The rules are pure in `access-rules.ts`.
-  - The role is `users.isAdmin`, changed only by `npm run admin:grant -- <email>` / `npm run admin:revoke -- <email>` (`scripts/admin-role.ts`, verified accounts only). It takes effect on the next request.
-  - Forms use `AdminActionState` (`withAdminNonce`) and remount with `key={state.nonce}` so typed values come back after an error. Deleting a product and changing an order status take two steps: `intent=review` returns `confirm`, then `intent=confirm` acts. Stale writes are refused: products carry a `version` (guarded `updateMany`), and status changes compare the expected status.
-  - Main and hover photos (010 research R2/R3): each photo card has native `mainPhoto` and `hoverPhoto` radios (the submitted `photos[n]` index). The server applies `arrangePhotos` (`photo-roles.ts`): typed positions sort first, the main moves to the front, and the hover falls back to the photo after the main. With JavaScript, choosing a main moves its card to the front and the hover badge moves (announced); without it, no main radio starts checked, so typed positions alone decide the order. "Add photos" takes several files and adds only as many as fit (8 at most).
-  - Photos: the browser crops to 4:5 and scales to at most 1600 x 2000 before uploading. The server checks and re-encodes every file with `sharp` (`photo-processing.ts`: size, format, pixel limit, minimum 800 x 1000, auto-orient, JPEG) and stores it in the `photo_files` table (bytea), served with immutable caching by `src/app/media/products/[file]/route.ts`. Unattached uploads are swept after 24 hours. Without JavaScript, the form uploads one photo at a time (`intent=upload`, at most 4 MB) and takes typed positions and remove boxes.
-  - Stock (011 research R8): the add form takes a starting `stock`; the edit form shows "In stock: N" and takes a signed `stockChange`, applied at save time with a guarded `stock = stock + Δ` (never stale; refused outside 0–9999 with the current stock). The overview has a stock panel (`admin-stock-panel.tsx`, `countStockLevels`), and the product list a Stock column, level badges and a `?stock=low|out` filter.
-  - Order statuses (013): the status form and the order list filter offer all five statuses, and the history labels customer cancellations "by the customer". A stale status change can now also come from the customer cancelling.
-  - Delivery (012): `/admin/delivery` edits the three slots and the fee in one form (`delivery-settings-input.ts`, `delivery-settings-store.ts`), guarded by `delivery_settings.version` (a stale save is refused with the typed values kept), and shows the next 7 days' bookings. Restoring a cancelled order into a full slot is allowed, but the confirm step warns (`slotOverflowOnRestore`). The order list takes `date` and `slot` (`morning`…, `none` for older orders) filters.
-  - Every catalog write calls `revalidateCatalog()` (`updateTag("catalog")` plus the locale layout path), so the shop shows changes on the next visit. Product, category and occasion text is checked by `content-rules.ts` (no religious occasions, constitution VII).
-  - Logs (`src/lib/admin/log.ts`) carry ids only (admin, product, photo, order, category, occasion).
-- **Account** (`src/lib/account/`, `src/components/account/`, contracts in `specs/009-user-profile/`):
-  - Routes: `/account` (sections `#details`, `#addresses`, `#password`), `/account/addresses/new` and `/account/addresses/{id}`. All are dynamic and `noindex`, with no `loading.tsx` (links show `PendingLinkIndicator`). Guests go to `/login?reason=account`; another customer's or an unknown address id is a 404.
-  - `users.phone` is a plain column outside Better Auth (no `additionalFields`), saved with the name in one Prisma update; the header picks up the new name through `useSession().refetch()`.
-  - `saved_addresses`: at most 10 per customer, the first is the default, and a partial unique index (`saved_addresses_one_default`, added by hand to the migration) allows one default per user. Every write runs in a transaction that first locks the user row (`SELECT … FOR UPDATE`, `address-store.ts`); deleting the default makes the newest remaining address the default. A vanished address (another tab, or someone else's id) redirects to `/account?notice=missing#addresses`. Deleting takes two posts (`intent=review|confirm|keep`).
-  - Checkout: `SavedAddressPicker` is its own GET form (`/checkout?address=<id>|new` with "Use this address" without JavaScript; with it, choosing a radio fills the details inputs). `chooseCheckoutAddress` (`src/lib/checkout/saved-address-choice.ts`) sets the precedence: explicit id, `new`, the draft, the default address. A hidden `addressSource` plus the unticked "Save to my addresses" box save a new address after the draft; the review page shows `?address=saved|notSaved|saveFailed`. Orders copy the address, so later edits never change them. "I'm the recipient" also fills the profile phone.
-  - Password: `auth.api.changePassword` with `revokeOtherSessions: true` (Better Auth deletes every session and starts a new one here). Wrong current passwords are throttled per account (`PASSWORD_CHANGE_FAILURE`, 5 per 15 minutes, `decidePasswordChange`). The "password changed" email (with the time in `STORE_TIME_ZONE`) is sent in the page's language, passed directly rather than through `getEmailLocale`.
-  - Logs (`src/lib/account/log.ts`) carry user and address ids only.
-- **Emails** (`src/lib/email/`, contracts in `specs/014-order-emails/contracts/emails.md`, which replaces 002's "Common structure"):
-  - `renderEmailLayout` (`render.ts`) is the one layout: table-based, inline styles, `lang`/`dir`, logical alignment only, a hidden preheader, blocks (`paragraph`, `details`, `items`, `totals`, `note`), a bulletproof button with the link written out, and a footer with store and contact links. The header rebuilds the stacked logo: the sprig image `public/email/logo-mark.png` (drawn by `npm run email:logo` from `SprigMark`; rerun only when the mark changes) over the wordmark as live text, so the name shows with images blocked. Colors come from `design-tokens.ts` by name (`email-theme.ts`); no hex in email code. `renderAccountEmail` puts the three account emails in it with their old wording.
-  - Interpolated names and order numbers go through `isolate()` (Unicode isolates); Western values in details use `<bdi dir="ltr">`.
-  - Order emails (`src/lib/checkout/order-email.ts`, server-only) are sent from `placeOrderAction`, `changeOrderStatusAction` and `cancelOrderAction` inside `after()`, once the change is committed: tried once, never awaited by the response, never thrown (failures are logged by `logOrderEmailEvent`, ids only). A repeated `checkoutKey` sends nothing.
-  - Language: `orders.locale` (nullable, CHECK `orders_locale_valid`) is written by `placeOrder` and never changed; `orderEmailLocale` falls back to `users.locale`, then `en`. `buildOrderEmailView` (pure) reads only the order's copied names and amounts.
-  - `statusEmailKind` (`order-status.ts`) picks the wording: cancelled by the customer or the store, `reopened` (out of Cancelled), `backToPending` (to Pending otherwise), or the new status. Status emails show the change time from the `order_status_changes` row, which `applyStatusChange` now returns.
-  - The admin status confirmation has a native `notifyCustomer` checkbox (ticked by default; a justified deviation from shadcn, see the 014 plan); customer cancellations always email.
-  - The `file` transport also writes `meta` (`orderNumber`, `status`). E2E tests wait for order emails with `waitForEmail(to, type, { orderNumber, status })` and count them with `countEmails`.
-- **Payments** (`src/lib/payments/`, contracts in `specs/015-card-payments/`):
-  - Gateway seam (`gateway.ts`): `PAYMENT_PROVIDER` is `stripe` (Stripe Checkout, test keys only; `env.ts` refuses live keys and three-decimal currencies) or `fake` (`fake-gateway.ts`, refused when `VERCEL_ENV=production`). The fake gateway's sessions are `payment_attempts` rows, its page is `/{locale}/payments/test-gateway/{sessionId}`, and its buttons send HMAC-signed events (`fake-signature.ts`) to the real webhook, so tests run the same path as Stripe. Stripe Checkout has no Arabic, so `ar` maps to `auto`.
-  - Order first, then payment: `placeOrder` saves a card order `UNPAID` with `payment_deadline` 30 minutes ahead; `placeOrderAction` then calls `startPaymentAttempt` (`payment-store.ts`), which ends any live session (one that turns out paid wins) and opens a new one; partial unique indexes allow one `OPEN` and one `SUCCEEDED` attempt per order.
-  - Signals: `POST /api/payments/webhook` (raw body, signature checked, 400 otherwise) and the return page (`?payment=returned` reconciles with `retrieveSession`; `?payment=cancelled` expires the session) both go through `applyProviderEvent`: the event id is recorded once in `payment_events` (purged after 90 days), the order row is locked, and the pure rules in `payment-rules.ts`/`payment-signal.ts` decide (`PAID` is final, a success must match the stored total and currency, a late success on a cancelled order needs a refund). The card confirmation email is sent once, when the order becomes paid.
-  - Expiry (`payment-expiry.ts`): the opportunistic sweeps (`sweepOverduePayments`) are the main way orders expire. They run on the checkout, order, My orders, cart, admin overview and admin orders list pages and in the cart and place-order actions. A once-a-day backstop, `GET /api/payments/expire` (bearer `CRON_SECRET`, `vercel.json`), catches orders nobody looks at. Both cancel overdue card orders with the `SYSTEM` actor (stock and slot returned, "not paid in time" on the timeline, the store's cancellation email). `updateTag` only works in actions and `revalidateTag` only in routes, so page-render sweeps leave caches to their 300-second revalidation.
-  - Status side effects live in `applyStatusChange`: a cash order is `PAID` exactly while Delivered; a paid card order that is cancelled gets `refund_state = NEEDED` until staff use "Mark as refunded"; restoring a card order that holds no money (unpaid, failed or refunded) turns it into cash on delivery (FR-017a). The admin status confirmation warns about both.
-  - Customers can retry or switch to cash from the order page (`retryPaymentAction`, two-step `switchToCashAction`) while the order is Pending and within its window. These and `placeOrderAction` redirect to the provider with `redirect` from `next/navigation`: the one allowed exception, because `@/i18n/navigation` can't point at an outside address.
-  - Logs (`log.ts`) carry ids, order numbers and provider ids only, never card details.
-  - **Hosting limit:** on Vercel's Hobby plan a cron job that runs more than once a day makes the deployment fail, so the `vercel.json` expiry cron runs daily (`0 3 * * *`, 03:00 UTC). Don't make it more frequent unless the project moves to Vercel Pro. Any new page or action that reads stock, slots or a customer's orders should call `sweepOverduePayments` first, because between cron runs only the sweeps cancel overdue orders and release their held stock and slots.
-- **Wishlist** (`src/lib/wishlist/`, `src/components/wishlist/`, contracts in `specs/016-wishlist/`):
-  - Table `wishlist_items` (unique per user and product; cascades from users and products, so deleted products simply vanish). The 100 limit (`MAX_WISHLIST_ITEMS`) is checked in `saveToWishlist` under the user-row lock (`SELECT … FOR UPDATE`). Pure rules (`decideSave`, `classifyMove`, `wishlistReturnUrl`) are in `wishlist-rules.ts`, tested in `wishlist-rules.test.ts`.
-  - Catalog pages stay static: `WishlistProvider` (inside `CartProvider` in the locale layout) reads the saved slugs from `GET /api/wishlist` in the browser, with the cart count's refetch rules. Guests never fetch.
-  - `WishlistHeartForm` posts an explicit `intent=save|remove` to `toggleWishlistAction` (both idempotent). Without JavaScript hearts start as outlines and show the result after a post. A guest's heart redirects to `/login?reason=wishlist&next=…&wishlist=<slug>`; the login action saves it after `keepGuestCart` (best effort, `wishlist=full` on the redirect when there's no room, shown once by the provider).
-  - `/wishlist` is dynamic and `noindex`, guarded by `requireCustomer(…, "wishlist")`, and sweeps payments first. `moveToCart` runs the cart's own `addItemInTx` inside one transaction and deletes the entry only if the line's quantity rose; any refusal throws and rolls back. Hydrated page forms send `enhanced=1` and get action state; the form shows the notice and then calls `router.refresh()` (a server `refresh()` would unmount the row with its form before the notice shows); plain posts redirect to `/wishlist?notice=…&product=…`.
-  - Wishlist notices share `CartProvider`'s single toast (`wishlist*` kinds). Logs (`log.ts`) carry ids only.
-- **Reviews** (`src/lib/reviews/`, `src/components/reviews/`, contracts in `specs/017-product-reviews/`):
-  - Tables `reviews` (one per user and product; `PENDING`/`PUBLISHED`/`REJECTED`; CHECKs tie `published_at` to PUBLISHED and `reject_reason` to REJECTED), `review_photos` (bytes and a 480 px thumbnail in the database, `PENDING`/`APPROVED`/`REJECTED`), `review_moderation_events` and `review_submissions` (the hourly limit). `products.rating_count`/`rating_sum` hold the published count and sum, recomputed inside every write that changes them (`recomputeProductRating`); cards never count reviews.
-  - Pure rules: `review-rules.ts` (lengths, `ratingSummary`, `canReview`, display name "Sara A."), `review-status.ts` (`allowedIntents`, `moderationOutcome`), `review-photo-rules.ts`, `review-json-ld.ts`.
-  - Writes: `saveReview`/`deleteReview` (`review-store.ts`) lock the user row, then the product row; `applyModeration` (`review-moderation-store.ts`) locks the product row and checks the review's `version`. A customer edit always returns the review to PENDING and is checked only against `submittedAt` (another tab's edit), so a staff decision never blocks it. Photos are checked and re-encoded with `sharp` before the transaction (`review-photo-processing.ts`); with JavaScript the picker shrinks them first (`src/lib/photos/shrink-photo.ts`, shared with the admin photo manager).
-  - Product pages stay prerendered: published reviews (`review-queries.ts`) and the summary are part of the page; `ReviewPrompt` asks `GET /api/reviews/status?product=` in the browser. Every moderation that changes public content and every edit or delete of a published review calls `revalidateCatalog()`.
-  - Photos are served by `src/app/media/reviews/[file]/route.ts`: publicly only when approved on a published review; otherwise only to the author or staff (`private, no-store`), and 404 for everyone else. Images use `unoptimized`.
-  - Routes: `/reviews` (My reviews), `/reviews/{slug}` (write or edit), `/products/{slug}/reviews`, `/admin/reviews[/{id}]`. Logs carry ids only.
-  - **Hosting limit:** a form post without JavaScript carries the photos as chosen, and Vercel refuses request bodies over about 4.5 MB, so the form tells no-JS visitors to keep all photos under 4 MB together (research R8). With JavaScript the picker shrinks each photo first.
-- **Coupons** (`src/lib/coupons/`, contracts in `specs/018-discount-coupons/`):
-  - Tables `coupons` (code stored upper case and unique, `CouponKind` PERCENTAGE/FIXED_AMOUNT, `version` for staff edits, CHECKs added by hand to the migration) and `coupon_attempt_failures` (the 10-per-15-minutes limit). Orders copy the code, kind, terms and `discount_minor`; `orders_total_parts` is now `total = subtotal - discount + fee` and a total may be 0 (`orders_total_nonnegative`).
-  - Status is derived, never stored: disabled > expired > usedUp > active (`couponStatus`). Uses are counted, never stored: orders that aren't Cancelled and aren't overdue unpaid card orders (`couponUseWhere`, so a lapsed card order frees its use even before a sweep). Pure rules in `coupon-rules.ts` (`normalizeCouponCode`, `couponDiscountMinor`: percentage floored and capped by the maximum, fixed amount capped by the subtotal; the fee is never discounted; `evaluateCoupon`, `decideCouponAttempt`).
-  - Checkout: the draft holds `coupon_id`, set only by `applyCouponAction` (`intent=apply|remove`, redirects with `?coupon=applied|replaced|removed`); `saveDraft` never touches it, so editing the details keeps the code. The review page sweeps payments, re-evaluates the coupon on every render (never writes), shows `CouponNotice` when it no longer applies, and puts `coupon: { couponId, discountMinor }` in the reviewed snapshot. `placeOrder` locks the coupon row after the slot (lock order user → settings → slot → coupon → products), counts uses inside the transaction, compares the coupon first (`diffReviewedCoupon`, returned as `changes.couponChanged`) and then the lines, and refuses card payment for a total of 0 or below the provider minimum (`CARD_MINIMUM_MINOR`, `cardPaymentAllowed` in `payment-rules.ts`; the form then offers cash only).
-  - Admin: `/admin/coupons[/new|/{id}]` (`coupon-admin-store.ts`, `parseCouponInput` in `coupon-schemas.ts`); code and kind are fixed once any order (cancelled included) has the coupon; edits and enable/disable are guarded by `version`. The use count links to `/admin/orders?coupon=CODE`; restoring a cancelled order with a coupon warns (`couponRestoreWarning`) but never refuses.
-  - Logs (`log.ts`) carry ids, normalized codes and reason keys only.
-- **Customers** (`src/lib/admin/customer-rules.ts`, `customer-admin-store.ts`, contracts in `specs/019-admin-customers-formatting/`):
-  - Routes `/admin/customers` (`?q=`, `sort=joined|orders|spent`, `page`) and `/admin/customers/{userId}`; both call `requireAdmin`, sweep payments first, are dynamic and `noindex, nofollow`, with no `loading.tsx`. The page title never contains the customer's name. An unknown id is a 404.
-  - `listAdminCustomers` is one parameterized raw query (`Prisma.sql`) with an order-summary subquery: the count includes every order, and spent is `SUM(total_minor)` over `payment_status = 'PAID' AND refund_state <> 'REFUNDED'` (`countsAsSpent` is the same rule in TypeScript). Ties sort newest first, then by id.
-  - Search is `ILIKE` on name or email with `escapeLike` and `ESCAPE '!'`, not a backslash: Prisma's SQL tag drops backslashes from the query text. Over 100 characters is refused with `queryTooLong` and the full list is shown.
-  - The customer page lists their orders through `listAdminOrders({ userId })`, and the admin order page links its customer name to it. Saved addresses are never shown. Nothing is logged.
-- **Formatting** (`src/lib/locale-format.ts`, contracts in `specs/019-admin-customers-formatting/contracts/formatting.md`):
-  - `INTL_FORMATS` is next-intl's global `formats` (wired in `src/i18n/request.ts`, the email translators and formatters in `src/lib/email/`, typed in `src/types/next-intl.d.ts`). Every number and date format names `numberingSystem: "latn"`, because the runtime's ICU default for `ar` differs between versions.
-  - Five date kinds, one style each: `deliveryDate` (weekday, day, long month, year; calendar dates in UTC), `date` (placed, joined, reviews, coupon expiry), `dateTime` (status changes, payment times, the password-changed email, with no zone name), `time` (slots, payment deadline) and `year`. Arabic `dateStyle: "medium"` is numeric, so it is never used.
-  - Components call only the helpers (`formatCount`, `formatDecimal`, `formatDeliveryDate`, `formatCalendarDay`, `formatDate`, `formatDateTime`, `formatTime`, `formatSlotTime`/`formatSlotRange`, `formatYear`) and `Price`/`formatStorePrice` for money. Messages write numbers as `{x, number, latn}`, never `#` or a bare `{x, number}`, and every Arabic plural has `zero`, `one`, `two`, `few`, `many` and `other`.
-  - Checks: `message-formatting.test.ts` (renders every message with `ar-u-nu-arab`, which shows any unpinned number as Arabic-Indic digits), `locale-format.test.ts`, `no-direct-formatting.test.ts` (no `format.number(`/`format.dateTime(`/`toLocale*String(`/`new Intl.*Format(` outside the formatting modules) and `tests/e2e/formatting.spec.ts` (Arabic pages and all five emails).
-- **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (the direction comes from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, and `NextIntlClientProvider`.
-  - `src/app/not-found.tsx` renders its own full document, for requests that never reach a valid locale.
-  - Unknown paths under a locale go to `[locale]/[...rest]/page.tsx`, which shows the translated 404 page.
-- **Page pattern** (see any page in `src/app/[locale]/*/page.tsx`):
-  1. Call `resolveLocale(params)` from `src/i18n/resolve-locale.ts`. It checks the locale segment (404 if it's invalid) and calls `setRequestLocale` so the page can be rendered statically.
-  2. Read text with `getTranslations({ locale, namespace })`.
-  3. Export `generateMetadata` built with `buildPageMetadata` from `src/lib/page-metadata.ts`. It adds hreflang links for each page; the layout deliberately adds none.
-  4. If the page belongs in the navigation, add it to `NAV_ITEMS` in `src/lib/nav-items.ts`.
+  - It removes `Accept-Language`, so the browser language is never used. A URL without a prefix goes to the `NEXT_LOCALE` cookie's locale, or to English.
+  - It removes any `NEXT_LOCALE` Set-Cookie header. Only `LanguageSwitch` writes that cookie.
+- **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, `NextIntlClientProvider`, and `CartProvider` with `WishlistProvider` inside it. `src/app/not-found.tsx` handles requests without a valid locale. `[locale]/[...rest]/page.tsx` shows the translated 404 page.
+- **Page pattern** (see any `src/app/[locale]/*/page.tsx`):
+  1. `resolveLocale(params)` (`src/i18n/resolve-locale.ts`) checks the locale and calls `setRequestLocale`.
+  2. `getTranslations({ locale, namespace })` reads the text.
+  3. `generateMetadata` uses `buildPageMetadata` (`src/lib/page-metadata.ts`), which adds hreflang links (the layout adds none).
+  4. Pages that belong in the navigation go in `NAV_ITEMS` (`src/lib/nav-items.ts`).
+- **Static vs dynamic.** Catalog pages (`/shop`, `/shop/{category}`, `/products/{slug}`, `/occasions`) are prerendered from the database with `revalidate = 300`, so **`npm run build` needs the database running and migrated**. Shop and occasion pages with query strings are dynamic, and their reads go through `unstable_cache` (tag `catalog`). Account-specific data reaches static pages from the browser: the header session (`useSession`), the cart count (`GET /api/cart`), saved hearts (`GET /api/wishlist`) and the review prompt (`GET /api/reviews/status`). Cart, checkout, orders, account, wishlist, reviews and admin pages are dynamic and `noindex`.
+- **No `loading.tsx`** on catalog, cart, checkout, order, account or admin routes. Streamed content never appears without JavaScript, and unknown slugs would return status 200 (004 research R15). Links into dynamic pages show `PendingLinkIndicator` instead. Only the `(auth)` group has a `loading.tsx`.
+- **Forms and Server Actions.** Every form posts to a Server Action next to its page and works without JavaScript. Pass the action straight to `useActionState` and send `locale` as a hidden field (see `src/components/cart/add-to-cart-form.tsx`). **Don't `.bind()` Server Actions in client components**: on a no-JavaScript post, React's server renderer suspends forever and pins a CPU core. The auth forms still do this in `use-auth-action.ts`. Two-step actions (delete, status change, cancel) post `intent=review`, then `intent=confirm`. Stale writes are refused through `version` columns or an expected status.
+- **Auth** (`src/lib/auth/`): Better Auth (`auth.ts`) uses the Prisma adapter and 30-day sessions that are never extended. Forms call `auth.api.*` from Server Actions inside `runWithEmailLocale`, not Better Auth's HTTP API. `src/app/api/auth/[...all]/route.ts` serves only `GET get-session` and `POST sign-out`. Never reveal whether an email has an account (FR-035).
+- **Admin access** (`src/lib/admin/`): every admin page calls `requireAdmin(locale, returnPath)` and every admin action calls `authorizeAdminAction` first. The layout checks nothing. The role is `users.isAdmin`, changed only by `npm run admin:grant` or `npm run admin:revoke`. Admin logins older than 12 hours must log in again.
+- **Pure rules vs stores.** Business rules live in plain, tested modules (`*-rules.ts`, `order-status.ts`, `delivery-slots.ts`, `order-pricing.ts`, `coupon-rules.ts`, `payment-rules.ts`, …), with tests in `tests/unit/`. Database writes live in server-only `*-store.ts` files. Each writing transaction locks rows in one fixed order: user → delivery settings → slot → coupon → products.
+- **Orders and money paths:**
+  - `orderTotals` (`src/lib/checkout/order-pricing.ts`) is the only place prices are added up.
+  - `placeOrder` (`order-store.ts`) checks the reviewed snapshot against live values and takes stock with `takeStock` (`src/lib/catalog/stock-store.ts`), all in one transaction.
+  - Every status write goes through `applyStatusChange` (`order-status-store.ts`), which also handles stock, payment status and refund flags.
+- **Payments** (`src/lib/payments/`): `PAYMENT_PROVIDER=stripe` (test keys only) or `fake`. The fake gateway signs its events and sends them to the real webhook, so tests run the same code path as Stripe. Overdue unpaid card orders are cancelled mainly by `sweepOverduePayments`, so **any new page or action that reads stock, slots or a customer's orders must call it first**. The `vercel.json` cron runs only once a day (Vercel Hobby limit, so don't make it more frequent).
+- **Emails** (`src/lib/email/`): one branded layout (`render.ts`, colors from `email-theme.ts`). Order emails are sent inside `after()` once the change is committed. They are never awaited or retried, and they use `orders.locale`. The `file` transport writes JSON with `meta`, which e2e tests read with `waitForEmail`.
+- **Catalog data:**
+  - Only `src/lib/catalog/localize.ts` reads `*En`/`*Ar` fields, with no fallback to the other language.
+  - Sample product photos are `public/images/products/{slug}-{n}.jpg` (4:5, 1600 x 2000). Admin and review uploads are re-encoded by `sharp`, stored in the database, and served by `src/app/media/`.
+  - Customer views get `inStock`, never the stock count.
+- **Formatting** (019, `src/lib/locale-format.ts`): every number and date uses the helpers (`formatCount`, `formatDate`, `formatDeliveryDate`, `formatTime`, …) and prices use `Price`/`formatStorePrice`. They pin `numberingSystem: "latn"`, so both languages show Western digits. Messages write `{x, number, latn}`, and Arabic plurals need all six forms. `no-direct-formatting.test.ts` rejects `format.number(`, `toLocale*String(` and `new Intl.*Format(` elsewhere.
+- **Logs** in each `log.ts` carry ids, order numbers and reason keys, never emails, names, phones, addresses, gift messages, tokens or card details.
+- **Design system** (003 plus the 2026-11 redesign):
+  - Theme colors are hex variables in `:root` of `src/app/globals.css`, mapped by `@theme inline`. There is no `tailwind.config`. When you change a color, also change `src/lib/design-tokens.ts`; `theme-contrast.test.ts` checks that they match and meet WCAG AA.
+  - Fonts: Instrument Serif (Latin headings and logo, `font-display`) and Instrument Sans (Latin body); El Messiri and IBM Plex Sans Arabic for Arabic. They switch through `:lang(ar)`. Arabic never gets letter-spacing or italics. An `<em>` in a heading message is the accent word. `label-caps` is the small tracked-capitals style for labels and buttons.
+  - Page openings: the home page has the full-bleed hero slider (`src/lib/hero-slides.ts`). About and Contact are story pages. Shopping pages use the text-only `PageIntro` (`src/components/page-intro.tsx`). Contact uses `ArchedPhoto`, and auth pages use a centred card. New pages follow one of these patterns.
+  - Logo: `SiteLogo` (`src/components/brand/`) is the `BloomMark` petal line beside "Zahra". The email logo image is drawn from `SprigMark` by `npm run email:logo`.
+  - Each occasion has one studio photo (`src/components/occasions/occasion-photos.ts`), not an illustration. Every photo is listed in `src/assets/images/CREDITS.md`.
+  - Icons are Lucide at `strokeWidth={1.25}`. Motion takes 150–200 ms, except the entrances defined in `globals.css`.
+  - `/style-guide` (not indexed, not in the navigation) shows every UI piece. Check new pieces on `/en/style-guide` and `/ar/style-guide`.
 - **Folders:**
-  - `messages/`: `en.json` and `ar.json`
+  - `messages/en.json`, `messages/ar.json`: all text. `src/types/next-intl.d.ts` types the keys from `en.json`.
   - `src/i18n/`: routing, navigation helpers, request config, direction helpers
-  - `src/components/layout/`: header, footer, navigation, mobile menu, language switch, account menu
-  - `src/components/auth/`: auth forms and their building blocks
-  - `src/components/ui/`: shadcn/ui components (`components.json`: RTL mode, lucide icons; `badge.tsx` has `muted`, `warning` and `destructive-outline`). They are edited copies, so change them in place; labels come in as props because literal text is a lint error.
-  - `src/components/catalog/`: product card and grid, category links, gallery, price, flower info, shop filters (desktop form, phone sheet, chips, color swatch, results shell), and the listing pieces (results bar, summary, sort, pagination)
-  - `src/components/occasions/`: occasion tile, grid and photo banner; `src/components/layout/` also has the search box and phone search toggle
-  - `src/components/home/` (hero slider, featured products, shop by occasion), `src/components/decor/` (SVG illustrations), `src/components/style-guide/`, `src/components/page-section.tsx` (the heading block used by placeholder, 404 and error pages)
-  - `src/components/icons/`
-  - `src/assets/images/`: photos imported statically by `next/image`. Every photo is listed with its source and license in `src/assets/images/CREDITS.md`, and must follow constitution Principle VII (people may appear, from hands to full bodies, but never facial details).
-  - `src/lib/`: shared constants and helpers; `locale-format.ts` (every number and date format); `db.ts` (Prisma client), `env.ts` (validated env vars)
-  - `src/lib/auth/`: Better Auth config, schemas, throttling, token checks, logging
-  - `src/lib/cart/`: cart rules, store (server-only), guest token, localizing, action state; `src/components/cart/`: provider, add-to-cart form, quantity stepper, cart line, summary, empty state, notices, header cart link
-  - `src/lib/checkout/`: delivery dates, slots and their store, order pricing, the details schema, order rules (numbers, limits, cart comparison), order statuses (`order-status.ts`) and their writes (`order-status-store.ts`, server-only), the store (server-only), localizing, access, logging, action state; `src/components/checkout/`: steps, details form, date, slot and gift fields, delivery charges, cart list, summary, place-order form, empty state, limit notice; `src/components/orders/`: order page, list, empty state, status badge, status timeline, cancel form, slot text, cart count reset
-  - `src/lib/account/`: profile, address and password schemas, address rules (limit, default, order, checkout matching), the profile and address stores (server-only), notices, logging, action state; `src/components/account/`: account sections, profile form, saved address list, card and form, set-default and two-step delete forms, notices, change-password form
-  - `src/lib/admin/`: access checks, action state, order and product stores (server-only), product, catalog-text and delivery settings input schemas, the delivery settings store, photo rules, roles (main and hover), processing and storage, slugs, logging, customer rules and the customer store (server-only); `src/components/admin/`: admin nav, notices, stock panel, delivery settings form and bookings table, order list, filters and status form, product table, product form (slug, care tips, photo manager), delete form, category and occasion lists and form, customer table, filters, labels and detail
-  - `src/lib/catalog/`: catalog queries, localizing, slug and seed schemas, lifespan wording, occasions, colors, shop query parsing and matching, sorting, pagination, the listing loader, search normalization, price input, stock rules and the stock store; `src/lib/money.ts` (minor-unit helpers)
-  - `src/lib/wishlist/`: rules, store (server-only), schemas, action state, page notices, logging; `src/components/wishlist/`: provider, heart form, page row, move/remove forms, empty state, page notice
-  - `src/lib/payments/`: payment env checks, pure state rules and signal mapping, the gateway seam (Stripe and fake), fake signatures, the payment store and the expiry sweep (server-only), logging; `src/components/orders/` also has the payment section, status badge and retry/switch forms; `src/components/admin/` the payment panel and refund form; `src/components/payments/` the fake gateway form
-  - `src/lib/coupons/`: coupon rules, schemas (apply, staff input, list query), the checkout store and the admin store (server-only), action state, logging; `src/components/checkout/` has the coupon form and notice, `src/components/orders/coupon-line.tsx` the list line, `src/components/admin/` the coupon table, filters, editor and enabled forms
-  - `src/lib/reviews/`: review rules, statuses and moderation rules, photo rules and processing, schemas, JSON-LD, the customer store, the moderation store and public queries (server-only), localizing, logging, action state; `src/components/reviews/`: stars, rating summary, status badge, review card and photo viewer, form, rating input, photo picker, prompt, product reviews section, my-reviews and ready-to-review lists, delete form, order-line link; `src/components/admin/` the review table, detail and moderation form
-  - `src/lib/email/`: the branded layout (`render.ts`), theme (`email-theme.ts`), templates (account and order emails) and transports
-  - `public/images/products/`: sample product photos, also listed in `src/assets/images/CREDITS.md`
-  - `prisma/`: schema and migrations (the client is generated into `generated/`, git-ignored)
-  - `tests/unit/` and `tests/e2e/` (`tests/e2e/helpers/` has the outbox reader and user/database helpers)
+  - `src/app/[locale]/`: pages, with their Server Actions beside them. Auth pages are in `(auth)/` and staff pages in `admin/`.
+  - `src/app/api/`: auth allowlist, cart, wishlist, reviews status, payment webhook and expiry cron. `src/app/media/`: uploaded photos.
+  - `src/components/<feature>/`: one folder per feature (`catalog`, `cart`, `checkout`, `orders`, `account`, `admin`, `wishlist`, `reviews`, `payments`, `occasions`, `home`, `about`, `contact`, `layout`, `auth`, `brand`, `style-guide`)
+  - `src/components/ui/`: shadcn/ui components (RTL mode). They are edited copies, so change them in place. Labels come in as props.
+  - `src/lib/<feature>/`: rules, schemas, stores, localizing, logging for each feature. Shared files: `db.ts`, `env.ts`, `money.ts`, `locale-format.ts`, `design-tokens.ts`, `nav-items.ts`, `page-metadata.ts`, `store-contact.ts`.
+  - `src/assets/images/`: site photos imported by `next/image` (hero, gallery, occasions, about, contact)
+  - `prisma/`: schema, migrations (some CHECKs and partial indexes were added by hand) and `seed-data/`. The client is generated into `generated/` (git-ignored).
+  - `scripts/`: admin role, email logo, photo preparation
+  - `tests/unit/` (Vitest), `tests/e2e/` (Playwright; `helpers/` has the outbox reader, user and database helpers, axe)
+  - `design/` (photo brief and raw photos) and `.taste-skill/` are local only and git-ignored.
 - Code comments cite spec IDs such as `FR-012`, `research R3` or `contracts/routes.md`. Look them up in the matching `specs/NNN-*/` folder.
 
 ## Tech Stack
 
 - **Core:** Next.js 16.4.6 (App Router, Turbopack), React 19.3.0, TypeScript 5 (strict), Node >= 24
-- **Text and styling:** next-intl ^4.15.1 and Tailwind CSS 4.3.3
-  - Tailwind is set up through `@tailwindcss/turbopack` in `next.config.ts`.
-  - Theme colors are hex variables in `:root` of `src/app/globals.css`, mapped to Tailwind by `@theme inline`: `background`, `foreground`, `card`, `primary`, `secondary`, `accent`, `leaf`, `muted`, `muted-foreground`, `border`, `input`, `ring`, `destructive`, `success`, `warning` (plus `*-foreground` pairs). There is no `tailwind.config`. When you change a color, also update `src/lib/design-tokens.ts`; `theme-contrast.test.ts` checks that they match and that each pair meets WCAG AA.
-  - Fonts (redesign 2026-11-25): Instrument Serif (Latin headings and the logo, `font-display`; `font-caps` now points to it too) and Instrument Sans (Latin body); El Messiri (Arabic headings, regular weight) and IBM Plex Sans Arabic (Arabic body). They switch through `:lang(ar)` in `globals.css`. Arabic text never gets letter-spacing or italics, because they would break letter joining. An `<em>` inside a heading message (`t.rich`) is the accent word: display italic in Latin, brand colour in `SectionHeading`.
-  - `label-caps` (a custom utility in `globals.css`) is the small tracked-capitals style for navigation, buttons and labels; in Arabic it becomes plain text one step larger. It always uses the body face. Buttons are pills (`rounded-full`) that lift a pixel on hover and press on click, and already use it.
-  - Icons are Lucide line icons at `strokeWidth={1.25}`. Keep motion brisk: 150–200 ms transitions. The exceptions are the product card's slow "bloom" hover (the view from above opens from the centre) and the home page's one-time entrances (the hero's words rising on load, the steps' arches tracing in via `InViewStage`, the envelope opening on scroll, the occasion window's cross-fade and pan), all defined in `globals.css` and still under reduced motion.
-  - UI: shadcn/ui on `radix-ui`, `class-variance-authority`, `tailwind-merge` (`cn` in `src/lib/utils.ts`), `lucide-react`; the hero slider uses Embla (`embla-carousel-react`, `embla-carousel-autoplay`); the delivery date `Calendar` uses react-day-picker 10.0.2 (pinned exactly; its v10 API differs from the v9 one the shadcn template targets, see 007 research R3).
-- **Data and auth:** PostgreSQL 17 (Docker locally), Prisma 7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned exactly; several behaviours were checked against this version), Zod 4
-- **Images:** `sharp` 0.35.5 (pinned exactly) checks and re-encodes admin photo uploads on the server
-- **Payments:** `stripe` 23.2.0 (pinned exactly), API version 2026-11-18, used only in `src/lib/payments/stripe-gateway.ts`
-- **Testing and linting:** Vitest ^5.1.0 (unit), Playwright ^1.65.0 with Chromium only (e2e) plus `@axe-core/playwright` for accessibility checks (`tests/e2e/helpers/axe.ts`), ESLint 9 with `eslint-config-next`
+- **Text and styling:** next-intl ^4.15.1, Tailwind CSS 4.3.3 (through `@tailwindcss/turbopack` in `next.config.ts`)
+- **UI:** shadcn/ui on `radix-ui` 1.8.1, `class-variance-authority`, `tailwind-merge`, `lucide-react` 1.73.0, Embla 8.6.0 (hero slider), react-day-picker 10.0.2 (pinned; its v10 API differs from the shadcn template's v9, see 007 research R3)
+- **Data and auth:** PostgreSQL 17 (Docker locally), Prisma ^7.10 with `@prisma/adapter-pg`, Better Auth 1.7.23 (pinned), Zod 4
+- **Images:** `sharp` 0.35.5 (pinned)
+- **Payments:** `stripe` 23.2.0 (pinned), used only in `src/lib/payments/stripe-gateway.ts`
+- **Testing and linting:** Vitest ^5.1.0, Playwright ^1.65.0 (Chromium only) with `@axe-core/playwright`, ESLint 9 with `eslint-config-next`
+- **Hosting:** Vercel (`vercel-build` runs `prisma migrate deploy && next build`)
 
 ## Environment
 
-Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `EMAIL_TRANSPORT` (`resend` | `log` | `file`), `EMAIL_FROM`, `RESEND_API_KEY` when the transport is `resend`, `STORE_CURRENCY` (a three-letter ISO code, default `USD`), and `STORE_TIME_ZONE` (required, an IANA zone such as `Asia/Riyadh`: the store's clock for delivery dates and the same-day cut-off; the build fails without it). Production must use `resend`. Payments (015): `PAYMENT_PROVIDER` (`stripe` | `fake`), with `STRIPE_SECRET_KEY` (`sk_test_`/`rk_test_` only) and `STRIPE_WEBHOOK_SECRET` (`whsec_`) for Stripe or `PAYMENT_WEBHOOK_SECRET` (32+ characters) for the fake gateway; `CRON_SECRET` (32+ characters) is required whenever `VERCEL_ENV` is set. `BETTER_AUTH_URL` is also the site origin used for link preview image URLs.
+Copy `.env.example` to `.env.local` (git-ignored). `src/lib/env.ts` validates every variable at server start: `DATABASE_URL`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (also the site origin for links), `EMAIL_TRANSPORT`, `EMAIL_FROM`, `RESEND_API_KEY`, `STORE_CURRENCY` (default `USD`), `STORE_TIME_ZONE` (required; the build fails without it), `PAYMENT_PROVIDER` with its secrets, and `CRON_SECRET` (required when `VERCEL_ENV` is set).
 
-- `log` prints emails (with their links) to the server console, for local development.
-- `file` writes each email as JSON to `.outbox/`; the e2e tests read it.
-- With `log` or `file`, any address at the domain `send-fail.test` fails to send on purpose, to test send errors.
+Emails (there is no local mail server):
+
+- `log` prints emails and their links to the dev-server console (local development).
+- `file` writes each email as JSON to `.outbox/` (e2e tests).
+- `resend` sends real emails, and production must use it.
+- With `log` or `file`, any address at `send-fail.test` fails to send on purpose.
 
 ## Commands
 
 ```bash
-docker compose up -d db   # start PostgreSQL (needed by the app and the e2e tests)
-npm run db:migrate        # apply Prisma migrations and regenerate the client
-npm run db:seed           # add missing categories/occasions, and sample products if there are none (never overwrites)
-npm run admin:grant -- you@example.com   # make a verified account an admin (admin:revoke undoes it)
-npm run email:logo        # redraw public/email/logo-mark.png from SprigMark (only when the mark changes)
+# Database (PostgreSQL 17 in Docker: user/password flower, database flower_store, port 5432)
+docker compose up -d db          # start it (needed by the app, the build and the e2e tests)
+docker compose down              # stop it (the flower-store-db volume keeps the data)
+docker compose exec db psql -U flower -d flower_store   # SQL shell
+npm run db:migrate               # apply Prisma migrations and regenerate the client
+npm run db:seed                  # add missing categories/occasions, and sample products if there are none
 
-npm run dev          # dev server at http://localhost:3000
-npm run build        # production build (npm run start serves it)
-npm run typecheck    # tsc --noEmit
-npm run lint         # ESLint, including the no-hardcoded-text rules
-npm run test         # Vitest: tests/unit/**/*.test.ts
-npm run test:e2e     # Playwright: builds and starts a production server first
+# Store admin and assets
+npm run admin:grant -- you@example.com   # make a verified account an admin (admin:revoke undoes it)
+npm run email:logo               # redraw public/email/logo-mark.png (only when SprigMark changes)
+npm run photos:prepare           # crop design/photos-raw/ into site photos (-- --check lists missing ones)
+
+# Develop and check
+npm run dev                      # http://localhost:3000
+npm run build                    # production build (npm run start serves it)
+npm run typecheck
+npm run lint                     # includes the no-literal-text rules
+npm run test                     # Vitest: tests/unit/**/*.test.ts
+npm run test:e2e                 # Playwright: migrates, seeds, builds and starts a production server
 
 npx vitest run tests/unit/messages-parity.test.ts   # one unit test file
 npx vitest run -t "<test name>"                     # tests matching a name
@@ -241,35 +135,50 @@ npx playwright test tests/e2e/routing.spec.ts       # one e2e file
 npx playwright install chromium                     # one-time e2e setup
 ```
 
-Locally, Playwright reuses whatever server is already running on port 3000. If a dev server is running, the e2e tests run against it, not against a production build. A reused server must have been started with `EMAIL_TRANSPORT=file` and `PAYMENT_PROVIDER=fake` (with the e2e `PAYMENT_WEBHOOK_SECRET` and `CRON_SECRET` from `tests/e2e/helpers/payment-secrets.ts`), or the email and payment tests fail. The e2e run migrates and seeds the database before the build, and its global setup does the same again, clears `.outbox/` and resets the delivery settings (every slot at capacity 999, no fee; specs that change them run in the serial `catalog-mutating` project); each test uses fresh accounts and its own `X-Forwarded-For` IP, so tests never throttle each other.
+- **Seeding** is create-only (008 research R15). It never overwrites rows, so admin edits survive. Deployments don't seed: after the first production deploy, run `npm run db:seed` once against the production database. To reset a development catalog, run `DELETE FROM products;` in psql and seed again.
+- **E2E tests** reuse any server already on port 3000. That server must run with `EMAIL_TRANSPORT=file`, `PAYMENT_PROVIDER=fake`, and the secrets from `tests/e2e/helpers/payment-secrets.ts`. Stop it when you're done. Global setup clears `.outbox/` and resets delivery settings. Specs that change products or delivery settings run in the serial `catalog-mutating` project after the others. Each test uses fresh accounts and its own `X-Forwarded-For` IP.
+
+## Skills
+
+Project skills are in `.claude/skills/`:
+
+- **Spec Kit** (one feature at a time; `.specify/feature.json` points to the active feature folder):
+  - `/speckit-specify`: write `spec.md` from a feature description (starts a new `specs/NNN-name/`).
+  - `/speckit-clarify`: ask up to 5 questions about gaps in the spec and record the answers.
+  - `/speckit-plan`: write `plan.md`, research, data model and contracts, with the Constitution Check.
+  - `/speckit-tasks`: write the ordered `tasks.md`.
+  - `/speckit-analyze`: read-only consistency check of spec, plan and tasks, run before implementing.
+  - `/speckit-checklist`: a requirements-quality checklist for one area (such as security or a11y).
+  - `/speckit-implement`: carry out `tasks.md`.
+  - `/speckit-converge`: compare the code with the spec and add the missing work to `tasks.md`.
+  - `/speckit-constitution`: change `.specify/memory/constitution.md` (version bump in the commit).
+- **`design-taste-frontend`**: visual design and polish of pages. It was used for the 2026-11 redesign. The tracked copy is in `.agents/skills/`, and `.claude/skills/design-taste-frontend` is a local symlink to it. Its rules give way to the constitution (real flower photos, no faces, no religious content) and to the design system above.
 
 ## Conventions
 
-The full rules are in `.specify/memory/constitution.md`, which overrides conflicting habits. In short:
+`.specify/memory/constitution.md` is the source of truth and overrides habits and this file. Every plan needs a Constitution Check. The principles in brief:
 
-- **Naming:**
-  - Files and folders: kebab-case (`site-header.tsx`)
-  - Components and types: PascalCase
-  - Variables and functions: camelCase
-  - Constants: UPPER_SNAKE_CASE (`NAV_ITEMS`, `LOCALE_COOKIE_NAME`)
-  - Translation keys: camelCase, grouped by feature (`cart.emptyMessage`)
-- **Text:** every user-facing string goes in **both** `messages/en.json` and `messages/ar.json`. `src/types/next-intl.d.ts` types the keys from `en.json`.
-- **Navigation:** use `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`, not from `next/link` or `next/navigation`.
-- **Components:** write Server Components by default. Mark a component `"use client"` only when it needs interactivity (the language switch, mobile menu, account menu and auth forms do).
-- **Forms:** pass the Server Action straight to `useActionState` so forms work before hydration, and send the locale as a hidden field (see `add-to-cart-form.tsx`). The auth forms still bind it with `.bind()` in `use-auth-action.ts`, which hangs the server on a no-JavaScript post (see **Cart** above). Validate every input on the server with Zod, and never send passwords back to the form.
-- **Database:** go through Prisma only. Raw SQL is allowed only with parameters.
-- **Money** (constitution Principle VIII): the store has one currency, `STORE_CURRENCY`. Store prices as whole numbers in the smallest unit (`priceMinor`, cents for USD), never as decimals, and show them only through the `Price` component, which formats for the page's language.
-- **Next 16 params:** `params` is a Promise and has to be awaited.
-- **Commits:** use Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`).
-- **Feature workflow:** each feature follows the Spec Kit steps `/speckit-specify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`. The artifacts go in `specs/NNN-name/`, and `.specify/feature.json` points to the active feature.
+- **I. Bilingual by default:** all text from next-intl in both `en` and `ar`, bilingual product data in the database, logical (RTL-safe) layout, locale-aware formatting.
+- **II. Type safety:** strict TypeScript, no `any`, Zod validation on the server for every input, totals computed on the server.
+- **III. Mobile-first UX:** loading states, translated and actionable errors, keyboard access and labels.
+- **IV. Tested commerce logic:** checkout, prices, stock and delivery rules are pure functions with unit tests.
+- **V. Build only what is specified:** no future-phase code or placeholder UI. The remaining future phases are the bouquet builder, 360° views, product videos and automatic promotions or gift cards.
+- **VI. Secure by default:** secrets only in env files, Better Auth, server-side authorization, Prisma or parameterized SQL only.
+- **VII. Garden design and content rules:** real flower photos first, shadcn/ui themed. No religious occasions, and no facial details in any image.
+- **VIII. One currency, integer prices:** `STORE_CURRENCY` only, amounts in minor units (`priceMinor`), shown through `Price`.
+
+Naming (constitution table): kebab-case files and folders, PascalCase components, types and Prisma models, camelCase variables, functions, Prisma fields and translation keys (grouped by feature, `cart.emptyMessage`), UPPER_SNAKE_CASE constants and env vars, snake_case tables and columns via `@@map`/`@map`.
+
+Workflow: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`). Use the Spec Kit steps for each feature. `params` is a Promise in Next 16 and has to be awaited. Use `Link`, `useRouter`, `usePathname` and `redirect` from `@/i18n/navigation`. The one exception is redirects to the payment provider, which use `next/navigation`. Server Components by default; use `"use client"` only for interactivity.
 
 ## Do
 
-- Use logical Tailwind utilities that work in both directions: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `border-s`, `rounded-e`. Flip directional icons with `rtl:-scale-x-100`.
-- Build UI from `src/components/ui/` (`Button`, `Input`, `Card`, `Alert`, …) and the theme tokens; don't hard-code hex colors in components. Check new pieces on `/en/style-guide` and `/ar/style-guide`.
-- Format numbers, dates and currency with next-intl's `getFormatter` or `useFormatter`.
-- Give every async action or view a loading state, and make every error the user can see translated and actionable. Make interactive elements keyboard-accessible, with translated labels.
-- Design for small screens first.
+- Use logical Tailwind utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `border-s`, `rounded-e`). Flip directional icons with `rtl:-scale-x-100`.
+- Build UI from `src/components/ui/` and the theme tokens. Check new pieces on `/en/style-guide` and `/ar/style-guide`.
+- Format numbers and dates with the helpers in `src/lib/locale-format.ts`, and money with `Price`/`formatStorePrice`.
+- Give every async action or view a loading state (pending buttons, `PendingLinkIndicator`). Make every error the user can see translated and actionable. Make interactive elements keyboard-accessible, with translated labels.
+- Design for small screens first, and review every page in both English and Arabic.
+- Keep business rules in pure `src/lib/` functions with unit tests.
 - Run typecheck, lint, unit tests and e2e tests before merging. All of them must pass.
 - Add a Constitution Check to every plan.
 
@@ -279,7 +188,9 @@ The full rules are in `.specify/memory/constitution.md`, which overrides conflic
 - Don't add a translation key to only one message file. `messages-parity.test.ts` fails.
 - Don't use left/right classes such as `ml-`, `pr-`, `left-` or `text-right`. `no-physical-direction-classes.test.ts` fails.
 - Don't use `any`. It's a lint error; use `unknown` and narrow it.
+- Don't hard-code hex colors in components or emails, or a currency code or symbol anywhere.
 - Don't let the browser language choose the locale, and don't write the locale cookie anywhere except the language switch.
+- Don't add a `loading.tsx` to catalog, cart, checkout, order, account or admin routes.
 - Don't build future-phase features (bouquet builder, automatic promotions, gift cards) or placeholder UI for them until they have their own spec.
 - Don't let the seed overwrite existing rows; admins edit the catalog in the panel.
 - Don't add a runtime dependency unless a plan justifies it.
