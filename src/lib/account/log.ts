@@ -13,6 +13,7 @@ export type AccountEvent =
   | "address limit"
   | "password changed"
   | "password change refused"
+  | "password link sent"
   | "owner not found"
   | "unexpected error";
 

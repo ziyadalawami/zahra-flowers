@@ -4,6 +4,8 @@ import { AuthThrottleKind } from "../../../generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { env } from "@/lib/env";
 import {
+  GOOGLE_LOGIN_DEVICE_LIMIT,
+  GOOGLE_LOGIN_WINDOW_MS,
   RESEND_REQUEST_DEVICE_LIMIT,
   RESEND_REQUEST_WINDOW_MS,
   RESET_REQUEST_DEVICE_LIMIT,
@@ -145,12 +147,13 @@ export async function recordPasswordChangeFailure(email: string): Promise<void> 
 }
 
 /** Requests counted per device (specs/020-roles-security-hardening FR-015–FR-017, research R3). */
-export type DeviceRequestKind = "SIGN_UP_REQUEST" | "RESET_REQUEST" | "VERIFICATION_REQUEST";
+export type DeviceRequestKind = "SIGN_UP_REQUEST" | "RESET_REQUEST" | "VERIFICATION_REQUEST" | "GOOGLE_LOGIN_REQUEST";
 
 const DEVICE_REQUEST_RULES: Record<DeviceRequestKind, { limit: number; windowMs: number }> = {
   SIGN_UP_REQUEST: { limit: SIGN_UP_DEVICE_LIMIT, windowMs: SIGN_UP_WINDOW_MS },
   RESET_REQUEST: { limit: RESET_REQUEST_DEVICE_LIMIT, windowMs: RESET_REQUEST_WINDOW_MS },
   VERIFICATION_REQUEST: { limit: RESEND_REQUEST_DEVICE_LIMIT, windowMs: RESEND_REQUEST_WINDOW_MS },
+  GOOGLE_LOGIN_REQUEST: { limit: GOOGLE_LOGIN_DEVICE_LIMIT, windowMs: GOOGLE_LOGIN_WINDOW_MS },
 };
 
 /** Checked before the request is recorded, so a refused request never extends the wait. */
@@ -172,11 +175,12 @@ export async function checkDeviceRequests(kind: DeviceRequestKind, ip: string): 
 
 /**
  * Records one accepted request before any account lookup or email, for every address alike, so
- * the next answer never depends on whether an account exists (FR-019).
+ * the next answer never depends on whether an account exists (FR-019). A Google login start has
+ * no email (specs/021-google-login research R9): its `emailKey` is left empty.
  */
-export async function recordDeviceRequest(kind: DeviceRequestKind, email: string, ip: string): Promise<void> {
+export async function recordDeviceRequest(kind: DeviceRequestKind, email: string | undefined, ip: string): Promise<void> {
   await prisma.authThrottleEvent.create({
-    data: { kind: AuthThrottleKind[kind], emailKey: emailKey(email), deviceKey: deviceKey(ip) },
+    data: { kind: AuthThrottleKind[kind], emailKey: email === undefined ? "" : emailKey(email), deviceKey: deviceKey(ip) },
   });
   await deleteExpiredEvents();
 }

@@ -19,7 +19,7 @@ gap and its fix. A row may not stay empty when the feature is done.
 Who: **G** guest, **C** logged-in customer (own data), **A** admin (see
 [admin-entries.md](./admin-entries.md)), **S** signed or secret-holding caller.
 
-## Server Actions (39)
+## Server Actions (41)
 
 | File | Action | Who | Schema / check | Owner check | Limit | Verified |
 |------|--------|-----|----------------|-------------|-------|----------|
@@ -28,12 +28,14 @@ Who: **G** guest, **C** logged-in customer (own data), **A** admin (see
 | `(auth)/forgot-password/actions.ts` | `requestPasswordResetAction` | G | `emailOnlySchema` | — | reset (new + 60 s) || ✓ device limit added; `.bind()` removed |
 | `(auth)/reset-password/[token]/actions.ts` | `resetPasswordAction` | G | token + password schema | token | — || ✓ `.bind()` removed |
 | `(auth)/resend-verification-actions.ts` | `resendVerificationAction` | G | `emailOnlySchema` | — | resend (new + 60 s) || ✓ device limit added; `.bind()` removed |
+| `(auth)/google-actions.ts` | `googleLoginAction` | G/C | locale, `googleLoginFromSchema`, `returnPathSchema`, `pendingWishlistProductSchema` | — | Google login start (device) || ✓ added by specs/021-google-login |
 | `account/actions.ts` | `updateProfileAction` | C | account schema; no role/email fields | session user | — || ✓ |
 | | `createAddressAction` | C | address schema | session user | — || ✓ |
 | | `updateAddressAction` | C | address schema + id | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
 | | `setDefaultAddressAction` | C | id | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
 | | `deleteAddressAction` | C | id + intent | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
-| | `changePasswordAction` | C | password schema | session user | password change || ✓ |
+| | `changePasswordAction` | C | password schema; refused without a password (021) | session user | password change || ✓ |
+| | `requestPasswordLinkAction` | C | locale only; session's own email; refused when a password exists | session user | reset (device + 60 s) || ✓ added by specs/021-google-login |
 | `cart/actions.ts` | `addToCartAction` | G/C | slug/id, quantity | guest token or session | — || ✓ |
 | | `setCartQuantityAction` | G/C | line id, quantity | cart of token/session | — || ✓ |
 | | `fitCartLineAction` | G/C | line id | cart of token/session | — || ✓ |
@@ -53,11 +55,13 @@ Who: **G** guest, **C** logged-in customer (own data), **A** admin (see
 | | `removeFromWishlistAction` | C | product slug | session user | — || ✓ |
 | `admin/**/actions.ts` | 11 actions ([admin-entries.md](./admin-entries.md)) | A | each action's input schema; photos ≤ 10 MB | — | — || ✓ |
 
-## Route handlers (8)
+## Route handlers (10)
 
 | Route | Methods | Who | Check | Verified |
 |-------|---------|-----|-------|----------|
-| `/api/auth/[...all]` | `GET get-session`, `POST sign-out`; everything else 404 | G/C | allowlist; token removed from body; trusted origin || ✓ |
+| `/api/auth/[...all]` | `GET get-session`, `POST sign-out`, `GET callback/google` (only while Google login is on); everything else 404 | G/C | allowlist; token removed from body; trusted origin; OAuth state + signed state cookie for the callback || ✓ |
+| `/{locale}/login/google` | GET | G/C | `?error=` mapped to 4 keys (never echoed); post-login steps only with the `google_login` cookie (`googleLoginCookieSchema`) || ✓ added by specs/021-google-login |
+| `/test-google/authorize` | GET | G (fake only) | 404 unless `GOOGLE_LOGIN=fake`; `redirect_uri` must be this site's callback; answer schema || ✓ added by specs/021-google-login |
 | `/api/cart` | GET | G/C | token or session; no params || ✓ |
 | `/api/wishlist` | GET | C | session only; no params || ✓ |
 | `/api/reviews/status` | GET | C | `product` param schema; session's own review only || ✓ |
@@ -77,7 +81,7 @@ Who: **G** guest, **C** logged-in customer (own data), **A** admin (see
 | `account`, `account/addresses/[addressId]` | address id; notices | C; `{ id, userId }` → `notFound` || ✓ |
 | `cart`, `checkout`, `checkout/review` | notices | G/C, C || ✓ |
 | `wishlist` | pending product, notices | C || ✓ |
-| `login` | `next`, `reason` | `safe-return-path` (same-site paths only) || ✓ |
+| `login`, `signup` | `next`, `reason`, `wishlist`, `google` | `safe-return-path` (same-site paths only); `google` → `googleErrorParamSchema` (unknown → none) || ✓ |
 | `reset-password/[token]`, `verify-email/[token]` | token | token format + lookup || ✓ |
 | `payments/test-gateway/[sessionId]` | session id | fake provider only || ✓ |
 | `admin/**` | ids, filters, search | A; each page's query schema || ✓ |

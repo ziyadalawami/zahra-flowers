@@ -73,4 +73,11 @@ Original store artwork: the `SprigMark` from `src/components/brand/botanical-mar
 `npm run email:logo` (specs/014-order-emails research R6) for the email header. A line-drawn sprig
 only, with no text, people or faces.
 
+## Google "G" mark (`public/images/brand/google-g.svg`)
+
+Google's own logo, used unaltered on the "Log in / Sign up with Google" button as Google's
+sign-in branding guidelines require (https://developers.google.com/identity/branding-guidelines,
+specs/021-google-login research R15). It is Google's trademark, used under those guidelines, and is
+not store artwork. It shows no people or faces.
+
 When adding an image, add a row here with its source and license.

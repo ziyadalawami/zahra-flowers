@@ -24,13 +24,16 @@ export async function expectNoSeriousA11yIssues(page: Page): Promise<void> {
 /**
  * Waits for the one-time entrances to finish (the page openings rise and fade in for about a
  * second, redesign 2026-11-25), so the contrast check measures the text as it settles rather than
- * half faded. Looping animations (spinners, the pending-link bar) never finish and are skipped.
+ * half faded. Looping animations (spinners, the pending-link bar) never finish and are skipped,
+ * and so are scroll-driven ones (the home note envelope, the category tabs' fade): they follow the
+ * scroll position, not time, so they finish only when the page is scrolled.
  */
 async function settleEntrances(page: Page): Promise<void> {
   await page.evaluate(() =>
     Promise.all(
       document
         .getAnimations()
+        .filter((animation) => animation.timeline instanceof DocumentTimeline)
         .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
         .map((animation) => animation.finished.catch(() => undefined)),
     ),

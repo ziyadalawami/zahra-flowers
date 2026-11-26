@@ -7,6 +7,7 @@ import { ChangePasswordForm } from "@/components/account/change-password-form";
 import { addressDisplayName } from "@/components/account/saved-address-card";
 import { SavedAddressList } from "@/components/account/saved-address-list";
 import { ProfileForm } from "@/components/account/profile-form";
+import { SetPasswordLinkForm } from "@/components/account/set-password-link-form";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -14,7 +15,7 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { canAddAddress } from "@/lib/account/address-rules";
 import { listSavedAddresses } from "@/lib/account/address-store";
 import { parseAccountNotice } from "@/lib/account/notices";
-import { readProfile } from "@/lib/account/profile-store";
+import { hasPassword, readProfile } from "@/lib/account/profile-store";
 import { requireCustomer } from "@/lib/checkout/access";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { AccountShell } from "@/components/account/account-shell";
@@ -40,7 +41,11 @@ export default async function AccountPage({ params, searchParams }: PageProps) {
   const session = await requireCustomer(locale, "/account", "account", { readActionCookies: true });
   const userId = session.user.id;
   const t = await getTranslations({ locale, namespace: "account" });
-  const [profile, addresses] = await Promise.all([readProfile(userId), listSavedAddresses(userId)]);
+  const [profile, addresses, passwordSet] = await Promise.all([
+    readProfile(userId),
+    listSavedAddresses(userId),
+    hasPassword(userId),
+  ]);
   const notice = parseAccountNotice((await searchParams).notice);
   // After the default was deleted, the new default is first in the list (US2-6).
   const newDefaultName = addresses[0] ? addressDisplayName(addresses[0]) : undefined;
@@ -50,7 +55,7 @@ export default async function AccountPage({ params, searchParams }: PageProps) {
       {/* The section list first: beside the forms on wide screens, above them on phones. */}
       <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-3 lg:self-stretch">
-          <AccountSectionNav />
+          <AccountSectionNav passwordSet={passwordSet} />
         </div>
         <div className="flex max-w-3xl flex-col gap-10 lg:col-span-8 lg:col-start-5">
           <AccountSection id="details" heading={t("details.heading")} description={t("details.description")}>
@@ -70,9 +75,16 @@ export default async function AccountPage({ params, searchParams }: PageProps) {
               <AddressLimitNotice />
             )}
           </AccountSection>
-          <AccountSection id="password" heading={t("password.heading")} description={t("password.description")}>
-            <ChangePasswordForm />
-          </AccountSection>
+          {/* A Google-only account has no password yet: it gets "Set a password" (specs/021 FR-022). */}
+          {passwordSet ? (
+            <AccountSection id="password" heading={t("password.heading")} description={t("password.description")}>
+              <ChangePasswordForm />
+            </AccountSection>
+          ) : (
+            <AccountSection id="password" heading={t("password.setHeading")}>
+              <SetPasswordLinkForm email={profile.email} />
+            </AccountSection>
+          )}
         </div>
       </div>
     </AccountShell>

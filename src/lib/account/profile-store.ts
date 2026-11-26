@@ -18,3 +18,15 @@ export async function readProfile(userId: string): Promise<{ name: string; email
 export async function updateProfile(userId: string, input: ProfileInput): Promise<void> {
   await prisma.user.update({ where: { id: userId }, data: { name: input.name, phone: input.phone } });
 }
+
+/**
+ * Whether the account can log in with a password (specs/021-google-login data-model.md): a
+ * `credential` row with a password. A Google-only account has none and sees "Set a password"
+ * instead of "Change password" (FR-022).
+ */
+export async function hasPassword(userId: string): Promise<boolean> {
+  const count = await prisma.account.count({
+    where: { userId, providerId: "credential", password: { not: null } },
+  });
+  return count > 0;
+}

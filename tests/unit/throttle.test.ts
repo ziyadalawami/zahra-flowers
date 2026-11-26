@@ -5,6 +5,8 @@ import {
   decidePasswordChange,
   decideWindowLimit,
   emailWaitError,
+  GOOGLE_LOGIN_DEVICE_LIMIT,
+  GOOGLE_LOGIN_WINDOW_MS,
   longestWait,
   retryAfterMinutes,
   type FailureCount,
@@ -161,6 +163,13 @@ describe("decideWindowLimit (sliding window)", () => {
       allowed: false,
       retryAfterSeconds: 1,
     });
+  });
+});
+
+describe("Google login starts (specs/021-google-login FR-018)", () => {
+  it("allows 20 starts per device in 15 minutes", () => {
+    expect(GOOGLE_LOGIN_DEVICE_LIMIT).toBe(20);
+    expect(GOOGLE_LOGIN_WINDOW_MS).toBe(15 * 60 * 1000);
   });
 });
 

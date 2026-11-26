@@ -4,7 +4,13 @@
  * `values` (FR-024). A logged-out post is redirected to log in, and an address that is gone is
  * redirected to `/account?notice=missing`, so neither is a state here.
  */
-export type AccountFormError = "unexpected" | "limit" | "tooManyAttempts";
+export type AccountFormError =
+  | "unexpected"
+  | "limit"
+  | "tooManyAttempts"
+  /** "Set a password" (specs/021-google-login FR-022): the reset email's own limits and failure. */
+  | "resendTooSoon"
+  | "emailSendFailed";
 
 export type AccountActionState =
   | { status: "idle"; nonce?: undefined }

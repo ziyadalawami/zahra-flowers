@@ -19,14 +19,15 @@ import {
 import { describeError, logAccountEvent } from "@/lib/account/log";
 import type { AccountNotice } from "@/lib/account/notices";
 import { profileSchema, toProfileFieldErrors } from "@/lib/account/profile-schema";
-import { updateProfile } from "@/lib/account/profile-store";
+import { hasPassword, updateProfile } from "@/lib/account/profile-store";
 import { passwordChangeSchema, toPasswordFieldErrors } from "@/lib/account/password-schema";
 import { formText, parseActionLocale } from "@/lib/auth/action-helpers";
 import { auth } from "@/lib/auth/auth";
 import { runWithEmailLocale } from "@/lib/auth/email-context";
 import { getAuthErrorCode } from "@/lib/auth/error-mapping";
+import { requestPasswordResetLink } from "@/lib/auth/password-reset-request";
 import { getSession } from "@/lib/auth/session";
-import { checkPasswordChange, recordPasswordChangeFailure } from "@/lib/auth/throttle-store";
+import { checkPasswordChange, getClientIp, recordPasswordChangeFailure } from "@/lib/auth/throttle-store";
 import { loginHref } from "@/lib/checkout/access";
 import { buildEmailLink } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send-email";
@@ -264,6 +265,8 @@ export async function changePasswordAction(
   }
 
   try {
+    // A Google-only account has no password to change (specs/021-google-login FR-022).
+    if (!(await hasPassword(userId))) return answer(unexpected());
     const decision = await checkPasswordChange(email);
     if (!decision.allowed) {
       logAccountEvent("password change refused", "failure", { userId, reason: "throttled" });
@@ -314,4 +317,37 @@ export async function changePasswordAction(
   }
 
   return answer({ status: "success" });
+}
+
+// --- Set a password (specs/021-google-login US4, FR-022, contracts/routes.md) ---
+
+/**
+ * Sends the password reset email to the session's own address, so a Google-only account can add a
+ * password. The steps and limits are those of "Forgot your password?"; nothing is posted but the
+ * locale, so no other address can be asked for. An account that already has a password is refused.
+ */
+export async function requestPasswordLinkAction(
+  _previous: AccountActionState,
+  formData: FormData,
+): Promise<AccountActionState> {
+  const locale = parseActionLocale(formData.get("locale"));
+  if (!locale) return answer(unexpected());
+  const session = await requireAccountSession(locale, "/account#password");
+  if (!session) return answer(unexpected());
+  const { id: userId, email } = session.user;
+
+  try {
+    if (await hasPassword(userId)) return answer(unexpected());
+    const result = await requestPasswordResetLink(email, locale, getClientIp(await headers()));
+    if (result.ok) {
+      logAccountEvent("password link sent", "success", { userId });
+      return answer({ status: "success" });
+    }
+    if (result.error === "emailSendFailed") return answer({ status: "error", formError: "emailSendFailed" });
+    return answer({ status: "error", formError: result.error, retryAfterSeconds: result.retryAfterSeconds });
+  } catch (error) {
+    if (isRedirect(error)) throw error;
+    logAccountEvent("unexpected error", "failure", { userId, reason: `requestPasswordLink:${describeError(error)}` });
+    return answer(unexpected());
+  }
 }

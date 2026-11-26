@@ -100,6 +100,10 @@ model Account {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  /// One Google account belongs to at most one store user (specs/021-google-login FR-013). A
+  /// hand-written partial unique index in the migration also allows at most one `google` row per
+  /// user (`accounts_one_google_per_user`).
+  @@unique([providerId, accountId])
   @@index([userId])
   @@map("accounts")
 }
@@ -130,6 +134,8 @@ enum AuthThrottleKind {
   RESET_REQUEST
   /// One validated verification-email resend request, keyed by device (specs/020 FR-017).
   VERIFICATION_REQUEST
+  /// One Google login start, keyed by device (specs/021-google-login FR-018).
+  GOOGLE_LOGIN_REQUEST
 }
 
 /// Events counted by the rate limits (FR-010, FR-015, FR-024; R6). Emails and IPs are stored
@@ -137,9 +143,10 @@ enum AuthThrottleKind {
 model AuthThrottleEvent {
   id        String           @id @default(cuid())
   kind      AuthThrottleKind
-  /// HMAC-SHA-256 of the normalized email, keyed with BETTER_AUTH_SECRET.
+  /// HMAC-SHA-256 of the normalized email, keyed with BETTER_AUTH_SECRET; empty for
+  /// GOOGLE_LOGIN_REQUEST, which has no email (specs/021-google-login research R9).
   emailKey  String           @map("email_key")
-  /// HMAC-SHA-256 of the client IP; set for LOGIN_FAILURE and the three *_REQUEST kinds.
+  /// HMAC-SHA-256 of the client IP; set for LOGIN_FAILURE and the *_REQUEST kinds.
   deviceKey String?          @map("device_key")
   createdAt DateTime         @default(now()) @map("created_at")
 

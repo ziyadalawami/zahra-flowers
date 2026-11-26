@@ -7,7 +7,7 @@ export type OutboxEmail = {
   subject: string;
   html: string;
   text: string;
-  type: "verification" | "passwordReset" | "passwordChanged" | "orderConfirmation" | "orderStatus";
+  type: "verification" | "passwordReset" | "passwordChanged" | "googleLinked" | "orderConfirmation" | "orderStatus";
   locale: "en" | "ar";
   links: string[];
   /** Order emails only: the order and new status (specs/014-order-emails research R15). */

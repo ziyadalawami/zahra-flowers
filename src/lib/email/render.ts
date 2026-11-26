@@ -18,6 +18,7 @@ export type EmailType =
   | "verification"
   | "passwordReset"
   | "passwordChanged"
+  | "googleLinked"
   | "orderConfirmation"
   | "orderStatus";
 

@@ -1,22 +1,11 @@
 "use server";
 
 import { headers } from "next/headers";
-import { auth } from "@/lib/auth/auth";
 import { formText, parseActionLocale, unexpectedErrorState, withNonce } from "@/lib/auth/action-helpers";
 import type { ActionState } from "@/lib/auth/action-state";
-import { didEmailSendFail, runWithEmailLocale } from "@/lib/auth/email-context";
+import { requestPasswordResetLink } from "@/lib/auth/password-reset-request";
 import { emailOnlySchema, formDataToObject, toFieldErrors } from "@/lib/auth/schemas";
-import { logAuthEvent } from "@/lib/auth/log";
-import { emailWaitError, longestWait } from "@/lib/auth/throttle";
-import {
-  checkDeviceRequests,
-  checkEmailSend,
-  deviceKey,
-  emailKey,
-  getClientIp,
-  recordDeviceRequest,
-  recordEmailSent,
-} from "@/lib/auth/throttle-store";
+import { getClientIp } from "@/lib/auth/throttle-store";
 
 /**
  * Requests a password reset link (US4, FR-023, FR-024). The answer is the same neutral
@@ -44,36 +33,10 @@ async function requestPasswordReset(
   const { email } = parsed.data;
 
   try {
-    // The per-address 60-second wait and the per-device limit (specs/020 FR-016, FR-017); the
-    // longer wait wins, and both apply to every address alike (FR-019).
-    const ip = getClientIp(await headers());
-    const decision = longestWait(
-      await checkEmailSend("RESET_EMAIL", email),
-      await checkDeviceRequests("RESET_REQUEST", ip),
-    );
-    if (!decision.allowed) {
-      logAuthEvent("throttled", "failure", { emailKey: emailKey(email), deviceKey: deviceKey(ip), reason: "throttle.reset" });
-      return {
-        status: "error",
-        formError: emailWaitError(decision.retryAfterSeconds),
-        retryAfterSeconds: decision.retryAfterSeconds,
-        values,
-      };
-    }
-    await recordDeviceRequest("RESET_REQUEST", email, ip);
-
-    // Better Auth calls `sendResetPassword` only for an existing account, and answers an unknown
-    // address the same way after simulating the same work (better-auth 1.7 password routes).
-    const sendFailed = await runWithEmailLocale(locale, async () => {
-      await auth.api.requestPasswordReset({ body: { email } });
-      return didEmailSendFail();
-    });
-    if (sendFailed) return { status: "error", formError: "emailSendFailed", values };
-
-    // See resend-verification-actions.ts: the wait must not depend on whether an email was sent.
-    await recordEmailSent("RESET_EMAIL", email);
-    logAuthEvent("reset requested", "success", { emailKey: emailKey(email) });
-    return { status: "success", email };
+    const result = await requestPasswordResetLink(email, locale, getClientIp(await headers()));
+    if (result.ok) return { status: "success", email };
+    if (result.error === "emailSendFailed") return { status: "error", formError: "emailSendFailed", values };
+    return { status: "error", formError: result.error, retryAfterSeconds: result.retryAfterSeconds, values };
   } catch (error) {
     return unexpectedErrorState("requestPasswordReset", error, values);
   }

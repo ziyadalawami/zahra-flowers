@@ -11,9 +11,10 @@ const SECTIONS = [
  * The My account page's contents (redesign 2026-11-25): one row per section (personal details,
  * saved addresses, change password), each a plain link to its `#id`, so the sections further
  * down are found at a glance and work without JavaScript. On wide screens it stays in view beside
- * the forms; on phones it sits above them.
+ * the forms; on phones it sits above them. A Google-only account's password row reads "Password",
+ * like its section (specs/021-google-login FR-022).
  */
-export async function AccountSectionNav() {
+export async function AccountSectionNav({ passwordSet = true }: { passwordSet?: boolean }) {
   const t = await getTranslations("account");
   return (
     <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-24">
@@ -25,7 +26,9 @@ export async function AccountSectionNav() {
               className="group flex min-h-14 items-center gap-3 px-4 text-foreground transition-colors duration-150 hover:text-primary"
             >
               <Icon aria-hidden="true" strokeWidth={1.25} className="size-5 shrink-0 text-primary" />
-              <span className="flex-1">{t(`${id}.heading`)}</span>
+              <span className="flex-1">
+                {id === "password" && !passwordSet ? t("password.setHeading") : t(`${id}.heading`)}
+              </span>
               <ChevronRightIcon
                 aria-hidden="true"
                 strokeWidth={1.25}

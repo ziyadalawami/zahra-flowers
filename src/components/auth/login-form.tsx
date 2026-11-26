@@ -12,6 +12,7 @@ import { PASSWORD_MAX_LENGTH } from "@/lib/auth/schemas";
 import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES } from "./auth-panel";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
+import { GoogleLoginSection, type GoogleLoginOptions } from "./google-login-section";
 import { PasswordField } from "./password-field";
 import { ResendVerificationForm } from "./resend-verification-form";
 import { SubmitButton } from "./submit-button";
@@ -25,10 +26,12 @@ type LoginFormProps = {
   reason?: LoginReason;
   /** A product a guest chose with a heart, saved after logging in (specs/016-wishlist research R5). */
   wishlistProduct?: string;
+  /** Present when Google login is on (specs/021-google-login FR-006). */
+  google?: GoogleLoginOptions;
 };
 
 /** Login form (US2). On success it refreshes the header session, then returns the user. */
-export function LoginForm({ next, reason, wishlistProduct }: LoginFormProps) {
+export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
   const router = useRouter();
@@ -71,6 +74,8 @@ export function LoginForm({ next, reason, wishlistProduct }: LoginFormProps) {
           <AlertDescription>{t(`login.reasons.${reason}`)}</AlertDescription>
         </Alert>
       ) : null}
+
+      {google ? <GoogleLoginSection from="login" next={next} wishlistProduct={wishlistProduct} error={google.error} /> : null}
 
       {error?.formError ? (
         <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>

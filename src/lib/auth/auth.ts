@@ -2,14 +2,23 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { prisma } from "@/lib/db";
-import { env, SECURE_COOKIES } from "@/lib/env";
+import { env, GOOGLE_LOGIN_MODE, SECURE_COOKIES } from "@/lib/env";
 import { buildEmailLink } from "@/lib/email/render";
 import { sendEmail } from "@/lib/email/send-email";
 import { buildPasswordChangedEmail } from "@/lib/email/templates/password-changed";
 import { buildPasswordResetEmail } from "@/lib/email/templates/password-reset";
 import { buildVerificationEmail } from "@/lib/email/templates/verification";
 import { getEmailLocale, markEmailSendFailed } from "./email-context";
+import { fakeGoogleOAuthConfig } from "./fake-google";
+import {
+  googleAccountCreateAfter,
+  googleAccountCreateBefore,
+  googleProfileFields,
+  googleSessionCreateAfter,
+  googleUserCreateBefore,
+} from "./google-hooks";
 import { describeError, logAuthEvent } from "./log";
 import { RESET_IDENTIFIER_PREFIX } from "./reset-token";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "./schemas";
@@ -22,6 +31,30 @@ function userLocale(user: object): string | undefined {
   const value: unknown = "locale" in user ? user.locale : undefined;
   return typeof value === "string" ? value : undefined;
 }
+
+/**
+ * Google login (specs/021-google-login research R1, R12, R13): the built-in provider with
+ * `GOOGLE_LOGIN=google`, the stand-in registered under the same id with `GOOGLE_LOGIN=fake`, and
+ * nothing when it is off. Both use `/api/auth/callback/google` and the same profile mapping.
+ */
+const mapGoogleProfile = (profile: { name?: unknown; email?: unknown }) => googleProfileFields(profile.name, profile.email);
+
+const googleProvider =
+  GOOGLE_LOGIN_MODE === "google"
+    ? {
+        google: {
+          clientId: env.GOOGLE_CLIENT_ID ?? "",
+          clientSecret: env.GOOGLE_CLIENT_SECRET ?? "",
+          prompt: "select_account" as const,
+          mapProfileToUser: mapGoogleProfile,
+        },
+      }
+    : {};
+
+const fakeGooglePlugins =
+  GOOGLE_LOGIN_MODE === "fake"
+    ? [genericOAuth({ config: [fakeGoogleOAuthConfig(env.BETTER_AUTH_URL, env.BETTER_AUTH_SECRET, mapGoogleProfile)] })]
+    : [];
 
 /**
  * Better Auth server configuration (research R1, R8). Verified against better-auth 1.7.23:
@@ -151,7 +184,31 @@ export const auth = betterAuth({
   // rule as the guest cart cookie (specs/020-roles-security-hardening FR-029, research R8). There
   // is deliberately no `session.cookieCache`, so a role change applies on the next request (FR-003).
   advanced: { useSecureCookies: SECURE_COOKIES },
-  plugins: [nextCookies()],
+  socialProviders: googleProvider,
+  /**
+   * Google account linking (specs/021-google-login research R6, R10), verified in
+   * `oauth2/link-account.mjs`: a known Google account (by its `sub`) logs in to its user; otherwise
+   * a user with the same email gets Google linked only when Google says the email is verified
+   * ("google" is deliberately not a trusted provider). `requireLocalEmailVerified: false` lets an
+   * unverified account be linked; the hooks then remove its password (FR-011). Nothing from
+   * Google ever overwrites the name or language, and its tokens are never stored or refreshed.
+   */
+  account: {
+    updateAccountOnSignIn: false,
+    accountLinking: {
+      enabled: true,
+      requireLocalEmailVerified: false,
+      allowDifferentEmails: false,
+      updateUserInfoOnLink: false,
+    },
+  },
+  databaseHooks: {
+    user: { create: { before: googleUserCreateBefore } },
+    account: { create: { before: googleAccountCreateBefore, after: googleAccountCreateAfter } },
+    session: { create: { after: googleSessionCreateAfter } },
+  },
+  // nextCookies() stays last so it sees every cookie the other plugins set.
+  plugins: [...fakeGooglePlugins, nextCookies()],
 });
 
 export type Auth = typeof auth;

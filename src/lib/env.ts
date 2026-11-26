@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { isSecureOrigin, productionUrlIssues } from "@/lib/auth/cookie-policy";
+import { googleEnvIssues, googleLoginMode } from "@/lib/auth/google-env";
 import { PAYMENT_PROVIDERS, paymentEnvIssues } from "@/lib/payments/payment-env";
 
 const EMAIL_TRANSPORTS = ["resend", "log", "file"] as const;
@@ -53,6 +54,10 @@ const envSchema = z
     PAYMENT_WEBHOOK_SECRET: z.string().optional(),
     CRON_SECRET: z.string().optional(),
     VERCEL_ENV: z.string().optional(),
+    // Google login (specs/021-google-login contracts/environment.md): google, fake or unset (off).
+    GOOGLE_LOGIN: z.string().optional(),
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    GOOGLE_CLIENT_SECRET: z.string().optional(),
   })
   .superRefine((value, ctx) => {
     if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
@@ -73,6 +78,9 @@ const envSchema = z
       ctx.addIssue({ code: "custom", path: ["BETTER_AUTH_URL"], message });
     }
     for (const issue of paymentEnvIssues(value)) {
+      ctx.addIssue({ code: "custom", path: [issue.path], message: issue.message });
+    }
+    for (const issue of googleEnvIssues(value)) {
       ctx.addIssue({ code: "custom", path: [issue.path], message: issue.message });
     }
   });
@@ -103,3 +111,10 @@ export const env = parseEnv();
  * which production must be (specs/020-roles-security-hardening research R8).
  */
 export const SECURE_COOKIES = isSecureOrigin(env.BETTER_AUTH_URL);
+
+/**
+ * How Google login runs: the real provider, the test stand-in (research R13), or `null` when it
+ * is off and the pages show no Google button (specs/021-google-login FR-006).
+ */
+export const GOOGLE_LOGIN_MODE = googleLoginMode(env);
+export const GOOGLE_LOGIN_ENABLED = GOOGLE_LOGIN_MODE !== null;

@@ -605,6 +605,18 @@
       "logIn": "Log in",
       "invalidHeading": "Link not valid",
       "requestNew": "Request a new link"
+    },
+    "google": {
+      "login": "Log in with Google",
+      "signup": "Sign up with Google",
+      "pending": "Opening Google…",
+      "or": "or",
+      "errors": {
+        "cancelled": "Google login was cancelled. You can try again, or use your email and password.",
+        "emailNotVerified": "Google hasn't confirmed this email address yet. Use another Google account, or sign up with your email.",
+        "accountMismatch": "This email is already connected to a different Google account. Log in with that Google account, or with your email and password.",
+        "failed": "Google login didn't work. Please try again, or use your email and password."
+      }
     }
   },
   "accountMenu": {
@@ -649,6 +661,14 @@
       "notYou": "If this wasn't you, reset your password now using the link below.",
       "button": "Reset password",
       "when": "This happened on {time}."
+    },
+    "googleLinked": {
+      "subject": "Google login was added to your account",
+      "intro": "You can now log in to your Zahra account with Google, as well as with your password if you have one.",
+      "when": "Google login was added on {time}.",
+      "notYou": "If this wasn't you, reset your password now using the link below.",
+      "button": "Reset password",
+      "help": "If you need help, contact us from the Contact page on our website."
     },
     "orderConfirmation": {
       "subject": "Order {orderNumber} confirmed",
@@ -751,7 +771,8 @@
       "checkout": "Checkout",
       "brand": "Logo",
       "stock": "Stock",
-      "dialog": "Dialog"
+      "dialog": "Dialog",
+      "googleLogin": "Google login"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -1975,7 +1996,12 @@
       "forgotLink": "Forgot your password?",
       "submit": "Change password",
       "submitting": "Changing password…",
-      "changed": "Your password was changed. You've been logged out on your other devices."
+      "changed": "Your password was changed. You've been logged out on your other devices.",
+      "googleOnly": "You log in with Google. To also log in with your email and a password, set one. We'll email you a link.",
+      "setPassword": "Set a password",
+      "setPasswordPending": "Sending the link…",
+      "linkSent": "We sent a link to {email}. It works for {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}.",
+      "setHeading": "Password"
     },
     "errors": {
       "unexpected": "Something went wrong. Please try again.",
