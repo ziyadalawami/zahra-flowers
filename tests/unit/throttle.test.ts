@@ -3,6 +3,9 @@ import {
   decideEmailSend,
   decideLogin,
   decidePasswordChange,
+  decideWindowLimit,
+  emailWaitError,
+  longestWait,
   retryAfterMinutes,
   type FailureCount,
 } from "@/lib/auth/throttle";
@@ -116,5 +119,68 @@ describe("decidePasswordChange (specs/009-user-profile research R9)", () => {
 
   it("allows again once 15 minutes have passed", () => {
     expect(decidePasswordChange({ failures: { count: 5, newestAt: secondsAgo(900) }, now: NOW })).toEqual({ allowed: true });
+  });
+});
+
+// specs/020-roles-security-hardening FR-015–FR-018, research R3, contracts/rate-limits.md.
+describe("decideWindowLimit (sliding window)", () => {
+  const HOUR_MS = 60 * 60 * 1000;
+  /** `count` events, the newest `newestSecondsAgo` seconds ago and one second apart, newest first. */
+  function events(count: number, newestSecondsAgo = 10): Date[] {
+    return Array.from({ length: count }, (_, index) => secondsAgo(newestSecondsAgo + index));
+  }
+
+  it("allows one less than the limit", () => {
+    expect(decideWindowLimit({ recent: events(4), limit: 5, windowMs: HOUR_MS, now: NOW })).toEqual({ allowed: true });
+  });
+
+  it("refuses at the limit until the oldest of the newest `limit` events leaves the window", () => {
+    // Events 10–14 s old: the 14 s one leaves the hour in 3600 − 14 s.
+    expect(decideWindowLimit({ recent: events(5), limit: 5, windowMs: HOUR_MS, now: NOW })).toEqual({
+      allowed: false,
+      retryAfterSeconds: 3600 - 14,
+    });
+  });
+
+  it("only counts the newest `limit` events when given more", () => {
+    expect(decideWindowLimit({ recent: events(8), limit: 5, windowMs: HOUR_MS, now: NOW })).toEqual({
+      allowed: false,
+      retryAfterSeconds: 3600 - 14,
+    });
+  });
+
+  it("allows again once the oldest counted event is outside the window", () => {
+    expect(decideWindowLimit({ recent: events(5, 3600 - 4), limit: 5, windowMs: HOUR_MS, now: NOW })).toEqual({
+      allowed: true,
+    });
+  });
+
+  it("never asks for less than one second", () => {
+    const recent = [secondsAgo(1), secondsAgo(2), new Date(NOW.getTime() - HOUR_MS + 1)];
+    expect(decideWindowLimit({ recent, limit: 3, windowMs: HOUR_MS, now: NOW })).toEqual({
+      allowed: false,
+      retryAfterSeconds: 1,
+    });
+  });
+});
+
+describe("longestWait", () => {
+  it("allows when every decision allows", () => {
+    expect(longestWait({ allowed: true }, { allowed: true })).toEqual({ allowed: true });
+  });
+
+  it("returns the longest refusal", () => {
+    expect(
+      longestWait({ allowed: false, retryAfterSeconds: 30 }, { allowed: true }, { allowed: false, retryAfterSeconds: 840 }),
+    ).toEqual({ allowed: false, retryAfterSeconds: 840 });
+  });
+});
+
+describe("emailWaitError", () => {
+  it("keeps the seconds countdown up to the 60-second interval and says minutes beyond it", () => {
+    expect(emailWaitError(1)).toBe("resendTooSoon");
+    expect(emailWaitError(60)).toBe("resendTooSoon");
+    expect(emailWaitError(61)).toBe("tooManyAttempts");
+    expect(emailWaitError(840)).toBe("tooManyAttempts");
   });
 });

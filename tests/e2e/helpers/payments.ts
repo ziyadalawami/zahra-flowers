@@ -85,6 +85,17 @@ export async function postFakeWebhook(
   return response.status();
 }
 
+/**
+ * Posts `body` as it is to the webhook, signed correctly or not at all; returns the HTTP status.
+ * For bodies a real provider never sends (specs/020-roles-security-hardening FR-027).
+ */
+export async function postRawWebhook(request: APIRequestContext, body: string, { signed }: { signed: boolean }): Promise<number> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (signed) headers[FAKE_SIGNATURE_HEADER] = signFakeEvent(body, E2E_PAYMENT_WEBHOOK_SECRET, Math.floor(Date.now() / 1000));
+  const response = await request.post("/api/payments/webhook", { data: body, headers });
+  return response.status();
+}
+
 /** Calls the expiry route as Vercel Cron would. */
 export async function runExpiry(request: APIRequestContext, secret: string | null = E2E_CRON_SECRET): Promise<number> {
   const response = await request.get("/api/payments/expire", {

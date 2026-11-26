@@ -20,6 +20,8 @@ export type AuthEvent =
 type AuthLogDetails = {
   userId?: string;
   emailKey?: string;
+  /** HMAC of the client IP from `throttle-store.ts` (specs/020 research R11). */
+  deviceKey?: string;
   reason?: string;
 };
 

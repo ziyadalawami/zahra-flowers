@@ -175,7 +175,7 @@ run is checked by hand in the quickstart (no reliable automated CPU probe on Win
 
 **Decision**: Reuse each feature's `log.ts`. Refusals log reason keys:
 `admin.refused.{login|home|reauth}`, `owner.notFound` with the record kind, and
-`throttle.{signUp|reset|resend|couponDevice}` with the device key. No emails or names (FR-035).
+`throttle.{signUp|reset|resend|coupon}` with the device key. No emails or names (FR-035).
 
 ## R12 — Accepted residual risks
 

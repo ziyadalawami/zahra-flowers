@@ -124,6 +124,12 @@ enum AuthThrottleKind {
   RESET_EMAIL
   /// A wrong current password on the change-password form (specs/009-user-profile research R9).
   PASSWORD_CHANGE_FAILURE
+  /// One validated sign-up request, keyed by device (specs/020-roles-security-hardening FR-015).
+  SIGN_UP_REQUEST
+  /// One validated password-reset request, keyed by device (specs/020 FR-016).
+  RESET_REQUEST
+  /// One validated verification-email resend request, keyed by device (specs/020 FR-017).
+  VERIFICATION_REQUEST
 }
 
 /// Events counted by the rate limits (FR-010, FR-015, FR-024; R6). Emails and IPs are stored
@@ -133,7 +139,7 @@ model AuthThrottleEvent {
   kind      AuthThrottleKind
   /// HMAC-SHA-256 of the normalized email, keyed with BETTER_AUTH_SECRET.
   emailKey  String           @map("email_key")
-  /// HMAC-SHA-256 of the client IP; set for LOGIN_FAILURE.
+  /// HMAC-SHA-256 of the client IP; set for LOGIN_FAILURE and the three *_REQUEST kinds.
   deviceKey String?          @map("device_key")
   createdAt DateTime         @default(now()) @map("created_at")
 
@@ -941,10 +947,14 @@ model Coupon {
 model CouponAttemptFailure {
   id        String   @id @default(cuid())
   userId    String   @map("user_id")
+  /// HMAC-SHA-256 of the client IP, for the per-device limit (specs/020-roles-security-hardening
+  /// FR-018). Nullable; NULL for rows written before this feature.
+  deviceKey String?  @map("device_key")
   createdAt DateTime @default(now()) @map("created_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([deviceKey, createdAt])
   @@map("coupon_attempt_failures")
 }

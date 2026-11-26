@@ -10,10 +10,13 @@ export type ReviewEvent =
   | "review deleted"
   | "review moderated"
   | "moderation refused"
+  | "owner not found"
   | "unexpected error";
 
 type ReviewLogDetails = {
   userId?: string;
+  /** The record a customer asked for that is missing or someone else's (specs/020 FR-035). */
+  kind?: "review";
   adminId?: string;
   reviewId?: string;
   productId?: string;

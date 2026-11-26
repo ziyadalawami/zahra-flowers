@@ -12,6 +12,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Link } from "@/i18n/navigation";
 import { INITIAL_COUPON_STATE, type CouponActionState } from "@/lib/coupons/action-state";
 import { formatStorePrice } from "@/lib/money";
+import { retryAfterMinutes } from "@/lib/auth/throttle";
 
 export type CouponPageNotice = "applied" | "replaced" | "removed";
 
@@ -48,9 +49,11 @@ export function CouponForm({ checkoutKey, currency, applied, removable = null, n
   const errorText =
     error === "belowMinimum" && state.status === "error"
       ? t("errors.belowMinimum", { minimum: price(state.minimumMinor), shortfall: price(state.shortfallMinor) })
-      : error
-        ? t(`errors.${error}`)
-        : null;
+      : error === "tooManyAttempts" && state.status === "error"
+        ? t("errors.tooManyAttempts", { minutes: retryAfterMinutes(state.retryAfterSeconds ?? 0) })
+        : error
+          ? t(`errors.${error}`)
+          : null;
 
   return (
     <form

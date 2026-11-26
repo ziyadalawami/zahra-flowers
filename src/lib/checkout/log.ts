@@ -14,10 +14,13 @@ export type CheckoutEvent =
   | "order cancelled by customer"
   | "order cancel refused"
   | "stock released"
+  | "owner not found"
   | "unexpected error";
 
 type CheckoutLogDetails = {
   userId?: string;
+  /** The record a customer asked for that is missing or someone else's (specs/020 FR-035). */
+  kind?: "order";
   orderId?: string;
   orderNumber?: string;
   /** Stock and timing details (specs/011-product-inventory research R12, tasks T060). */

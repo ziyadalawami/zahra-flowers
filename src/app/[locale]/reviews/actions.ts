@@ -132,6 +132,8 @@ export async function deleteReviewAction(_previous: ReviewActionState, formData:
         productId: result.productId,
       });
       if (result.wasPublished) revalidateCatalog();
+    } else {
+      logReviewEvent("owner not found", "failure", { userId: session.user.id, kind: "review", reason: "owner.notFound:delete" });
     }
   } catch (error) {
     logReviewEvent("unexpected error", "failure", { userId: session.user.id, reason: `delete:${describeError(error)}` });

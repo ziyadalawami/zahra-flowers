@@ -1,15 +1,16 @@
 # Contract: Admin entry list (FR-005–FR-008, SC-001)
 
-The test `tests/unit/admin-entries.test.ts` keeps this list as `ADMIN_ENTRIES` and fails when the
+The test `tests/unit/admin-entries.test.ts` keeps this list as `ADMIN_PAGES` and `ADMIN_ACTIONS` and fails when the
 files under `src/app/[locale]/admin/` don't match it, or when an entry lacks its check (research R1).
 
 ## Rules
 
-- **Page**: the default export's first `await` is `requireAdmin(locale, returnPath)`.
+- **Page**: the default export calls `requireAdmin(locale, returnPath)` before any `await` other than
+  reading the URL (`resolveLocale(params)`, `params`, `searchParams`).
   Guest → `/login?next=…&reason=admin`; customer → home; login older than 12 h →
   `/login?next=…&reason=adminReauth`.
-- **Action**: each exported function's first `await` is `authorizeAdminAction(…)`, before reading
-  form fields or touching the database. Guest or old login → redirect to login; customer →
+- **Action**: each exported function's first `await` is `authorizeAdminAction(…)`: before it, the
+  action may only read the locale and the record id it needs for the return path, never the database. Guest or old login → redirect to login; customer →
   `forbidden`. Nothing is written when refused.
 - **Admin-only data outside the panel**: `/media/reviews/[file]` serves a hidden photo to an admin
   only when `adminAccess(...) === "ok"` (research R2).

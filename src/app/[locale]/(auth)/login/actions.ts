@@ -18,13 +18,10 @@ import { wishlistReturnUrl } from "@/lib/wishlist/wishlist-rules";
 /**
  * Logs a verified user in (US2, FR-011–FR-016). Throttling runs before the password check
  * (research R6); only "wrong email or password" counts as a failure.
+ * The locale comes in the hidden `locale` field, never through `.bind()` (specs/020 FR-036).
  */
-export async function loginAction(
-  localeInput: unknown,
-  previous: ActionState,
-  formData: FormData,
-): Promise<ActionState> {
-  return withNonce(await logIn(localeInput, previous, formData));
+export async function loginAction(previous: ActionState, formData: FormData): Promise<ActionState> {
+  return withNonce(await logIn(formData.get("locale"), previous, formData));
 }
 
 async function logIn(

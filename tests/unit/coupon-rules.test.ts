@@ -161,9 +161,40 @@ describe("countsAsCouponUse", () => {
   });
 });
 
-describe("decideCouponAttempt", () => {
-  it("allows 9 earlier failures and refuses at 10", () => {
-    expect(decideCouponAttempt(9)).toEqual({ ok: true });
-    expect(decideCouponAttempt(10)).toEqual({ ok: false, error: "tooManyAttempts" });
+describe("decideCouponAttempt (018 FR-010, 020 FR-018)", () => {
+  const NOW = new Date("2026-11-26T12:00:00Z");
+  /** `count` failures, the newest `newestSecondsAgo` seconds ago and one second apart, newest first. */
+  function failures(count: number, newestSecondsAgo = 10): Date[] {
+    return Array.from({ length: count }, (_, index) => new Date(NOW.getTime() - (newestSecondsAgo + index) * 1000));
+  }
+
+  it("allows 9 failures for the customer and refuses at 10, with the wait until the oldest leaves the window", () => {
+    expect(decideCouponAttempt({ customerFailures: failures(9), deviceFailures: [], now: NOW })).toEqual({ ok: true });
+    // The oldest of the 10 is 19 s old, so it leaves the 15-minute window in 900 − 19 s.
+    expect(decideCouponAttempt({ customerFailures: failures(10), deviceFailures: [], now: NOW })).toEqual({
+      ok: false,
+      error: "tooManyAttempts",
+      retryAfterSeconds: 900 - 19,
+    });
+  });
+
+  it("allows 29 failures from one device across accounts and refuses at 30", () => {
+    expect(decideCouponAttempt({ customerFailures: [], deviceFailures: failures(29), now: NOW })).toEqual({ ok: true });
+    expect(decideCouponAttempt({ customerFailures: [], deviceFailures: failures(30), now: NOW })).toEqual({
+      ok: false,
+      error: "tooManyAttempts",
+      retryAfterSeconds: 900 - 39,
+    });
+  });
+
+  it("uses the longer wait when both limits refuse", () => {
+    const answer = decideCouponAttempt({ customerFailures: failures(10, 600), deviceFailures: failures(30), now: NOW });
+    expect(answer).toEqual({ ok: false, error: "tooManyAttempts", retryAfterSeconds: 900 - 39 });
+  });
+
+  it("ignores failures older than 15 minutes", () => {
+    expect(decideCouponAttempt({ customerFailures: failures(10, 901), deviceFailures: failures(30, 901), now: NOW })).toEqual({
+      ok: true,
+    });
   });
 });

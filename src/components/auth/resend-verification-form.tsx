@@ -28,7 +28,7 @@ export function ResendVerificationForm({
 }: ResendVerificationFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
-  const [state, formAction] = useAuthAction(resendVerificationAction);
+  const [state, formAction, , locale] = useAuthAction(resendVerificationAction);
 
   const submitLabel = t(`resendVerification.${submitLabelKey}`);
   const pendingLabel = t("resendVerification.pending");
@@ -46,6 +46,8 @@ export function ResendVerificationForm({
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-3" noValidate>
+
+        <input type="hidden" name="locale" value={locale} />
         {showEmailField ? (
           <FormField
             id="resend-email"
@@ -63,7 +65,7 @@ export function ResendVerificationForm({
         )}
 
         {formError && formError !== "resendTooSoon" ? (
-          <FormAlert focusKey={state.nonce} message={errorText(formError)} />
+          <FormAlert focusKey={state.nonce} message={errorText(formError, state.status === "error" ? state.retryAfterSeconds : 0)} />
         ) : null}
 
         <CooldownSubmit

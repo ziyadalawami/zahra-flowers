@@ -1095,7 +1095,7 @@
         "usedUp": "نفد استخدام هذا الرمز.",
         "alreadyUsed": "لقد استخدمت هذا الرمز من قبل.",
         "belowMinimum": "يتطلب هذا الرمز طلبًا بقيمة {minimum} على الأقل. أضف {shortfall} لاستخدامه.",
-        "tooManyAttempts": "جرّبت رموزًا كثيرة. يُرجى المحاولة مرة أخرى بعد بضع دقائق.",
+        "tooManyAttempts": "جرّبت رموزًا كثيرة. حاول مرة أخرى بعد {minutes, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, latn} دقائق} many {{minutes, number, latn} دقيقة} other {{minutes, number, latn} دقيقة}}.",
         "unexpected": "حدث خطأ ولم يتم التحقق من الرمز. يُرجى المحاولة مرة أخرى."
       },
       "keepShopping": "متابعة التسوق",

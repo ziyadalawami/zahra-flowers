@@ -23,64 +23,64 @@ Who: **G** guest, **C** logged-in customer (own data), **A** admin (see
 
 | File | Action | Who | Schema / check | Owner check | Limit | Verified |
 |------|--------|-----|----------------|-------------|-------|----------|
-| `(auth)/login/actions.ts` | `loginAction` | G | `loginSchema`, `returnPathSchema` | — | login | |
-| `(auth)/signup/actions.ts` | `signUpAction` | G | sign-up schema; `isAdmin` not accepted | — | sign-up (new) | |
-| `(auth)/forgot-password/actions.ts` | `requestPasswordResetAction` | G | `emailOnlySchema` | — | reset (new + 60 s) | |
-| `(auth)/reset-password/[token]/actions.ts` | `resetPasswordAction` | G | token + password schema | token | — | |
-| `(auth)/resend-verification-actions.ts` | `resendVerificationAction` | G | `emailOnlySchema` | — | resend (new + 60 s) | |
-| `account/actions.ts` | `updateProfileAction` | C | account schema; no role/email fields | session user | — | |
-| | `createAddressAction` | C | address schema | session user | — | |
-| | `updateAddressAction` | C | address schema + id | `{ id, userId }` | — | |
-| | `setDefaultAddressAction` | C | id | `{ id, userId }` | — | |
-| | `deleteAddressAction` | C | id + intent | `{ id, userId }` | — | |
-| | `changePasswordAction` | C | password schema | session user | password change | |
-| `cart/actions.ts` | `addToCartAction` | G/C | slug/id, quantity | guest token or session | — | |
-| | `setCartQuantityAction` | G/C | line id, quantity | cart of token/session | — | |
-| | `fitCartLineAction` | G/C | line id | cart of token/session | — | |
-| | `removeCartItemAction` | G/C | line id | cart of token/session | — | |
-| | `dismissCartNoticesAction` | G/C | — | cart of token/session | — | |
-| `checkout/actions.ts` | `saveCheckoutDetailsAction` | C | checkout schema; prices never read | session user | — | |
-| | `placeOrderAction` | C | reviewed snapshot vs live values | session user | — | |
-| | `applyCouponAction` | C | code schema | session user | coupon (+ device, new) | |
-| `orders/[orderNumber]/actions.ts` | `cancelOrderAction` | C | order number + intent | `readOrderForOwner` | — | |
-| | `retryPaymentAction` | C | order number | owner | — | |
-| | `switchToCashAction` | C | order number | owner | — | |
-| `payments/test-gateway/[sessionId]/actions.ts` | `fakeGatewayAction` | G (fake only) | intent enum, session id; `notFound` unless `PAYMENT_PROVIDER=fake` | session id | — | |
-| `reviews/actions.ts` | `saveReviewAction` | C | review schema, photos ≤ 4 × 8 MB, image check | own delivered order | — | |
-| | `deleteReviewAction` | C | id + intent | `{ id, userId }` | — | |
-| `wishlist/actions.ts` | `toggleWishlistAction` | G→login / C | product slug | session user | 100 max | |
-| | `moveToCartAction` | C | product slug | session user | — | |
-| | `removeFromWishlistAction` | C | product slug | session user | — | |
-| `admin/**/actions.ts` | 11 actions ([admin-entries.md](./admin-entries.md)) | A | each action's input schema; photos ≤ 10 MB | — | — | |
+| `(auth)/login/actions.ts` | `loginAction` | G | `loginSchema`, `returnPathSchema` | — | login || ✓ `.bind()` removed (FR-036) |
+| `(auth)/signup/actions.ts` | `signUpAction` | G | sign-up schema; `isAdmin` not accepted | — | sign-up (new) || ✓ device limit added; `.bind()` removed |
+| `(auth)/forgot-password/actions.ts` | `requestPasswordResetAction` | G | `emailOnlySchema` | — | reset (new + 60 s) || ✓ device limit added; `.bind()` removed |
+| `(auth)/reset-password/[token]/actions.ts` | `resetPasswordAction` | G | token + password schema | token | — || ✓ `.bind()` removed |
+| `(auth)/resend-verification-actions.ts` | `resendVerificationAction` | G | `emailOnlySchema` | — | resend (new + 60 s) || ✓ device limit added; `.bind()` removed |
+| `account/actions.ts` | `updateProfileAction` | C | account schema; no role/email fields | session user | — || ✓ |
+| | `createAddressAction` | C | address schema | session user | — || ✓ |
+| | `updateAddressAction` | C | address schema + id | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
+| | `setDefaultAddressAction` | C | id | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
+| | `deleteAddressAction` | C | id + intent | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
+| | `changePasswordAction` | C | password schema | session user | password change || ✓ |
+| `cart/actions.ts` | `addToCartAction` | G/C | slug/id, quantity | guest token or session | — || ✓ |
+| | `setCartQuantityAction` | G/C | line id, quantity | cart of token/session | — || ✓ |
+| | `fitCartLineAction` | G/C | line id | cart of token/session | — || ✓ |
+| | `removeCartItemAction` | G/C | line id | cart of token/session | — || ✓ |
+| | `dismissCartNoticesAction` | G/C | — | cart of token/session | — || ✓ |
+| `checkout/actions.ts` | `saveCheckoutDetailsAction` | C | checkout schema; prices never read | session user | — || ✓ |
+| | `placeOrderAction` | C | reviewed snapshot vs live values | session user | — || ✓ unknown payment method falls back to cash, which needs the confirmation box |
+| | `applyCouponAction` | C | code schema | session user | coupon (+ device, new) || ✓ device limit added |
+| `orders/[orderNumber]/actions.ts` | `cancelOrderAction` | C | order number + intent | `readOrderForOwner` | — || ✓ `parseOrderNumberParam`; refusal logged `owner.notFound` |
+| | `retryPaymentAction` | C | order number | owner | — || ✓ refusal logged `owner.notFound` |
+| | `switchToCashAction` | C | order number | owner | — || ✓ refusal logged `owner.notFound` |
+| `payments/test-gateway/[sessionId]/actions.ts` | `fakeGatewayAction` | G (fake only) | intent enum, session id; `notFound` unless `PAYMENT_PROVIDER=fake` | session id | — || ✓ |
+| `reviews/actions.ts` | `saveReviewAction` | C | review schema, photos ≤ 4 × 8 MB, image check | own delivered order | — || ✓ |
+| | `deleteReviewAction` | C | id + intent | `{ id, userId }` | — || ✓ refusal logged `owner.notFound` |
+| `wishlist/actions.ts` | `toggleWishlistAction` | G→login / C | product slug | session user | 100 max || ✓ |
+| | `moveToCartAction` | C | product slug | session user | — || ✓ |
+| | `removeFromWishlistAction` | C | product slug | session user | — || ✓ |
+| `admin/**/actions.ts` | 11 actions ([admin-entries.md](./admin-entries.md)) | A | each action's input schema; photos ≤ 10 MB | — | — || ✓ |
 
 ## Route handlers (8)
 
 | Route | Methods | Who | Check | Verified |
 |-------|---------|-----|-------|----------|
-| `/api/auth/[...all]` | `GET get-session`, `POST sign-out`; everything else 404 | G/C | allowlist; token removed from body; trusted origin | |
-| `/api/cart` | GET | G/C | token or session; no params | |
-| `/api/wishlist` | GET | C | session only; no params | |
-| `/api/reviews/status` | GET | C | `slug` param schema; session's own review only | |
-| `/api/payments/webhook` | POST | S | provider signature on raw body; idempotent by event id | |
-| `/api/payments/expire` | GET | S | `Authorization: Bearer CRON_SECRET` | |
-| `/media/products/[file]` | GET, HEAD | G | file name pattern; published product only | |
-| `/media/reviews/[file]` | GET | G/C/A | file name pattern; approved → public; else author or admin (**fix**: admin via `adminAccess`) | |
+| `/api/auth/[...all]` | `GET get-session`, `POST sign-out`; everything else 404 | G/C | allowlist; token removed from body; trusted origin || ✓ |
+| `/api/cart` | GET | G/C | token or session; no params || ✓ |
+| `/api/wishlist` | GET | C | session only; no params || ✓ |
+| `/api/reviews/status` | GET | C | `product` param schema; session's own review only || ✓ |
+| `/api/payments/webhook` | POST | S | provider signature on raw body; idempotent by event id || ✓ unsigned and malformed cases added to `card-payments.spec.ts` |
+| `/api/payments/expire` | GET | S | `Authorization: Bearer CRON_SECRET` || ✓ |
+| `/media/products/[file]` | GET, HEAD | G | file name pattern; published product only || ✓ |
+| `/media/reviews/[file]` | GET | G/C/A | file name pattern; approved → public; else author or admin (**fix**: admin via `adminAccess`) || ✓ fixed: admins pass only with a login under 12 hours |
 
 ## Pages with params or search params
 
 | Page | Input | Check | Verified |
 |------|-------|-------|----------|
-| `shop`, `shop/[categorySlug]`, `occasions/[occasionSlug]` | slug; sort, page, price, filters, `q` | `shop-query` schemas; invalid → defaults (FR-025) | |
-| `products/[productSlug]`, `products/[productSlug]/reviews` | slug; page | not found for unknown slug; page reset | |
-| `reviews`, `reviews/[productSlug]` | slug; notices | C; own orders only | |
-| `orders/[orderNumber]` | order number; payment notice | C; `readOrderForOwner` → `notFound` | |
-| `account`, `account/addresses/[addressId]` | address id; notices | C; `{ id, userId }` → `notFound` | |
-| `cart`, `checkout`, `checkout/review` | notices | G/C, C | |
-| `wishlist` | pending product, notices | C | |
-| `login` | `next`, `reason` | `safe-return-path` (same-site paths only) | |
-| `reset-password/[token]`, `verify-email/[token]` | token | token format + lookup | |
-| `payments/test-gateway/[sessionId]` | session id | fake provider only | |
-| `admin/**` | ids, filters, search | A; each page's query schema | |
+| `shop`, `shop/[categorySlug]`, `occasions/[occasionSlug]` | slug; sort, page, price, filters, `q` | `shop-query` schemas; invalid → defaults (FR-025) || ✓ `input-checks.spec.ts` |
+| `products/[productSlug]`, `products/[productSlug]/reviews` | slug; page | not found for unknown slug; page reset || ✓ |
+| `reviews`, `reviews/[productSlug]` | slug; notices | C; own orders only || ✓ |
+| `orders/[orderNumber]` | order number; payment notice | C; `readOrderForOwner` → `notFound`, also for guests (007 research: never reveal that a number exists) || ✓ |
+| `account`, `account/addresses/[addressId]` | address id; notices | C; `{ id, userId }` → `notFound` || ✓ |
+| `cart`, `checkout`, `checkout/review` | notices | G/C, C || ✓ |
+| `wishlist` | pending product, notices | C || ✓ |
+| `login` | `next`, `reason` | `safe-return-path` (same-site paths only) || ✓ |
+| `reset-password/[token]`, `verify-email/[token]` | token | token format + lookup || ✓ |
+| `payments/test-gateway/[sessionId]` | session id | fake provider only || ✓ |
+| `admin/**` | ids, filters, search | A; each page's query schema || ✓ |
 
 ## Tampering tests (FR-023, US4-2)
 

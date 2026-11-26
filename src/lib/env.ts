@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { isSecureOrigin, productionUrlIssues } from "@/lib/auth/cookie-policy";
 import { PAYMENT_PROVIDERS, paymentEnvIssues } from "@/lib/payments/payment-env";
 
 const EMAIL_TRANSPORTS = ["resend", "log", "file"] as const;
@@ -68,6 +69,9 @@ const envSchema = z
         message: "must be resend in production",
       });
     }
+    for (const message of productionUrlIssues({ url: value.BETTER_AUTH_URL, vercelEnv: value.VERCEL_ENV })) {
+      ctx.addIssue({ code: "custom", path: ["BETTER_AUTH_URL"], message });
+    }
     for (const issue of paymentEnvIssues(value)) {
       ctx.addIssue({ code: "custom", path: [issue.path], message: issue.message });
     }
@@ -93,3 +97,9 @@ function parseEnv(): Env {
  * so a missing or invalid value fails at server start, not at the first email.
  */
 export const env = parseEnv();
+
+/**
+ * Whether identity cookies get the `Secure` flag: true whenever the site is served over https,
+ * which production must be (specs/020-roles-security-hardening research R8).
+ */
+export const SECURE_COOKIES = isSecureOrigin(env.BETTER_AUTH_URL);

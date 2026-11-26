@@ -1,3 +1,4 @@
+import { adminAccess } from "@/lib/admin/access-rules";
 import { getSession } from "@/lib/auth/session";
 import { parseReviewPhotoFile } from "@/lib/reviews/review-photo-rules";
 import { readReviewPhotoForViewer, type PhotoViewer } from "@/lib/reviews/review-store";
@@ -9,9 +10,22 @@ type RouteContext = { params: Promise<{ file: string }> };
 
 const NOT_FOUND = { status: 404, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } };
 
+/**
+ * Staff see hidden photos only with a current admin login (no older than 12 hours), like every
+ * admin page (specs/020-roles-security-hardening FR-007, research R2).
+ */
 async function viewerFor(): Promise<PhotoViewer> {
   const session = await getSession();
-  return session ? { userId: session.user.id, isAdmin: session.user.isAdmin === true } : null;
+  if (!session) return null;
+  const isAdmin =
+    adminAccess({
+      session: {
+        user: { isAdmin: session.user.isAdmin === true },
+        session: { createdAt: new Date(session.session.createdAt) },
+      },
+      now: new Date(),
+    }) === "ok";
+  return { userId: session.user.id, isAdmin };
 }
 
 async function photoResponse(context: RouteContext, withBody: boolean): Promise<Response> {

@@ -13,10 +13,13 @@ export type AccountEvent =
   | "address limit"
   | "password changed"
   | "password change refused"
+  | "owner not found"
   | "unexpected error";
 
 type AccountLogDetails = {
   userId?: string;
+  /** The record a customer asked for that is missing or someone else's (specs/020 FR-035). */
+  kind?: "address";
   addressId?: string;
   reason?: string;
 };

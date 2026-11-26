@@ -5,6 +5,8 @@ import { env } from "@/lib/env";
 import {
   COUPON_FAILURE_RETENTION_HOURS,
   COUPON_FAILURE_WINDOW_MINUTES,
+  MAX_COUPON_DEVICE_FAILURES,
+  MAX_COUPON_FAILURES,
   evaluateCoupon,
   type CouponEvaluation,
   type CouponForEvaluation,
@@ -157,19 +159,45 @@ export async function setDraftCoupon({
   return count > 0 ? "ok" : "draftMissing";
 }
 
-/** Unsuccessful attempts in the last 15 minutes (FR-010, research R9). */
-export async function countRecentCouponFailures(userId: string, now: Date): Promise<number> {
-  return prisma.couponAttemptFailure.count({
-    where: { userId, createdAt: { gte: new Date(now.getTime() - COUPON_FAILURE_WINDOW_MINUTES * MINUTE_MS) } },
-  });
+/**
+ * Times of the unsuccessful attempts in the last 15 minutes, newest first: the customer's (018
+ * FR-010) and the device's across all accounts (020 FR-018, research R3). At most as many as each
+ * limit needs.
+ */
+export async function recentCouponFailures(
+  { userId, deviceKey }: { userId: string; deviceKey: string },
+  now: Date,
+): Promise<{ customerFailures: Date[]; deviceFailures: Date[] }> {
+  const since = new Date(now.getTime() - COUPON_FAILURE_WINDOW_MINUTES * MINUTE_MS);
+  const [customer, device] = await Promise.all([
+    prisma.couponAttemptFailure.findMany({
+      where: { userId, createdAt: { gte: since } },
+      orderBy: { createdAt: "desc" },
+      take: MAX_COUPON_FAILURES,
+      select: { createdAt: true },
+    }),
+    prisma.couponAttemptFailure.findMany({
+      where: { deviceKey, createdAt: { gte: since } },
+      orderBy: { createdAt: "desc" },
+      take: MAX_COUPON_DEVICE_FAILURES,
+      select: { createdAt: true },
+    }),
+  ]);
+  return {
+    customerFailures: customer.map((row) => row.createdAt),
+    deviceFailures: device.map((row) => row.createdAt),
+  };
 }
 
-/** Records one unsuccessful attempt and drops this customer's rows older than a day. */
-export async function recordCouponFailure(userId: string, now: Date): Promise<void> {
+/** Records one unsuccessful attempt and drops every row older than a day (FR-021). */
+export async function recordCouponFailure(
+  { userId, deviceKey }: { userId: string; deviceKey: string },
+  now: Date,
+): Promise<void> {
   await prisma.$transaction([
-    prisma.couponAttemptFailure.create({ data: { userId, createdAt: now } }),
+    prisma.couponAttemptFailure.create({ data: { userId, deviceKey, createdAt: now } }),
     prisma.couponAttemptFailure.deleteMany({
-      where: { userId, createdAt: { lt: new Date(now.getTime() - COUPON_FAILURE_RETENTION_HOURS * 60 * MINUTE_MS) } },
+      where: { createdAt: { lt: new Date(now.getTime() - COUPON_FAILURE_RETENTION_HOURS * 60 * MINUTE_MS) } },
     }),
   ]);
 }
