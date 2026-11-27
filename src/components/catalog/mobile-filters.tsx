@@ -29,7 +29,8 @@ type MobileFiltersProps = {
 
 const FORM_ID = "mobile-filters-form";
 const TRIGGER_CLASSES =
-  "label-text inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm border border-border bg-card px-4 text-foreground transition-colors duration-150 hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden";
+  // Quiet words in the heading font, like the header links (brand round 2026-11-27).
+  "inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md font-display text-[0.95rem] font-light text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none [&::-webkit-details-marker]:hidden";
 
 const subscribeNothing = () => () => {};
 
