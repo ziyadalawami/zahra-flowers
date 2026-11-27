@@ -53,7 +53,7 @@ function Entry({
   children: ReactNode;
 }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 border-t border-foreground/15 pt-6">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-5 border-t border-foreground/15 pt-6">
       <dt className="contents">
         <span
           aria-hidden="true"
