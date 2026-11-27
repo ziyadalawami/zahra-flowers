@@ -18,9 +18,10 @@ export const ADMIN_SECTIONS = [
 
 /**
  * The panel's sections (specs/008-admin-panel contracts/ui-admin.md). Since the redesign
- * (2026-11-25) it is the same row of text tabs as the shop's categories and the account pages
- * (`CategoryNav`): the current section is underlined, and on phones the row scrolls sideways
- * inside itself with faded edges, so the page never scrolls horizontally (FR-026). A client
+ * (2026-11-25) it is the same row as the shop's categories and the account pages (`CategoryNav`),
+ * in its quiet look (brand round 2026-11-27): the current section sits on a dark shape, and when
+ * the row is too wide it scrolls inside itself with ‹ › arrows, so the page never scrolls
+ * horizontally (FR-026). A client
  * component only to read the path; a section's own pages (`/admin/orders/…`) keep it current.
  */
 export function AdminNav() {
@@ -37,7 +38,7 @@ export function AdminNav() {
       basePath="/admin"
       categories={ADMIN_SECTIONS.map((slug) => ({ slug, name: t(slug) }))}
       currentSlug={current}
-      compact
+      look="quiet"
     />
   );
 }

@@ -3,7 +3,9 @@
     "storeName": "Zahra Flowers",
     "skipToContent": "Skip to main content",
     "logoWord": "Zahra",
-    "logoSub": "Flowers"
+    "logoSub": "Flowers",
+    "showPrevious": "Show previous",
+    "showMore": "Show more"
   },
   "metadata": {
     "titleTemplate": "%s | Zahra Flowers",

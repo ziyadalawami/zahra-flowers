@@ -3,7 +3,9 @@
     "storeName": "زهرة للزهور",
     "skipToContent": "انتقل إلى المحتوى الرئيسي",
     "logoWord": "زهرة",
-    "logoSub": "للزهور"
+    "logoSub": "للزهور",
+    "showPrevious": "عرض السابق",
+    "showMore": "عرض المزيد"
   },
   "metadata": {
     "titleTemplate": "%s | زهرة للزهور",

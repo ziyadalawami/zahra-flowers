@@ -17,7 +17,7 @@ type CustomerListFiltersProps = {
 };
 
 const SORT_LINK_CLASSES =
-  "label-text relative inline-flex min-h-11 items-center rounded-full border px-4 transition-colors duration-150";
+  "label-text relative inline-flex min-h-11 items-center rounded-md border px-4 transition-colors duration-150";
 
 /**
  * Search by name or email and the three sort orders (specs/019-admin-customers-formatting FR-008–

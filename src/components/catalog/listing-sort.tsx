@@ -79,7 +79,7 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
           name="sort"
           defaultValue={query.sort}
           onChange={handleChange}
-          className="min-h-11 w-full min-w-44 cursor-pointer appearance-none rounded-full border border-border bg-transparent ps-4 pe-9 text-sm text-foreground transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+          className="min-h-11 w-full min-w-44 cursor-pointer appearance-none rounded-md border border-border bg-transparent ps-4 pe-9 text-sm text-foreground transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           {SHOP_SORTS.map((sort) => (
             <option key={sort} value={sort}>

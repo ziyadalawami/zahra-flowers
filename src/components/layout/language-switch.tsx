@@ -59,7 +59,7 @@ function SwitchLink({
       hrefLang={otherLocale}
       onClick={() => setIsSwitching(true)}
       className={cn(
-        "group relative inline-flex min-h-11 w-fit items-center rounded-full border border-border bg-card/70 p-1 text-sm font-medium transition-colors hover:border-primary/40",
+        "group relative inline-flex min-h-11 w-fit items-center rounded-md border border-border bg-card/70 p-1 text-sm font-medium transition-colors hover:border-primary/40",
         className,
       )}
       // Physical order on purpose: the same switch in both languages.
@@ -75,7 +75,7 @@ function SwitchLink({
           lang={code}
           aria-hidden="true"
           className={cn(
-            "relative z-10 inline-flex h-9 w-11 items-center justify-center rounded-full transition-colors duration-200",
+            "relative z-10 inline-flex h-9 w-11 items-center justify-center rounded-md transition-colors duration-200",
             code === thumbLocale
               ? "text-primary-foreground"
               : "text-muted-foreground group-hover:text-primary",
@@ -97,7 +97,7 @@ function Thumb({ index }: { index: number }) {
     <span
       aria-hidden="true"
       className={cn(
-        "absolute inset-y-1 start-1 w-11 rounded-full bg-primary transition-transform duration-200 ease-out",
+        "absolute inset-y-1 start-1 w-11 rounded-md bg-primary transition-transform duration-200 ease-out",
         index === 1 ? "translate-x-full" : "translate-x-0",
         pending && "animate-pulse",
       )}

@@ -1,40 +1,129 @@
 "use client";
 
-import { useEffect } from "react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 type CategoryTabsScrollProps = {
   /** The id of the scrolling tab list. */
   listId: string;
+  /** Translated labels of the two arrow buttons. */
+  previousLabel: string;
+  nextLabel: string;
 };
 
 /** Rounding can leave a row that fits a pixel or two "wider" than its box; that isn't overflow. */
-const OVERFLOW_TOLERANCE_PX = 4;
+const EDGE_TOLERANCE_PX = 2;
 
 /**
- * Helps the shop's category tab row when it is wider than the screen (redesign 2026-11-25):
- * marks the row `data-overflow` so the edge fades show only then, and brings the current tab
- * into view once, so "Gift boxes" isn't hidden past the fade on a phone. It only scrolls the row
- * itself, never the page. Without JavaScript the row simply scrolls, starting at "All".
+ * Each arrow is a bare chevron on the page colour (brand round 2026-11-27, board option 2): no
+ * circle or border, so it reads as part of the thin editorial line. A short fade beside it keeps
+ * a cut-off word from ending abruptly. 44 px tall for touch.
  */
-export function CategoryTabsScroll({ listId }: CategoryTabsScrollProps) {
+const ARROW_CLASSES =
+  "absolute inset-y-0 z-10 my-auto grid h-11 w-9 place-items-center bg-background text-primary transition-colors duration-150 hover:text-foreground before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.375rem] [&_svg]:rtl:-scale-x-100";
+
+/**
+ * The arrows of a category tab row that is wider than its box (brand round 2026-11-27; it
+ * replaces the faded edges, which were hard to notice over white space). A ‹ or › button shows
+ * only on a side that has more links, and each click moves the row by exactly one link; swipes
+ * settle on a link too (`scroll-snap` in globals.css). On load it brings the current link into
+ * view, so a later occasion isn't hidden. It only scrolls the row itself, never the page.
+ * Without JavaScript the arrows stay hidden and the row simply scrolls.
+ */
+export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: CategoryTabsScrollProps) {
+  const [canGoBack, setCanGoBack] = useState(false);
+  const [canGoOn, setCanGoOn] = useState(false);
+  const listRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     const list = document.getElementById(listId);
     if (!list) return;
-    const overflows = () => list.scrollWidth - list.clientWidth > OVERFLOW_TOLERANCE_PX;
-    const mark = () => list.toggleAttribute("data-overflow", overflows());
-    mark();
+    listRef.current = list;
+
+    const update = () => {
+      const max = list.scrollWidth - list.clientWidth;
+      // scrollLeft runs negative in Arabic (RTL) rows; its size is the distance from the start.
+      const position = Math.abs(list.scrollLeft);
+      setCanGoBack(max > EDGE_TOLERANCE_PX && position > EDGE_TOLERANCE_PX);
+      setCanGoOn(max > EDGE_TOLERANCE_PX && position < max - EDGE_TOLERANCE_PX);
+    };
 
     const current = list.querySelector<HTMLElement>('[aria-current="page"]');
-    if (current && overflows()) {
+    if (current && list.scrollWidth - list.clientWidth > EDGE_TOLERANCE_PX) {
       const listBox = list.getBoundingClientRect();
       const tabBox = current.getBoundingClientRect();
       // Centre the tab inside the row; a relative offset, so it works in both directions.
       list.scrollBy({ left: tabBox.left + tabBox.width / 2 - (listBox.left + listBox.width / 2), behavior: "instant" });
     }
+    update();
 
-    const observer = new ResizeObserver(mark);
+    list.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
     observer.observe(list);
-    return () => observer.disconnect();
+    return () => {
+      list.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
   }, [listId]);
-  return null;
+
+  /** Moves the row one link toward its end (`1`) or its start (`-1`). */
+  function step(direction: 1 | -1) {
+    const list = listRef.current;
+    if (!list) return;
+    const items = Array.from(list.children).filter((item): item is HTMLElement => item instanceof HTMLElement);
+    if (items.length === 0) return;
+    const rtl = getComputedStyle(list).direction === "rtl";
+    const listBox = list.getBoundingClientRect();
+    const padding = Number.parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
+    // Distances in reading order: how far the row can still move forward and back.
+    const position = Math.abs(list.scrollLeft);
+    const ahead = list.scrollWidth - list.clientWidth - position;
+    // For each link, the move (in reading order) that lines its start up beside the back arrow;
+    // the first link lines up with the row's very start instead.
+    const moves = items.map((item, index) => {
+      const box = item.getBoundingClientRect();
+      const offset = rtl ? listBox.right - box.right : box.left - listBox.left;
+      return index === 0 ? offset : offset - padding;
+    });
+    // The nearest link that is really further along (a short first link can need almost no
+    // move, which would leave the click doing nothing); past the last one, go to the end.
+    const candidates =
+      direction === 1
+        ? moves.filter((move) => move > EDGE_TOLERANCE_PX && move < ahead - EDGE_TOLERANCE_PX)
+        : moves.filter((move) => move < -EDGE_TOLERANCE_PX && -move < position - EDGE_TOLERANCE_PX);
+    const distance =
+      candidates.length > 0
+        ? direction === 1
+          ? Math.min(...candidates)
+          : Math.max(...candidates)
+        : direction === 1
+          ? ahead
+          : -position;
+    list.scrollBy({ left: rtl ? -distance : distance });
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label={previousLabel}
+        aria-controls={listId}
+        hidden={!canGoBack}
+        onClick={() => step(-1)}
+        className={`${ARROW_CLASSES} tabs-arrow-back start-0 before:start-full`}
+      >
+        <ChevronLeftIcon aria-hidden="true" strokeWidth={1.25} />
+      </button>
+      <button
+        type="button"
+        aria-label={nextLabel}
+        aria-controls={listId}
+        hidden={!canGoOn}
+        onClick={() => step(1)}
+        className={`${ARROW_CLASSES} tabs-arrow-on end-0 before:end-full`}
+      >
+        <ChevronRightIcon aria-hidden="true" strokeWidth={1.25} />
+      </button>
+    </>
+  );
 }

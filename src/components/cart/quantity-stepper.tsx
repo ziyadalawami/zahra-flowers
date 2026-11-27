@@ -79,7 +79,7 @@ export function QuantityStepper({
           {t("visibleLabel")}
         </label>
       ) : null}
-      <div className="inline-flex w-fit items-stretch overflow-hidden rounded-full border border-input bg-card">
+      <div className="inline-flex w-fit items-stretch overflow-hidden rounded-md border border-input bg-card">
         {submitOnChange ? (
           // Implicit submission (Enter in the field) uses the first submit button: this one, with no value.
           <button type="submit" tabIndex={-1} aria-hidden="true" className="sr-only" disabled={disabled} />

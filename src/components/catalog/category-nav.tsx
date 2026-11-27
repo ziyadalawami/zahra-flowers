@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { CategoryTabsScroll } from "@/components/catalog/category-tabs-scroll";
 import { Link } from "@/i18n/navigation";
@@ -20,22 +21,31 @@ type CategoryNavProps = {
    * category keeps the search and the other filters (specs/005-shop-discovery research R9).
    */
   preserveQuery?: string;
-  /** Tighter gaps, so a longer row (the admin panel's nine sections) fits a desktop screen. */
-  compact?: boolean;
+  /**
+   * `editorial`: the shop and occasion pages, a line of larger heading type split by slashes.
+   * `quiet`: My account and the admin panel, plain labels with the current one on a rose shape,
+   * like every other selected state on the site.
+   */
+  look?: "editorial" | "quiet";
+  /** The list's id; each row on a page needs its own. */
+  listId?: string;
 };
 
-// Text tabs on a hairline (redesign 2026-11-25). The current one is underlined as well as rose,
-// so it differs by shape and not by colour alone (FR-005); hover draws the same underline in.
-const LINK_CLASSES =
-  "label-text relative inline-flex min-h-12 shrink-0 text-[0.8125rem] [&:lang(ar)]:text-base items-center whitespace-nowrap text-foreground/75 transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
+// Brand round 2026-11-27 (options J and E). In both looks the current link differs by shape as
+// well as colour (FR-005): heavier type in the editorial line, a filled shape in the quiet one.
+const LINK_CLASSES = {
+  editorial:
+    "relative inline-flex min-h-11 items-center whitespace-nowrap font-display text-[1.15rem] font-light text-muted-foreground transition-colors duration-150 hover:text-foreground sm:text-[1.4rem] aria-[current=page]:font-medium aria-[current=page]:text-primary",
+  quiet:
+    "label-text relative inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-foreground/75 transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:hover:bg-primary aria-[current=page]:hover:text-primary-foreground",
+} as const;
 
 /**
- * The category choices above the product grid (specs/004-product-catalog FR-005, FR-006):
- * "all" first, then the categories in their fixed order. The occasion pages use the same row for
- * the eight occasions, without "all" (redesign 2026-11-25). Each is a real link with its own
- * address. The row stays on one line: when it is wider than the screen it scrolls on its own,
- * fading out at the edge that has more tabs (`category-tabs` in globals.css), so the page itself
- * never scrolls sideways (FR-008).
+ * The category choices above a product grid (specs/004-product-catalog FR-005, FR-006), also the
+ * occasion pages, My account and the admin panel: "all" first when given, then the entries in
+ * their fixed order. Each is a real link with its own address. The row stays on one line; when
+ * it is wider than its box it scrolls inside itself, with ‹ › arrows that move one link per click
+ * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008).
  */
 export function CategoryNav({
   label,
@@ -44,20 +54,20 @@ export function CategoryNav({
   basePath = "/shop",
   currentSlug,
   preserveQuery = "",
-  compact = false,
+  look = "editorial",
+  listId = "category-tabs",
 }: CategoryNavProps) {
+  const t = useTranslations("common");
+  const linkClasses = LINK_CLASSES[look];
   return (
-    <nav aria-label={label} className="border-b border-border">
-      <ul
-        id="category-tabs"
-        className={cn("category-tabs flex", compact ? "gap-x-6 sm:gap-x-7" : "gap-x-7 sm:gap-x-9")}
-      >
+    <nav aria-label={label} className="relative flex items-center">
+      <ul id={listId} data-look={look} className={cn("category-tabs flex min-w-0 flex-1", look === "quiet" && "gap-1")}>
         {allLabel ? (
           <li>
             <Link
               href={`${basePath}${preserveQuery}`}
               aria-current={currentSlug === null ? "page" : undefined}
-              className={LINK_CLASSES}
+              className={linkClasses}
             >
               {allLabel}
               <PendingLinkIndicator />
@@ -69,7 +79,7 @@ export function CategoryNav({
             <Link
               href={`${basePath}/${category.slug}${preserveQuery}`}
               aria-current={currentSlug === category.slug ? "page" : undefined}
-              className={LINK_CLASSES}
+              className={linkClasses}
             >
               {category.name}
               <PendingLinkIndicator />
@@ -77,7 +87,7 @@ export function CategoryNav({
           </li>
         ))}
       </ul>
-      <CategoryTabsScroll listId="category-tabs" />
+      <CategoryTabsScroll listId={listId} previousLabel={t("showPrevious")} nextLabel={t("showMore")} />
     </nav>
   );
 }

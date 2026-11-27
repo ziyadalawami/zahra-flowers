@@ -21,8 +21,8 @@ type AccountShellProps = {
 
 /**
  * The frame of My account, My orders, My wishlist and My reviews (redesign 2026-11-25): the
- * shared `PageIntro` with the "Your account" eyebrow, then a row of text tabs between the four
- * pages (the shop's `CategoryNav`, so it looks and scrolls the same), then the page's content on
+ * shared `PageIntro` with the "Your account" eyebrow, then a row of links between the four
+ * pages (the shop's `CategoryNav` in its quiet look, so it scrolls the same), then the page's content on
  * the same edges as the header.
  */
 export async function AccountShell({ current, id, title, body, bodySlot, children }: AccountShellProps) {
@@ -37,6 +37,7 @@ export async function AccountShell({ current, id, title, body, bodySlot, childre
           basePath=""
           categories={ACCOUNT_PAGES.map((slug) => ({ slug, name: t(slug) }))}
           currentSlug={current}
+          look="quiet"
         />
         <div className="mt-10 sm:mt-12">{children}</div>
       </div>

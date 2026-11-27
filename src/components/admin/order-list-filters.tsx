@@ -19,7 +19,7 @@ type OrderListFiltersProps = {
 };
 
 const RADIO_CLASSES =
-  "label-text inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
+  "label-text inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border bg-card px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring";
 
 /**
  * The order list's status filter and number search (specs/008-admin-panel FR-018, research R12):

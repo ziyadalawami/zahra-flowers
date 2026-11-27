@@ -62,7 +62,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
     <Link
       href={`/admin/products/${row.id}`}
       aria-label={tCommon("editNamed", { name: row.name })}
-      className="label-text relative inline-flex min-h-11 items-center rounded-full border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
+      className="label-text relative inline-flex min-h-11 items-center rounded-md border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
     >
       {tCommon("edit")}
       <PendingLinkIndicator />

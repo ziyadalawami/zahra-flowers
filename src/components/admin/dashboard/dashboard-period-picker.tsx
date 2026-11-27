@@ -15,9 +15,9 @@ export const RANGE_LABEL_KEYS = {
 
 const RANGES = ["today", "7d", "30d", "custom"] as const satisfies readonly DashboardRange[];
 
-/** The same pills as the customer list's sort links (specs/019 contracts/ui-customers.md). */
+/** The same chips as the customer list's sort links (specs/019 contracts/ui-customers.md). */
 const PILL_CLASSES =
-  "label-text relative inline-flex min-h-11 items-center rounded-full border px-4 transition-[color,border-color,translate] duration-150 hover:-translate-y-px motion-reduce:hover:translate-y-0";
+  "label-text relative inline-flex min-h-11 items-center rounded-md border px-4 transition-[color,border-color,translate] duration-150 hover:-translate-y-px motion-reduce:hover:translate-y-0";
 
 type PeriodPickerProps = {
   period: DashboardPeriod;

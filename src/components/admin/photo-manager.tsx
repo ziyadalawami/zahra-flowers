@@ -408,7 +408,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
             multiple
             data-slot="photo-add"
             onChange={(event) => void addFiles(event.currentTarget.files)}
-            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-full file:border file:border-border file:bg-card file:px-4 file:text-foreground"
+            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-card file:px-4 file:text-foreground"
           />
         </div>
       ) : (

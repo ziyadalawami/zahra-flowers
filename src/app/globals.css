@@ -28,8 +28,9 @@
   --success: #2e6b3b;
   --warning: #8a5300;
 
-  /* Soft, rounded frames (redesign 2026-11-25); buttons are pills. */
-  --radius: 0.75rem;
+  /* Soft corners (brand round 2026-11-27): 8 px frames, and buttons, fields and chips are soft
+     rectangles, not pills. True circles (dots, round icon buttons) stay round. */
+  --radius: 0.5rem;
 }
 
 /*
@@ -550,67 +551,63 @@
 }
 
 /*
- * The shop's category tabs (category-nav.tsx, redesign 2026-11-25). The row never wraps: when it
- * is wider than its column it scrolls on its own, with no scrollbar, and fades out at whichever
- * edge still has tabs past it. The fades follow the row's own scroll position through a scroll
- * timeline, only while `CategoryTabsScroll` marks the row `data-overflow` (a row that fits, or
- * is a pixel over from rounding, shows no fade). Without JavaScript or scroll timelines the row
- * scrolls plainly.
+ * The category tab rows (category-nav.tsx, brand round 2026-11-27). A row never wraps: when it is
+ * wider than its box it scrolls on its own, with no scrollbar, and `CategoryTabsScroll` shows a
+ * ‹ or › arrow on the side that has more. Each link is a snap point, so a swipe or an arrow click
+ * settles on a whole link; the scroll padding keeps that link clear of the arrow. The last link
+ * snaps to the end so the row finishes flush.
  */
-@property --tabs-fade-start {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tabs-fade-end {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
 .category-tabs {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 3.75rem;
 }
 .category-tabs::-webkit-scrollbar {
   display: none;
 }
-@supports (animation-timeline: scroll()) {
-  .category-tabs[data-overflow] {
-    /* A scroll timeline's progress is logical (0 at the row's start in both directions), so the
-       gradient runs from the inline start: to the right, or to the left in Arabic. */
-    --tabs-fade-direction: to right;
-    mask-image: linear-gradient(
-      var(--tabs-fade-direction),
-      transparent,
-      #000 var(--tabs-fade-start),
-      #000 calc(100% - var(--tabs-fade-end)),
-      transparent
-    );
-    animation: category-tabs-fade linear both;
-    animation-timeline: scroll(self inline);
-  }
-  [dir="rtl"] .category-tabs[data-overflow] {
-    --tabs-fade-direction: to left;
-  }
+.category-tabs > li {
+  flex: none;
+  scroll-snap-align: start;
 }
-@keyframes category-tabs-fade {
-  from {
-    --tabs-fade-start: 0px;
-    --tabs-fade-end: 3.5rem;
-  }
-  12% {
-    --tabs-fade-start: 3.5rem;
-    --tabs-fade-end: 3.5rem;
-  }
-  88% {
-    --tabs-fade-start: 3.5rem;
-    --tabs-fade-end: 3.5rem;
-  }
-  to {
-    --tabs-fade-start: 3.5rem;
-    --tabs-fade-end: 0px;
+.category-tabs > li:last-child {
+  scroll-snap-align: end;
+}
+
+/* The strip behind each arrow fades from the page colour at the arrow into the row, so no word
+   shows through beside it. The direction follows the reading direction. */
+.tabs-arrow-back::before {
+  background: linear-gradient(to right, var(--color-background), transparent);
+}
+.tabs-arrow-on::before {
+  background: linear-gradient(to left, var(--color-background), transparent);
+}
+[dir="rtl"] .tabs-arrow-back::before {
+  background: linear-gradient(to left, var(--color-background), transparent);
+}
+[dir="rtl"] .tabs-arrow-on::before {
+  background: linear-gradient(to right, var(--color-background), transparent);
+}
+
+/* The editorial line (shop and occasions): a slash between links, in the border colour. */
+.category-tabs[data-look="editorial"] > li {
+  display: inline-flex;
+  align-items: center;
+}
+.category-tabs[data-look="editorial"] > li + li::before {
+  content: "/";
+  margin-inline: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: var(--color-border);
+}
+@media (width >= 40rem) {
+  .category-tabs[data-look="editorial"] > li + li::before {
+    font-size: 1.4rem;
   }
 }
 
