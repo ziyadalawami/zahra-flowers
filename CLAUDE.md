@@ -77,7 +77,7 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
   - Logo: `SiteLogo` (`src/components/brand/`) is the `BloomMark` petal line beside "Zahra زهرة". The email logo image is drawn from `SprigMark` by `npm run email:logo`.
   - Each occasion has one studio photo (`src/components/occasions/occasion-photos.ts`), not an illustration. Every photo is listed in `src/assets/images/CREDITS.md`.
   - Corners are soft (`--radius` 0.5rem): buttons, fields and chips are soft rectangles, never pills. Only true circles (hearts, dots, count badges, icon-only round buttons) use `rounded-full`. A selected state is rose.
-  - Category rows (`CategoryNav`): `look="editorial"` (Shop, Occasions: Alexandria light, slashes, current link in rose) or `look="quiet"` (My account, admin: labels, current link on a rose shape). Both stay on one line, snap to whole links, and show bare chevrons (`CategoryTabsScroll`) only on a side with more, moving one link per click.
+  - Category rows (`CategoryNav`): `look="editorial"` (Shop, Occasions: Alexandria light, slashes, current link in rose) or `look="quiet"` (My account, admin: labels, current link on a rose shape). Both stay on one line, snap to whole links, and show bare chevrons (`CategoryTabsScroll`) only on a side with more, moving two links per click.
   - Icons are Lucide at `strokeWidth={1.25}`. The one exception is Google's own "G" on the Google button (`public/images/brand/google-g.svg`, unaltered). Motion takes 150–200 ms, except the entrances defined in `globals.css`.
   - `/style-guide` (not indexed, not in the navigation) shows every UI piece. Check new pieces on `/en/style-guide` and `/ar/style-guide`.
 - **Folders:**

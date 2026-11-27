@@ -13,6 +13,8 @@ type CategoryTabsScrollProps = {
 
 /** Rounding can leave a row that fits a pixel or two "wider" than its box; that isn't overflow. */
 const EDGE_TOLERANCE_PX = 2;
+/** How many links one arrow click moves the row. */
+const LINKS_PER_STEP = 2;
 
 /**
  * Each arrow is a bare chevron on the page colour (brand round 2026-11-27, board option 2): no
@@ -25,7 +27,7 @@ const ARROW_CLASSES =
 /**
  * The arrows of a category tab row that is wider than its box (brand round 2026-11-27; it
  * replaces the faded edges, which were hard to notice over white space). A ‹ or › button shows
- * only on a side that has more links, and each click moves the row by exactly one link; swipes
+ * only on a side that has more links, and each click moves the row by two links; swipes
  * settle on a link too (`scroll-snap` in globals.css). On load it brings the current link into
  * view, so a later occasion isn't hidden. It only scrolls the row itself, never the page.
  * Without JavaScript the arrows stay hidden and the row simply scrolls.
@@ -50,10 +52,15 @@ export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: Categor
 
     const current = list.querySelector<HTMLElement>('[aria-current="page"]');
     if (current && list.scrollWidth - list.clientWidth > EDGE_TOLERANCE_PX) {
+      const rtl = getComputedStyle(list).direction === "rtl";
       const listBox = list.getBoundingClientRect();
       const tabBox = current.getBoundingClientRect();
-      // Centre the tab inside the row; a relative offset, so it works in both directions.
-      list.scrollBy({ left: tabBox.left + tabBox.width / 2 - (listBox.left + listBox.width / 2), behavior: "instant" });
+      // Line the tab's start up beside the back arrow, as an arrow click does, so it shows whole;
+      // centring it left it cut by the edges on phones. The first link stays at the very start.
+      const padding = Number.parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
+      const offset = rtl ? listBox.right - tabBox.right : tabBox.left - listBox.left;
+      const move = current.closest("li") === list.firstElementChild ? offset : offset - padding;
+      list.scrollBy({ left: rtl ? -move : move, behavior: "instant" });
     }
     update();
 
@@ -66,7 +73,7 @@ export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: Categor
     };
   }, [listId]);
 
-  /** Moves the row one link toward its end (`1`) or its start (`-1`). */
+  /** Moves the row `LINKS_PER_STEP` links toward its end (`1`) or its start (`-1`). */
   function step(direction: 1 | -1) {
     const list = listRef.current;
     if (!list) return;
@@ -85,20 +92,20 @@ export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: Categor
       const offset = rtl ? listBox.right - box.right : box.left - listBox.left;
       return index === 0 ? offset : offset - padding;
     });
-    // The nearest link that is really further along (a short first link can need almost no
-    // move, which would leave the click doing nothing); past the last one, go to the end.
-    const candidates =
+    // The stops further along, nearest first: each link really further along (a short first
+    // link can need almost no move, which would leave the click doing nothing), then the row's
+    // end. A click goes two stops, which felt quicker than one (2026-11-27).
+    const stops =
       direction === 1
-        ? moves.filter((move) => move > EDGE_TOLERANCE_PX && move < ahead - EDGE_TOLERANCE_PX)
-        : moves.filter((move) => move < -EDGE_TOLERANCE_PX && -move < position - EDGE_TOLERANCE_PX);
-    const distance =
-      candidates.length > 0
-        ? direction === 1
-          ? Math.min(...candidates)
-          : Math.max(...candidates)
-        : direction === 1
-          ? ahead
-          : -position;
+        ? [
+            ...moves.filter((move) => move > EDGE_TOLERANCE_PX && move < ahead - EDGE_TOLERANCE_PX).sort((a, b) => a - b),
+            ahead,
+          ]
+        : [
+            ...moves.filter((move) => move < -EDGE_TOLERANCE_PX && -move < position - EDGE_TOLERANCE_PX).sort((a, b) => b - a),
+            -position,
+          ];
+    const distance = stops[Math.min(LINKS_PER_STEP, stops.length) - 1];
     list.scrollBy({ left: rtl ? -distance : distance });
   }
 

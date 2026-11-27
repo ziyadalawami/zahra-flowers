@@ -43,7 +43,8 @@ export function PageIntro({ id, eyebrow, twin, title, body, bodySlot, slot }: Pa
     >
       <div className="hero-enter flex flex-col items-start">
         {eyebrow ? (
-          <PageEyebrow className="mb-5">
+          // A twin word's tall marks (Arabic dots, the Latin ascenders) need more room under it.
+          <PageEyebrow className={twin ? "mb-10 sm:mb-12" : "mb-5"}>
             {eyebrow}
           </PageEyebrow>
         ) : null}
