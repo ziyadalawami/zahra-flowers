@@ -32,7 +32,8 @@ const WIDE = "(min-width: 1024px) 50rem, 150vw";
  * The mosaic, four columns by two rows from `lg` up:
  *   [ tall ][ small ][ small ][ tall ]
  *   [ tall ][     wide       ][ tall ]
- * On phones, two columns: the first photo tall beside two small ones, then two wide ones.
+ * Below `lg`, two columns: one wide photo on top, the tall one beside two small ones, and the
+ * other wide photo at the foot.
  */
 const PHOTOS: readonly GalleryPhoto[] = [
   {
@@ -59,7 +60,7 @@ const PHOTOS: readonly GalleryPhoto[] = [
   {
     id: "workbench",
     image: workbench,
-    tile: "col-span-2 lg:col-start-2 lg:row-start-2",
+    tile: "order-first col-span-2 lg:order-none lg:col-start-2 lg:row-start-2",
     focus: "object-center",
     sizes: WIDE,
   },
