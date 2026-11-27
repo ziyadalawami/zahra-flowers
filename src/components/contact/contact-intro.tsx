@@ -15,6 +15,13 @@ import { STORE_CONTACT } from "@/lib/store-contact";
  * the arched window used on the home page. The words rise in once on load (`hero-enter`). The
  * details are fictional (demo store), from `STORE_CONTACT`.
  */
+const NO_BREAK_SPACE = String.fromCharCode(0xa0);
+
+/** Joins a time's parts ("7:00 PM") with no-break spaces, so it never wraps inside. */
+function keepTogether(time: string): string {
+  return time.replace(/\s/g, NO_BREAK_SPACE);
+}
+
 export async function ContactIntro() {
   const t = await getTranslations("contact");
   const twinLocale = await getTwinLocale();
@@ -29,10 +36,11 @@ export async function ContactIntro() {
       id: "hours",
       label: t("hoursLabel"),
       value: t("hoursValue", {
-        open: formatSlotTime(format, hours.openMinute),
-        close: formatSlotTime(format, hours.closeMinute),
+        open: keepTogether(formatSlotTime(format, hours.openMinute)),
+        close: keepTogether(formatSlotTime(format, hours.closeMinute)),
       }),
-      wrap: "",
+      // Each time stays whole and the line is balanced, so a narrow column breaks before "to".
+      wrap: "text-balance",
     },
   ];
 
