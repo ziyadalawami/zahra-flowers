@@ -59,7 +59,7 @@ function SwitchLink({
       hrefLang={otherLocale}
       onClick={() => setIsSwitching(true)}
       className={cn(
-        "group relative inline-flex min-h-11 w-fit items-center rounded-md border border-border bg-card/70 p-1 text-sm font-medium transition-colors hover:border-primary/40",
+        "group relative inline-flex min-h-11 w-fit items-center rounded-md bg-muted p-1 text-sm font-medium transition-colors",
         className,
       )}
       // Physical order on purpose: the same switch in both languages.
@@ -77,7 +77,7 @@ function SwitchLink({
           className={cn(
             "relative z-10 inline-flex h-9 w-11 items-center justify-center rounded-md transition-colors duration-200",
             code === thumbLocale
-              ? "text-primary-foreground"
+              ? "text-primary"
               : "text-muted-foreground group-hover:text-primary",
             // Re-resolve the font for the span's own language (globals.css switches it by :lang).
             "font-sans",
@@ -90,14 +90,14 @@ function SwitchLink({
   );
 }
 
-/** The sliding rose thumb; it breathes while the other language loads (Principle III). */
+/** The sliding thumb: a white tile raised on the soft track (brand round 2026-11-27, quieter than a rose fill); it breathes while the other language loads (Principle III). */
 function Thumb({ index }: { index: number }) {
   const { pending } = useLinkStatus();
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute inset-y-1 start-1 w-11 rounded-md bg-primary transition-transform duration-200 ease-out",
+        "absolute inset-y-1 start-1 w-11 rounded-[0.375rem] bg-card shadow-[0_1px_3px_rgb(51_40_42/0.14)] transition-transform duration-200 ease-out",
         index === 1 ? "translate-x-full" : "translate-x-0",
         pending && "animate-pulse",
       )}

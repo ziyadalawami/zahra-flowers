@@ -592,6 +592,20 @@
   background: linear-gradient(to right, var(--color-background), transparent);
 }
 
+/* The header's links (main-nav.tsx): the same slash as the category line, a little smaller. */
+.slash-list > li {
+  display: inline-flex;
+  align-items: center;
+}
+.slash-list > li + li::before {
+  content: "/";
+  margin-inline: 0.125rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 300;
+  color: var(--color-border);
+}
+
 /* The editorial line (shop and occasions): a slash between links, in the border colour. */
 .category-tabs[data-look="editorial"] > li {
   display: inline-flex;
