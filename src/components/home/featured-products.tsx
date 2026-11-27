@@ -1,7 +1,6 @@
 import { ArrowRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { getTwinLocale } from "@/i18n/twin-translations";
-import { BloomMark } from "@/components/brand/botanical-marks";
 import { ProductCard } from "@/components/catalog/product-card";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
@@ -36,7 +35,6 @@ export async function FeaturedProducts({ products }: FeaturedProductsProps) {
       <div>
         <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-12 lg:gap-16">
           <div className="flex flex-col items-start gap-8 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <BloomMark className="size-9 text-primary" />
             <SectionHeading
               id="home-featured-title"
               twin={{ text: tTwin("twin"), locale: twinLocale }}
