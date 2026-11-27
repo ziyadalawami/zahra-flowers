@@ -44,7 +44,7 @@ const WIDE = { width: 2560, height: 1440 }; // 16:9, full-bleed bands
 const PORTRAIT = { width: 1200, height: 1500 }; // 4:5, gallery photos
 const PRODUCT = { width: 1600, height: 2000 }; // 4:5, matches the admin upload size
 
-const HERO = ["studio-morning", "flower-shop", "wrapped-bouquet"];
+const HERO = ["studio-morning"];
 /** The real-life photo gallery under the hero; each tile crops its photo with CSS. */
 const GALLERY = ["wrapped-on-linen", "rose-basket", "chalkboard", "workbench", "market-stall"];
 const OCCASIONS = [

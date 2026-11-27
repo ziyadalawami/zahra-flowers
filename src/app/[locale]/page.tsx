@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { FeaturedProducts } from "@/components/home/featured-products";
 import { FlowerGallery } from "@/components/home/flower-gallery";
-import { HeroSlider } from "@/components/home/hero-slider";
+import { HomeHero } from "@/components/home/home-hero";
 import { NoteBand } from "@/components/home/note-band";
 import { ShopByOccasion } from "@/components/home/shop-by-occasion";
 import { StudioSteps } from "@/components/home/studio-steps";
-import { resolveLocale } from "@/i18n/resolve-locale";
 import { getOtherLocale } from "@/i18n/locale-config";
+import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion, localizeProductCard } from "@/lib/catalog/localize";
 import { getFeaturedProducts, getOccasions } from "@/lib/catalog/queries";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -46,7 +46,7 @@ export default async function HomePage({ params }: PageProps) {
   return (
     <>
       {/* The hero's twin word is the store's name in the other script (brand round 2026-11-27). */}
-      <HeroSlider twin={{ text: tTwin("logoWord"), locale: twinLocale }} />
+      <HomeHero twin={{ text: tTwin("logoWord"), locale: twinLocale }} />
       <FlowerGallery />
       <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />

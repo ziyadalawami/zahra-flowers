@@ -30,9 +30,22 @@ background color (text uses `muted-foreground`).
 | `Label` | — | Associates with control |
 | `Card` (+ Header/Title/Description/Content/Footer) | — | `bg-card`, soft shadow, `rounded-2xl` |
 | `Alert` (+ Title/Description) | `variant`: default, destructive, success | `role` set by caller (`alert`/`status`) |
-| `Carousel` (+ Content/Item/Previous/Next) | `opts`, `plugins`, `setApi`, `label` props for prev/next | Direction-aware keys and arrows; no hardcoded text |
+| ~~`Carousel`~~ | — | *Removed 2026-11-27 with the slider (and the Embla packages).* |
 
-## Home hero (`HeroSlider`)
+## Home hero (`HomeHero`, since 2026-11-27)
+
+- A `<section aria-labelledby="hero-heading">` (`data-slot="home-hero"`), server-rendered, no
+  JavaScript: one photo (`src/lib/home-hero.ts`) with a translated `alt`, preloaded.
+- The twin word (`TwinWord`, the store's name in the other locale) across the top, centred,
+  decorative and `aria-hidden`.
+- At the foot on the reading-start side: the `h1` (`home.hero.heading`, `<em>` accent), the line
+  (`home.hero.body`) and the shop button (`Link` to `/shop`, `home.hero.cta`).
+- Translation keys: `home.hero.{heading,body,cta,alt}`.
+
+## Home hero (`HeroSlider`), retired 2026-11-27
+
+*Kept for history; replaced by `HomeHero` above.*
+
 
 - Landmark: `<section aria-roledescription="carousel" aria-label={t("home.hero.label")}>`.
 - Each slide: `role="group"`, `aria-roledescription="slide"`, `aria-label="{n} of {total}"`

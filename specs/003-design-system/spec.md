@@ -29,6 +29,8 @@ slowly on their own; the visitor can also move between them with previous/next a
 choosing a dot, or by swiping (on a phone) or dragging (with a mouse). The experience feels calm
 and lush, like walking into a flower garden.
 
+*Amended by the brand round 2026-11-27: the home hero is one large photo, no longer a slider. The store's name in the other script (the twin word) runs huge and faint across the top of the photo; the heading, line and shop button sit at the foot on the reading-start side. There are no arrows, dots, swipe, drag, autoplay or slide announcements, so the slider requirements below (FR-012 to FR-015, SC-003, scenarios 2 to 8 and the slider edge cases) no longer apply.*
+
 **Why this priority**: The home hero is the store's first impression and the most visible
 expression of the garden mood; it is the part of this feature a customer notices first.
 
@@ -182,13 +184,16 @@ button, input, and card in the design system appears there, with translated labe
 
 **Home hero slider**
 
+*Amended by the brand round 2026-11-27: the home hero is one large photo, no longer a slider. The store's name in the other script (the twin word) runs huge and faint across the top of the photo; the heading, line and shop button sit at the foot on the reading-start side. There are no arrows, dots, swipe, drag, autoplay or slide announcements, so the slider requirements (FR-012 to FR-015, SC-003, scenarios 2 to 8 and the slider edge cases) no longer apply.*
+
 - **FR-011**: The home page MUST open with a hero slider of at least 3 large, real-life flower
   photos (placeholders for now: rich, darker garden and bouquet photography that fills the frame),
   each with its own translated eyebrow, heading, short line, and button linking to an existing
   page. The text is centered on its photo and travels with it (no entrance animation); the
   first slide's heading is the page's main heading. Arrows are bare chevrons without a circle
   and are not shown on phones, which swipe or use the dots. Slide changes are brisk.
-  *(Revised 2026-11-15 after design review.)*
+  *(Revised 2026-11-15 after design review.)* *Amended 2026-11-27: one photo, its words at the foot on
+  the reading-start side, the twin word across the top; see the note above.*
 - **FR-012**: The slider MUST support previous/next arrows, one dot per slide, touch swipe, mouse
   drag, and keyboard (arrow keys when the slider has focus), and wrap around at both ends.
 - **FR-013**: In RTL, arrow placement, arrow icons, keyboard arrow keys, and swipe direction MUST
@@ -202,7 +207,8 @@ button, input, and card in the design system appears there, with translated labe
 - **FR-015**: Screen readers MUST be told the slider's name, the current slide position (for
   example "Slide 2 of 4"), and each control's purpose, all translated.
 - **FR-016**: The first slide MUST be visible and usable before any interactivity loads, and
-  photos MUST NOT cause the layout to shift while loading.
+  photos MUST NOT cause the layout to shift while loading. *(Since 2026-11-27 the one-photo hero
+  needs no JavaScript at all.)*
 - **FR-017**: Every photo MUST have a translated text alternative describing the flowers.
 
 **Images and content**
@@ -251,6 +257,7 @@ button, input, and card in the design system appears there, with translated labe
   levels in FR-002.
 - **SC-003**: Visitors can change hero slides with each of the five methods (arrows, dots,
   swipe, drag, keyboard) in both languages, and the direction is correct in 100% of checks.
+  *(Retired 2026-11-27: the hero is one photo.)*
 - **SC-004**: The home page's main content (hero photo and heading) appears within 2.5 seconds
   on a typical mobile connection, and the page layout does not visibly jump while photos load.
 - **SC-005**: Every color, typeface, button, input, and card used on the site appears on the

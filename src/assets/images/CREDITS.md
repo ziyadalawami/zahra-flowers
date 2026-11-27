@@ -13,8 +13,6 @@ still life only, with no people, hands or faces, and no readable brand names.
 | File | Source |
 |------|--------|
 | `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name) |
-| `hero/flower-shop.jpg` | Tulips in the flowermarket (Unsplash), Bianka Csenki, CC0 1.0, https://commons.wikimedia.org/wiki/File:Tulips_in_the_flowermarket_(Unsplash).jpg |
-| `hero/wrapped-bouquet.jpg` | Tulips at an Amsterdam flower market (Unsplash), Alice Achterhof, CC0 1.0, https://commons.wikimedia.org/wiki/File:Tulips_at_an_Amsterdam_flower_market_(Unsplash).jpg |
 | `gallery/market-stall.jpg` | Mother's Day flower sale (Unsplash), Erol Ahmed, CC0 1.0, https://commons.wikimedia.org/wiki/File:Mother%27s_Day_flower_sale_(Unsplash).jpg |
 | `gallery/rose-basket.jpg` | Roman Kraft 2016 (Unsplash), Roman Kraft, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roman_Kraft_2016_(Unsplash).jpg |
 | `gallery/chalkboard.jpg` | Fresh flowers at the florist's (Unsplash), Ksenia Makagonova, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fresh_flowers_at_the_florist%27s_(Unsplash).jpg |

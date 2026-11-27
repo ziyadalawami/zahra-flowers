@@ -273,16 +273,17 @@
 }
 
 /*
- * Home hero (redesign 2026-11-25). The shade rises from the frame's foot so the words read on any
- * photo. On load the first photo settles from a slight zoom and the words rise in one after
+ * Home hero (redesign 2026-11-25; one photo since the brand round, 2026-11-27). The shade rises
+ * from the foot so the words read on the photo, and a lighter one falls from the top under the
+ * twin word. On load the first photo settles from a slight zoom and the words rise in one after
  * another, once; nothing is hidden before it runs, and reduced motion ends it at once.
  */
 .hero-shade {
   background: linear-gradient(
     to top,
-    rgb(30 18 20 / 0.78) 0%,
-    rgb(30 18 20 / 0.5) 40%,
-    rgb(30 18 20 / 0.14) 72%,
+    rgb(30 18 20 / 0.62) 0%,
+    rgb(30 18 20 / 0.36) 40%,
+    rgb(30 18 20 / 0.08) 70%,
     transparent 100%
   );
 }
@@ -291,12 +292,19 @@
   .hero-shade {
     background: linear-gradient(
       to top,
-      rgb(30 18 20 / 0.86) 0%,
-      rgb(30 18 20 / 0.7) 45%,
-      rgb(30 18 20 / 0.25) 75%,
-      rgb(30 18 20 / 0.1) 100%
+      rgb(30 18 20 / 0.78) 0%,
+      rgb(30 18 20 / 0.55) 45%,
+      rgb(30 18 20 / 0.18) 75%,
+      rgb(30 18 20 / 0.05) 100%
     );
   }
+}
+/* A light shade from the top as well, so the twin word across the photo reads on bright flowers. */
+.hero-shade-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(30 18 20 / 0.3), transparent 45%);
 }
 @keyframes hero-photo-settle {
   from {

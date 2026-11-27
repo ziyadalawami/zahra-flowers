@@ -39,33 +39,10 @@
   "home": {
     "description": "Fresh flowers and bouquets for every occasion.",
     "hero": {
-      "label": "Flower garden photos",
-      "roleCarousel": "carousel",
-      "roleSlide": "slide",
-      "previous": "Previous photo",
-      "next": "Next photo",
-      "goToSlide": "Show photo {number}",
-      "slidePosition": "{current} of {total}",
-      "slides": {
-        "studioMorning": {
-          "heading": "Bouquets tied by hand, <em>delivered on your day</em>",
-          "body": "Seasonal stems chosen each morning and arranged in our studio.",
-          "cta": "Shop bouquets",
-          "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
-        },
-        "flowerShop": {
-          "heading": "From the market <em>this morning</em>",
-          "body": "Tulips, peonies and ranunculus, cut today and wrapped for you.",
-          "cta": "Browse the shop",
-          "alt": "A florist’s stall packed with wrapped bouquets of pink, plum and yellow tulips"
-        },
-        "everyOccasion": {
-          "heading": "A bouquet for <em>every reason</em>",
-          "body": "From a new home to a quiet thank-you, find flowers that say it for you.",
-          "cta": "Shop by occasion",
-          "alt": "Rows of mixed tulip bouquets wrapped in kraft paper, seen from above"
-        }
-      }
+      "heading": "Bouquets tied by hand, <em>delivered on your day</em>",
+      "body": "Seasonal stems chosen each morning and arranged in our studio.",
+      "cta": "Shop bouquets",
+      "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
     },
     "gallery": {
       "title": "Inside <em>the studio</em>",

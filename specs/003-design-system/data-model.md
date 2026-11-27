@@ -22,7 +22,11 @@ Ordered list of `{ className, labelKey }` shown on the style guide (display XL â
 
 Ordered lists of `{ token, labelKey }` / `{ step, px }` shown on the style guide.
 
-## HeroSlide (src/lib/hero-slides.ts)
+## HeroSlide (src/lib/hero-slides.ts), retired 2026-11-27
+
+*The hero is one photo now: `HOME_HERO` in `src/lib/home-hero.ts` (`image`, `href`), its words
+in `home.hero.{heading,body,cta,alt}`.*
+
 
 | Field | Type | Rules |
 |-------|------|-------|

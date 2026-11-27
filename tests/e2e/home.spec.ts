@@ -18,7 +18,7 @@ test.describe("home page (US4)", () => {
     test(`hero, featured bouquets, then shop by occasion (${locale})`, async ({ page }) => {
       await page.goto(`/${locale}`);
       const main = page.locator("main");
-      const hero = main.locator('[data-slot="hero-slider"]');
+      const hero = main.locator('[data-slot="home-hero"]');
       const featured = main.locator('[data-slot="home-featured"]');
       const occasions = main.locator('[data-slot="home-occasions"]');
       await expect(hero).toBeVisible();
@@ -59,10 +59,10 @@ test.describe("home page (US4)", () => {
     await expect(page).toHaveURL(new RegExp(`/ar/occasions/${OCCASIONS[0].slug}$`));
   });
 
-  test("no hero slide mentions birthdays (constitution VII)", async ({ page }) => {
+  test("the hero never mentions birthdays (constitution VII)", async ({ page }) => {
     for (const locale of ["en", "ar"]) {
       await page.goto(`/${locale}`);
-      const text = await page.locator('[data-slot="hero-slider"]').textContent();
+      const text = await page.locator('[data-slot="home-hero"]').textContent();
       expect(text ?? "").not.toMatch(/birthday|ميلاد/i);
     }
   });
