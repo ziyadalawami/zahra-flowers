@@ -45,7 +45,8 @@ const LINK_CLASSES = {
  * occasion pages, My account and the admin panel: "all" first when given, then the entries in
  * their fixed order. Each is a real link with its own address. The row stays on one line; when
  * it is wider than its box it scrolls inside itself, with ‹ › arrows that move one link per click
- * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008).
+ * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008). Choosing a link
+ * keeps the scroll position (`scroll={false}`), so the row stays put and only the content changes.
  */
 export function CategoryNav({
   label,
@@ -66,6 +67,8 @@ export function CategoryNav({
           <li>
             <Link
               href={`${basePath}${preserveQuery}`}
+              // Keep the reader where they are, like the sort and filters: only the results change.
+              scroll={false}
               aria-current={currentSlug === null ? "page" : undefined}
               className={linkClasses}
             >
@@ -78,6 +81,8 @@ export function CategoryNav({
           <li key={category.slug}>
             <Link
               href={`${basePath}/${category.slug}${preserveQuery}`}
+              // Keep the reader where they are, like the sort and filters: only the results change.
+              scroll={false}
               aria-current={currentSlug === category.slug ? "page" : undefined}
               className={linkClasses}
             >
