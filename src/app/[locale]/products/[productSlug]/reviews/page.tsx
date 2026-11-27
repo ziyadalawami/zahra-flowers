@@ -63,7 +63,7 @@ export default async function ProductReviewsPage({ params, searchParams }: PageP
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
       <Link
         href={`/products/${product.slug}`}
-        className="label-caps relative inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-muted-foreground transition-colors duration-150 hover:text-primary"
+        className="label-text relative inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-muted-foreground transition-colors duration-150 hover:text-primary"
       >
         <ArrowLeftIcon aria-hidden="true" strokeWidth={1.25} className="size-5 rtl:-scale-x-100" />
         {t("backToProduct", { product: product.name })}

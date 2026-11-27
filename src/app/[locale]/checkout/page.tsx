@@ -184,7 +184,6 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
     <>
       <PageIntro
         id="checkout-title"
-        rule={false}
         eyebrow={cart.lines.length > 0 ? <CheckoutSteps current="details" /> : undefined}
         title={t("title")}
       />

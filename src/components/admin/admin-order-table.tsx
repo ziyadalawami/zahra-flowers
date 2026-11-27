@@ -116,7 +116,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
           <thead className="border-b border-border text-muted-foreground">
             <tr>
               {(["number", "placed", "delivery", "recipient", "total", "payment", "status"] as const).map((column) => (
-                <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
+                <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
                   {t(`columns.${column}`)}
                 </th>
               ))}

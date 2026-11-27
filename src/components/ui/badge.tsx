@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * the text; colour is never the only signal.
  */
 const badgeVariants = cva(
-  "label-caps inline-flex w-fit shrink-0 items-center gap-1 rounded-sm border px-2 py-0.5 whitespace-nowrap",
+  "label-text inline-flex w-fit shrink-0 items-center gap-1 rounded-sm border px-2 py-0.5 whitespace-nowrap",
   {
     variants: {
       variant: {

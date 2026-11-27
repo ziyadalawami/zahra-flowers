@@ -60,7 +60,7 @@ export function SavedAddressPicker({ addresses, selected }: { addresses: PickerA
                 {address.name}
               </span>
               {address.isDefault ? (
-                <span className="label-caps rounded-sm bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">{t("default")}</span>
+                <span className="label-text rounded-sm bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">{t("default")}</span>
               ) : null}
             </span>
             <span dir="auto" className="text-sm text-muted-foreground break-words">

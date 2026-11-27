@@ -92,11 +92,11 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
           <caption className="sr-only">{t("columns.caption")}</caption>
           <thead className="border-b border-border text-muted-foreground">
             <tr>
-              <th scope="col" className="label-caps px-4 py-3 text-start font-normal">{t("columns.name")}</th>
-              <th scope="col" className="label-caps px-4 py-3 text-start font-normal">{t("columns.email")}</th>
-              <th scope="col" className="label-caps px-4 py-3 text-start font-normal">{t("columns.joined")}</th>
-              <th scope="col" className="label-caps px-4 py-3 text-end font-normal">{t("columns.orders")}</th>
-              <th scope="col" className="label-caps px-4 py-3 text-end font-normal">{t("columns.spent")}</th>
+              <th scope="col" className="label-text px-4 py-3 text-start font-normal">{t("columns.name")}</th>
+              <th scope="col" className="label-text px-4 py-3 text-start font-normal">{t("columns.email")}</th>
+              <th scope="col" className="label-text px-4 py-3 text-start font-normal">{t("columns.joined")}</th>
+              <th scope="col" className="label-text px-4 py-3 text-end font-normal">{t("columns.orders")}</th>
+              <th scope="col" className="label-text px-4 py-3 text-end font-normal">{t("columns.spent")}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">

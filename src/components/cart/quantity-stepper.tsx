@@ -75,7 +75,7 @@ export function QuantityStepper({
   return (
     <div data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
       {showLabel ? (
-        <label htmlFor={inputId} className="label-caps text-muted-foreground">
+        <label htmlFor={inputId} className="label-text text-muted-foreground">
           {t("visibleLabel")}
         </label>
       ) : null}

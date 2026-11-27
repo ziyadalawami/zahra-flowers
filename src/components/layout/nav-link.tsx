@@ -27,7 +27,7 @@ export function NavLink({ href, children, className, onClick, tone = "caps" }: N
     <Link
       href={href}
       aria-current={isActive ? "page" : undefined}
-      className={cn(BASE_CLASSES, tone === "caps" && "label-caps", className)}
+      className={cn(BASE_CLASSES, tone === "caps" && "label-text", className)}
       onClick={onClick}
     >
       {children}

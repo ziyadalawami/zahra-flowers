@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const TEXT = {
   en: {
-    heading: "Flowers, softly said",
+    heading: "Bouquets tied by hand, delivered on your day",
     shop: "Shop bouquets",
     region: "Flower garden photos",
     previous: "Previous photo",
@@ -13,7 +13,7 @@ const TEXT = {
     position: (n: number) => `${n} of 3`,
   },
   ar: {
-    heading: "الزهور بلغة رقيقة",
+    heading: "باقات نربطها بأيدينا، وتصل في يومك",
     shop: "تسوّق الباقات",
     region: "صور حديقة الزهور",
     previous: "الصورة السابقة",
@@ -114,7 +114,7 @@ test.describe("home hero (US1)", () => {
     await dot(page, "en", 3).click();
     await expectCurrent(page, "en", 3);
     await expect(
-      main.getByRole("heading", { level: 2, name: "Something to celebrate", exact: true }),
+      main.getByRole("heading", { level: 2, name: "A bouquet for every reason", exact: true }),
     ).toBeVisible();
     await expect(main.getByRole("link", { name: "Shop by occasion", exact: true })).toHaveAttribute(
       "href",

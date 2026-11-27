@@ -43,11 +43,11 @@ type FontStacks = { heading: string; body: string };
  */
 const FONT_STACKS: Record<AppLocale, FontStacks> = {
   en: {
-    heading: "'Instrument Serif', Georgia, 'Times New Roman', serif",
-    body: "'Instrument Sans', 'Segoe UI', Helvetica, Arial, sans-serif",
+    heading: "'Alexandria', 'Segoe UI', Helvetica, Arial, sans-serif",
+    body: "'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif",
   },
   ar: {
-    heading: "'El Messiri', 'Times New Roman', serif",
+    heading: "'Alexandria', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', Arial, sans-serif",
     body: "'IBM Plex Sans Arabic', Tahoma, 'Geeza Pro', 'Noto Sans Arabic', Arial, sans-serif",
   },
 };

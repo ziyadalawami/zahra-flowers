@@ -244,7 +244,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium text-foreground">{t("photoNumber", { n })}</span>
                 {tag ? (
-                  <span className="label-caps text-primary" data-slot="photo-role">
+                  <span className="label-text text-primary" data-slot="photo-role">
                     {tag}
                   </span>
                 ) : null}

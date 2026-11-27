@@ -54,7 +54,7 @@ export async function DeliveryCharges({
         </dd>
       </div>
       <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3">
-        <dt className="label-caps text-foreground">{t("total")}</dt>
+        <dt className="label-text text-foreground">{t("total")}</dt>
         <dd data-slot={totalSlot} className="text-2xl text-foreground">
           <Price amountMinor={totals.totalMinor} currency={currency} />
         </dd>

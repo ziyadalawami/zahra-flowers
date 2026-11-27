@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ const HOME_OCCASION_COUNT = 4;
  */
 export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
   const t = await getTranslations("home.occasions");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.occasions" });
   const format = await getFormatter();
   const shown = occasions.slice(0, HOME_OCCASION_COUNT);
 
@@ -37,7 +40,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
     >
       <SectionHeading
         id="home-occasions-title"
-        eyebrow={t("eyebrow")}
+        twin={{ text: tTwin("twin"), locale: twinLocale }}
         title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
         action={
           <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">
@@ -106,7 +109,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="occasion-index-number hidden w-8 shrink-0 font-display text-lg text-muted-foreground italic tabular-nums lg:block [&:lang(ar)]:not-italic"
+                  className="occasion-index-number hidden w-8 shrink-0 font-display text-lg text-muted-foreground tabular-nums lg:block"
                 >
                   {formatCount(format, index + 1).padStart(2, "0")}
                 </span>

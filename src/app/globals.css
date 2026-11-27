@@ -40,14 +40,14 @@
 :root,
 :lang(en) {
   --font-body: var(--font-latin), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display-latin), ui-serif, Georgia, serif;
-  --font-engraved: var(--font-display-latin), ui-serif, Georgia, serif;
+  --font-heading: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-engraved: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 :lang(ar) {
   --font-body: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display-arabic), var(--font-arabic), ui-serif, serif;
-  --font-engraved: var(--font-display-arabic), var(--font-arabic), ui-serif, serif;
+  --font-heading: var(--font-display-face), var(--font-arabic), ui-sans-serif, sans-serif;
+  --font-engraved: var(--font-display-face), var(--font-arabic), ui-sans-serif, sans-serif;
 }
 
 @theme inline {
@@ -107,28 +107,31 @@
     cursor: pointer;
   }
 
+  /* Headings are light Alexandria (brand round 2026-11-27). */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 300;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  /* An accent word in a heading (`<em>` from the messages) is set in the display italic. */
+  /* An accent word in a heading (`<em>` from the messages) steps up in weight, never italic, so
+     it works the same way in both scripts. Components colour it. */
   :is(h1, h2, h3) em {
-    font-style: italic;
-  }
-  :lang(ar) :is(h1, h2, h3) em {
     font-style: normal;
+    font-weight: 500;
   }
 
-  /* The Arabic display face is slender; keep it at its regular weight. */
+  /* Arabic letterforms are lighter at the same weight: one step heavier, no letter spacing. */
   :lang(ar) :is(h1, h2, h3) {
     font-weight: 400;
     line-height: 1.5;
     letter-spacing: normal;
+  }
+  :lang(ar) :is(h1, h2, h3) em {
+    font-weight: 600;
   }
 
   :focus-visible {
@@ -138,24 +141,48 @@
 }
 
 /*
- * Small tracked capitals for navigation, buttons, and labels: the quiet, engraved voice of the
- * design. Arabic has no capitals and must not be letter-spaced, so there it becomes plain text
- * one step larger.
+ * The small label voice for navigation, buttons, table heads and badges (brand round
+ * 2026-11-27): the text face in sentence case at medium weight. The tracked capitals of the
+ * first redesign are gone. Arabic is set one step larger, as its letters read smaller.
  */
-@utility label-caps {
+@utility label-text {
   /* Always the text face, also on headings that use it as a small label. */
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 
   &:lang(ar) {
     font-size: 0.95rem;
     line-height: 1.5rem;
-    font-weight: 500;
+  }
+}
+
+/*
+ * The twin word (brand round 2026-11-27): a section's name in the store's other language, set
+ * large and faint behind the heading. Zahra's signature, used on the home page and the page
+ * openings. It is decorative: `TwinWord` hides it from assistive tech, and it is never the only
+ * label. Its colour is the brand rose blended into the page.
+ */
+@utility twin-word {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--color-primary) 18%, var(--color-background));
+  user-select: none;
+  pointer-events: none;
+
+  /* The word itself, drawn as an ornament from `data-twin` (see `TwinWord`). */
+  &::before {
+    content: attr(data-twin);
+  }
+
+  &:lang(ar) {
     letter-spacing: normal;
+    line-height: 1.25;
   }
 }
 

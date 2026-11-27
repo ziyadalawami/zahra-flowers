@@ -21,7 +21,7 @@ export function StyleGuideSection({ id, title, children }: StyleGuideSectionProp
 /** A small heading inside a section, e.g. "Variants". */
 export function StyleGuideSubheading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="label-caps mb-4 font-sans text-muted-foreground">
+    <h3 className="label-text mb-4 font-sans text-muted-foreground">
       {children}
     </h3>
   );

@@ -61,7 +61,7 @@ function Entry({
         >
           <Icon strokeWidth={1.25} className="size-5" />
         </span>
-        <span className="label-caps self-center text-foreground/70">
+        <span className="label-text self-center text-foreground/70">
           {term}
         </span>
       </dt>

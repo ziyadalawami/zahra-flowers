@@ -33,7 +33,7 @@ export async function SiteFooter() {
           <div className="flex flex-col items-center gap-3 lg:items-start">
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-4">
               <BloomMark className="size-8 shrink-0 text-primary" />
-              <p className="font-display text-3xl leading-snug text-foreground italic sm:text-[2.25rem] [&:lang(ar)]:not-italic">
+              <p className="font-display text-3xl leading-snug text-foreground sm:text-[2.25rem]">
                 {t("footer.tagline")}
               </p>
             </div>
@@ -74,7 +74,7 @@ export async function SiteFooter() {
           past the foot. */}
       <p
         aria-hidden="true"
-        className="-mb-[0.22em] mt-6 bg-gradient-to-b from-primary/35 via-primary/15 to-primary/0 bg-clip-text px-[0.12em] text-center font-display text-[42vw] leading-[1] tracking-[-0.03em] text-transparent italic select-none lg:text-[25rem] [&:lang(ar)]:-mb-[0.3em] [&:lang(ar)]:text-[34vw] [&:lang(ar)]:leading-[1.3] [&:lang(ar)]:tracking-normal [&:lang(ar)]:not-italic lg:[&:lang(ar)]:text-[19rem]"
+        className="-mb-[0.22em] mt-6 bg-gradient-to-b from-primary/35 via-primary/15 to-primary/0 bg-clip-text px-[0.12em] text-center font-display text-[42vw] leading-[1] tracking-[-0.03em] text-transparent select-none lg:text-[25rem] [&:lang(ar)]:-mb-[0.3em] [&:lang(ar)]:text-[34vw] [&:lang(ar)]:leading-[1.3] [&:lang(ar)]:tracking-normal lg:[&:lang(ar)]:text-[19rem]"
       >
         {t("common.logoWord")}
       </p>

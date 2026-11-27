@@ -17,7 +17,7 @@ const RANGES = ["today", "7d", "30d", "custom"] as const satisfies readonly Dash
 
 /** The same pills as the customer list's sort links (specs/019 contracts/ui-customers.md). */
 const PILL_CLASSES =
-  "label-caps relative inline-flex min-h-11 items-center rounded-full border px-4 transition-[color,border-color,translate] duration-150 hover:-translate-y-px motion-reduce:hover:translate-y-0";
+  "label-text relative inline-flex min-h-11 items-center rounded-full border px-4 transition-[color,border-color,translate] duration-150 hover:-translate-y-px motion-reduce:hover:translate-y-0";
 
 type PeriodPickerProps = {
   period: DashboardPeriod;

@@ -27,7 +27,7 @@ type CategoryNavProps = {
 // Text tabs on a hairline (redesign 2026-11-25). The current one is underlined as well as rose,
 // so it differs by shape and not by colour alone (FR-005); hover draws the same underline in.
 const LINK_CLASSES =
-  "label-caps relative inline-flex min-h-12 shrink-0 text-[0.8125rem] [&:lang(ar)]:text-base items-center whitespace-nowrap text-foreground/75 transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
+  "label-text relative inline-flex min-h-12 shrink-0 text-[0.8125rem] [&:lang(ar)]:text-base items-center whitespace-nowrap text-foreground/75 transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
 
 /**
  * The category choices above the product grid (specs/004-product-catalog FR-005, FR-006):

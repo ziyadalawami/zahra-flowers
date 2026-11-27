@@ -4,6 +4,7 @@ import Autoplay from "embla-carousel-autoplay";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { TwinWord } from "@/components/brand/twin-word";
 import { Button } from "@/components/ui/button";
 import {
   Carousel,
@@ -14,6 +15,7 @@ import {
   type CarouselApi,
 } from "@/components/ui/carousel";
 import { Link } from "@/i18n/navigation";
+import type { AppLocale } from "@/i18n/routing";
 import { HERO_AUTOPLAY_DELAY_MS, HERO_SLIDES } from "@/lib/hero-slides";
 import { cn } from "@/lib/utils";
 
@@ -61,8 +63,10 @@ type PlayChoice = "auto" | "paused";
  * Every slide carries its own text, which travels with its photo;
  * the first slide's heading is the page's h1. Slides that are not showing are inert, so their
  * buttons can't take focus. The first slide renders on the server.
+ * Brand round 2026-11-27: the store's name in the other script, large and faint, stands above
+ * each heading in place of the old eyebrow (`twin`, read on the server from the other locale).
  */
-export function HeroSlider() {
+export function HeroSlider({ twin }: { twin: { text: string; locale: AppLocale } }) {
   const t = useTranslations("home.hero");
   const prefersReducedMotion = usePrefersReducedMotion();
   const [api, setApi] = useState<CarouselApi>();
@@ -213,13 +217,14 @@ export function HeroSlider() {
                   {/* This slide's own text; it travels with its photo and rises in once on load. */}
                   <div className="absolute inset-x-0 bottom-0 px-6 pb-24 select-none sm:px-12 sm:pb-28 lg:px-16 lg:pb-32">
                     <div className="hero-enter flex max-w-2xl flex-col items-start text-start text-white">
-                      <p className="label-caps flex items-center gap-3 text-white/85">
-                        <span aria-hidden="true" className="h-px w-10 bg-white/60" />
-                        {t(`slides.${slide.id}.eyebrow`)}
-                      </p>
+                      <TwinWord
+                        text={twin.text}
+                        locale={twin.locale}
+                        className="text-[5rem] whitespace-nowrap text-white/35 sm:text-[8rem] lg:text-[9rem] [&:lang(ar)]:text-[4.5rem] sm:[&:lang(ar)]:text-[7rem] lg:[&:lang(ar)]:text-[8.5rem]"
+                      />
                       <Heading
                         id={index === 0 ? "hero-heading" : undefined}
-                        className="mt-5 text-[3.25rem] leading-[0.98] text-white sm:text-7xl lg:text-[6.25rem] [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.35] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-7xl"
+                        className="relative -mt-[0.4em] text-[3rem] leading-[1.02] text-white sm:text-6xl lg:text-[4.75rem] [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.35] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-7xl"
                       >
                         {t.rich(`slides.${slide.id}.heading`, { em: (chunks) => <em>{chunks}</em> })}
                       </Heading>
@@ -246,7 +251,7 @@ export function HeroSlider() {
             <div className="absolute inset-x-0 bottom-0 z-20 flex items-center justify-between gap-4 px-4 pb-4 sm:px-12 sm:pb-8 lg:px-16">
               {/* The slide count and one fine line per photo; the current one is long and solid. */}
               <div className="flex items-center gap-2 text-white">
-                <span aria-hidden="true" className="w-7 font-display text-xl italic tabular-nums">
+                <span aria-hidden="true" className="w-7 font-display text-xl tabular-nums">
                   {String(selectedIndex + 1).padStart(2, "0")}
                 </span>
                 <ol className="flex items-center">
@@ -273,7 +278,7 @@ export function HeroSlider() {
                     );
                   })}
                 </ol>
-                <span aria-hidden="true" className="w-7 text-end font-display text-xl text-white/60 italic tabular-nums">
+                <span aria-hidden="true" className="w-7 text-end font-display text-xl text-white/60 tabular-nums">
                   {String(total).padStart(2, "0")}
                 </span>
               </div>

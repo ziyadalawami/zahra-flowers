@@ -88,7 +88,7 @@ export const TYPE_SCALE = [
   { key: "bodyLg", className: "text-lg leading-relaxed" },
   { key: "body", className: "text-base leading-relaxed" },
   { key: "small", className: "text-sm" },
-  { key: "caption", className: "label-caps" },
+  { key: "caption", className: "label-text" },
 ] as const;
 
 export const RADIUS_SCALE = [

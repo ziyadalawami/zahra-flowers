@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import { ActiveFilters } from "@/components/catalog/active-filters";
 import { CategoryNav } from "@/components/catalog/category-nav";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
@@ -66,6 +67,8 @@ export async function ShopView({
   currency,
 }: ShopViewProps) {
   const t = await getTranslations("shop");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "shop" });
   const tFilters = await getTranslations("filters");
   const tSearch = await getTranslations("search");
   const basePath =
@@ -103,7 +106,7 @@ export async function ShopView({
     <>
       <PageIntro
         id="shop-title"
-        eyebrow={t("eyebrow")}
+        twin={{ text: tTwin("twin"), locale: twinLocale }}
         title={title}
         body={intro}
       />

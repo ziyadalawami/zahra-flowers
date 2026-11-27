@@ -1,5 +1,7 @@
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { TWIN_HEADING_SIZE_CLASSES, TWIN_OVERLAP_CLASSES, TwinWord } from "@/components/brand/twin-word";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import contactPhoto from "@/assets/images/contact/intro.jpg";
 import { PAGE_TITLE_CLASSES } from "@/components/page-intro";
 import { ArchedPhoto } from "@/components/arched-photo";
@@ -15,6 +17,8 @@ import { STORE_CONTACT } from "@/lib/store-contact";
  */
 export async function ContactIntro() {
   const t = await getTranslations("contact");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "contact" });
   const format = await getFormatter();
   const { email, phone, hours } = STORE_CONTACT;
   const details = [
@@ -39,13 +43,10 @@ export async function ContactIntro() {
       className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 sm:pt-20 sm:pb-28 lg:grid-cols-12 lg:gap-16"
     >
       <div className="hero-enter flex flex-col items-start lg:col-span-7">
-        <p className="label-caps flex items-center gap-3 text-primary">
-          <span aria-hidden="true" className="h-px w-10 bg-primary/50" />
-          {t("eyebrow")}
-        </p>
+        <TwinWord text={tTwin("twin")} locale={twinLocale} className={TWIN_HEADING_SIZE_CLASSES} />
         <h1
           id="contact-title"
-          className={`mt-4 ${PAGE_TITLE_CLASSES}`}
+          className={`${TWIN_OVERLAP_CLASSES} ${PAGE_TITLE_CLASSES}`}
         >
           {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
         </h1>
@@ -54,7 +55,7 @@ export async function ContactIntro() {
         <dl className="mt-10 grid w-full max-w-lg gap-6 border-t border-border pt-8 sm:grid-cols-2">
           {details.map(({ id, label, value, wrap }) => (
             <div key={id} className="flex flex-col gap-1">
-              <dt className="label-caps text-muted-foreground">{label}</dt>
+              <dt className="label-text text-muted-foreground">{label}</dt>
               <dd className={`text-lg text-foreground ${wrap}`}>
                 {id === "phone" ? <bdi dir="ltr">{value}</bdi> : value}
               </dd>

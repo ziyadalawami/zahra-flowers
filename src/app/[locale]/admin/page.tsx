@@ -124,7 +124,7 @@ export default async function AdminHomePage({ params, searchParams }: PageProps)
             data-slot="admin-attention"
             className="flex flex-col gap-x-6 rounded-md border border-border bg-card px-5 py-2 sm:flex-row sm:flex-wrap sm:items-center sm:px-6"
           >
-            <h2 id="admin-attention-heading" className="label-caps py-2 text-muted-foreground sm:py-0">
+            <h2 id="admin-attention-heading" className="label-text py-2 text-muted-foreground sm:py-0">
               {t("home.attention")}
             </h2>
             <ul className="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-6">

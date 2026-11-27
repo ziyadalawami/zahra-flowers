@@ -18,7 +18,6 @@ export async function OccasionHeader({ occasion }: OccasionHeaderProps) {
     <PageIntro
       id="occasion-title"
       slot="occasion-header"
-      rule={false}
       eyebrow={
         <Link
           href="/occasions"

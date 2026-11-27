@@ -29,7 +29,7 @@ type MobileFiltersProps = {
 
 const FORM_ID = "mobile-filters-form";
 const TRIGGER_CLASSES =
-  "label-caps inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm border border-border bg-card px-4 text-foreground transition-colors duration-150 hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden";
+  "label-text inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm border border-border bg-card px-4 text-foreground transition-colors duration-150 hover:border-primary hover:text-primary [&::-webkit-details-marker]:hidden";
 
 const subscribeNothing = () => () => {};
 

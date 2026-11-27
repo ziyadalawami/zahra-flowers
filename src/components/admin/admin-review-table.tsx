@@ -23,7 +23,7 @@ export async function AdminReviewTabs({ current }: { current: AdminReviewTab }) 
               href={tab === "pending" ? "/admin/reviews" : { pathname: "/admin/reviews", query: { status: tab } }}
               aria-current={tab === current ? "page" : undefined}
               className={cn(
-                "relative -mb-px inline-flex min-h-11 items-center border-b-2 px-3 label-caps transition-colors duration-150",
+                "relative -mb-px inline-flex min-h-11 items-center border-b-2 px-3 label-text transition-colors duration-150",
                 tab === current
                   ? "border-primary text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground",
@@ -104,7 +104,7 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
           <thead className="border-b border-border text-muted-foreground">
             <tr>
               {(["product", "rating", "review", "photos", "reviewer", "date"] as const).map((column) => (
-                <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
+                <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
                   {t(`columns.${column}`)}
                 </th>
               ))}

@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: PageProps) {
               <Link
                 href={`/shop/${product.category.slug}`}
                 data-slot="product-category-link"
-                className="group/back label-caps inline-flex min-h-11 w-fit items-center gap-2 text-primary transition-colors duration-150 hover:text-foreground"
+                className="group/back label-text inline-flex min-h-11 w-fit items-center gap-2 text-primary transition-colors duration-150 hover:text-foreground"
               >
                 <ArrowLeftIcon
                   aria-hidden="true"
@@ -155,7 +155,7 @@ export default async function ProductPage({ params }: PageProps) {
             <section aria-labelledby="product-description-heading">
               <h2
                 id="product-description-heading"
-                className="label-caps text-muted-foreground"
+                className="label-text text-muted-foreground"
               >
                 {t("descriptionHeading")}
               </h2>

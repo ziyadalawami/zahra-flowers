@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import journeyArrange from "@/assets/images/about/journey-arrange.jpg";
 import journeyCard from "@/assets/images/about/journey-fresh.jpg";
 import journeyDeliver from "@/assets/images/about/journey-deliver.jpg";
@@ -24,6 +25,8 @@ const STEPS: readonly { id: StepId; image: StaticImageData }[] = [
  */
 export async function AboutJourney() {
   const t = await getTranslations("about.journey");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "about.journey" });
   const format = await getFormatter();
   return (
     <section
@@ -34,7 +37,7 @@ export async function AboutJourney() {
       <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
         <SectionHeading
           id="about-journey-title"
-          eyebrow={t("eyebrow")}
+          twin={{ text: tTwin("twin"), locale: twinLocale }}
           title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
         />
         <ol className="mt-10 border-t border-border">
@@ -42,7 +45,7 @@ export async function AboutJourney() {
             <li key={id} className="flex gap-5 border-b border-border py-5">
               <span
                 aria-hidden="true"
-                className="w-7 shrink-0 pt-1 font-display text-lg text-primary italic tabular-nums [&:lang(ar)]:not-italic"
+                className="w-7 shrink-0 pt-1 font-display text-lg text-primary tabular-nums"
               >
                 {formatCount(format, index + 1).padStart(2, "0")}
               </span>

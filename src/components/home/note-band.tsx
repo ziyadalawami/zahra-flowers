@@ -45,7 +45,7 @@ export async function NoteBand() {
             <div className="note-card mx-auto mb-[calc(var(--env-h)*0.18)] w-[92%] rounded-sm border border-border bg-card px-6 pt-10 pb-[calc(var(--env-h)*0.82+2rem)] text-center shadow-soft sm:px-10">
               <div className="flex flex-col items-center">
                 <BloomMark className="size-7 text-primary" />
-                <p className="label-caps mt-4 text-primary">{t("eyebrow")}</p>
+                <p className="label-text mt-4 text-primary">{t("eyebrow")}</p>
                 <h2
                   id="home-note-title"
                   className="mt-3 text-4xl leading-[1.15] text-foreground sm:text-5xl [&:lang(ar)]:leading-[1.4]"
@@ -69,7 +69,7 @@ export async function NoteBand() {
           >
             <div className="flex size-full flex-col items-center justify-end gap-3 rounded-b-sm bg-card pb-[calc(var(--env-h)*0.12)] [clip-path:polygon(0_0,50%_52%,100%_0,100%_100%,0_100%)]">
               <span className="h-px w-16 bg-primary/30" />
-              <span className="label-caps text-primary">{tCommon("storeName")}</span>
+              <span className="label-text text-primary">{tCommon("storeName")}</span>
             </div>
           </div>
           {/* The wax seal at the flap's tip. */}

@@ -14,13 +14,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "label-caps bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)] hover:bg-secondary-foreground",
-        secondary: "label-caps bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_10%)]",
+        default: "label-text bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)] hover:bg-secondary-foreground",
+        secondary: "label-text bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_10%)]",
         outline:
-          "label-caps border-primary/50 bg-transparent text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground",
-        ghost: "label-caps text-foreground hover:bg-secondary hover:text-secondary-foreground",
+          "label-text border-primary/50 bg-transparent text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground",
+        ghost: "label-text text-foreground hover:bg-secondary hover:text-secondary-foreground",
         link: "rounded-sm px-0 text-base font-medium text-primary underline-offset-4 hover:underline",
-        destructive: "label-caps bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive),black_20%)]",
+        destructive: "label-text bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive),black_20%)]",
       },
       size: {
         sm: "h-9 px-4",

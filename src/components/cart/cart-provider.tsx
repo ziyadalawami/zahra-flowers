@@ -33,7 +33,7 @@ function isWishlistNotice(notice: CartNoticeInput): notice is WishlistNotice {
 }
 
 const TOAST_LINK_CLASSES =
-  "label-caps inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline";
+  "label-text inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline";
 
 /** The wishlist notices' text and link (specs/016-wishlist contracts/ui-wishlist.md "Toast kinds"). */
 function WishlistToastContent({ notice }: { notice: WishlistNotice }) {

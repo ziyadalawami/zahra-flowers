@@ -45,7 +45,7 @@ export async function AdminCatalogList({ kind, rows }: AdminCatalogListProps) {
           <Link
             href={`/admin/${kind}/${row.id}`}
             aria-label={tCommon("editNamed", { name: row.nameEn })}
-            className="label-caps relative inline-flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
+            className="label-text relative inline-flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
           >
             {tCommon("edit")}
             <PendingLinkIndicator />

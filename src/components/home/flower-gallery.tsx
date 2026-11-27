@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import chalkboard from "@/assets/images/gallery/chalkboard.jpg";
 import marketStall from "@/assets/images/gallery/market-stall.jpg";
 import roseBasket from "@/assets/images/gallery/rose-basket.jpg";
@@ -80,6 +81,8 @@ const PHOTOS: readonly GalleryPhoto[] = [
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.gallery" });
   return (
     <section
       data-slot="home-gallery"
@@ -88,7 +91,7 @@ export async function FlowerGallery() {
     >
       <SectionHeading
         id="home-gallery-title"
-        eyebrow={t("eyebrow")}
+        twin={{ text: tTwin("twin"), locale: twinLocale }}
         title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
         action={
           <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">

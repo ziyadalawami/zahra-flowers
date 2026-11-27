@@ -22,10 +22,9 @@ export default async function AdminLayout({ children, params }: LayoutProps) {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24 [&_.shadow-soft]:shadow-none">
       <div className="flex flex-col gap-2">
-        {/* The site's eyebrow (a short rule and tracked caps). A label, not a link: the first tab,
+        {/* The panel's label, in the plain label voice. A label, not a link: the first tab,
             Dashboard, is the panel's home (2026-11-26). */}
-        <p className="label-caps inline-flex min-h-11 items-center gap-3 text-primary">
-          <span aria-hidden="true" className="h-px w-10 bg-primary/50" />
+        <p className="label-text inline-flex min-h-11 items-center gap-3 text-primary">
           {t("panelTitle")}
         </p>
         <AdminNav />

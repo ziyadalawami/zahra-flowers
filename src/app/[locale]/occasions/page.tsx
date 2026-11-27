@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { OccasionGrid } from "@/components/occasions/occasion-grid";
 import { PageIntro } from "@/components/page-intro";
+import { getOtherLocale } from "@/i18n/locale-config";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion } from "@/lib/catalog/localize";
 import { getOccasionProductCounts, getOccasions } from "@/lib/catalog/queries";
@@ -30,6 +31,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function OccasionsPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "occasions" });
+  const twinLocale = getOtherLocale(locale);
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "occasions" });
   const [rows, counts] = await Promise.all([getOccasions(), getOccasionProductCounts()]);
   const occasions = rows.map((occasion) => localizeOccasion(occasion, locale));
   const countLabels = new Map(
@@ -41,7 +44,7 @@ export default async function OccasionsPage({ params }: PageProps) {
       <PageIntro
         id="occasions-title"
         slot="occasions-intro"
-        eyebrow={t("title")}
+        twin={{ text: tTwin("title"), locale: twinLocale }}
         title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
         body={t("intro")}
       />
