@@ -30,13 +30,30 @@ export type NumberFormatterLike = Pick<ReturnType<typeof createFormatter>, "numb
  * The price text the site shows (specs/004-product-catalog FR-029, constitution VIII): the
  * currency formatted for the formatter's language, with Western digits in both languages. Used by
  * the `Price` component and by emails (specs/014-order-emails research R9), so both always agree.
+ * Both languages use the English currency symbol.
  */
 export function formatStorePrice(format: NumberFormatterLike, amountMinor: number, currency: string): string {
-  return format.number(minorToMajor(amountMinor, currency), {
-    style: "currency",
-    currency,
-    numberingSystem: "latn",
-  });
+  const amount = minorToMajor(amountMinor, currency);
+  const options = { style: "currency", currency, numberingSystem: "latn" } as const;
+  const symbol = englishCurrencySymbol(currency);
+  const withSymbol = format.number(amount, { ...options, currencyDisplay: "narrowSymbol" });
+  // Arabic writes some symbols with Latin letters ("US$"), which an Arabic (RTL) line turns
+  // into "$US". Both languages show the English symbol the English way (brand round
+  // 2026-11-28): a sign goes right before the number ("$58.00", "-$5.00"), and a symbol made
+  // of letters keeps the language's own place and its space ("58.00 AED").
+  if (withSymbol.includes(symbol) && !/[A-Za-z]/.test(withSymbol.replace(symbol, ""))) {
+    return withSymbol;
+  }
+  const code = format.number(amount, { ...options, currencyDisplay: "code" });
+  if (/[A-Za-z]/.test(symbol)) return code.replace(currency, symbol);
+  const number = code.replace(new RegExp(String.raw`\s*${currency}\s*`), "");
+  return number.replace(/\d/, (digit) => `${symbol}${digit}`);
+}
+
+/** The currency's short English symbol: "$" for USD, "€" for EUR, "AED" where there is none. */
+function englishCurrencySymbol(currency: string): string {
+  const parts = new Intl.NumberFormat("en", { style: "currency", currency, currencyDisplay: "narrowSymbol" }).formatToParts(0);
+  return parts.find((part) => part.type === "currency")?.value ?? currency;
 }
 
 /**
