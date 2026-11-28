@@ -59,8 +59,8 @@ export function emailFonts(locale: AppLocale): FontStacks {
 /** The flower mark shown above the wordmark (research R6), served from `public/email/`. */
 export const EMAIL_LOGO_PATH = "/email/logo-mark.png";
 
-/** Display size of the mark (the sprig is 2.4:1); the PNG is drawn at twice this for sharp screens. */
-export const EMAIL_LOGO_SIZE = { width: 144, height: 60 } as const;
+/** Display size of the petal mark (square); the PNG is drawn at twice this for sharp screens. */
+export const EMAIL_LOGO_SIZE = { width: 44, height: 44 } as const;
 
 export function emailLogoUrl(baseUrl: string): string {
   return `${baseUrl.replace(/\/+$/, "")}${EMAIL_LOGO_PATH}`;

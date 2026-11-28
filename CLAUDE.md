@@ -74,7 +74,7 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
   - Brand "twin script" (2026-11-27): one family draws both scripts in each role. Alexandria sets headings, the logo and twin words (`font-display`, light 300 headings). IBM Plex Sans and IBM Plex Sans Arabic set the text, switching through `:lang(ar)`. Nothing is italic. An `<em>` in a heading message is the accent word, set heavier and in rose. Arabic never gets letter-spacing. `label-text` is the small sentence-case label style for nav, buttons, table heads and badges.
   - Twin words replace eyebrow labels: `TwinWord` (`src/components/brand/twin-word.tsx`) shows a heading's name in the other language, large and faint, read from the other locale's messages (a `twin` key, `getTwinLocale`). They appear on the home page and the page openings only, never on cart, checkout, account, auth or admin. They are decorative and `aria-hidden`. Labels never get a short rule in front. The logo is "Zahra زهرة", with the page's own language first.
   - Page openings: the home page has the full-bleed one-photo hero (`HomeHero`, `src/lib/home-hero.ts`), the twin word huge across the top of the photo. About and Contact are story pages. Shopping pages use the text-only `PageIntro` (`src/components/page-intro.tsx`). Contact uses `ArchedPhoto`, and auth pages use a centred card. New pages follow one of these patterns.
-  - Logo: `SiteLogo` (`src/components/brand/`) is the `BloomMark` petal line beside "Zahra زهرة". The email logo image is drawn from `SprigMark` by `npm run email:logo`.
+  - Logo: `SiteLogo` (`src/components/brand/`) is the `BloomMark` petal line beside "Zahra زهرة". Emails show the same stacked logo: the `BloomMark` image (drawn by `npm run email:logo`) over "Zahra زهرة" and "Flowers" as text.
   - Each occasion has one studio photo (`src/components/occasions/occasion-photos.ts`), not an illustration. Every photo is listed in `src/assets/images/CREDITS.md`.
   - Corners are soft (`--radius` 0.5rem): buttons, fields and chips are soft rectangles, never pills. Only true circles (hearts, dots, count badges, icon-only round buttons) use `rounded-full`. A selected state is rose.
   - Category rows (`CategoryNav`): `look="editorial"` (Shop, Occasions: Alexandria light, slashes, current link in rose) or `look="quiet"` (My account, admin: labels, current link on a rose shape). Both stay on one line, snap to whole links, and show bare chevrons (`CategoryTabsScroll`) only on a side with more, moving two links per click.
@@ -129,7 +129,7 @@ npm run db:seed                  # add missing categories/occasions, and sample 
 
 # Store admin and assets
 npm run admin:grant -- you@example.com   # make a verified account an admin (admin:revoke undoes it)
-npm run email:logo               # redraw public/email/logo-mark.png (only when SprigMark changes)
+npm run email:logo               # redraw public/email/logo-mark.png (only when BloomMark changes)
 npm run photos:prepare           # crop design/photos-raw/ into site photos (-- --check lists missing ones)
 
 # Develop and check

@@ -67,8 +67,8 @@ above (for the single stems, a close-up looking down into the bloom).
 
 ## Email logo mark (`public/email/logo-mark.png`)
 
-Original store artwork: the `SprigMark` from `src/components/brand/botanical-marks.tsx`, drawn by
-`npm run email:logo` (specs/014-order-emails research R6) for the email header. A line-drawn sprig
+Original store artwork: the `BloomMark` from `src/components/brand/botanical-marks.tsx`, drawn by
+`npm run email:logo` (specs/014-order-emails research R6) for the email header. A line-drawn flower
 only, with no text, people or faces.
 
 ## Google "G" mark (`public/images/brand/google-g.svg`)
