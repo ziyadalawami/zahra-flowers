@@ -210,7 +210,7 @@ test.describe("shopping", () => {
     await expect(cards.first()).toContainText("Writer3 L.");
     await expect(reviewsSection(page)).not.toContainText("Still waiting for a decision.");
     // An Arabic review keeps its own direction on the English page.
-    const arabic = cards.nth(1).locator("p[dir='auto']");
+    const arabic = cards.nth(1).locator("bdi[dir='auto']");
     expect(await arabic.evaluate((element) => getComputedStyle(element).direction)).toBe("rtl");
 
     // The photo opens in a dialog and Escape closes it.
