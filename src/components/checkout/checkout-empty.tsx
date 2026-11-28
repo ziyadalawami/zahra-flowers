@@ -1,3 +1,4 @@
+import { CartIcon } from "@/components/icons/cart-icon";
 import { getTranslations } from "next-intl/server";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
@@ -9,8 +10,9 @@ export async function CheckoutEmpty() {
   return (
     <section
       data-slot="checkout-empty"
-      className="flex flex-col items-start gap-4 rounded-md border border-border bg-card p-6"
+      className="mx-auto flex max-w-md flex-col items-center gap-4 py-8 text-center"
     >
+      <CartIcon className="size-10 text-primary" />
       <h2 className="font-display text-2xl text-foreground">{t("title")}</h2>
       <p className="text-muted-foreground">{t("message")}</p>
       <Button asChild>
