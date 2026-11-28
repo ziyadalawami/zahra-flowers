@@ -53,7 +53,7 @@ export async function DashboardSummaryCards({ summary, newCustomers }: SummaryCa
               </div>
               <p
                 data-slot="dashboard-card-value"
-                className="font-display text-3xl leading-tight tabular-nums text-foreground [overflow-wrap:anywhere] sm:text-4xl"
+                className="font-display text-3xl leading-tight tabular-nums text-foreground [overflow-wrap:anywhere] sm:text-4xl lg:text-3xl"
               >
                 {value}
               </p>

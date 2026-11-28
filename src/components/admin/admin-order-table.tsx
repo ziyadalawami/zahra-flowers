@@ -63,7 +63,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
       href={`/admin/orders/${item.orderNumber}`}
       className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
     >
-      <bdi dir="ltr" className="tabular-nums">
+      <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
         {item.displayNumber}
       </bdi>
       <PendingLinkIndicator />
