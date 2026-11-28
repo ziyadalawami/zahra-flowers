@@ -1,8 +1,8 @@
 import { getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import { ActiveFilters } from "@/components/catalog/active-filters";
 import { CategoryNav } from "@/components/catalog/category-nav";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
-import { ListingResultsBar } from "@/components/catalog/listing-results-bar";
 import { ListingSort } from "@/components/catalog/listing-sort";
 import { ListingSummary } from "@/components/catalog/listing-summary";
 import { MobileFilters } from "@/components/catalog/mobile-filters";
@@ -12,6 +12,7 @@ import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
 import { PageIntro } from "@/components/page-intro";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import type {
   CategoryView,
   OccasionView,
@@ -31,6 +32,11 @@ type ShopViewProps = {
   title: string;
   /** One line under the heading. */
   intro: string;
+  /**
+   * The twin word: the heading's name in the other language. A category page passes its
+   * category's other name; the shop page leaves it out and uses the shop's own twin.
+   */
+  twin?: string;
   categories: readonly CategoryView[];
   occasions: readonly OccasionView[];
   /** The products shown on this page. */
@@ -48,14 +54,16 @@ type ShopViewProps = {
 /**
  * The shop page body, shared by `/shop` and `/shop/{category}` (specs/004-product-catalog US1,
  * specs/005-shop-discovery US2, US3, contracts/ui-discovery.md `ShopView`; redesign 2026-11-25):
- * the shared `PageIntro` (heading and its line of text), then the filters beside (desktop) or above
- * (phones) the results column, which opens with the
- * category tabs, then the count and sort, the active filters, the products, and the empty and
+ * the shared `PageIntro` (heading and its line of text), then the filters beside the results
+ * column (desktop) or behind a button at its top (phones). The column opens with the category
+ * tabs and the sort on one line (desktop), or the filters button and the sort on one line above
+ * the tabs (phones); then the count, the active filters, the products, and the empty and
  * no-results states.
  */
 export async function ShopView({
   title,
   intro,
+  twin,
   categories,
   occasions,
   products,
@@ -66,6 +74,8 @@ export async function ShopView({
   currency,
 }: ShopViewProps) {
   const t = await getTranslations("shop");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "shop" });
   const tFilters = await getTranslations("filters");
   const tSearch = await getTranslations("search");
   const basePath =
@@ -88,14 +98,6 @@ export async function ShopView({
           idPrefix="desktop"
         />
       </aside>
-      <MobileFilters
-        query={query}
-        facets={facets}
-        occasions={filterOccasions}
-        currency={currency}
-        basePath={basePath}
-        className="lg:hidden"
-      />
     </>
   );
 
@@ -103,7 +105,7 @@ export async function ShopView({
     <>
       <PageIntro
         id="shop-title"
-        eyebrow={t("eyebrow")}
+        twin={{ text: twin ?? tTwin("twin"), locale: twinLocale }}
         title={title}
         body={intro}
       />
@@ -117,8 +119,10 @@ export async function ShopView({
             tabIndex={-1}
             className="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-8 outline-none"
           >
-            {/* The category tabs open the results column, so they start after the filters; the
-              count and sort sit close under them as one header for the grid. */}
+            {/* The grid's header (brand round 2026-11-27, board option A "quiet line"): the
+              category tabs alone on their line, then one thin ruled line with the filters button
+              (phones; the sidebar has them from `lg` up) at the start and the sort at the end, both
+              as quiet words. The count and the active filters close the header. */}
             <div className="flex flex-col gap-5">
               <CategoryNav
                 label={t("categoriesLabel")}
@@ -127,19 +131,29 @@ export async function ShopView({
                 currentSlug={currentCategorySlug}
                 preserveQuery={toQueryString(query)}
               />
-              <div className="flex flex-col gap-3">
-                <ListingResultsBar
-                  summary={<ListingSummary window={window} active={active} />}
-                  sort={
-                    window.total > 0 ? (
-                      <ListingSort
-                        query={query}
-                        basePath={basePath}
-                        idPrefix="shop"
-                      />
-                    ) : null
-                  }
+              <div
+                data-slot="shop-toolbar"
+                // From `lg` up the line holds only the sort, so it goes when there is nothing to sort.
+                className={cn(
+                  "flex flex-wrap items-center justify-between gap-x-4 border-y border-border lg:justify-end",
+                  window.total === 0 && "lg:hidden",
+                )}
+              >
+                <MobileFilters
+                  query={query}
+                  facets={facets}
+                  occasions={filterOccasions}
+                  currency={currency}
+                  basePath={basePath}
+                  // Without JavaScript it is an inline <details>: open, it takes the whole line.
+                  className="lg:hidden open:basis-full"
                 />
+                {window.total > 0 ? (
+                  <ListingSort query={query} basePath={basePath} idPrefix="shop" />
+                ) : null}
+              </div>
+              <div className="flex flex-col gap-3 empty:hidden">
+                <ListingSummary window={window} active={active} />
                 <ActiveFilters
                   query={query}
                   basePath={basePath}

@@ -114,19 +114,19 @@ export async function OrderConfirmation({
         </h1>
         <dl className="grid gap-4 sm:grid-cols-3">
           <div className="flex flex-col gap-1">
-            <dt className="label-caps text-muted-foreground">{t("number")}</dt>
+            <dt className="label-text text-muted-foreground">{t("number")}</dt>
             <dd data-slot="order-number" dir="ltr" className="self-start text-2xl font-medium tabular-nums text-foreground">
               {order.displayNumber}
             </dd>
           </div>
           <div className="flex flex-col gap-1">
-            <dt className="label-caps text-muted-foreground">{t("status")}</dt>
+            <dt className="label-text text-muted-foreground">{t("status")}</dt>
             <dd>
               <OrderStatusBadge status={order.status} />
             </dd>
           </div>
           <div className="flex flex-col gap-1">
-            <dt className="label-caps text-muted-foreground">{t("deliveryDate")}</dt>
+            <dt className="label-text text-muted-foreground">{t("deliveryDate")}</dt>
             <dd data-slot="order-delivery-date" className="flex flex-col text-foreground">
               <span>{formatDeliveryDate(format, order.deliveryDate)}</span>
               <DeliverySlotText slot={order.slot} />

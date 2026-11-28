@@ -1,6 +1,8 @@
 import { ArrowRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { InViewStage } from "./in-view-stage";
 import { SectionHeading } from "./section-heading";
@@ -34,6 +36,8 @@ const STEPS: readonly { id: StepId; Illustration: () => React.JSX.Element }[] =
  */
 export async function StudioSteps() {
   const t = await getTranslations("home.steps");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.steps" });
   return (
     <section
       data-slot="home-steps"
@@ -45,7 +49,7 @@ export async function StudioSteps() {
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <SectionHeading
             id="home-steps-title"
-            eyebrow={t("eyebrow")}
+            twin={{ text: tTwin("twin"), locale: twinLocale }}
             title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
             align="center"
           />
@@ -96,7 +100,7 @@ export async function StudioSteps() {
                     {/* The list already numbers the steps for assistive tech. */}
                     <p
                       aria-hidden="true"
-                      className="steps-number relative flex size-11 items-center justify-center rounded-full border border-primary/35 bg-background font-display text-lg text-primary italic tabular-nums transition-colors duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                      className="steps-number relative flex size-11 items-center justify-center rounded-full border border-primary/35 bg-background font-display text-lg text-primary tabular-nums transition-colors duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
                     >
                       {String(index + 1).padStart(2, "0")}
                     </p>
@@ -112,18 +116,18 @@ export async function StudioSteps() {
             </ol>
           </InViewStage>
           <div className="mt-16 flex justify-center">
-            <Link
-              href="/about"
-              className="group/story label-caps relative inline-flex min-h-11 items-center gap-2 text-foreground transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-primary after:transition-transform after:duration-200 hover:text-primary hover:after:scale-x-100 rtl:after:origin-right"
-            >
-              {t("cta")}
-              <ArrowRightIcon
-                aria-hidden="true"
-                strokeWidth={1.25}
-                className="size-4 transition-transform duration-200 group-hover/story:translate-x-1 rtl:-scale-x-100 rtl:group-hover/story:-translate-x-1"
-              />
-              <PendingLinkIndicator />
-            </Link>
+            {/* The same outline button as the other home sections' closing links. */}
+            <Button asChild variant="outline" size="lg">
+              <Link href="/about" className="group/story relative">
+                {t("cta")}
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  strokeWidth={1.25}
+                  className="transition-transform duration-200 group-hover/story:translate-x-1 rtl:-scale-x-100 rtl:group-hover/story:-translate-x-1"
+                />
+                <PendingLinkIndicator />
+              </Link>
+            </Button>
           </div>
         </div>
       </div>

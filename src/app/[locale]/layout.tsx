@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { El_Messiri, IBM_Plex_Sans_Arabic, Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { Alexandria, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -13,11 +13,13 @@ import { routing } from "@/i18n/routing";
 import { env } from "@/lib/env";
 import "../globals.css";
 
-// Typefaces (specs/003-design-system research R9; redesign 2026-11-25): a fine, high-contrast
-// serif for headings with an italic for soft accents, and a clean, light sans for text. The
-// Arabic faces are chosen to match: a slender, modern display face and a crisp sans.
-const latinFont = Instrument_Sans({
+// Typefaces (specs/003-design-system research R9; brand round 2026-11-27, "twin script"): one
+// family draws both scripts in each role, so English and Arabic pages read as one design.
+// Alexandria (Latin and Arabic) sets headings, the logo and the twin words; IBM Plex Sans and
+// IBM Plex Sans Arabic set the text.
+const latinFont = IBM_Plex_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
   variable: "--font-latin",
   display: "swap",
 });
@@ -29,19 +31,11 @@ const arabicFont = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
-// Headings, the logo and the hero.
-const latinDisplayFont = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-display-latin",
-  display: "swap",
-});
-
-const arabicDisplayFont = El_Messiri({
-  subsets: ["arabic"],
-  weight: ["400", "500"],
-  variable: "--font-display-arabic",
+// Headings, the logo, the hero and the twin words, in both scripts.
+const displayFont = Alexandria({
+  subsets: ["latin", "arabic"],
+  weight: ["300", "400", "500"],
+  variable: "--font-display-face",
   display: "swap",
 });
 
@@ -82,7 +76,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     <html
       lang={locale}
       dir={getDirection(locale)}
-      className={`${latinFont.variable} ${arabicFont.variable} ${latinDisplayFont.variable} ${arabicDisplayFont.variable}`}
+      className={`${latinFont.variable} ${arabicFont.variable} ${displayFont.variable}`}
     >
       <body className="flex min-h-dvh flex-col antialiased">
         <a

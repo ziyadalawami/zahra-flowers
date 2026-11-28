@@ -42,8 +42,10 @@ export function ReviewCard({ review, footer, showPhotoStates = false, headingLev
           {formatDate(format, new Date(review.date), env.STORE_TIME_ZONE)}
         </time>
       </div>
-      <p dir="auto" className="text-start leading-relaxed break-words whitespace-pre-line text-foreground">
-        {review.body}
+      {/* The paragraph keeps the page's side; only the customer's words take their own direction,
+        so an English review on the Arabic page still lines up under its name. */}
+      <p className="text-start leading-relaxed break-words whitespace-pre-line text-foreground">
+        <bdi dir="auto">{review.body}</bdi>
       </p>
       <ReviewPhotos
         photos={review.photos}

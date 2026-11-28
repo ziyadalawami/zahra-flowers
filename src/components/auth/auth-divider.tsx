@@ -10,7 +10,7 @@ export function AuthDivider() {
   return (
     <div className="flex items-center gap-4" data-slot="auth-divider">
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
-      <span className="label-caps text-muted-foreground">{t("or")}</span>
+      <span className="label-text text-muted-foreground">{t("or")}</span>
       <span aria-hidden="true" className="h-px flex-1 bg-border" />
     </div>
   );

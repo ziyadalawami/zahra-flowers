@@ -3,6 +3,8 @@ import { BloomMark, SprigMark } from "@/components/brand/botanical-marks";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { getDirection } from "@/i18n/locale-config";
+import { getTwinLocale } from "@/i18n/twin-translations";
 
 /**
  * The page's closing note (home redesign 2026-11-24): a sealed envelope that opens as the visitor
@@ -13,10 +15,14 @@ import { Link } from "@/i18n/navigation";
  * the card's link has focus, the envelope is simply open with the card standing out of it.
  *
  * The envelope's paper layers are decorative and hidden from assistive tech; only the card is read.
+ * Brand round 2026-11-27: no eyebrow above the card's heading, and the envelope is signed
+ * "Zahra زهرة" like the logo.
  */
 export async function NoteBand() {
   const t = await getTranslations("home.note");
   const tCommon = await getTranslations("common");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "common" });
   return (
     <section
       data-slot="home-note"
@@ -45,10 +51,9 @@ export async function NoteBand() {
             <div className="note-card mx-auto mb-[calc(var(--env-h)*0.18)] w-[92%] rounded-sm border border-border bg-card px-6 pt-10 pb-[calc(var(--env-h)*0.82+2rem)] text-center shadow-soft sm:px-10">
               <div className="flex flex-col items-center">
                 <BloomMark className="size-7 text-primary" />
-                <p className="label-caps mt-4 text-primary">{t("eyebrow")}</p>
                 <h2
                   id="home-note-title"
-                  className="mt-3 text-4xl leading-[1.15] text-foreground sm:text-5xl [&:lang(ar)]:leading-[1.4]"
+                  className="mt-4 text-4xl leading-[1.15] text-foreground sm:text-5xl [&:lang(ar)]:leading-[1.4]"
                 >
                   {t("title")}
                 </h2>
@@ -69,7 +74,13 @@ export async function NoteBand() {
           >
             <div className="flex size-full flex-col items-center justify-end gap-3 rounded-b-sm bg-card pb-[calc(var(--env-h)*0.12)] [clip-path:polygon(0_0,50%_52%,100%_0,100%_100%,0_100%)]">
               <span className="h-px w-16 bg-primary/30" />
-              <span className="label-caps text-primary">{tCommon("storeName")}</span>
+              {/* Signed like the logo: the name in the page's script, then the twin in rose. */}
+              <span className="flex items-baseline gap-1.5 font-display text-lg leading-none tracking-[-0.02em]">
+                <span className="font-normal text-foreground">{tCommon("logoWord")}</span>
+                <span lang={twinLocale} dir={getDirection(twinLocale)} className="font-light text-primary">
+                  {tTwin("logoWord")}
+                </span>
+              </span>
             </div>
           </div>
           {/* The wax seal at the flap's tip. */}

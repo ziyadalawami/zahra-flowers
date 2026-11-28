@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 type PageSectionProps = {
   /** The page's one heading; an `<em>` in it is the accent word. */
   title: ReactNode;
-  /** The small tracked line above the heading, between two short rules. */
+  /** The small line above the heading. */
   eyebrow?: string;
   body: string;
   /** Actions under the text, e.g. buttons. */
@@ -30,11 +30,7 @@ export function PageSection({ title, eyebrow, body, children, role, className }:
       </div>
       <div className="hero-enter mx-auto w-full max-w-3xl px-4 py-16 text-center sm:px-6 sm:py-20 lg:py-28">
         {eyebrow ? (
-          <div className="label-caps mb-5 flex items-center justify-center gap-3 text-primary">
-            <span aria-hidden="true" className="h-px w-10 bg-primary/50" />
-            {eyebrow}
-            <span aria-hidden="true" className="h-px w-10 bg-primary/50" />
-          </div>
+          <div className="label-text mb-5 text-primary">{eyebrow}</div>
         ) : null}
         <h1 className={PAGE_TITLE_CLASSES}>{title}</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground break-words">

@@ -2,7 +2,8 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { PRODUCT_SEEDS } from "../../../prisma/seed-data/products";
 import { cartTotalMinor } from "../../../src/lib/cart/cart-rules";
-import { minorToMajor } from "../../../src/lib/money";
+import { createFormatter } from "next-intl";
+import { formatStorePrice } from "../../../src/lib/money";
 import { sql } from "./users";
 
 // specs/006-shopping-cart tasks T015, T026: expected prices and totals from the sample data,
@@ -29,11 +30,9 @@ export function expectedTotalMinor(lines: readonly { slug: string; quantity: num
   return cartTotalMinor(lines.map((line) => ({ unitPriceMinor: priceOf(line.slug), quantity: line.quantity })));
 }
 
-/** The text `Price` renders for an amount (same options as `formatStorePrice`). */
+/** The text `Price` renders for an amount: the site's own `formatStorePrice`. */
 export function formatPrice(amountMinor: number, locale: "en" | "ar" = "en"): string {
-  return new Intl.NumberFormat(locale, { style: "currency", currency: CURRENCY, numberingSystem: "latn" }).format(
-    minorToMajor(amountMinor, CURRENCY),
-  );
+  return formatStorePrice(createFormatter({ locale }), amountMinor, CURRENCY);
 }
 
 /** The cart's total quantity as the header reads it (shares the page's cookies). */

@@ -3,13 +3,13 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { CategoryNav } from "@/components/catalog/category-nav";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
-import { ListingResultsBar } from "@/components/catalog/listing-results-bar";
 import { ListingSort } from "@/components/catalog/listing-sort";
 import { ListingSummary } from "@/components/catalog/listing-summary";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
 import { OccasionHeader } from "@/components/occasions/occasion-header";
 import { Button } from "@/components/ui/button";
+import { getOtherLocale } from "@/i18n/locale-config";
 import { Link, redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion } from "@/lib/catalog/localize";
@@ -45,6 +45,8 @@ async function loadOccasion(params: PageProps["params"]) {
   return {
     locale,
     occasion: localizeOccasion(row, locale),
+    // The twin word: the occasion's name in the other language, as on category pages.
+    twin: localizeOccasion(row, getOtherLocale(locale)).name,
     occasions: rows.map((occasion) => localizeOccasion(occasion, locale)),
   };
 }
@@ -71,7 +73,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
  * (redesign 2026-11-25).
  */
 export default async function OccasionPage({ params, searchParams }: PageProps) {
-  const { locale, occasion, occasions } = await loadOccasion(params);
+  const { locale, occasion, occasions, twin } = await loadOccasion(params);
   const t = await getTranslations({ locale, namespace: "occasions" });
   const listing = await loadListing(locale, { kind: "occasion", occasionSlug: occasion.slug }, await searchParams);
   const { products, window, query } = listing;
@@ -82,7 +84,7 @@ export default async function OccasionPage({ params, searchParams }: PageProps) 
 
   return (
     <>
-      <OccasionHeader occasion={occasion} />
+      <OccasionHeader occasion={occasion} twin={twin} />
       <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
         <ShopResultsShell>
           <div id="results" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-8 outline-none">
@@ -95,11 +97,17 @@ export default async function OccasionPage({ params, searchParams }: PageProps) 
                 currentSlug={occasion.slug}
                 preserveQuery={toQueryString({ ...EMPTY_QUERY, sort: query.sort })}
               />
+              {/* The same quiet ruled line as the shop's toolbar (brand round 2026-11-27), then the
+                count when there is more than one page. */}
               {window.total > 0 ? (
-                <ListingResultsBar
-                  summary={<ListingSummary window={window} active={false} />}
-                  sort={<ListingSort query={query} basePath={basePath} idPrefix="occasion" />}
-                />
+                <>
+                  <div data-slot="occasion-toolbar" className="flex items-center justify-end border-y border-border">
+                    <ListingSort query={query} basePath={basePath} idPrefix="occasion" />
+                  </div>
+                  <div className="empty:hidden">
+                    <ListingSummary window={window} active={false} />
+                  </div>
+                </>
               ) : null}
             </div>
             {window.total > 0 ? (

@@ -40,7 +40,7 @@ export function AccountSubmitButton({
       aria-label={ariaLabel}
       disabled={pending}
       aria-busy={pending}
-      className="w-full whitespace-normal sm:w-auto"
+      className="w-full whitespace-normal sm:w-auto sm:self-start"
     >
       {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {pending ? pendingLabel : label}

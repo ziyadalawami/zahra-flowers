@@ -3,13 +3,13 @@ import { join } from "node:path";
 import { chromium } from "@playwright/test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SprigMark } from "../src/components/brand/botanical-marks";
+import { BloomMark } from "../src/components/brand/botanical-marks";
 import { COLOR_TOKENS } from "../src/lib/design-tokens";
 import { EMAIL_LOGO_PATH, EMAIL_LOGO_SIZE } from "../src/lib/email/email-theme";
 
 /**
  * Draws the flower mark the emails show above the store name (specs/014-order-emails research
- * R6): the site's `SprigMark` in the primary color on the header band's blush background, at twice
+ * R6; brand round 2026-11-28): the site's `BloomMark` petal line in the primary color on the header band's blush background, at twice
  * its display size, saved to `public/email/logo-mark.png`. Dev only: run `npm run email:logo` when
  * the mark changes and commit the PNG. The mark has no text, so one image serves both languages.
  */
@@ -21,7 +21,7 @@ function token(name: string): string {
 }
 
 async function main(): Promise<void> {
-  const svg = renderToStaticMarkup(createElement(SprigMark, {}));
+  const svg = renderToStaticMarkup(createElement(BloomMark, {}));
   const { width, height } = EMAIL_LOGO_SIZE;
   const html = `<!doctype html><html><head><style>
     html, body { margin: 0; background: ${token("secondary")}; }

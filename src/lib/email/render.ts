@@ -1,5 +1,5 @@
 import { createTranslator } from "next-intl";
-import { getDirection } from "@/i18n/locale-config";
+import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 import { EMAIL_COLORS, EMAIL_LOGO_SIZE, emailFonts, emailLogoUrl } from "./email-theme";
 import type { AppLocale } from "@/i18n/routing";
 import { INTL_FORMATS } from "@/lib/locale-format";
@@ -171,6 +171,8 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
   const afterButton = content.afterButton ?? [];
   const emails = getEmailTranslator(locale);
   const site = getSiteTranslator(locale);
+  const twinLocale = getOtherLocale(locale);
+  const twinWord = getSiteTranslator(twinLocale)("common.logoWord");
   const dir = getDirection(locale);
   const fonts = emailFonts(locale);
   const base = baseUrl.replace(/\/+$/, "");
@@ -183,7 +185,7 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
   const contactUs = emails("common.contactUs");
   const arabic = locale === "ar";
 
-  // Tracked capitals as on the site's logo, never in Arabic (it would break letter joining).
+  // Letter-spacing never applies to Arabic (it would break letter joining).
   const tracking = (em: number) => (arabic ? "" : ` letter-spacing: ${em}em;`);
   // Every text cell sets its own background and text color, so forced dark modes invert them as a
   // pair and text stays readable (research R7).
@@ -269,10 +271,10 @@ ${table("0")}
 <tr><td class="email-gutter" style="${cell(C.background, C.foreground, "padding: 24px 16px;")}">
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; width: 100%; max-width: 600px; margin: 0 auto;">
-<tr><td style="${cell(C.secondary, C.foreground, `padding: 28px 24px 22px; text-align: center; border-bottom: 1px solid ${C.leaf};`)}">
+<tr><td style="${cell(C.secondary, C.foreground, `padding: 30px 24px 24px; text-align: center; border-bottom: 1px solid ${C.border};`)}">
 <img src="${escapeHtml(emailLogoUrl(base))}" width="${EMAIL_LOGO_SIZE.width}" height="${EMAIL_LOGO_SIZE.height}" alt="" style="display: block; margin: 0 auto 12px; border: 0; width: ${EMAIL_LOGO_SIZE.width}px; height: ${EMAIL_LOGO_SIZE.height}px;">
-<p style="margin: 0; font-family: ${fonts.heading}; font-size: ${arabic ? 36 : 28}px; line-height: 1.15; color: ${C.foreground}; text-align: center; text-transform: uppercase;${tracking(0.3)}">${escapeHtml(site("common.logoWord"))}</p>
-<p style="margin: 6px 0 0; font-family: ${fonts.body}; font-size: ${arabic ? 15 : 11}px; font-weight: 600; color: ${C.primary}; text-align: center; text-transform: uppercase;${tracking(0.55)}">${escapeHtml(site("common.logoSub"))}</p>
+<p style="margin: 0; font-family: ${fonts.heading}; font-size: 40px; font-weight: 400; line-height: 1.15; color: ${C.foreground}; text-align: center;">${escapeHtml(site("common.logoWord"))} <span lang="${twinLocale}" dir="${getDirection(twinLocale)}" style="font-family: ${emailFonts(twinLocale).heading}; font-weight: 300; color: ${C.primary};">${escapeHtml(twinWord)}</span></p>
+<p style="margin: 12px 0 0; font-family: ${fonts.body}; font-size: 13px; font-weight: 500; color: ${C.primary}; text-align: center;">${escapeHtml(site("common.logoSub"))}</p>
 </td></tr>
 <tr><td class="email-panel" style="${cell(C.card, C.foreground, "padding: 32px 28px; font-size: 16px; line-height: 1.6;")}">
 <h1 style="margin: 0 0 20px; font-family: ${fonts.heading}; font-size: ${arabic ? 28 : 30}px; font-weight: ${arabic ? 400 : 600}; line-height: 1.25; color: ${C.foreground}; text-align: start;">${escapeHtml(heading)}</h1>

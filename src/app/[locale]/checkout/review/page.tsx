@@ -215,7 +215,6 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
     <>
       <PageIntro
         id="review-title"
-        rule={false}
         eyebrow={cart.lines.length > 0 ? <CheckoutSteps current="review" /> : undefined}
         title={t("reviewTitle")}
       />

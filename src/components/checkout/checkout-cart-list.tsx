@@ -35,7 +35,7 @@ export async function CheckoutCartList({ cart, heading, headingId, totals, disco
               ) : null}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="font-medium text-foreground">{line.name}</span>
+              <span className="font-display text-foreground">{line.name}</span>
               <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
                 <span>{t("quantity", { count: line.quantity })}</span>
                 <Price amountMinor={line.unitPriceMinor} />

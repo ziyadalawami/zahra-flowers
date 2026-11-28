@@ -20,7 +20,7 @@ export async function AboutNumbers() {
   return (
     <section data-slot="about-numbers" aria-labelledby="about-numbers-title" className="bg-accent">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24">
-        <h2 id="about-numbers-title" className="label-caps text-center text-accent-foreground">
+        <h2 id="about-numbers-title" className="label-text text-center text-accent-foreground">
           {t("eyebrow")}
         </h2>
         <ul className="mt-12 grid gap-12 sm:mt-14 sm:grid-cols-3 sm:gap-8">

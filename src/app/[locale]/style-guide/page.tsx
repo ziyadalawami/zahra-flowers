@@ -12,6 +12,7 @@ import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
 import { SprigMark } from "@/components/brand/botanical-marks";
 import { SiteLogo } from "@/components/brand/site-logo";
+import { TwinWord } from "@/components/brand/twin-word";
 import { OCCASION_PHOTO_ALT_KEYS, OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { ColorSwatch } from "@/components/style-guide/color-swatch";
 import {
@@ -57,7 +58,7 @@ import {
   SPACING_SCALE,
   TYPE_SCALE,
 } from "@/lib/design-tokens";
-import { HERO_SLIDES } from "@/lib/hero-slides";
+import { HOME_HERO } from "@/lib/home-hero";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { PRODUCT_SEEDS } from "../../../../prisma/seed-data/products";
 
@@ -112,7 +113,8 @@ export default async function StyleGuidePage({ params }: PageProps) {
   const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
   const tDate = await getTranslations({ locale, namespace: "checkout.date" });
-  const photo = HERO_SLIDES[1] ?? HERO_SLIDES[0];
+  // The twin word sample is the store name in Arabic (brand round 2026-11-27).
+  const tArabicCommon = await getTranslations({ locale: "ar", namespace: "common" });
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -160,11 +162,9 @@ export default async function StyleGuidePage({ params }: PageProps) {
                     {script === "latin" ? (
                       <div>
                         <p dir="ltr" className="text-start text-xs text-muted-foreground">
-                          {t("fontLabel", { role: t("fontRoles.caps"), font: t("fonts.capsLatin") })}
+                          {t("fontLabel", { role: t("fontRoles.twin"), font: t("fonts.displayLatin") })}
                         </p>
-                        <p className="mt-1 font-caps text-xl leading-snug tracking-[0.14em] uppercase">
-                          {t(`samples.${script}`)}
-                        </p>
+                        <TwinWord text={tArabicCommon("logoWord")} locale="ar" className="mt-1 text-6xl" />
                       </div>
                     ) : null}
                     <div>
@@ -339,8 +339,8 @@ export default async function StyleGuidePage({ params }: PageProps) {
           <Card className="pt-0 sm:pt-0">
             <div className="relative aspect-[16/9] overflow-hidden">
               <Image
-                src={photo.image}
-                alt={tHero(`slides.${photo.id}.alt`)}
+                src={HOME_HERO.image}
+                alt={tHero("alt")}
                 fill
                 sizes="(min-width: 768px) 36rem, 100vw"
                 className="object-cover"

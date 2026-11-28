@@ -138,4 +138,16 @@ describe("numbers", () => {
     const text = formatStorePrice(ar, 123456, "USD");
     expect(text).toContain("1,234.56");
   });
+
+  it("uses the English currency symbol in both languages", () => {
+    expect(formatStorePrice(en, 900, "USD")).toBe("$9.00");
+    const arabic = formatStorePrice(ar, 900, "USD");
+    expect(arabic).toContain("9.00");
+    expect(arabic).toContain("$");
+    expect(arabic).not.toContain("US");
+    // The sign right before the number, as in English.
+    expect(arabic).toMatch(/\$9\.00$/);
+    expect(formatStorePrice(ar, 900, "EUR")).toContain("€");
+    expect(formatStorePrice(ar, 900, "AED")).toContain("AED");
+  });
 });

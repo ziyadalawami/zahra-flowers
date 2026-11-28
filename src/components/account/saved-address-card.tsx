@@ -31,7 +31,7 @@ export async function SavedAddressCard({ address }: { address: SavedAddress }) {
           {name}
         </h3>
         {address.isDefault ? (
-          <span className="label-caps rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{t("default")}</span>
+          <span className="label-text rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{t("default")}</span>
         ) : null}
       </div>
       <div className="flex flex-col gap-1 text-foreground">

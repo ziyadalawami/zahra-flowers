@@ -12,8 +12,7 @@ import { formatCount } from "@/lib/locale-format";
  * - One card style for every dashboard piece: the shared `Card` (white petal surface, border,
  *   `shadow-soft`, `rounded-lg`); no new colors, fonts or imagery.
  * - Stat tiles (dataviz "stat tile"): an icon in the same soft circle as the section tiles below,
- *   a `label-caps` label in the muted ink, the figure in `font-display` (Instrument Serif / El
- *   Messiri), exact rather than compacted, since staff reconcile these amounts. Text never wears
+ *   a `label-text` label in the muted ink, the figure in `font-display` (Alexandria), exact rather than compacted, since staff reconcile these amounts. Text never wears
  *   the data color.
  * - Grid: one column on small phones so long amounts stay whole, two from `sm`, four from `lg`
  *   (contracts/ui.md said two on phones; at 320 px a two-column money figure would break).
@@ -50,11 +49,11 @@ export async function DashboardSummaryCards({ summary, newCustomers }: SummaryCa
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary">
                   <Icon aria-hidden="true" strokeWidth={1.25} className="size-[1.125rem]" />
                 </span>
-                <p className="label-caps min-w-0 text-muted-foreground">{t(key)}</p>
+                <p className="label-text min-w-0 text-muted-foreground">{t(key)}</p>
               </div>
               <p
                 data-slot="dashboard-card-value"
-                className="font-display text-3xl leading-tight tabular-nums text-foreground [overflow-wrap:anywhere] sm:text-4xl"
+                className="font-display text-3xl leading-tight tabular-nums text-foreground [overflow-wrap:anywhere] sm:text-4xl lg:text-3xl"
               >
                 {value}
               </p>

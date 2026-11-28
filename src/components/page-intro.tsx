@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { TWIN_HEADING_SIZE_CLASSES, TWIN_OVERLAP_CLASSES, TwinWord } from "@/components/brand/twin-word";
+import type { AppLocale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,10 +13,11 @@ export const PAGE_TITLE_CLASSES =
 type PageIntroProps = {
   /** Id of the `<h1>`, which names the section. */
   id: string;
-  /** The small tracked line above the heading: a label, a link back up, or the checkout steps. */
+  /** The small line above the heading: a link back up or the checkout steps. */
   eyebrow?: ReactNode;
-  /** Draw the short rule before a label eyebrow (a link back up carries its own arrow). */
-  rule?: boolean;
+  /** The page's name in the other language, large and faint behind the heading (brand round
+      2026-11-27). Shopping pages use it in place of a label eyebrow. */
+  twin?: { text: string; locale: AppLocale };
   /** The page's one heading; an `<em>` in it is the accent word. */
   title: ReactNode;
   body?: string;
@@ -26,12 +29,12 @@ type PageIntroProps = {
 /**
  * The opening of the shopping pages: shop, categories, the occasions overview and each occasion
  * (redesign 2026-11-25, consistency pass). These go straight to their photos, so they open with
- * words only: a small tracked eyebrow after a short rule, the page's heading at the size used by
+ * words only: a small eyebrow, the page's heading at the size used by
  * About and Contact with its accent word in the brand colour, and one line of text. The story
  * pages (About, Contact) open with a photo instead but share the eyebrow, rule and heading. The
  * words rise in once on load (`hero-enter`).
  */
-export function PageIntro({ id, eyebrow, rule = true, title, body, bodySlot, slot }: PageIntroProps) {
+export function PageIntro({ id, eyebrow, twin, title, body, bodySlot, slot }: PageIntroProps) {
   return (
     <section
       data-slot={slot}
@@ -40,13 +43,15 @@ export function PageIntro({ id, eyebrow, rule = true, title, body, bodySlot, slo
     >
       <div className="hero-enter flex flex-col items-start">
         {eyebrow ? (
-          <PageEyebrow rule={rule} className="mb-5">
+          // A twin word's tall marks (Arabic dots, the Latin ascenders) need more room under it.
+          <PageEyebrow className={twin ? "mb-10 sm:mb-12" : "mb-5"}>
             {eyebrow}
           </PageEyebrow>
         ) : null}
+        {twin ? <TwinWord text={twin.text} locale={twin.locale} className={TWIN_HEADING_SIZE_CLASSES} /> : null}
         <h1
           id={id}
-          className={`max-w-3xl ${PAGE_TITLE_CLASSES}`}
+          className={`max-w-3xl ${twin ? TWIN_OVERLAP_CLASSES : ""} ${PAGE_TITLE_CLASSES}`}
         >
           {title}
         </h1>
@@ -58,19 +63,14 @@ export function PageIntro({ id, eyebrow, rule = true, title, body, bodySlot, slo
   );
 }
 
-/** The small tracked line above a page heading, after a short rule (PageIntro, the auth pages). */
-export function PageEyebrow({
-  children,
-  rule = true,
-  className,
-}: {
-  children: ReactNode;
-  rule?: boolean;
-  className?: string;
-}) {
+/**
+ * The small line above a page heading (PageIntro, the auth pages): a label, a link back up or the
+ * checkout steps, in the plain label voice. The short rule before it went in the brand round of
+ * 2026-11-27.
+ */
+export function PageEyebrow({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("label-caps flex items-center gap-3 text-primary", className)}>
-      {rule ? <span aria-hidden="true" className="h-px w-10 bg-primary/50" /> : null}
+    <div className={cn("label-text flex items-center gap-3 text-primary", className)}>
       {children}
     </div>
   );

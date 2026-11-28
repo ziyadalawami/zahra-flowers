@@ -20,7 +20,7 @@ export async function OrderStatusBadge({ status }: { status: OrderStatusValue })
     <span
       data-slot="order-status"
       data-status={status}
-      className={cn("inline-flex items-center gap-1.5 rounded-sm border bg-card px-2.5 py-1 text-sm font-medium", className)}
+      className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border bg-card px-2.5 py-1 text-sm font-medium", className)}
     >
       <Icon strokeWidth={1.25} className="size-4" aria-hidden="true" />
       {t(orderStatusKey(status))}

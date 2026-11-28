@@ -81,13 +81,13 @@ export function SearchBox({ variant, inputId, className }: SearchBoxProps) {
         autoComplete="off"
         aria-label={t("label")}
         placeholder={t("placeholder")}
-        className="min-h-11 w-full min-w-0 rounded-full border border-border bg-muted/60 ps-5 pe-12 text-base text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] lg:text-sm [&::-webkit-search-cancel-button]:hidden"
+        className="min-h-11 w-full min-w-0 rounded-md border border-border bg-muted/60 ps-5 pe-12 text-base text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] lg:text-sm [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"
         aria-label={t("submit")}
         aria-busy={isPending || undefined}
-        className="absolute end-0 inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:text-primary"
+        className="absolute end-0 inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-primary"
       >
         {isPending ? (
           <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />

@@ -44,7 +44,7 @@ export function OccasionTile({ occasion, countLabel, sizes }: OccasionTileProps)
         </h2>
         <span className="text-base leading-relaxed text-muted-foreground">{occasion.description}</span>
       </span>
-      <span className="label-caps mt-auto inline-flex w-fit items-center gap-2 pt-1 text-primary">
+      <span className="label-text mt-auto inline-flex w-fit items-center gap-2 pt-1 text-primary">
         <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-200 group-hover:bg-[length:100%_1px] group-focus-visible:bg-[length:100%_1px] rtl:bg-right-bottom">
           {countLabel}
         </span>

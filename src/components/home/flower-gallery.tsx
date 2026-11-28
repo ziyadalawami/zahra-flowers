@@ -1,5 +1,6 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
+import { getTwinLocale } from "@/i18n/twin-translations";
 import chalkboard from "@/assets/images/gallery/chalkboard.jpg";
 import marketStall from "@/assets/images/gallery/market-stall.jpg";
 import roseBasket from "@/assets/images/gallery/rose-basket.jpg";
@@ -31,7 +32,8 @@ const WIDE = "(min-width: 1024px) 50rem, 150vw";
  * The mosaic, four columns by two rows from `lg` up:
  *   [ tall ][ small ][ small ][ tall ]
  *   [ tall ][     wide       ][ tall ]
- * On phones, two columns: the first photo tall beside two small ones, then two wide ones.
+ * Below `lg`, two columns: one wide photo on top, the tall one beside two small ones, and the
+ * other wide photo at the foot.
  */
 const PHOTOS: readonly GalleryPhoto[] = [
   {
@@ -58,7 +60,7 @@ const PHOTOS: readonly GalleryPhoto[] = [
   {
     id: "workbench",
     image: workbench,
-    tile: "col-span-2 lg:col-start-2 lg:row-start-2",
+    tile: "order-first col-span-2 lg:order-none lg:col-start-2 lg:row-start-2",
     focus: "object-center",
     sizes: WIDE,
   },
@@ -80,6 +82,8 @@ const PHOTOS: readonly GalleryPhoto[] = [
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
+  const twinLocale = await getTwinLocale();
+  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.gallery" });
   return (
     <section
       data-slot="home-gallery"
@@ -88,7 +92,7 @@ export async function FlowerGallery() {
     >
       <SectionHeading
         id="home-gallery-title"
-        eyebrow={t("eyebrow")}
+        twin={{ text: tTwin("twin"), locale: twinLocale }}
         title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
         action={
           <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">

@@ -17,7 +17,7 @@ export async function CheckoutSteps({ current }: CheckoutStepsProps) {
               {index > 0 ? <span aria-hidden="true" className="h-px w-6 bg-border" /> : null}
               <span
                 aria-current={isCurrent ? "step" : undefined}
-                className={cn("label-caps", isCurrent ? "text-primary" : "text-muted-foreground")}
+                className={cn("label-text", isCurrent ? "text-primary" : "text-muted-foreground")}
               >
                 <span aria-hidden="true" className="me-2 tabular-nums">
                   {index + 1}

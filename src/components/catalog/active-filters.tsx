@@ -85,7 +85,7 @@ export async function ActiveFilters({ query, basePath, occasions, currency }: Ac
           <Link
             href={hrefFor({ ...EMPTY_QUERY, sort: query.sort })}
             data-slot="filters-clear"
-            className="label-caps relative inline-flex min-h-11 items-center rounded-sm px-3 text-primary underline-offset-4 hover:underline"
+            className="label-text relative inline-flex min-h-11 items-center rounded-sm px-3 text-primary underline-offset-4 hover:underline"
           >
             {t("clearAll")}
             <PendingLinkIndicator />

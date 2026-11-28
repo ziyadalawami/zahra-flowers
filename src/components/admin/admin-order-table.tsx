@@ -63,7 +63,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
       href={`/admin/orders/${item.orderNumber}`}
       className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
     >
-      <bdi dir="ltr" className="tabular-nums">
+      <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
         {item.displayNumber}
       </bdi>
       <PendingLinkIndicator />
@@ -116,7 +116,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
           <thead className="border-b border-border text-muted-foreground">
             <tr>
               {(["number", "placed", "delivery", "recipient", "total", "payment", "status"] as const).map((column) => (
-                <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
+                <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
                   {t(`columns.${column}`)}
                 </th>
               ))}

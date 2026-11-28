@@ -61,7 +61,7 @@ export async function ProductReviews({
         <Link
           href={`/products/${productSlug}/reviews`}
           data-slot="reviews-see-all"
-          className="relative inline-flex min-h-11 w-fit items-center rounded-sm border border-input px-4 label-caps text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
+          className="relative inline-flex min-h-11 w-fit items-center rounded-sm border border-input px-4 label-text text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
         >
           {t("seeAll", { count: total })}
           <PendingLinkIndicator />

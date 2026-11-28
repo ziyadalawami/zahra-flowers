@@ -80,7 +80,7 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
             href={{ pathname: "/admin/orders", query: Object.fromEntries(Object.entries(kept).filter(([key]) => key !== "coupon")) }}
             aria-label={t("filters.removeCoupon")}
             data-slot="order-filter-chip"
-            className="relative inline-flex min-h-11 items-center gap-2 rounded-full border border-primary bg-secondary px-4 text-sm text-foreground transition-colors duration-150 hover:border-primary/70"
+            className="relative inline-flex min-h-11 items-center gap-2 rounded-md border border-primary bg-secondary px-4 text-sm text-foreground transition-colors duration-150 hover:border-primary/70"
           >
             {t.rich("filters.couponChip", { code: () => <bdi dir="ltr">{query.coupon}</bdi> })}
             <XIcon strokeWidth={1.25} className="size-4" aria-hidden="true" />

@@ -28,8 +28,9 @@
   --success: #2e6b3b;
   --warning: #8a5300;
 
-  /* Soft, rounded frames (redesign 2026-11-25); buttons are pills. */
-  --radius: 0.75rem;
+  /* Soft corners (brand round 2026-11-27): 8 px frames, and buttons, fields and chips are soft
+     rectangles, not pills. True circles (dots, round icon buttons) stay round. */
+  --radius: 0.5rem;
 }
 
 /*
@@ -40,14 +41,14 @@
 :root,
 :lang(en) {
   --font-body: var(--font-latin), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display-latin), ui-serif, Georgia, serif;
-  --font-engraved: var(--font-display-latin), ui-serif, Georgia, serif;
+  --font-heading: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
+  --font-engraved: var(--font-display-face), ui-sans-serif, system-ui, sans-serif;
 }
 
 :lang(ar) {
   --font-body: var(--font-arabic), var(--font-latin), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-display-arabic), var(--font-arabic), ui-serif, serif;
-  --font-engraved: var(--font-display-arabic), var(--font-arabic), ui-serif, serif;
+  --font-heading: var(--font-display-face), var(--font-arabic), ui-sans-serif, sans-serif;
+  --font-engraved: var(--font-display-face), var(--font-arabic), ui-sans-serif, sans-serif;
 }
 
 @theme inline {
@@ -107,28 +108,31 @@
     cursor: pointer;
   }
 
+  /* Headings are light Alexandria (brand round 2026-11-27). */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 300;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  /* An accent word in a heading (`<em>` from the messages) is set in the display italic. */
+  /* An accent word in a heading (`<em>` from the messages) steps up in weight, never italic, so
+     it works the same way in both scripts. Components colour it. */
   :is(h1, h2, h3) em {
-    font-style: italic;
-  }
-  :lang(ar) :is(h1, h2, h3) em {
     font-style: normal;
+    font-weight: 500;
   }
 
-  /* The Arabic display face is slender; keep it at its regular weight. */
+  /* Arabic letterforms are lighter at the same weight: one step heavier, no letter spacing. */
   :lang(ar) :is(h1, h2, h3) {
     font-weight: 400;
     line-height: 1.5;
     letter-spacing: normal;
+  }
+  :lang(ar) :is(h1, h2, h3) em {
+    font-weight: 600;
   }
 
   :focus-visible {
@@ -138,24 +142,48 @@
 }
 
 /*
- * Small tracked capitals for navigation, buttons, and labels: the quiet, engraved voice of the
- * design. Arabic has no capitals and must not be letter-spaced, so there it becomes plain text
- * one step larger.
+ * The small label voice for navigation, buttons, table heads and badges (brand round
+ * 2026-11-27): the text face in sentence case at medium weight. The tracked capitals of the
+ * first redesign are gone. Arabic is set one step larger, as its letters read smaller.
  */
-@utility label-caps {
+@utility label-text {
   /* Always the text face, also on headings that use it as a small label. */
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   line-height: 1.25rem;
   font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 
   &:lang(ar) {
     font-size: 0.95rem;
     line-height: 1.5rem;
-    font-weight: 500;
+  }
+}
+
+/*
+ * The twin word (brand round 2026-11-27): a section's name in the store's other language, set
+ * large and faint behind the heading. Zahra's signature, used on the home page and the page
+ * openings. It is decorative: `TwinWord` hides it from assistive tech, and it is never the only
+ * label. Its colour is the brand rose blended into the page.
+ */
+@utility twin-word {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--color-primary) 18%, var(--color-background));
+  user-select: none;
+  pointer-events: none;
+
+  /* The word itself, drawn as an ornament from `data-twin` (see `TwinWord`). */
+  &::before {
+    content: attr(data-twin);
+  }
+
+  &:lang(ar) {
     letter-spacing: normal;
+    line-height: 1.25;
   }
 }
 
@@ -245,16 +273,17 @@
 }
 
 /*
- * Home hero (redesign 2026-11-25). The shade rises from the frame's foot so the words read on any
- * photo. On load the first photo settles from a slight zoom and the words rise in one after
+ * Home hero (redesign 2026-11-25; one photo since the brand round, 2026-11-27). The shade rises
+ * from the foot so the words read on the photo, and a lighter one falls from the top under the
+ * twin word. On load the first photo settles from a slight zoom and the words rise in one after
  * another, once; nothing is hidden before it runs, and reduced motion ends it at once.
  */
 .hero-shade {
   background: linear-gradient(
     to top,
-    rgb(30 18 20 / 0.78) 0%,
-    rgb(30 18 20 / 0.5) 40%,
-    rgb(30 18 20 / 0.14) 72%,
+    rgb(30 18 20 / 0.62) 0%,
+    rgb(30 18 20 / 0.36) 40%,
+    rgb(30 18 20 / 0.08) 70%,
     transparent 100%
   );
 }
@@ -263,12 +292,19 @@
   .hero-shade {
     background: linear-gradient(
       to top,
-      rgb(30 18 20 / 0.86) 0%,
-      rgb(30 18 20 / 0.7) 45%,
-      rgb(30 18 20 / 0.25) 75%,
-      rgb(30 18 20 / 0.1) 100%
+      rgb(30 18 20 / 0.78) 0%,
+      rgb(30 18 20 / 0.55) 45%,
+      rgb(30 18 20 / 0.18) 75%,
+      rgb(30 18 20 / 0.05) 100%
     );
   }
+}
+/* A light shade from the top as well, so the twin word across the photo reads on bright flowers. */
+.hero-shade-top::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(30 18 20 / 0.3), transparent 45%);
 }
 @keyframes hero-photo-settle {
   from {
@@ -523,67 +559,84 @@
 }
 
 /*
- * The shop's category tabs (category-nav.tsx, redesign 2026-11-25). The row never wraps: when it
- * is wider than its column it scrolls on its own, with no scrollbar, and fades out at whichever
- * edge still has tabs past it. The fades follow the row's own scroll position through a scroll
- * timeline, only while `CategoryTabsScroll` marks the row `data-overflow` (a row that fits, or
- * is a pixel over from rounding, shows no fade). Without JavaScript or scroll timelines the row
- * scrolls plainly.
+ * The category tab rows (category-nav.tsx, brand round 2026-11-27). A row never wraps: when it is
+ * wider than its box it scrolls on its own, with no scrollbar, and `CategoryTabsScroll` shows a
+ * ‹ or › arrow on the side that has more. Each link is a snap point, so a swipe or an arrow click
+ * settles on a whole link; the scroll padding keeps that link clear of the arrow. The last link
+ * snaps to the end so the row finishes flush.
  */
-@property --tabs-fade-start {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --tabs-fade-end {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
 .category-tabs {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 3.75rem;
 }
 .category-tabs::-webkit-scrollbar {
   display: none;
 }
-@supports (animation-timeline: scroll()) {
-  .category-tabs[data-overflow] {
-    /* A scroll timeline's progress is logical (0 at the row's start in both directions), so the
-       gradient runs from the inline start: to the right, or to the left in Arabic. */
-    --tabs-fade-direction: to right;
-    mask-image: linear-gradient(
-      var(--tabs-fade-direction),
-      transparent,
-      #000 var(--tabs-fade-start),
-      #000 calc(100% - var(--tabs-fade-end)),
-      transparent
-    );
-    animation: category-tabs-fade linear both;
-    animation-timeline: scroll(self inline);
-  }
-  [dir="rtl"] .category-tabs[data-overflow] {
-    --tabs-fade-direction: to left;
+.category-tabs > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+.category-tabs > li:last-child {
+  scroll-snap-align: end;
+}
+
+/* The strip behind each arrow fades from the page colour at the arrow into the row, so no word
+   shows through beside it. The direction follows the reading direction. */
+.tabs-arrow-back::before {
+  background: linear-gradient(to right, var(--color-background), transparent);
+}
+.tabs-arrow-on::before {
+  background: linear-gradient(to left, var(--color-background), transparent);
+}
+[dir="rtl"] .tabs-arrow-back::before {
+  background: linear-gradient(to left, var(--color-background), transparent);
+}
+[dir="rtl"] .tabs-arrow-on::before {
+  background: linear-gradient(to right, var(--color-background), transparent);
+}
+
+/* The header's links (main-nav.tsx): the same slash as the category line, a little smaller. */
+.slash-list > li {
+  display: inline-flex;
+  align-items: center;
+}
+.slash-list > li + li::before {
+  content: "/";
+  margin-inline: 0.125rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 300;
+  color: var(--color-border);
+}
+
+/* The footer's links wrap on phones, so the slashes appear only once they sit on one row. */
+@media (width < 64rem) {
+  .slash-list-wide > li + li::before {
+    content: none;
   }
 }
-@keyframes category-tabs-fade {
-  from {
-    --tabs-fade-start: 0px;
-    --tabs-fade-end: 3.5rem;
-  }
-  12% {
-    --tabs-fade-start: 3.5rem;
-    --tabs-fade-end: 3.5rem;
-  }
-  88% {
-    --tabs-fade-start: 3.5rem;
-    --tabs-fade-end: 3.5rem;
-  }
-  to {
-    --tabs-fade-start: 3.5rem;
-    --tabs-fade-end: 0px;
+
+/* The editorial line (shop and occasions): a slash between links, in the border colour. */
+.category-tabs[data-look="editorial"] > li {
+  display: inline-flex;
+  align-items: center;
+}
+.category-tabs[data-look="editorial"] > li + li::before {
+  content: "/";
+  margin-inline: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: var(--color-border);
+}
+@media (width >= 40rem) {
+  .category-tabs[data-look="editorial"] > li + li::before {
+    font-size: 1.4rem;
   }
 }
 

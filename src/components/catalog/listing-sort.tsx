@@ -79,7 +79,9 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
           name="sort"
           defaultValue={query.sort}
           onChange={handleChange}
-          className="min-h-11 w-full min-w-44 cursor-pointer appearance-none rounded-full border border-border bg-transparent ps-4 pe-9 text-sm text-foreground transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+          // Quiet words like the header links (brand round 2026-11-27); the box fits the chosen
+          // option where the browser supports it, so the chevron sits right after the word.
+          className="min-h-11 cursor-pointer appearance-none rounded-md bg-transparent ps-0 pe-6 font-display text-[0.95rem] font-light text-muted-foreground transition-colors duration-150 [field-sizing:content] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           {SHOP_SORTS.map((sort) => (
             <option key={sort} value={sort}>
@@ -90,7 +92,7 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
         <ChevronDownIcon
           aria-hidden="true"
           strokeWidth={1.25}
-          className="pointer-events-none absolute end-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          className="pointer-events-none absolute end-0 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         />
       </div>
       <Button type="submit" variant="outline" className={hydrated ? "hidden" : undefined}>

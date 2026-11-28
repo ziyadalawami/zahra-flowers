@@ -244,7 +244,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
               <div className="flex items-baseline justify-between gap-2">
                 <span className="font-medium text-foreground">{t("photoNumber", { n })}</span>
                 {tag ? (
-                  <span className="label-caps text-primary" data-slot="photo-role">
+                  <span className="label-text text-primary" data-slot="photo-role">
                     {tag}
                   </span>
                 ) : null}
@@ -408,7 +408,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
             multiple
             data-slot="photo-add"
             onChange={(event) => void addFiles(event.currentTarget.files)}
-            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-full file:border file:border-border file:bg-card file:px-4 file:text-foreground"
+            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-card file:px-4 file:text-foreground"
           />
         </div>
       ) : (

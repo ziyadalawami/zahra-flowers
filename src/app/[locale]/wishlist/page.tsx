@@ -51,7 +51,9 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
       current="wishlist"
       id="wishlist-title"
       title={t("title")}
-      body={t("count", { count: items.length })}
+      // Every account page has one line under its heading, so the tabs stay put when switching.
+      // An empty list says it is empty once, in its own message, so this line says what it holds.
+      body={items.length > 0 ? t("count", { count: items.length }) : t("meta.description")}
       bodySlot="wishlist-count"
     >
       <div className="flex flex-col gap-8">

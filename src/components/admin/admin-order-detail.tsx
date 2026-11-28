@@ -61,23 +61,23 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
     <div data-slot="admin-order-detail" className="flex flex-col gap-6">
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-1">
-          <dt className="label-caps text-muted-foreground">{tOrder("number")}</dt>
+          <dt className="label-text text-muted-foreground">{tOrder("number")}</dt>
           <dd dir="ltr" className="self-start text-2xl font-medium tabular-nums text-foreground">
             {order.displayNumber}
           </dd>
         </div>
         <div className="flex flex-col gap-1">
-          <dt className="label-caps text-muted-foreground">{tOrder("status")}</dt>
+          <dt className="label-text text-muted-foreground">{tOrder("status")}</dt>
           <dd data-slot="admin-order-status">
             <OrderStatusBadge status={order.status} />
           </dd>
         </div>
         <div className="flex flex-col gap-1">
-          <dt className="label-caps text-muted-foreground">{t("detail.placedAt")}</dt>
+          <dt className="label-text text-muted-foreground">{t("detail.placedAt")}</dt>
           <dd className="text-foreground">{formatDate(format, order.placedAt, env.STORE_TIME_ZONE)}</dd>
         </div>
         <div className="flex flex-col gap-1">
-          <dt className="label-caps text-muted-foreground">{tOrder("deliveryDate")}</dt>
+          <dt className="label-text text-muted-foreground">{tOrder("deliveryDate")}</dt>
           <dd data-slot="order-delivery-date" className="flex flex-col text-foreground">
             <span>{formatDeliveryDate(format, order.deliveryDate)}</span>
             <DeliverySlotText slot={order.slot} />

@@ -62,7 +62,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
     <Link
       href={`/admin/products/${row.id}`}
       aria-label={tCommon("editNamed", { name: row.name })}
-      className="label-caps relative inline-flex min-h-11 items-center rounded-full border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
+      className="label-text relative inline-flex min-h-11 items-center rounded-md border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
     >
       {tCommon("edit")}
       <PendingLinkIndicator />
@@ -168,15 +168,15 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
                   {(["photo", "name", "category", "price"] as const).map((column) => (
-                    <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
+                    <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
                       {t(`columns.${column}`)}
                     </th>
                   ))}
-                  <th scope="col" className="label-caps px-4 py-3 text-end font-normal">
+                  <th scope="col" className="label-text px-4 py-3 text-end font-normal">
                     {t("stock.column")}
                   </th>
                   {(["featured", "actions"] as const).map((column) => (
-                    <th key={column} scope="col" className="label-caps px-4 py-3 text-start font-normal">
+                    <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
                       {t(`columns.${column}`)}
                     </th>
                   ))}

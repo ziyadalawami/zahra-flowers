@@ -48,7 +48,7 @@ export async function ListingPagination({ basePath, query, window }: ListingPagi
     <nav aria-label={t("label")} data-slot="listing-pagination" className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
       <div className="flex w-full justify-between gap-3 sm:contents">
         {page > 1 ? (
-          <Link href={href(page - 1)} rel="prev" className={cn(LINK_CLASSES, "label-caps sm:order-first")}>
+          <Link href={href(page - 1)} rel="prev" className={cn(LINK_CLASSES, "label-text sm:order-first")}>
             <ChevronLeft aria-hidden="true" strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
             {t("previous")}
             <PendingLinkIndicator />
@@ -57,7 +57,7 @@ export async function ListingPagination({ basePath, query, window }: ListingPagi
           <span aria-hidden="true" className="sm:hidden" />
         )}
         {page < pageCount ? (
-          <Link href={href(page + 1)} rel="next" className={cn(LINK_CLASSES, "label-caps sm:order-last")}>
+          <Link href={href(page + 1)} rel="next" className={cn(LINK_CLASSES, "label-text sm:order-last")}>
             {t("next")}
             <ChevronRight aria-hidden="true" strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
             <PendingLinkIndicator />

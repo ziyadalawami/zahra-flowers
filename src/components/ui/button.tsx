@@ -5,22 +5,22 @@ import { cn } from "@/lib/utils";
 
 /**
  * shadcn/ui Button, restyled for the garden theme (specs/003-design-system research R3):
- * pill shape (redesign 2026-11-25: it lifts a pixel on hover and presses on click), theme tokens,
+ * soft corners (brand round 2026-11-27; it lifts a pixel on hover and presses on click), theme tokens,
  * and 44 px tall at the default and large sizes. Focus uses the
  * global `:focus-visible` ring from globals.css.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent whitespace-nowrap transition-[color,background-color,border-color,translate,scale] duration-200 select-none hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent whitespace-nowrap transition-[color,background-color,border-color,translate,scale] duration-200 select-none hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        default: "label-caps bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)] hover:bg-secondary-foreground",
-        secondary: "label-caps bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_10%)]",
+        default: "label-text bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)] hover:bg-secondary-foreground",
+        secondary: "label-text bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_10%)]",
         outline:
-          "label-caps border-primary/50 bg-transparent text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground",
-        ghost: "label-caps text-foreground hover:bg-secondary hover:text-secondary-foreground",
+          "label-text border-primary/50 bg-transparent text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground",
+        ghost: "label-text text-foreground hover:bg-secondary hover:text-secondary-foreground",
         link: "rounded-sm px-0 text-base font-medium text-primary underline-offset-4 hover:underline",
-        destructive: "label-caps bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive),black_20%)]",
+        destructive: "label-text bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive),black_20%)]",
       },
       size: {
         sm: "h-9 px-4",

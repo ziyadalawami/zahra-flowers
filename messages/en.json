@@ -3,7 +3,9 @@
     "storeName": "Zahra Flowers",
     "skipToContent": "Skip to main content",
     "logoWord": "Zahra",
-    "logoSub": "Flowers"
+    "logoSub": "Flowers",
+    "showPrevious": "Show previous",
+    "showMore": "Show more"
   },
   "metadata": {
     "titleTemplate": "%s | Zahra Flowers",
@@ -37,39 +39,14 @@
   "home": {
     "description": "Fresh flowers and bouquets for every occasion.",
     "hero": {
-      "label": "Flower garden photos",
-      "roleCarousel": "carousel",
-      "roleSlide": "slide",
-      "previous": "Previous photo",
-      "next": "Next photo",
-      "goToSlide": "Show photo {number}",
-      "slidePosition": "{current} of {total}",
-      "slides": {
-        "studioMorning": {
-          "eyebrow": "Welcome to Zahra",
-          "heading": "Flowers, <em>softly said</em>",
-          "body": "Seasonal bouquets arranged by hand each morning and delivered on the day you choose.",
-          "cta": "Shop bouquets",
-          "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
-        },
-        "flowerShop": {
-          "eyebrow": "Fresh every morning",
-          "heading": "The <em>flower market</em>",
-          "body": "Tulips, peonies and ranunculus, just cut, wrapped and ready to go.",
-          "cta": "Browse the shop",
-          "alt": "A florist’s stall packed with wrapped bouquets of pink, plum and yellow tulips"
-        },
-        "everyOccasion": {
-          "eyebrow": "For every occasion",
-          "heading": "Something to <em>celebrate</em>",
-          "body": "From a new home to a quiet thank-you, find flowers that say it for you.",
-          "cta": "Shop by occasion",
-          "alt": "Rows of mixed tulip bouquets wrapped in kraft paper, seen from above"
-        }
-      }
+      "heading": "Bouquets tied by hand, <em>delivered on your day</em>",
+      "body": "Seasonal stems chosen each morning and arranged in our studio.",
+      "cta": "Shop bouquets",
+      "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
     },
     "gallery": {
-      "title": "Gathered fresh, <em>every morning</em>",
+      "title": "Inside <em>the studio</em>",
+      "twin": "Studio",
       "photos": {
         "wrappedOnLinen": "A bouquet of peach and cream flowers wrapped in paper, resting on white linen",
         "roseBasket": "Pink spray roses tucked into a white metal basket on a wooden floor",
@@ -77,24 +54,23 @@
         "workbench": "A florist’s workbench seen from above, with lavender, paper rolls, twine and scissors",
         "marketStall": "Buckets of orange and magenta chrysanthemums at a flower stall"
       },
-      "eyebrow": "Around the studio",
       "body": "From the market buckets to our workbench: a glimpse of where every Zahra bouquet begins."
     },
     "featured": {
-      "eyebrow": "This week’s favourites",
-      "title": "Featured <em>bouquets</em>",
+      "title": "Our picks <em>this week</em>",
+      "twin": "Picks",
       "viewAll": "See all products",
       "body": "Our favourites this week, tied by hand and delivered on the day you choose."
     },
     "occasions": {
-      "eyebrow": "Something to celebrate",
       "title": "Shop by <em>occasion</em>",
+      "twin": "Occasions",
       "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
       "viewAll": "See all occasions"
     },
     "steps": {
-      "eyebrow": "From our studio to their door",
-      "title": "How your bouquet <em>comes together</em>",
+      "title": "How a bouquet <em>is made</em>",
+      "twin": "How it works",
       "items": {
         "pick": {
           "title": "Chosen fresh",
@@ -116,8 +92,7 @@
       "cta": "Read our story"
     },
     "note": {
-      "eyebrow": "A note with every bouquet",
-      "title": "Say it softly",
+      "title": "Your words, on a card",
       "body": "Add a gift message at checkout and we will tuck it in on a card. Send to anyone, on the day you choose.",
       "cta": "Choose a bouquet"
     }
@@ -131,7 +106,7 @@
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products",
-    "eyebrow": "The shop",
+    "twin": "Shop",
     "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose."
   },
   "occasions": {
@@ -269,13 +244,13 @@
   "about": {
     "title": "About us",
     "description": "Zahra is a flower studio that chooses stems fresh, ties every bouquet by hand and delivers on the day you choose.",
-    "eyebrow": "About Zahra",
+    "twin": "Our story",
     "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
     "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
     "heroAlt": "A florist's wooden table with cream ranunculus, deep plum anemones and scissors, buckets of hydrangeas and roses behind",
     "journey": {
-      "eyebrow": "How it works",
       "title": "From the market <em>to their door</em>",
+      "twin": "How it works",
       "steps": {
         "source": {
           "title": "Chosen at the market",
@@ -324,7 +299,7 @@
   "contact": {
     "title": "Contact us",
     "description": "Email the Zahra flower studio about an order, a delivery or flowers for an occasion.",
-    "eyebrow": "Contact",
+    "twin": "Contact",
     "heading": "Questions about an order? <em>Write to us</em>",
     "body": "Send a note about an order, a delivery, or flowers for an occasion, and the studio will reply by email.",
     "emailLabel": "Email",
@@ -337,8 +312,8 @@
     "hoursValue": "Every day, {open} to {close}",
     "photoAlt": "A posy of blush roses, cream ranunculus and plum anemones on linen by a window, beside blank cards, kraft envelopes and a fountain pen",
     "help": {
-      "eyebrow": "Before you write",
       "title": "Quick <em>answers</em>",
+      "twin": "Answers",
       "body": "Most questions about an order can be answered from its own page.",
       "myOrders": "Go to My orders",
       "items": {
@@ -806,7 +781,7 @@
     "fontRoles": {
       "display": "Headings",
       "body": "Body text",
-      "caps": "Titles and labels"
+      "twin": "Twin word"
     },
     "scripts": {
       "latin": "English",
@@ -893,11 +868,10 @@
       "arabic": "حديقة من الزهور الطازجة، نجمعها بعناية"
     },
     "fonts": {
-      "displayLatin": "Instrument Serif",
-      "bodyLatin": "Instrument Sans",
-      "displayArabic": "El Messiri",
-      "bodyArabic": "IBM Plex Sans Arabic",
-      "capsLatin": "Instrument Serif"
+      "displayLatin": "Alexandria",
+      "bodyLatin": "IBM Plex Sans",
+      "displayArabic": "Alexandria",
+      "bodyArabic": "IBM Plex Sans Arabic"
     },
     "fontLabel": "{role} · {font}",
     "cartSample": {
@@ -916,7 +890,7 @@
       "city": "Riyadh",
       "giftMessage": "Thinking of you today!\nWith love from all of us"
     },
-    "brandNote": "The line-drawn sprig and the engraved wordmark. The small flower stands alone in tight spaces such as the header.",
+    "brandNote": "The petal line beside the name in both scripts. The small flower stands alone in tight spaces such as the header.",
     "occasionPhotos": "Occasion photos",
     "stockSample": {
       "badgesNote": "Badges: muted for sold-out products, warning for low stock, destructive outline for out of stock in the admin panel.",

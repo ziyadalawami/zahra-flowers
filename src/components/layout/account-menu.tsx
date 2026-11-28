@@ -108,7 +108,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary aria-expanded:text-primary"
       >
         <UserIcon className="size-6 shrink-0" />
-        <span className="max-w-20 truncate xl:max-w-40">{name}</span>
+        <span className="max-w-20 truncate xl:max-w-28">{name}</span>
       </button>
 
       <div

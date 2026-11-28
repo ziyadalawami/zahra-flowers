@@ -113,7 +113,8 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
       {/* A sold-out line dims only its photo: dimming the text would break WCAG AA contrast. */}
       <div className={cn("shrink-0 self-start transition-opacity duration-150", outOfStock && !pending && "opacity-70")}>{photo}</div>
       <div className="flex min-w-0 flex-1 flex-col gap-4">
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+        {/* Phones: the line total always sits under the price, whatever the name's length. */}
+        <div className="flex flex-col gap-x-6 gap-y-2 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className="font-display text-xl leading-snug text-foreground break-words">
               <Link

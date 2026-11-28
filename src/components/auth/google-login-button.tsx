@@ -60,7 +60,7 @@ type GoogleButtonViewProps = {
 
 /**
  * The Google button's look, shared by the form and `/style-guide` (contracts/ui.md): the auth
- * card's large pill, theme tokens only, Google's mark unaltered, and a label that wraps rather
+ * card's large button, theme tokens only, Google's mark unaltered, and a label that wraps rather
  * than clips on narrow phones.
  */
 export function GoogleButtonView({ label, pendingLabel, pending = false, type = "submit" }: GoogleButtonViewProps) {

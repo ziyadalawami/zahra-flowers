@@ -38,10 +38,11 @@ test("style guide is kept out of search engines and navigation (FR-022)", async 
 
 test("style guide shows Arabic samples in Arabic faces on the English page", async ({ page }) => {
   await page.goto("/en/style-guide");
+  // Headings use Alexandria, which draws Arabic too (brand round 2026-11-27).
   const arabicSample = page.locator('[lang="ar"] .font-display').first();
   const fontFamily = await arabicSample.evaluate((element) => getComputedStyle(element).fontFamily);
   // next/font gives each face a generated family name that contains the font's name.
-  expect(fontFamily).toMatch(/El Messiri/i);
+  expect(fontFamily).toMatch(/Alexandria/i);
 });
 
 test("style guide has no sideways scrolling at 360 px", async ({ page }) => {
