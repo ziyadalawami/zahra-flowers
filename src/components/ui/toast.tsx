@@ -33,7 +33,7 @@ function ToastViewport({ className, ...props }: ComponentProps<typeof ToastPrimi
 }
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-start gap-3 rounded-md border p-4 pe-14 shadow-lg data-[state=closed]:animate-[toast-out_150ms_ease-in] data-[state=open]:animate-[toast-in_200ms_ease-out] data-[swipe=cancel]:translate-y-0 data-[swipe=end]:translate-y-[var(--radix-toast-swipe-end-y)] data-[swipe=move]:translate-y-[var(--radix-toast-swipe-move-y)] motion-reduce:animate-none",
+  "soft-toast group pointer-events-auto relative flex w-full items-start gap-3 rounded-md border p-4 pe-14 shadow-lg data-[state=closed]:animate-[toast-out_200ms_var(--ease-out)_forwards] data-[swipe=cancel]:translate-y-0 data-[swipe=end]:translate-y-[var(--radix-toast-swipe-end-y)] data-[swipe=move]:translate-y-[var(--radix-toast-swipe-move-y)] motion-reduce:animate-none",
   {
     variants: {
       variant: {

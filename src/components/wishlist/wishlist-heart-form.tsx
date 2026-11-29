@@ -160,6 +160,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
           role="status"
           data-slot="wishlist-heart-status"
           className={cn(
+            "reveal",
             "text-sm leading-6",
             variant === "card" && "order-last",
             state.status === "error" ? "text-destructive" : "text-muted-foreground",

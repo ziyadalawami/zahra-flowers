@@ -253,16 +253,34 @@
   }
 }
 
-/* Cart notices rise from the bottom edge (specs/006-shopping-cart research R10). */
-@keyframes toast-in {
-  from {
+/*
+ * Cart notices rise from the bottom edge (specs/006-shopping-cart research R10; the animate skill's
+ * toast, design-motion 2026-11-29): in from below their own height over 400 ms with `ease`, a little
+ * slower than other controls so it reads as calm, and out the same way in 200 ms. The way in is a
+ * transition, so a quick second notice picks up from where the first one is. The way out is a
+ * keyframe because Radix keeps a closing toast mounted only while an animation runs. With reduced
+ * motion the toast only fades.
+ */
+.soft-toast {
+  transition:
+    opacity 400ms ease,
+    transform 400ms ease;
+}
+@starting-style {
+  .soft-toast[data-state="open"] {
     opacity: 0;
-    transform: translateY(0.75rem);
+    transform: translateY(100%);
   }
 }
 @keyframes toast-out {
   to {
     opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soft-toast {
+    transform: none !important;
   }
 }
 
@@ -796,6 +814,47 @@
   [data-slot="icon-swap"] > svg {
     scale: 1 !important;
     filter: none !important;
+  }
+}
+
+/*
+ * Notices (design-motion 2026-11-29, "unfold", checked against the animate skill): every Alert sits
+ * in a `.reveal` wrapper, and the status lines shown without JavaScript are one. When one appears,
+ * its space opens (220 ms) so what follows glides down instead of jumping, and the notice fades in
+ * inside it a beat after. `@starting-style` runs it on the first render, so it needs no JavaScript.
+ * The clip margin keeps a focused notice's outline visible. With reduced motion the space opens at
+ * once.
+ */
+.reveal {
+  interpolate-size: allow-keywords;
+  /* Inside a flex or grid parent an item's minimum height is its content, which would stop it
+     starting from zero. */
+  min-block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+  transition: block-size 220ms var(--ease-out);
+}
+.reveal > [data-slot="alert"],
+p.reveal {
+  transition: opacity 200ms var(--ease-out) 60ms;
+}
+p.reveal {
+  transition:
+    block-size 220ms var(--ease-out),
+    opacity 200ms var(--ease-out) 60ms;
+}
+@starting-style {
+  .reveal {
+    block-size: 0;
+  }
+  .reveal > [data-slot="alert"],
+  p.reveal {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
   }
 }
 

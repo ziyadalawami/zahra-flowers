@@ -103,7 +103,7 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
         <p
           role="status"
           data-slot="add-to-cart-status"
-          className={cn("text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
+          className={cn("reveal text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
         >
           {state.status === "error"
             ? t(`errors.${state.error}`)
