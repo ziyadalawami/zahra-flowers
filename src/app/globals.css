@@ -1076,6 +1076,29 @@ p.reveal {
   }
 }
 /* The new grid takes its place and size at once; only the old picture fades. */
+/*
+ * Removing a line (design-motion 2026-11-29, "glide", checked against the animate skill): in the
+ * cart (cart/page.tsx, React's ViewTransition) and the wishlist (wishlist-item-row.tsx) the removed
+ * one fades (150 ms) and the rest glide to their new places (250 ms), across the wishlist grid's
+ * columns too. Only transforms move. With reduced motion the removed one fades and the rest are in
+ * place at once.
+ */
+::view-transition-group(.list-move) {
+  animation-duration: 250ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-group(.list-gone) {
+  animation: none;
+}
+::view-transition-old(.list-gone) {
+  animation: soft-fade-out 150ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.list-move) {
+    animation-duration: 0s;
+  }
+}
+
 ::view-transition-group(.shop-grid),
 ::view-transition-new(.shop-grid) {
   animation: none;
