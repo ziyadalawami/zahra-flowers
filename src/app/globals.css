@@ -1077,6 +1077,34 @@ p.reveal {
 }
 /* The new grid takes its place and size at once; only the old picture fades. */
 /*
+ * Product photo morph (design-motion 2026-11-29, "morph", checked against the animate skill;
+ * product-morph.ts). Opening a product from its card, the photo travels and grows into the product
+ * page's first photo (300 ms, moving on screen, so the in-out curve) while the rest of the page
+ * crossfades; the page's link back to its category carries it home. Browsers without view
+ * transitions swap the page at once. With reduced motion only the crossfade remains.
+ */
+::view-transition-group(.product-morph) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-old(.product-morph),
+::view-transition-new(.product-morph) {
+  height: 100%;
+  object-fit: cover;
+}
+html:active-view-transition-type(product-morph)::view-transition-old(root) {
+  animation: soft-fade-out 150ms var(--ease-out) both;
+}
+html:active-view-transition-type(product-morph)::view-transition-new(root) {
+  animation: soft-fade 200ms var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.product-morph) {
+    animation-duration: 0s;
+  }
+}
+
+/*
  * Removing a line (design-motion 2026-11-29, "glide", checked against the animate skill): in the
  * cart (cart/page.tsx, React's ViewTransition) and the wishlist (wishlist-item-row.tsx) the removed
  * one fades (150 ms) and the rest glide to their new places (250 ms), across the wishlist grid's
