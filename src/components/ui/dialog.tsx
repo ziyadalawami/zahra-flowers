@@ -28,7 +28,7 @@ function DialogOverlay({ className, ...props }: ComponentProps<typeof DialogPrim
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-foreground/40 data-[state=closed]:animate-[sheet-fade-out_150ms_ease-in] data-[state=open]:animate-[sheet-fade-in_200ms_ease-out]",
+        "fixed inset-0 z-50 bg-foreground/40 data-[state=closed]:animate-[sheet-fade-out_150ms_var(--ease-out)] data-[state=open]:animate-[sheet-fade-in_200ms_var(--ease-out)]",
         className,
       )}
       {...props}
@@ -49,7 +49,7 @@ function DialogContent({ className, children, closeLabel, ...props }: DialogCont
         data-slot="dialog-content"
         className={cn(
           "fixed inset-0 z-50 m-auto flex h-fit max-h-[92vh] w-[min(56rem,calc(100vw-2rem))] flex-col gap-4 rounded-sm border border-border bg-card p-4 pt-14 shadow-lg sm:p-6 sm:pt-14",
-          "data-[state=closed]:animate-[sheet-fade-out_150ms_ease-in] data-[state=open]:animate-[sheet-fade-in_200ms_ease-out]",
+          "data-[state=closed]:animate-[sheet-fade-out_150ms_var(--ease-out)] data-[state=open]:animate-[sheet-fade-in_200ms_var(--ease-out)]",
           className,
         )}
         {...props}

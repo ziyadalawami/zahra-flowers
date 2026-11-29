@@ -355,10 +355,10 @@
   }
 }
 .hero-photo-enter {
-  animation: hero-photo-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-photo-settle 2.4s var(--ease-out) both;
 }
 .hero-enter > * {
-  animation: hero-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-rise 0.9s var(--ease-out) both;
 }
 .hero-enter > :nth-child(2) {
   animation-delay: 0.12s;
@@ -413,7 +413,7 @@
 @keyframes steps-pop {
   from {
     opacity: 0;
-    transform: scale(0.6);
+    transform: scale(0.9);
   }
 }
 @keyframes steps-thread {
@@ -426,15 +426,15 @@
   animation-delay: calc(var(--step) * 0.22s);
 }
 .steps-stage[data-stage="shown"] .steps-drawing {
-  animation: steps-bloom 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: steps-bloom 1s var(--ease-out) both;
   animation-delay: calc(var(--step) * 0.22s + 0.35s);
 }
 .steps-stage[data-stage="shown"] .steps-number {
-  animation: steps-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: steps-pop 0.6s var(--ease-out) both;
   animation-delay: calc(var(--step) * 0.22s + 0.6s);
 }
 .steps-stage[data-stage="shown"] .steps-thread {
-  animation: steps-thread 0.7s ease-out both;
+  animation: steps-thread 0.7s var(--ease-out) both;
   animation-delay: calc(var(--step) * 0.22s + 0.8s);
 }
 /*
@@ -744,7 +744,7 @@
   animation: cart-count-in-down 200ms var(--ease-out);
 }
 [data-slot="cart-count"][data-roll="leave"] {
-  animation: cart-count-leave 150ms ease-out forwards;
+  animation: cart-count-leave 150ms var(--ease-out) forwards;
 }
 @keyframes cart-count-grow {
   from {
@@ -1483,7 +1483,7 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
   transition:
     opacity 600ms ease-out,
     scale 1400ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    translate 700ms var(--ease-out);
 }
 .occasion-index-photo[data-current] {
   opacity: 1;
@@ -1500,7 +1500,7 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 .occasion-index-number,
 .occasion-index-text h3 {
   transition:
-    translate 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 300ms var(--ease-out),
     color 200ms ease-out;
 }
 .occasion-index-arrow {
@@ -1508,7 +1508,7 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
     background-color 200ms ease-out,
     border-color 200ms ease-out,
     color 200ms ease-out,
-    rotate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    rotate 300ms var(--ease-out);
 }
 /* Focus always; the pointer only where it can truly hover (animate skill, design-motion 2026-11-29). */
 .occasion-index-row:focus-visible .occasion-index-text {

@@ -29,7 +29,7 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof SheetPrimit
     <SheetPrimitive.Overlay
       data-slot="sheet-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-foreground/30 data-[state=closed]:animate-[sheet-fade-out_150ms_ease-in] data-[state=open]:animate-[sheet-fade-in_200ms_ease-out]",
+        "fixed inset-0 z-50 bg-foreground/30 data-[state=closed]:animate-[sheet-fade-out_150ms_var(--ease-out)] data-[state=open]:animate-[sheet-fade-in_200ms_var(--ease-out)]",
         className,
       )}
       {...props}
@@ -50,7 +50,7 @@ function SheetContent({ className, children, closeLabel, ...props }: SheetConten
         data-slot="sheet-content"
         className={cn(
           "fixed inset-y-0 end-0 z-50 flex h-full w-[min(24rem,88vw)] flex-col border-s border-border bg-background shadow-lg",
-          "data-[state=closed]:animate-[sheet-out_150ms_ease-in] data-[state=open]:animate-[sheet-in_200ms_ease-out] motion-reduce:data-[state=closed]:animate-[sheet-fade-out_150ms_ease-in] motion-reduce:data-[state=open]:animate-[sheet-fade-in_200ms_ease-out]",
+          "data-[state=closed]:animate-[sheet-out_200ms_var(--ease-drawer)] data-[state=open]:animate-[sheet-in_300ms_var(--ease-drawer)] motion-reduce:data-[state=closed]:animate-[sheet-fade-out_150ms_var(--ease-out)] motion-reduce:data-[state=open]:animate-[sheet-fade-in_200ms_var(--ease-out)]",
           className,
         )}
         {...props}
