@@ -217,7 +217,7 @@
   ::after {
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity,
-      box-shadow !important;
+      box-shadow, display !important;
     scroll-behavior: auto !important;
   }
 }
@@ -1110,6 +1110,90 @@ p.reveal {
 @media (prefers-reduced-motion: reduce) {
   [data-slot="product-grid"][data-enter] > li {
     animation-name: soft-fade;
+  }
+}
+
+/*
+ * Account menu and popovers (design-motion 2026-11-29, "grow", checked against the animate skill).
+ * Each grows from the corner nearest its button, from 97% with a fade (150 ms), and shrinks back
+ * quicker (100 ms). The account menu (account-menu.tsx) stays in the page while closed (`hidden`),
+ * so it uses transitions with `display`. Radix unmounts a popover (popover.tsx) and waits for its
+ * closing animation, so popovers use keyframes on `data-state`, from Radix's own transform origin.
+ * Opened or closed from the keyboard (`data-instant`) both are instant. With reduced motion they
+ * only fade.
+ */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+[data-slot="account-menu"] {
+  transform-origin: top right;
+  transition-property: opacity, scale, display;
+  transition-behavior: allow-discrete;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+[dir="rtl"] [data-slot="account-menu"] {
+  transform-origin: top left;
+}
+[data-slot="account-menu"][hidden] {
+  opacity: 0;
+  scale: 0.97;
+  transition-duration: 100ms;
+}
+@starting-style {
+  [data-slot="account-menu"] {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+[data-slot="account-menu-button"][data-instant] + [data-slot="account-menu"] {
+  transition: none;
+}
+[data-slot="popover-content"] {
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+/* Radix works the origin out without the reading direction; in Arabic a popover aligned to the
+   start hangs from the trigger's right corner. */
+[dir="rtl"] [data-slot="popover-content"][data-align="start"][data-side="bottom"] {
+  transform-origin: top right;
+}
+[dir="rtl"] [data-slot="popover-content"][data-align="start"][data-side="top"] {
+  transform-origin: bottom right;
+}
+[data-slot="popover-content"][data-state="open"] {
+  animation: pop-in 150ms var(--ease-out);
+}
+[data-slot="popover-content"][data-state="closed"] {
+  animation: pop-out 100ms var(--ease-out) forwards;
+}
+:root:has([data-popover-trigger][data-instant]) [data-slot="popover-content"],
+[data-slot="popover-content"][data-instant] {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="account-menu"],
+  [data-slot="account-menu"][hidden] {
+    scale: none;
+  }
+  @starting-style {
+    [data-slot="account-menu"] {
+      scale: none;
+    }
+  }
+  [data-slot="popover-content"][data-state="open"] {
+    animation-name: soft-fade;
+  }
+  [data-slot="popover-content"][data-state="closed"] {
+    animation-name: soft-fade-out;
   }
 }
 

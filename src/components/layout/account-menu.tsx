@@ -19,7 +19,8 @@ type AccountMenuProps = {
  * (truncated) name; the panel shows the full name, the email, "My account" (specs/009-user-profile
  * FR-001), "My orders" (specs/007-checkout FR-024a), "My wishlist" (specs/016-wishlist FR-010), "My reviews" (specs/017-product-reviews FR-025) and "Log out". It opens with Enter, Space or ArrowDown and focuses the first item; the
  * arrow keys, Home and End move between items. It closes with Escape, Tab, an outside click or a
- * route change.
+ * route change. It grows from the button's corner and shrinks back; from the keyboard it opens
+ * and closes at once (globals.css, "Account menu and popovers"; design-motion 2026-11-29).
  */
 export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) {
   const t = useTranslations("accountMenu");
@@ -52,6 +53,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
     }
     function handleKeyDown(event: globalThis.KeyboardEvent) {
       if (event.key === "Escape") {
+        buttonRef.current?.setAttribute("data-instant", "");
         setIsOpen(false);
         buttonRef.current?.focus();
       }
@@ -81,6 +83,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
   }
 
   function handleButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (["Enter", " ", "ArrowDown"].includes(event.key)) event.currentTarget.setAttribute("data-instant", "");
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setIsOpen(true);
@@ -105,6 +108,8 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         aria-label={t("label", { name })}
         onClick={() => setIsOpen((open) => !open)}
         onKeyDown={handleButtonKeyDown}
+        onPointerDown={(event) => event.currentTarget.removeAttribute("data-instant")}
+        data-slot="account-menu-button"
         className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary aria-expanded:text-primary"
       >
         <UserIcon className="size-6 shrink-0" />
@@ -118,6 +123,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         onKeyDown={handleMenuKeyDown}
         aria-labelledby={buttonId}
         hidden={!isOpen}
+        data-slot="account-menu"
         className="absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-soft"
       >
         <div role="none" className="flex flex-col gap-0.5 border-b border-border px-3 pt-2 pb-3">
