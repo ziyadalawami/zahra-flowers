@@ -48,7 +48,7 @@ function DialogContent({ className, children, closeLabel, ...props }: DialogCont
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed inset-0 z-50 m-auto flex h-fit max-h-[92vh] w-[min(56rem,calc(100vw-2rem))] flex-col gap-4 rounded-sm border border-border bg-card p-4 pt-14 shadow-lg sm:p-6 sm:pt-14",
+          "fixed inset-0 z-50 m-auto flex h-fit max-h-[92dvh] w-[min(56rem,calc(100vw-2rem))] flex-col gap-4 rounded-sm border border-border bg-card p-4 pt-14 shadow-lg sm:p-6 sm:pt-14",
           "data-[state=closed]:animate-[sheet-fade-out_150ms_var(--ease-out)] data-[state=open]:animate-[sheet-fade-in_200ms_var(--ease-out)]",
           className,
         )}

@@ -81,7 +81,7 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
           onChange={handleChange}
           // Quiet words like the header links (brand round 2026-11-27); the box fits the chosen
           // option where the browser supports it, so the chevron sits right after the word.
-          className="min-h-11 cursor-pointer appearance-none rounded-md bg-transparent ps-0 pe-6 font-display text-[0.95rem] font-light text-muted-foreground transition-colors duration-150 [field-sizing:content] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+          className="min-h-11 cursor-pointer appearance-none rounded-md bg-transparent ps-0 pe-6 font-display text-[0.95rem] font-light pointer-coarse:text-base text-muted-foreground transition-colors duration-150 [field-sizing:content] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
         >
           {SHOP_SORTS.map((sort) => (
             <option key={sort} value={sort}>

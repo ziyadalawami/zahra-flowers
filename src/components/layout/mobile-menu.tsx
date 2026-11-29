@@ -128,7 +128,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         // Closed but still sliding out: out of reach for keyboard and screen readers.
         inert={!isOpen}
         data-slot="mobile-menu-panel"
-        className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
+        className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
         <nav aria-label={t("mainNavigation")}>
           <ul className="flex flex-col gap-1">
