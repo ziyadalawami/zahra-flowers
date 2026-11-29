@@ -48,6 +48,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        buttonRef.current?.setAttribute("data-instant", "");
         setIsOpen(false);
         buttonRef.current?.focus();
       }
@@ -78,9 +79,17 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         aria-controls={PANEL_ID}
         aria-label={isOpen ? t("closeMenu") : t("openMenu")}
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
+        // From the keyboard the icon changes at once, like every header menu (globals.css, "Icon swap").
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") event.currentTarget.setAttribute("data-instant", "");
+        }}
+        onPointerDown={(event) => event.currentTarget.removeAttribute("data-instant")}
+        className="press-icon inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
       >
-        {isOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
+        <span data-slot="icon-swap" aria-hidden="true" className="relative block size-6">
+          <MenuIcon className="size-6" />
+          <CloseIcon className="size-6" />
+        </span>
       </button>
 
       {isOpen ? (

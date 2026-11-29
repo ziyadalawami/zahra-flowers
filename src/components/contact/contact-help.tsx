@@ -54,19 +54,19 @@ export async function ContactHelp() {
 
         <div className="border-t border-foreground/15 lg:col-span-7">
           {QUESTIONS.map((id) => (
-            <details key={id} className="group border-b border-foreground/15">
+            <details key={id} className="soft-details group border-b border-foreground/15">
               <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-start outline-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <h3 className="text-2xl leading-tight text-foreground transition-colors duration-200 group-hover:text-primary sm:text-[1.75rem] [&:lang(ar)]:text-2xl">
                   {t(`items.${id}.question`)}
                 </h3>
                 <span
                   aria-hidden="true"
-                  className="grid size-10 shrink-0 place-items-center rounded-full border border-foreground/20 text-foreground transition-[rotate,background-color,border-color,color] duration-300 group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground"
+                  className="grid size-10 shrink-0 place-items-center rounded-full border border-foreground/20 text-foreground [transition:rotate_250ms_var(--ease-in-out),background-color_250ms_ease,border-color_250ms_ease,color_250ms_ease] group-open:rotate-45 group-open:border-primary group-open:bg-primary group-open:text-primary-foreground"
                 >
                   <PlusIcon strokeWidth={1.25} className="size-4" />
                 </span>
               </summary>
-              <p className="max-w-xl pb-7 text-base leading-relaxed text-accent-foreground sm:text-lg">
+              <p className="soft-details-body max-w-xl pb-7 text-base leading-relaxed text-accent-foreground sm:text-lg">
                 {t(`items.${id}.answer`, values)}
               </p>
             </details>

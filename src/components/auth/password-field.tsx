@@ -46,7 +46,7 @@ export function PasswordField({ id, label, error, hint, ...inputProps }: Passwor
             aria-pressed={visible}
             aria-controls={id}
             onClick={() => setVisible((value) => !value)}
-            className="absolute inset-y-0 end-0 grid w-11 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+            className="press-icon absolute inset-y-0 end-0 grid w-11 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           >
             {visible ? (
               <EyeOffIcon aria-hidden="true" strokeWidth={1.25} className="size-5" />

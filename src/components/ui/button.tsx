@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils";
 
 /**
  * shadcn/ui Button, restyled for the garden theme (specs/003-design-system research R3):
- * soft corners (brand round 2026-11-27; it lifts a pixel on hover and presses on click), theme tokens,
+ * soft corners (brand round 2026-11-27; it lifts a pixel on hover and presses to 97% on click, the
+ * animate skill's press: 160 ms, strong ease-out), theme tokens,
  * and 44 px tall at the default and large sizes. Focus uses the
  * global `:focus-visible` ring from globals.css.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent whitespace-nowrap transition-[color,background-color,border-color,translate,scale] duration-200 select-none hover:-translate-y-px active:translate-y-0 active:scale-[0.98] motion-reduce:hover:translate-y-0 disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent whitespace-nowrap [transition:color_200ms_ease,background-color_200ms_ease,border-color_200ms_ease,translate_200ms_var(--ease-out),scale_160ms_var(--ease-out)] select-none hover:-translate-y-px active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

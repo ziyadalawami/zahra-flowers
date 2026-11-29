@@ -16,7 +16,7 @@ const subscribeNothing = () => () => {};
 const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden rounded-md bg-muted";
 const PHOTO_SIZES = "(min-width: 1024px) 42rem, 100vw";
 const NAV_BUTTON =
-  "absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 backdrop-blur-sm text-foreground shadow-sm transition-[opacity,color] duration-150 hover:text-primary disabled:pointer-events-none disabled:opacity-0";
+  "press-icon absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 backdrop-blur-sm text-foreground shadow-sm transition-[opacity,color] duration-150 hover:text-primary disabled:pointer-events-none disabled:opacity-0";
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -74,23 +74,22 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
   const saved = hydrated ? isSaved(productSlug) : state.status === "success" ? state.saved : false;
   const label = t(saved ? "heart.remove" : "heart.save", { name: productName });
 
+  // Two hearts on top of each other: the line, and the colour inside it. Saving, the colour rises
+  // from the foot of the heart like water into a glass; removing, it drains quickly (globals.css,
+  // "Wishlist heart"). The colour follows the form's data-saved, so it also works without JavaScript.
   const icon = (
-    <HeartIcon
+    <span
       aria-hidden="true"
-      strokeWidth={1.25}
       className={cn(
-        "size-5 shrink-0 transition-colors duration-150",
-        // On the page the heart takes the button's own colour, so it turns white with the text
-        // on hover; on a card it sits on a pale disc and keeps its own colours.
-        variant === "page"
-          ? saved
-            ? "fill-current"
-            : "fill-transparent"
-          : saved
-            ? "fill-current text-primary"
-            : "fill-transparent text-foreground",
+        "relative size-5 shrink-0 transition-colors duration-150",
+        // On the page the heart takes the button's own colour; on a card it sits on a pale disc
+        // and keeps its own colours.
+        variant === "card" && (saved ? "text-primary" : "text-foreground"),
       )}
-    />
+    >
+      <HeartIcon strokeWidth={1.25} className="size-5 fill-transparent" />
+      <HeartIcon strokeWidth={1.25} className="wishlist-heart-fill absolute inset-0 size-5 fill-current" />
+    </span>
   );
 
   return (
@@ -129,7 +128,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
             disabled={isPending}
             data-slot="wishlist-heart-button"
             className={cn(
-              "inline-flex size-11 items-center justify-center rounded-full bg-card/80 shadow-sm backdrop-blur-sm",
+              "press-icon inline-flex size-11 items-center justify-center rounded-full bg-card/80 shadow-sm backdrop-blur-sm",
               "transition-colors duration-150 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               "disabled:cursor-wait",
             )}
@@ -148,7 +147,9 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
           aria-busy={isPending || undefined}
           disabled={isPending}
           data-slot="wishlist-heart-button"
-          className="min-w-48 flex-1 sm:flex-none"
+          // A soft hover: the frame turns fully rose over a blush tint and the words stay rose, so
+          // this button never looks like "Add to cart" beside it (design-motion 2026-11-29).
+          className="min-w-48 flex-1 hover:border-primary hover:bg-secondary hover:text-primary sm:flex-none"
         >
           {icon}
           {t(saved ? "heart.savedLabel" : "heart.saveLabel")}

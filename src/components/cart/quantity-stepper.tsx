@@ -24,7 +24,7 @@ type QuantityStepperProps = {
 };
 
 const BUTTON_CLASSES =
-  "inline-flex size-11 shrink-0 items-center justify-center text-foreground transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground disabled:pointer-events-none disabled:opacity-40";
+  "press-icon inline-flex size-11 shrink-0 items-center justify-center text-foreground transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground disabled:pointer-events-none disabled:opacity-40";
 
 /**
  * A quantity control: decrease, a short text field and increase (specs/006-shopping-cart research
