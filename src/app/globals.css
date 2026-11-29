@@ -443,6 +443,7 @@
  * from the foot of its stem and each leaf flutters, every one at its own pace (`--i`) so they never
  * move together, for as long as the pointer stays. The things move once each time it arrives: the
  * scissors snip twice, the gift tag swings on its string and the wreath on its nail, then rest.
+ * `StepsHover` sets `data-hover` and, when the pointer leaves, eases every part back to rest.
  * Decoration on an occasional page, so the loops are slow. Only where a pointer can truly hover,
  * and not at all with reduced motion.
  */
@@ -524,22 +525,22 @@
   transform-origin: 0 0;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .group:hover .steps-drawing [data-part="sway"] {
+  [data-hover] .steps-drawing [data-part="sway"] {
     animation: steps-breeze calc(2.6s + var(--i) * 0.35s) ease-in-out calc(var(--i) * -0.7s) infinite;
   }
-  .group:hover .steps-drawing [data-part="leaf"] {
+  [data-hover] .steps-drawing [data-part="leaf"] {
     animation: steps-flutter calc(2.2s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.5s) infinite;
   }
-  .group:hover .steps-drawing [data-part="nod"] {
+  [data-hover] .steps-drawing [data-part="nod"] {
     animation: steps-nod calc(2.4s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.6s) infinite;
   }
-  .group:hover .steps-drawing [data-part="snip-a"] {
+  [data-hover] .steps-drawing [data-part="snip-a"] {
     animation: steps-snip-a 0.9s ease-in-out 0.15s both;
   }
-  .group:hover .steps-drawing [data-part="snip-b"] {
+  [data-hover] .steps-drawing [data-part="snip-b"] {
     animation: steps-snip-b 0.9s ease-in-out 0.15s both;
   }
-  .group:hover .steps-drawing [data-part="swing"] {
+  [data-hover] .steps-drawing [data-part="swing"] {
     animation: steps-swing 1.6s ease-out 0.1s both;
   }
 }
@@ -848,7 +849,7 @@
  * Phone search row (design-motion 2026-11-29, "unroll", header-search-toggle.tsx, checked against
  * the animate skill): opening from the icon, the row is revealed downward from the header's edge
  * (200 ms, the dropdown time) and the field fades in a beat after; it rolls back up quicker
- * (150 ms). The row is full width, not a popover, so it unrolls from the edge it hangs from rather
+ * (150 ms, `data-closing` while the details is still open, so every browser shows it). The row is full width, not a popover, so it unrolls from the edge it hangs from rather
  * than scaling out of the icon. Opened from the keyboard (`data-instant`) it is instant. With
  * reduced motion it simply appears.
  */
@@ -880,6 +881,15 @@
     opacity: 0;
   }
 }
+/* Rolling back up before the details closes (header-search-toggle.tsx). */
+[data-slot="search-toggle"][open][data-closing] [data-slot="search-panel"] {
+  clip-path: inset(0 0 100% 0);
+  transition-duration: 150ms;
+}
+[data-slot="search-toggle"][open][data-closing] [data-slot="search-panel"] > * {
+  opacity: 0;
+  transition: opacity 100ms var(--ease-out);
+}
 [data-slot="search-toggle"][data-instant] :is([data-slot="search-panel"], [data-slot="search-panel"] > *),
 [data-slot="search-toggle"][data-instant]::details-content {
   transition: none;
@@ -907,12 +917,12 @@
     filter 200ms var(--ease-out);
 }
 [data-slot="icon-swap"] > svg:last-child,
-:is([aria-expanded="true"], details[open] > summary) > [data-slot="icon-swap"] > svg:first-child {
+:is([aria-expanded="true"], details[open]:not([data-closing]) > summary) > [data-slot="icon-swap"] > svg:first-child {
   opacity: 0;
   scale: 0.5;
   filter: blur(4px);
 }
-:is([aria-expanded="true"], details[open] > summary) > [data-slot="icon-swap"] > svg:last-child {
+:is([aria-expanded="true"], details[open]:not([data-closing]) > summary) > [data-slot="icon-swap"] > svg:last-child {
   opacity: 1;
   scale: 1;
   filter: none;
@@ -966,6 +976,24 @@ p.reveal {
   .reveal {
     transition: none;
   }
+}
+
+/*
+ * Folding away (design-motion 2026-11-30): a dismissed notice is the reverse of its unfolding.
+ * It fades (150 ms) as its space closes (220 ms), so what follows glides up instead of jumping.
+ * The component sets `data-leaving`. With reduced motion it only fades.
+ */
+.fold-away {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+  transition:
+    block-size 220ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+.fold-away[data-leaving] {
+  block-size: 0;
+  opacity: 0;
 }
 
 /*
@@ -1167,8 +1195,8 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 /*
  * Account menu and popovers (design-motion 2026-11-29, "grow", checked against the animate skill).
  * Each grows from the corner nearest its button, from 97% with a fade (150 ms), and shrinks back
- * quicker (100 ms). The account menu (account-menu.tsx) stays in the page while closed (`hidden`),
- * so it uses transitions with `display`. Radix unmounts a popover (popover.tsx) and waits for its
+ * quicker (100 ms). The account menu (account-menu.tsx) stays shown with `data-state="closed"`
+ * while it shrinks away, then the component hides it. Radix unmounts a popover (popover.tsx) and waits for its
  * closing animation, so popovers use keyframes on `data-state`, from Radix's own transform origin.
  * Opened or closed from the keyboard (`data-instant`) both are instant. With reduced motion they
  * only fade.
@@ -1187,17 +1215,17 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 }
 [data-slot="account-menu"] {
   transform-origin: top right;
-  transition-property: opacity, scale, display;
-  transition-behavior: allow-discrete;
+  transition-property: opacity, scale;
   transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
 }
 [dir="rtl"] [data-slot="account-menu"] {
   transform-origin: top left;
 }
-[data-slot="account-menu"][hidden] {
+[data-slot="account-menu"][data-state="closed"] {
   opacity: 0;
   scale: 0.97;
+  pointer-events: none;
   transition-duration: 100ms;
 }
 @starting-style {
@@ -1232,7 +1260,7 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="account-menu"],
-  [data-slot="account-menu"][hidden] {
+  [data-slot="account-menu"][data-state="closed"] {
     scale: none;
   }
   @starting-style {
