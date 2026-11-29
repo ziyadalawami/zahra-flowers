@@ -31,8 +31,8 @@ const STEPS: readonly { id: StepId; Illustration: () => React.JSX.Element }[] =
  * When the section first comes on screen (`InViewStage`, CSS in globals.css under "steps"), one
  * step after another: a fine outline traces round its arch, the drawing rises into the window,
  * the numbered medallion opens and the thread to the next step draws on. Hovering a step lifts
- * its drawing and sets its flowers swaying. Without JavaScript or with reduced motion, all of it
- * is simply there.
+ * its drawing and sets its flowers swaying and its scissors, tag or wreath moving. Without
+ * JavaScript or with reduced motion, all of it is simply there.
  */
 export async function StudioSteps() {
   const t = await getTranslations("home.steps");

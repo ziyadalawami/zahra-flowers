@@ -383,7 +383,7 @@
  * the list `waiting` below the fold and `shown` once it comes on screen; only then does it move.
  * Step by step (`--step`, 0 to 3): the outline traces round the arch, the drawing rises into the
  * window, the number opens and the thread to the next step draws on. On hover the drawing's
- * flowers sway gently for as long as the pointer stays.
+ * parts move on their own (below).
  */
 .steps-arch-line {
   stroke-dasharray: 1;
@@ -436,22 +436,110 @@
   animation: steps-thread 0.7s ease-out both;
   animation-delay: calc(var(--step) * 0.22s + 0.8s);
 }
-@keyframes steps-sway {
+/*
+ * On hover the drawing comes alive part by part (design-motion 2026-11-29, "both", checked against
+ * the animate skill; the parts are the `Pivot` groups in step-illustrations.tsx). Each flower sways
+ * from the foot of its stem and each leaf flutters, every one at its own pace (`--i`) so they never
+ * move together, for as long as the pointer stays. The things move once each time it arrives: the
+ * scissors snip twice, the gift tag swings on its string and the wreath on its nail, then rest.
+ * Decoration on an occasional page, so the loops are slow. Only where a pointer can truly hover,
+ * and not at all with reduced motion.
+ */
+@keyframes steps-breeze {
   0%,
   100% {
-    transform: rotate(0deg);
+    rotate: 0deg;
   }
   30% {
-    transform: rotate(-1.6deg);
+    rotate: -2.4deg;
   }
   70% {
-    transform: rotate(1.6deg);
+    rotate: 2deg;
   }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .group:hover .steps-drawing svg {
-    transform-origin: 50% 85%;
-    animation: steps-sway 3s ease-in-out infinite;
+@keyframes steps-flutter {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+}
+@keyframes steps-nod {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: 3deg;
+  }
+}
+@keyframes steps-snip-a {
+  0%,
+  40%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+  20%,
+  60% {
+    rotate: -9deg;
+  }
+}
+@keyframes steps-snip-b {
+  0%,
+  40%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+  20%,
+  60% {
+    rotate: 9deg;
+  }
+}
+@keyframes steps-swing {
+  0% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 9deg;
+  }
+  38% {
+    rotate: -6deg;
+  }
+  60% {
+    rotate: 3.5deg;
+  }
+  80% {
+    rotate: -1.4deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+.steps-drawing [data-part] {
+  transform-origin: 0 0;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .steps-drawing [data-part="sway"] {
+    animation: steps-breeze calc(2.6s + var(--i) * 0.35s) ease-in-out calc(var(--i) * -0.7s) infinite;
+  }
+  .group:hover .steps-drawing [data-part="leaf"] {
+    animation: steps-flutter calc(2.2s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.5s) infinite;
+  }
+  .group:hover .steps-drawing [data-part="nod"] {
+    animation: steps-nod calc(2.4s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.6s) infinite;
+  }
+  .group:hover .steps-drawing [data-part="snip-a"] {
+    animation: steps-snip-a 0.9s ease-in-out 0.15s both;
+  }
+  .group:hover .steps-drawing [data-part="snip-b"] {
+    animation: steps-snip-b 0.9s ease-in-out 0.15s both;
+  }
+  .group:hover .steps-drawing [data-part="swing"] {
+    animation: steps-swing 1.6s ease-out 0.1s both;
   }
 }
 
