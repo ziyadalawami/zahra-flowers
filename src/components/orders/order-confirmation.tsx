@@ -83,7 +83,11 @@ export async function OrderConfirmation({
         : "warning";
 
   return (
-    <div data-slot="order-confirmation" className="flex max-w-3xl flex-col gap-10">
+    <div
+      data-slot="order-confirmation"
+      data-placed={placed ? "" : undefined}
+      className="flex max-w-3xl flex-col gap-10"
+    >
       {notice ? (
         <Alert
           role="status"
@@ -136,7 +140,7 @@ export async function OrderConfirmation({
         {placed ? <p className="text-muted-foreground">{t("numberHint")}</p> : null}
       </header>
 
-      <OrderTimeline timeline={timeline} />
+      <OrderTimeline timeline={timeline} placed={placed} />
 
       {canCustomerCancel(order.status) ? (
         <CancelOrderForm

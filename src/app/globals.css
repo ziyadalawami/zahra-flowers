@@ -859,6 +859,91 @@ p.reveal {
 }
 
 /*
+ * Order placed and empty states (design-motion 2026-11-29, "trace", checked against the animate
+ * skill). Rare moments, so they may take a little longer. Right after checkout the order page's
+ * heading, details, hint and progress rise in one after another (500 ms, 80 ms apart) and the
+ * current step's ring draws itself around it. The empty cart, wishlist and orders pages are seen
+ * more often, so they are quicker: icon, words and button follow each other (400 ms, 60 ms apart)
+ * while the icon draws its line. The dash pattern lives only in the keyframe, so nothing stays
+ * cut once it ends. Plain CSS on first render, so it works without JavaScript. With reduced motion
+ * the parts only fade and nothing draws.
+ */
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+@keyframes soft-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ring-trace {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+/* Lucide paths are shorter than 100 units, so a 100-unit dash covers each one. */
+@keyframes icon-trace {
+  from {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+  }
+}
+[data-slot="order-confirmation"][data-placed] > header > *,
+[data-slot="order-confirmation"][data-placed] > section:has(> [data-slot="order-timeline"]) {
+  animation: soft-rise 500ms var(--ease-out) backwards;
+}
+[data-slot="order-confirmation"][data-placed] > header > :nth-child(2) {
+  animation-delay: 80ms;
+}
+[data-slot="order-confirmation"][data-placed] > header > :nth-child(3) {
+  animation-delay: 160ms;
+}
+[data-slot="order-confirmation"][data-placed] > section:has(> [data-slot="order-timeline"]) {
+  animation-delay: 240ms;
+}
+[data-slot="order-step-trace"] circle {
+  animation: ring-trace 900ms var(--ease-in-out) 380ms backwards;
+}
+.empty-enter > * {
+  animation: soft-rise 400ms var(--ease-out) backwards;
+}
+.empty-enter > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.empty-enter > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.empty-enter > :nth-child(4) {
+  animation-delay: 180ms;
+}
+.empty-enter > svg:first-child > * {
+  animation: icon-trace 900ms var(--ease-in-out) backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="order-confirmation"][data-placed] > header > *,
+  [data-slot="order-confirmation"][data-placed] > section:has(> [data-slot="order-timeline"]),
+  .empty-enter > * {
+    animation-name: soft-fade;
+  }
+  [data-slot="order-step-trace"] circle,
+  .empty-enter > svg:first-child > * {
+    animation: none;
+  }
+}
+
+/*
  * Product card hover (design polish 2026-11-19): slower than the site's brisk 150–200 ms on
  * purpose. The view from above opens out from the centre like a bloom while the front photo
  * drifts a little closer; leaving closes it again, a touch quicker. The selectors match the

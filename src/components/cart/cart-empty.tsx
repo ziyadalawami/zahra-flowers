@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 export async function CartEmpty() {
   const t = await getTranslations("cart.empty");
   return (
-    <div data-slot="cart-empty" className="mx-auto flex max-w-md flex-col items-center gap-4 py-8 text-center">
+    <div data-slot="cart-empty" className="empty-enter mx-auto flex max-w-md flex-col items-center gap-4 py-8 text-center">
       <CartIcon className="size-10 text-primary" />
       <h2 className="font-display text-2xl text-foreground">{t("title")}</h2>
       <p className="text-muted-foreground">{t("body")}</p>
