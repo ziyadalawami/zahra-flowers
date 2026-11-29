@@ -448,7 +448,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
               className={line.state === "error" ? "text-sm font-medium text-destructive" : "flex items-center gap-2 text-sm text-muted-foreground"}
             >
               {line.state === "uploading" ? (
-                <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-4 animate-spin motion-reduce:animate-none" />
+                <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-4 animate-spin" />
               ) : null}
               {line.message}
             </li>

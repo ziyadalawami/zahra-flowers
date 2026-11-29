@@ -85,7 +85,7 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
                   {day.orders > 0 ? (
                     <span
                       className={cn(
-                        "block w-full max-w-6 bg-primary transition-colors duration-150 group-hover:bg-secondary-foreground motion-reduce:transition-none",
+                        "block w-full max-w-6 bg-primary transition-colors duration-150 group-hover:bg-secondary-foreground motion-reduce:duration-0",
                         rounded && "rounded-t-[4px]",
                       )}
                       style={{ height: percent(day.orders) }}
@@ -167,7 +167,7 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
             <ChevronDownIcon
               aria-hidden="true"
               strokeWidth={1.25}
-              className="size-4 transition-transform duration-200 group-open/numbers:rotate-180 motion-reduce:transition-none"
+              className="size-4 transition-transform duration-200 group-open/numbers:rotate-180 motion-reduce:duration-0"
             />
           </summary>
           {/* A long period scrolls inside this box, which is focusable and named so keyboard users can

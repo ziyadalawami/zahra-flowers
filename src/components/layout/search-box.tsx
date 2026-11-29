@@ -90,7 +90,7 @@ export function SearchBox({ variant, inputId, className }: SearchBoxProps) {
         className="absolute end-0 inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-primary"
       >
         {isPending ? (
-          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />
+          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />
         ) : (
           <SearchIcon aria-hidden="true" strokeWidth={1.25} className="size-5" />
         )}

@@ -94,7 +94,7 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
           className={variant === "page" ? "min-w-48 flex-1 sm:flex-none" : "w-full"}
         >
           {isPending ? (
-            <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />
+            <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />
           ) : null}
           {!available ? tCatalog("outOfStock") : isPending ? t("adding") : t("add")}
         </Button>

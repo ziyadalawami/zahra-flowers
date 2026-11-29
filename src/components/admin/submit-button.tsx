@@ -18,7 +18,7 @@ export function SubmitButton({ children, pendingLabel, disabled, ...props }: Sub
     <Button type="submit" disabled={pending || disabled} aria-busy={pending || undefined} {...props}>
       {pending ? (
         <>
-          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="animate-spin motion-reduce:animate-none" />
+          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="animate-spin" />
           {pendingLabel}
         </>
       ) : (

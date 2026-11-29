@@ -50,7 +50,7 @@ function SheetContent({ className, children, closeLabel, ...props }: SheetConten
         data-slot="sheet-content"
         className={cn(
           "fixed inset-y-0 end-0 z-50 flex h-full w-[min(24rem,88vw)] flex-col border-s border-border bg-background shadow-lg",
-          "data-[state=closed]:animate-[sheet-out_150ms_ease-in] data-[state=open]:animate-[sheet-in_200ms_ease-out] motion-reduce:animate-none",
+          "data-[state=closed]:animate-[sheet-out_150ms_ease-in] data-[state=open]:animate-[sheet-in_200ms_ease-out] motion-reduce:data-[state=closed]:animate-[sheet-fade-out_150ms_ease-in] motion-reduce:data-[state=open]:animate-[sheet-fade-in_200ms_ease-out]",
           className,
         )}
         {...props}
