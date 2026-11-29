@@ -19,7 +19,10 @@ type MobileMenuProps = {
 
 /**
  * Disclosure menu for screens narrower than 1024px (FR-018, contracts/ui-shell.md).
- * The panel opens from the inline-end side, so it mirrors automatically in RTL.
+ * The panel opens from the inline-end side, so it mirrors automatically in RTL. It slides in from
+ * that edge over a fading shade and back out the same way; from the keyboard it opens and closes
+ * at once (globals.css, "Phone menu"; design-motion 2026-11-29). Both stay in the page while
+ * closed, `hidden`, so they can animate out.
  */
 export function MobileMenu({ children, className }: MobileMenuProps) {
   const t = useTranslations("nav");
@@ -79,11 +82,13 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         aria-controls={PANEL_ID}
         aria-label={isOpen ? t("closeMenu") : t("openMenu")}
         onClick={() => setIsOpen((open) => !open)}
-        // From the keyboard the icon changes at once, like every header menu (globals.css, "Icon swap").
+        // From the keyboard the icon and the panel change at once, like every header menu
+        // (globals.css, "Icon swap" and "Phone menu").
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") event.currentTarget.setAttribute("data-instant", "");
         }}
         onPointerDown={(event) => event.currentTarget.removeAttribute("data-instant")}
+        data-slot="mobile-menu-button"
         className="press-icon inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
       >
         <span data-slot="icon-swap" aria-hidden="true" className="relative block size-6">
@@ -92,18 +97,19 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         </span>
       </button>
 
-      {isOpen ? (
-        <div
-          aria-hidden="true"
-          onClick={close}
-          className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
-        />
-      ) : null}
+      <div
+        aria-hidden="true"
+        hidden={!isOpen}
+        onClick={close}
+        data-slot="mobile-menu-shade"
+        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
+      />
 
       <div
         ref={panelRef}
         id={PANEL_ID}
         hidden={!isOpen}
+        data-slot="mobile-menu-panel"
         className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
         <nav aria-label={t("mainNavigation")}>
