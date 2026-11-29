@@ -554,6 +554,86 @@
 }
 
 /*
+ * On touch screens there is no hover, so each drawing plays its movement once as it rises in
+ * (design-motion 2026-11-30, "Once"): the flowers sway a couple of times and come to rest, the
+ * leaves flutter, the scissors snip, the tag and the wreath swing. `--after` is the moment the
+ * step's rise settles. With reduced motion the drawings stay still.
+ */
+@keyframes steps-settle-sway {
+  0% {
+    rotate: 0deg;
+  }
+  22% {
+    rotate: -2.4deg;
+  }
+  48% {
+    rotate: 1.9deg;
+  }
+  70% {
+    rotate: -0.9deg;
+  }
+  87% {
+    rotate: 0.3deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes steps-settle-flutter {
+  0% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 5deg;
+  }
+  62% {
+    rotate: -1.5deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@keyframes steps-settle-nod {
+  0% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 3deg;
+  }
+  64% {
+    rotate: -1deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+@media not all and (hover: hover) and (pointer: fine) {
+  @media (prefers-reduced-motion: no-preference) {
+    .steps-stage[data-stage="shown"] li {
+      --after: calc(var(--step) * 0.22s + 0.95s);
+    }
+    .steps-stage[data-stage="shown"] .steps-drawing [data-part="sway"] {
+      animation: steps-settle-sway 2.6s ease-in-out calc(var(--after) + var(--i) * 0.12s) both;
+    }
+    .steps-stage[data-stage="shown"] .steps-drawing [data-part="leaf"] {
+      animation: steps-settle-flutter 1.8s ease-in-out calc(var(--after) + var(--i) * 0.1s) both;
+    }
+    .steps-stage[data-stage="shown"] .steps-drawing [data-part="nod"] {
+      animation: steps-settle-nod 2s ease-in-out calc(var(--after) + var(--i) * 0.12s) both;
+    }
+    .steps-stage[data-stage="shown"] .steps-drawing [data-part="snip-a"] {
+      animation: steps-snip-a 0.9s ease-in-out calc(var(--after) + 0.15s) both;
+    }
+    .steps-stage[data-stage="shown"] .steps-drawing [data-part="snip-b"] {
+      animation: steps-snip-b 0.9s ease-in-out calc(var(--after) + 0.15s) both;
+    }
+    .steps-stage[data-stage="shown"] .steps-drawing [data-part="swing"] {
+      animation: steps-swing 1.6s var(--ease-out) var(--after) both;
+    }
+  }
+}
+
+/*
  * The home page's closing envelope (note-band.tsx). At rest it is open: the flap folded back,
  * the seal gone and the card standing out of it. Where scroll-driven animations work and motion
  * is welcome, the section grows to a little over two screens, its stage stays on screen, and the
