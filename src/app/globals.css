@@ -965,6 +965,66 @@ p.reveal {
 }
 
 /*
+ * Shop grid (design-motion 2026-11-29, "rise", checked against the animate skill; product-grid.tsx).
+ * Changing a category tab, a page, a filter or the sort: the old grid fades out (120 ms) through a
+ * view transition while the new cards rise 8 px into place, 200 ms each, 30 ms apart across the
+ * first eight; the rest arrive with the eighth. Shoppers do this many times a visit, so it stays
+ * quick. The new grid is shown live (no snapshot animation), so its cards' own entrance plays.
+ * Clicks pass through while it runs. With reduced motion the cards only fade.
+ */
+::view-transition {
+  pointer-events: none;
+}
+@keyframes soft-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes grid-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+/* The new grid takes its place and size at once; only the old picture fades. */
+::view-transition-group(.shop-grid),
+::view-transition-new(.shop-grid) {
+  animation: none;
+}
+::view-transition-old(.shop-grid) {
+  animation: soft-fade-out 120ms var(--ease-out) both;
+}
+[data-slot="product-grid"][data-enter] > li {
+  animation: grid-rise 200ms var(--ease-out) backwards;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(2) {
+  animation-delay: 30ms;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(3) {
+  animation-delay: 60ms;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(4) {
+  animation-delay: 90ms;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(5) {
+  animation-delay: 120ms;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(6) {
+  animation-delay: 150ms;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(7) {
+  animation-delay: 180ms;
+}
+[data-slot="product-grid"][data-enter] > li:nth-child(n + 8) {
+  animation-delay: 210ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="product-grid"][data-enter] > li {
+    animation-name: soft-fade;
+  }
+}
+
+/*
  * Product card hover (design polish 2026-11-19): slower than the site's brisk 150–200 ms on
  * purpose. The view from above opens out from the centre like a bloom while the front photo
  * drifts a little closer; leaving closes it again, a touch quicker. The selectors match the
