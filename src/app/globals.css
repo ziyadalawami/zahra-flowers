@@ -1251,34 +1251,30 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 /*
  * Phone menu (design-motion 2026-11-29, "slide", checked against the animate skill; mobile-menu.tsx).
  * The panel slides in from its edge (300 ms, the drawer curve) and back out the same way (200 ms);
- * the shade behind it fades. Both stay in the page while closed (`hidden`), so `display` is
- * transitioned too and the way out can play. In Arabic the panel sits at the left, so it comes from
- * the left. From the keyboard (`data-instant` on the button) it opens and closes at once. With
- * reduced motion the panel fades instead of sliding.
+ * the shade behind it fades. Closing, the component keeps both shown with `data-state="closed"`
+ * while they go, then hides them, so the way out plays in every browser. In Arabic the panel sits
+ * at the left, so it comes from the left. From the keyboard (`data-instant` on the button) it opens
+ * and closes at once. With reduced motion the panel fades instead of sliding.
  */
-[data-slot="mobile-menu-shade"],
-[data-slot="mobile-menu-panel"] {
-  transition-behavior: allow-discrete;
-}
 [data-slot="mobile-menu-shade"] {
-  transition-property: opacity, display;
-  transition-duration: 250ms;
-  transition-timing-function: ease;
+  transition: opacity 250ms ease;
 }
-[data-slot="mobile-menu-shade"][hidden] {
+[data-slot="mobile-menu-shade"][data-state="closed"] {
   opacity: 0;
+  pointer-events: none;
   transition-duration: 200ms;
 }
 [data-slot="mobile-menu-panel"] {
-  transition-property: translate, opacity, display;
+  transition-property: translate, opacity;
   transition-duration: 300ms;
   transition-timing-function: var(--ease-drawer);
 }
-[data-slot="mobile-menu-panel"][hidden] {
+[data-slot="mobile-menu-panel"][data-state="closed"] {
   translate: 100% 0;
+  pointer-events: none;
   transition-duration: 200ms;
 }
-[dir="rtl"] [data-slot="mobile-menu-panel"][hidden] {
+[dir="rtl"] [data-slot="mobile-menu-panel"][data-state="closed"] {
   translate: -100% 0;
 }
 @starting-style {
@@ -1297,10 +1293,10 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="mobile-menu-panel"],
-  [data-slot="mobile-menu-panel"][hidden] {
+  [data-slot="mobile-menu-panel"][data-state="closed"] {
     translate: none;
   }
-  [data-slot="mobile-menu-panel"][hidden] {
+  [data-slot="mobile-menu-panel"][data-state="closed"] {
     opacity: 0;
   }
   @starting-style {

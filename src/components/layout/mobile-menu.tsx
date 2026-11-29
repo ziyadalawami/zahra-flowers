@@ -10,6 +10,8 @@ import { NavLink } from "./nav-link";
 
 const PANEL_ID = "mobile-menu-panel";
 const DESKTOP_QUERY = "(min-width: 1024px)";
+/** How long the panel takes to slide out (globals.css, "Phone menu"). */
+const CLOSE_MS = 200;
 
 type MobileMenuProps = {
   /** Extra controls shown in the panel (language switch, login link). */
@@ -21,13 +23,16 @@ type MobileMenuProps = {
  * Disclosure menu for screens narrower than 1024px (FR-018, contracts/ui-shell.md).
  * The panel opens from the inline-end side, so it mirrors automatically in RTL. It slides in from
  * that edge over a fading shade and back out the same way; from the keyboard it opens and closes
- * at once (globals.css, "Phone menu"; design-motion 2026-11-29). Both stay in the page while
- * closed, `hidden`, so they can animate out.
+ * at once (globals.css, "Phone menu"; design-motion 2026-11-29). On closing, the panel and shade
+ * stay shown (`data-state="closed"`) while they slide and fade out, then become `hidden`, so the
+ * way out plays in every browser, not only where `display` can be animated.
  */
 export function MobileMenu({ children, className }: MobileMenuProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  // Shown while open and while sliding out.
+  const [isShown, setIsShown] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -37,6 +42,15 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     setLastPathname(pathname);
     setIsOpen(false);
   }
+  if (isOpen && !isShown) setIsShown(true);
+
+  // Hide the panel once it has slid out (at once when closed from the keyboard).
+  useEffect(() => {
+    if (isOpen || !isShown) return;
+    const instant = buttonRef.current?.hasAttribute("data-instant") ?? false;
+    const timer = window.setTimeout(() => setIsShown(false), instant ? 0 : CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, isShown]);
 
   // Move focus into the panel when it opens.
   useEffect(() => {
@@ -99,7 +113,8 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
 
       <div
         aria-hidden="true"
-        hidden={!isOpen}
+        hidden={!isShown}
+        data-state={isOpen ? "open" : "closed"}
         onClick={close}
         data-slot="mobile-menu-shade"
         className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
@@ -108,7 +123,10 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       <div
         ref={panelRef}
         id={PANEL_ID}
-        hidden={!isOpen}
+        hidden={!isShown}
+        data-state={isOpen ? "open" : "closed"}
+        // Closed but still sliding out: out of reach for keyboard and screen readers.
+        inert={!isOpen}
         data-slot="mobile-menu-panel"
         className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
