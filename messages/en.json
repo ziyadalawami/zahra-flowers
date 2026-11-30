@@ -1277,6 +1277,7 @@
     "common": {
       "save": "Save",
       "saving": "Saving…",
+      "searching": "Searching…",
       "saved": "Your changes are saved.",
       "cancel": "Cancel",
       "confirm": "Confirm",
@@ -1779,7 +1780,7 @@
       },
       "none": "None",
       "usesOf": "{uses} of {limit}",
-      "usesLink": "Orders with {code}: {uses} of {limit}",
+      "usesLink": "{uses} of {limit}: orders with {code}",
       "status": {
         "active": "Active",
         "disabled": "Disabled",
@@ -1854,6 +1855,7 @@
       "listLabel": "Customers",
       "search": {
         "label": "Search by name or email",
+        "region": "Customer search",
         "placeholder": "Name or email",
         "submit": "Search",
         "clear": "Clear search"

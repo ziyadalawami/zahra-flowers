@@ -119,7 +119,7 @@ export function ModerationForm({ reviewId, version, status, photos }: Moderation
             id="moderation-reason"
             name="reason"
             defaultValue=""
-            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 text-foreground focus-visible:border-primary focus-visible:outline-none sm:w-auto"
+            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 text-foreground focus-visible:border-primary sm:w-auto"
           >
             <option value="">{t("reasonPlaceholder")}</option>
             {REJECT_REASONS.map((reason) => (

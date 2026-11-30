@@ -1,8 +1,10 @@
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
+import Form from "next/form";
+import { useLocale, useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { getPathname } from "@/i18n/navigation";
 import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
 import { DELIVERY_SLOT_KEYS, slotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
+import { SubmitButton } from "./submit-button";
 
 type OrderListFiltersProps = {
   status?: OrderStatusValue;
@@ -23,10 +25,13 @@ const RADIO_CLASSES =
 
 /**
  * The order list's status filter and number search (specs/008-admin-panel FR-018, research R12):
- * a plain GET form, so it works without JavaScript and the choice stays in the address.
+ * a GET form, so it works without JavaScript and the choice stays in the address. With JavaScript
+ * `next/form` loads the list in place and the button shows "Searching…" (UX audit 2026-11-30).
  */
 export function OrderListFilters({ status, q, date, slot, payment, coupon, invalidNumber }: OrderListFiltersProps) {
   const t = useTranslations("admin.orders");
+  const tCommon = useTranslations("admin.common");
+  const locale = useLocale();
   const tSlots = useTranslations("delivery.slots");
   const options: { value: string; label: string }[] = [
     { value: "", label: t("status.all") },
@@ -34,7 +39,9 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
   ];
 
   return (
-    <form method="get" data-slot="order-list-filters" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6">
+    <Form
+      action={getPathname({ locale, href: "/admin/orders" })}
+      data-slot="order-list-filters" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium text-foreground">{t("status.legend")}</legend>
         <div className="flex flex-wrap gap-2">
@@ -67,7 +74,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
             id="order-slot"
             name="slot"
             defaultValue={slot ?? ""}
-            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
+            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary"
           >
             <option value="">{t("filters.slotAny")}</option>
             {DELIVERY_SLOT_KEYS.map((key) => (
@@ -86,7 +93,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
             id="order-payment"
             name="payment"
             defaultValue={payment ?? ""}
-            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary focus-visible:outline-none"
+            className="min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground focus-visible:border-primary"
           >
             <option value="">{t("filters.paymentAny")}</option>
             <option value="paid">{t("payment.status.paid")}</option>
@@ -127,7 +134,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
             aria-describedby={invalidNumber ? "order-search-hint order-search-error" : "order-search-hint"}
             className="sm:max-w-xs"
           />
-          <Button type="submit">{t("search.submit")}</Button>
+          <SubmitButton pendingLabel={tCommon("searching")}>{t("search.submit")}</SubmitButton>
         </div>
         <p id="order-search-hint" className="text-sm text-muted-foreground">
           {t("search.hint")}
@@ -138,6 +145,6 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
           </p>
         ) : null}
       </div>
-    </form>
+    </Form>
   );
 }

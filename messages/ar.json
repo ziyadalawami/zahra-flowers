@@ -1277,6 +1277,7 @@
     "common": {
       "save": "حفظ",
       "saving": "جارٍ الحفظ…",
+      "searching": "جارٍ البحث…",
       "saved": "تم حفظ التغييرات.",
       "cancel": "إلغاء",
       "confirm": "تأكيد",
@@ -1779,7 +1780,7 @@
       },
       "none": "لا يوجد",
       "usesOf": "{uses} من {limit}",
-      "usesLink": "الطلبات التي استخدمت {code}: {uses} من {limit}",
+      "usesLink": "{uses} من {limit}: الطلبات التي استخدمت {code}",
       "status": {
         "active": "فعّالة",
         "disabled": "معطّلة",
@@ -1854,6 +1855,7 @@
       "listLabel": "العملاء",
       "search": {
         "label": "ابحث بالاسم أو البريد الإلكتروني",
+        "region": "البحث في العملاء",
         "placeholder": "الاسم أو البريد الإلكتروني",
         "submit": "بحث",
         "clear": "امسح البحث"

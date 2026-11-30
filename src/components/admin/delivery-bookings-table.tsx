@@ -8,16 +8,24 @@ import { formatDeliveryDate } from "@/lib/locale-format";
  * Orders per slot for the next seven days (specs/012-delivery-slots-fee FR-019,
  * contracts/ui-delivery.md "DeliveryBookingsTable"): "{booked} / {capacity}", with "Full" when a
  * slot has no place left and "Off" for a slot that isn't offered. Scrolls sideways inside its box
- * on phones.
+ * on phones, where the box is a named, focusable region so the keyboard can scroll it too (UX audit
+ * 2026-11-30, axe "scrollable-region-focusable").
  */
+const CAPTION_ID = "delivery-bookings-caption";
+
 export async function DeliveryBookingsTable({ days, slots }: { days: DeliveryBookingsDay[]; slots: SlotConfig[] }) {
   const t = await getTranslations("admin.delivery.bookings");
   const tSlots = await getTranslations("delivery.slots");
   const format = await getFormatter();
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+    <div
+      role="region"
+      aria-labelledby={CAPTION_ID}
+      tabIndex={0}
+      className="overflow-x-auto rounded-lg border border-border bg-card"
+    >
       <table data-slot="delivery-bookings" className="w-full min-w-[32rem] text-start text-sm">
-        <caption className="p-4 text-start font-display text-2xl text-foreground sm:px-6">{t("caption")}</caption>
+        <caption id={CAPTION_ID} className="p-4 text-start font-display text-2xl text-foreground sm:px-6">{t("caption")}</caption>
         <thead>
           <tr className="border-y border-border">
             <th scope="col" className="px-4 py-3 text-start font-medium text-muted-foreground sm:px-6">

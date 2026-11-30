@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
 import { usePathname } from "@/i18n/navigation";
@@ -100,8 +100,19 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     setIsOpen(false);
   }
 
+  // Tab past the last item (or Shift+Tab before the button) closes the menu at once, like the
+  // account menu, so focus never moves to the page behind the shade (UX audit 2026-11-30).
+  // A click on a blank part of the panel moves focus nowhere (`relatedTarget` is null) and keeps
+  // it open; the shade has its own click.
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (!isOpen || !(next instanceof Node) || event.currentTarget.contains(next)) return;
+    buttonRef.current?.setAttribute("data-instant", "");
+    setIsOpen(false);
+  }
+
   return (
-    <div className={className}>
+    <div className={className} onBlur={handleBlur}>
       <button
         ref={buttonRef}
         type="button"
