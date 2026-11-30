@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ViewTransition } from "react";
 import { CartEmpty } from "@/components/cart/cart-empty";
 import { CartLine } from "@/components/cart/cart-line";
 import { CartNotices } from "@/components/cart/cart-notices";
@@ -54,8 +55,11 @@ export default async function CartPage({ params, searchParams }: PageProps) {
         </Alert>
       ) : null}
       {cart.notices.length > 0 ? (
-        <div className="mb-8">
-          <CartNotices notices={cart.notices} />
+        // Folds away when dismissed (globals.css, "Folding away"); the margin is inside, so it goes too.
+        <div data-slot="cart-notices-fold" className="fold-away">
+          <div className="pb-8">
+            <CartNotices notices={cart.notices} />
+          </div>
         </div>
       ) : null}
       {cart.lines.length === 0 ? (
@@ -63,8 +67,17 @@ export default async function CartPage({ params, searchParams }: PageProps) {
       ) : (
         <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
           <ul aria-label={t("line.listLabel")} data-slot="cart-lines" className="flex min-w-0 flex-1 flex-col">
+            {/* A removed line fades and the rest glide up (globals.css, "Removing a line"). */}
             {cart.lines.map((line) => (
-              <CartLine key={line.slug} line={line} />
+              <ViewTransition
+                key={line.slug}
+                name={`cart-line-${line.slug}`}
+                update="list-move"
+                exit="list-gone"
+                default="none"
+              >
+                <CartLine line={line} />
+              </ViewTransition>
             ))}
           </ul>
           <div className="w-full lg:w-96">

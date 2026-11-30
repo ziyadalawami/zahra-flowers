@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ViewTransition } from "react";
 import { AddToCartForm } from "@/components/cart/add-to-cart-form";
 import { Price } from "@/components/catalog/price";
 import { RatingSummary } from "@/components/reviews/rating-summary";
@@ -6,6 +7,7 @@ import { CardStockBadge, StockSuffix } from "@/components/catalog/stock-badge";
 import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardView } from "@/lib/catalog/localize";
+import { PRODUCT_MORPH_SHARE, PRODUCT_MORPH_TYPES, productMorphName } from "@/lib/catalog/product-morph";
 
 type ProductCardProps = {
   product: ProductCardView;
@@ -28,6 +30,8 @@ const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
  *
  * The wishlist heart (specs/016-wishlist FR-001, research R4) sits in the photo's top-end corner,
  * outside the link (a button can't sit inside one), opposite the stock badge at the start.
+ *
+ * Opening the product carries the photo onto the product page (`product-morph.ts`).
  */
 export function ProductCard({ product, eager = false }: ProductCardProps) {
   return (
@@ -35,8 +39,10 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
     <Link
       href={`/products/${product.slug}`}
       data-slot="product-card-link"
+      transitionTypes={PRODUCT_MORPH_TYPES}
       className="group flex flex-col gap-3 rounded-xl"
     >
+      <ViewTransition name={productMorphName(product.slug)} share={PRODUCT_MORPH_SHARE} default="none">
       <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-muted">
         <Image
           src={product.mainImage.path}
@@ -65,6 +71,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
         {/* specs/011-product-inventory FR-007: the label stays visible; the link text says it too. */}
         {product.inStock ? null : <CardStockBadge />}
       </div>
+      </ViewTransition>
       <div className="flex flex-col gap-1 px-1 pb-1 text-start">
         <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-300 group-hover:text-primary sm:text-2xl">
           {product.name}

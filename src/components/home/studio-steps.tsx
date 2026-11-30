@@ -5,6 +5,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { InViewStage } from "./in-view-stage";
+import { StepsHover } from "./steps-hover";
 import { SectionHeading } from "./section-heading";
 import {
   ArrangeIllustration,
@@ -31,8 +32,9 @@ const STEPS: readonly { id: StepId; Illustration: () => React.JSX.Element }[] =
  * When the section first comes on screen (`InViewStage`, CSS in globals.css under "steps"), one
  * step after another: a fine outline traces round its arch, the drawing rises into the window,
  * the numbered medallion opens and the thread to the next step draws on. Hovering a step lifts
- * its drawing and sets its flowers swaying. Without JavaScript or with reduced motion, all of it
- * is simply there.
+ * its drawing and sets its flowers swaying and its scissors, tag or wreath moving (`StepsHover`);
+ * leaving, they settle back to rest. Without JavaScript or with reduced motion, all of it is simply
+ * there.
  */
 export async function StudioSteps() {
   const t = await getTranslations("home.steps");
@@ -54,66 +56,68 @@ export async function StudioSteps() {
             align="center"
           />
           <InViewStage className="steps-stage">
-            <ol className="mt-14 grid grid-cols-2 gap-x-5 gap-y-14 sm:mt-20 sm:gap-x-8 lg:grid-cols-4">
-              {STEPS.map(({ id, Illustration }, index) => (
-                <li
-                  key={id}
-                  style={{ "--step": index } as React.CSSProperties}
-                  className="group flex flex-col items-center text-center"
-                >
-                  <div className="relative aspect-[4/5] w-full max-w-[13rem]">
-                    {/* A fine second outline just outside the window, open at the foot (on phones the
-                      window shrinks inside it instead, so it stays inside the page margin). */}
-                    <svg
-                      aria-hidden="true"
-                      focusable="false"
-                      viewBox="0 0 100 125"
-                      preserveAspectRatio="none"
-                      className="absolute inset-0 size-full overflow-visible text-primary/45 sm:-inset-2 sm:size-[calc(100%+1rem)]"
-                    >
-                      <path
-                        d="M1 124V50A49 49 0 0 1 99 50V124"
-                        pathLength={1}
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={1}
-                        vectorEffect="non-scaling-stroke"
-                        className="steps-arch-line"
-                      />
-                    </svg>
-                    <div className="absolute inset-1.5 overflow-hidden rounded-t-full rounded-b-xl bg-background sm:inset-0 shadow-soft transition-shadow duration-500 group-hover:shadow-[0_18px_40px_-18px_rgb(90_40_48/0.35)]">
-                      <div className="steps-drawing absolute inset-x-[2%] top-[6%] bottom-[2%]">
-                        <div className="size-full transition-transform duration-500 ease-out group-hover:-translate-y-2 motion-reduce:transition-none">
-                          <Illustration />
+            <StepsHover>
+              <ol className="mt-14 grid grid-cols-2 gap-x-5 gap-y-14 sm:mt-20 sm:gap-x-8 lg:grid-cols-4">
+                {STEPS.map(({ id, Illustration }, index) => (
+                  <li
+                    key={id}
+                    style={{ "--step": index } as React.CSSProperties}
+                    className="group flex flex-col items-center text-center"
+                  >
+                    <div className="relative aspect-[4/5] w-full max-w-[13rem]">
+                      {/* A fine second outline just outside the window, open at the foot (on phones the
+                        window shrinks inside it instead, so it stays inside the page margin). */}
+                      <svg
+                        aria-hidden="true"
+                        focusable="false"
+                        viewBox="0 0 100 125"
+                        preserveAspectRatio="none"
+                        className="absolute inset-0 size-full overflow-visible text-primary/45 sm:-inset-2 sm:size-[calc(100%+1rem)]"
+                      >
+                        <path
+                          d="M1 124V50A49 49 0 0 1 99 50V124"
+                          pathLength={1}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1}
+                          vectorEffect="non-scaling-stroke"
+                          className="steps-arch-line"
+                        />
+                      </svg>
+                      <div className="absolute inset-1.5 overflow-hidden rounded-t-full rounded-b-xl bg-background sm:inset-0 shadow-soft transition-shadow duration-500 group-hover:shadow-[0_18px_40px_-18px_rgb(90_40_48/0.35)]">
+                        <div className="steps-drawing absolute inset-x-[2%] top-[6%] bottom-[2%]">
+                          <div className="size-full transition-transform duration-500 ease-out group-hover:-translate-y-2 motion-reduce:duration-0">
+                            <Illustration />
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="relative mt-7 flex w-full justify-center">
-                    {/* The thread to the next step, level with the numbers (wide screens only). */}
-                    {index < STEPS.length - 1 ? (
-                      <span
+                    <div className="relative mt-7 flex w-full justify-center">
+                      {/* The thread to the next step, level with the numbers (wide screens only). */}
+                      {index < STEPS.length - 1 ? (
+                        <span
+                          aria-hidden="true"
+                          className="steps-thread absolute start-1/2 top-1/2 hidden h-px w-[calc(100%+2rem)] origin-left bg-primary/30 lg:block rtl:origin-right"
+                        />
+                      ) : null}
+                      {/* The list already numbers the steps for assistive tech. */}
+                      <p
                         aria-hidden="true"
-                        className="steps-thread absolute start-1/2 top-1/2 hidden h-px w-[calc(100%+2rem)] origin-left bg-primary/30 lg:block rtl:origin-right"
-                      />
-                    ) : null}
-                    {/* The list already numbers the steps for assistive tech. */}
-                    <p
-                      aria-hidden="true"
-                      className="steps-number relative flex size-11 items-center justify-center rounded-full border border-primary/35 bg-background font-display text-lg text-primary tabular-nums transition-colors duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
-                    >
-                      {String(index + 1).padStart(2, "0")}
+                        className="steps-number relative flex size-11 items-center justify-center rounded-full border border-primary/35 bg-background font-display text-lg text-primary tabular-nums transition-colors duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </p>
+                    </div>
+                    <h3 className="mt-4 text-[1.75rem] leading-snug text-foreground">
+                      {t(`items.${id}.title`)}
+                    </h3>
+                    <p className="mt-1.5 max-w-[16rem] text-base leading-relaxed text-muted-foreground">
+                      {t(`items.${id}.body`)}
                     </p>
-                  </div>
-                  <h3 className="mt-4 text-[1.75rem] leading-snug text-foreground">
-                    {t(`items.${id}.title`)}
-                  </h3>
-                  <p className="mt-1.5 max-w-[16rem] text-base leading-relaxed text-muted-foreground">
-                    {t(`items.${id}.body`)}
-                  </p>
-                </li>
-              ))}
-            </ol>
+                  </li>
+                ))}
+              </ol>
+            </StepsHover>
           </InViewStage>
           <div className="mt-16 flex justify-center">
             {/* The same outline button as the other home sections' closing links. */}

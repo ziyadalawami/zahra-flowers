@@ -94,7 +94,7 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
           className={variant === "page" ? "min-w-48 flex-1 sm:flex-none" : "w-full"}
         >
           {isPending ? (
-            <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />
+            <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />
           ) : null}
           {!available ? tCatalog("outOfStock") : isPending ? t("adding") : t("add")}
         </Button>
@@ -103,7 +103,7 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
         <p
           role="status"
           data-slot="add-to-cart-status"
-          className={cn("text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
+          className={cn("reveal text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
         >
           {state.status === "error"
             ? t(`errors.${state.error}`)

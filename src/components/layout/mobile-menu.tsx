@@ -6,10 +6,15 @@ import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
 import { usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
+import { MenuPrefetchContext } from "./menu-prefetch";
 import { NavLink } from "./nav-link";
 
 const PANEL_ID = "mobile-menu-panel";
 const DESKTOP_QUERY = "(min-width: 1024px)";
+/** How long the panel takes to slide out (globals.css, "Phone menu"). */
+const CLOSE_MS = 200;
+/** How long the panel takes to slide in (globals.css, "Phone menu"). */
+const OPEN_MS = 300;
 
 type MobileMenuProps = {
   /** Extra controls shown in the panel (language switch, login link). */
@@ -19,13 +24,21 @@ type MobileMenuProps = {
 
 /**
  * Disclosure menu for screens narrower than 1024px (FR-018, contracts/ui-shell.md).
- * The panel opens from the inline-end side, so it mirrors automatically in RTL.
+ * The panel opens from the inline-end side, so it mirrors automatically in RTL. It slides in from
+ * that edge over a fading shade and back out the same way; from the keyboard it opens and closes
+ * at once (globals.css, "Phone menu"; design-motion 2026-11-29). On closing, the panel and shade
+ * stay shown (`data-state="closed"`) while they slide and fade out, then become `hidden`, so the
+ * way out plays in every browser, not only where `display` can be animated.
  */
 export function MobileMenu({ children, className }: MobileMenuProps) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  // Shown while open and while sliding out.
+  const [isShown, setIsShown] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
+  // Open and done sliding in: only then may the links prefetch (menu-prefetch.tsx).
+  const [isSettled, setIsSettled] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -34,6 +47,23 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     setLastPathname(pathname);
     setIsOpen(false);
   }
+  if (isOpen && !isShown) setIsShown(true);
+  if (!isOpen && isSettled) setIsSettled(false);
+
+  // Let the links prefetch once the panel has slid in.
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = window.setTimeout(() => setIsSettled(true), OPEN_MS);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
+  // Hide the panel once it has slid out (at once when closed from the keyboard).
+  useEffect(() => {
+    if (isOpen || !isShown) return;
+    const instant = buttonRef.current?.hasAttribute("data-instant") ?? false;
+    const timer = window.setTimeout(() => setIsShown(false), instant ? 0 : CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [isOpen, isShown]);
 
   // Move focus into the panel when it opens.
   useEffect(() => {
@@ -48,6 +78,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        buttonRef.current?.setAttribute("data-instant", "");
         setIsOpen(false);
         buttonRef.current?.focus();
       }
@@ -78,39 +109,56 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         aria-controls={PANEL_ID}
         aria-label={isOpen ? t("closeMenu") : t("openMenu")}
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
+        // From the keyboard the icon and the panel change at once, like every header menu
+        // (globals.css, "Icon swap" and "Phone menu").
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") event.currentTarget.setAttribute("data-instant", "");
+        }}
+        onPointerDown={(event) => event.currentTarget.removeAttribute("data-instant")}
+        data-slot="mobile-menu-button"
+        className="press-icon inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
       >
-        {isOpen ? <CloseIcon className="size-6" /> : <MenuIcon className="size-6" />}
+        <span data-slot="icon-swap" aria-hidden="true" className="relative block size-6">
+          <MenuIcon className="size-6" />
+          <CloseIcon className="size-6" />
+        </span>
       </button>
 
-      {isOpen ? (
-        <div
-          aria-hidden="true"
-          onClick={close}
-          className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
-        />
-      ) : null}
+      <div
+        aria-hidden="true"
+        hidden={!isShown}
+        data-state={isOpen ? "open" : "closed"}
+        onClick={close}
+        data-slot="mobile-menu-shade"
+        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
+      />
 
       <div
         ref={panelRef}
         id={PANEL_ID}
-        hidden={!isOpen}
-        className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
+        hidden={!isShown}
+        data-state={isOpen ? "open" : "closed"}
+        // Closed but still sliding out: out of reach for keyboard and screen readers.
+        inert={!isOpen}
+        data-slot="mobile-menu-panel"
+        className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
-        <nav aria-label={t("mainNavigation")}>
-          <ul className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <NavLink href={item.href} onClick={close} tone="plain" className="w-full font-display text-2xl">
-                  {t(item.labelKey)}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="mt-4 flex flex-col gap-1 border-t border-border pt-4" onClick={close}>
-          {children}
-        </div>
+        <MenuPrefetchContext value={isSettled ? undefined : false}>
+          <nav aria-label={t("mainNavigation")}>
+            <ul className="flex flex-col gap-1">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.href}>
+                  <NavLink href={item.href} onClick={close} tone="plain" className="w-full font-display text-2xl">
+                    {t(item.labelKey)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="mt-4 flex flex-col gap-1 border-t border-border pt-4" onClick={close}>
+            {children}
+          </div>
+        </MenuPrefetchContext>
       </div>
     </div>
   );

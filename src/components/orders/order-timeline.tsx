@@ -18,17 +18,25 @@ const STATE_KEY = {
   upcoming: "stateUpcoming",
 } as const satisfies Record<TimelineStepState, string>;
 
-function StepMarker({ state }: { state: TimelineStepState }) {
+function StepMarker({ state, placed }: { state: TimelineStepState; placed: boolean }) {
+  const traced = placed && state === "current";
   return (
     <span
       aria-hidden="true"
       className={cn(
         "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border transition-colors duration-150",
         state === "done" && "border-primary bg-primary text-primary-foreground",
-        state === "current" && "border-primary bg-card ring-4 ring-primary/30",
+        state === "current" && "border-primary bg-card",
+        state === "current" && !traced && "ring-4 ring-primary/30",
         state === "upcoming" && "border-border bg-card",
       )}
     >
+      {/* Right after placing, the same ring draws itself around the step (globals.css, "Order placed"). */}
+      {traced ? (
+        <svg data-slot="order-step-trace" viewBox="0 0 36 36" className="absolute -inset-1 size-9 fill-none stroke-primary/30">
+          <circle cx="18" cy="18" r="16" strokeWidth="4" pathLength={1} transform="rotate(-90 18 18)" />
+        </svg>
+      ) : null}
       {state === "done" ? <CheckIcon strokeWidth={1.25} className="size-4" /> : null}
       {state === "current" ? <span className="size-2.5 rounded-full bg-primary" /> : null}
     </span>
@@ -42,7 +50,14 @@ function StepMarker({ state }: { state: TimelineStepState }) {
  * running in the reading direction. The state is in text as well as color, and the current step
  * carries `aria-current="step"`. Works without JavaScript.
  */
-export async function OrderTimeline({ timeline }: { timeline: OrderTimelineView }) {
+export async function OrderTimeline({
+  timeline,
+  placed = false,
+}: {
+  timeline: OrderTimelineView;
+  /** True right after checkout: the current step's ring draws itself in. */
+  placed?: boolean;
+}) {
   const t = await getTranslations("orders.timeline");
   const format = await getFormatter();
   const time = (at: Date) => (
@@ -77,7 +92,7 @@ export async function OrderTimeline({ timeline }: { timeline: OrderTimelineView 
                   )}
                 />
               ) : null}
-              <StepMarker state={step.state} />
+              <StepMarker state={step.state} placed={placed} />
               <div className="flex flex-col gap-0.5 pt-0.5">
                 <span
                   className={cn(

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Alexandria, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { getDirection } from "@/i18n/locale-config";
+import { COLOR_TOKENS } from "@/lib/design-tokens";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { routing } from "@/i18n/routing";
 import { env } from "@/lib/env";
@@ -49,6 +50,11 @@ export function generateStaticParams() {
 type LocaleLayoutProps = {
   children: ReactNode;
   params: Promise<{ locale: string }>;
+};
+
+/** The phone's browser bar takes the page's cream, so it reads as part of the header. */
+export const viewport: Viewport = {
+  themeColor: COLOR_TOKENS.find((token) => token.name === "background")?.hex,
 };
 
 export async function generateMetadata({

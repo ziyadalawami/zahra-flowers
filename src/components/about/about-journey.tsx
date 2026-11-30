@@ -76,7 +76,7 @@ export async function AboutJourney() {
               fill
               sizes="(min-width: 1024px) 22rem, 50vw"
               placeholder={"blur"}
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0"
             />
           </li>
         ))}

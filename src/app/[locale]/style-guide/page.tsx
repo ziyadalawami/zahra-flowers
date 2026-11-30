@@ -386,7 +386,9 @@ export default async function StyleGuidePage({ params }: PageProps) {
           <ListingSort query={LISTING_QUERY} basePath="/shop" idPrefix="style-guide" />
           <ListingPagination basePath="/shop" query={LISTING_QUERY} window={LISTING_WINDOW} />
           <div className="max-w-md">
+            {/* Its own morph name: the same product's card is on this page too. */}
             <ProductGallery
+              productSlug="style-guide-sample"
               images={SAMPLE_PRODUCTS[0].images.map((image) => ({
                 path: image.path,
                 alt: locale === "ar" ? image.altAr : image.altEn,

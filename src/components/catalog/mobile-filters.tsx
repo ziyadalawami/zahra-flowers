@@ -72,11 +72,11 @@ export function MobileFilters({ query, facets, occasions, currency, basePath, cl
 
   if (!hydrated) {
     return (
-      <details data-slot="mobile-filters" className={cn("group", className)}>
+      <details data-slot="mobile-filters" className={cn("soft-details group", className)}>
         <summary className={TRIGGER_CLASSES}>
           <TriggerContent label={label} count={activeCount} />
         </summary>
-        <div className="mt-4 rounded-sm border border-border bg-card p-4">
+        <div className="soft-details-body mt-4 rounded-sm border border-border bg-card p-4">
           <ShopFilters
             query={query}
             occasions={occasions}

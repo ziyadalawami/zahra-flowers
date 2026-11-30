@@ -83,7 +83,7 @@ export function ReviewPhotos({ photos, name, showState = false, stateLabels = {}
                 width={current.width}
                 height={current.height}
                 unoptimized
-                className="max-h-[70vh] w-auto rounded-sm object-contain"
+                className="max-h-[70dvh] w-auto rounded-sm object-contain"
               />
             </div>
             {photos.length > 1 ? (

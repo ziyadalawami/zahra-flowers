@@ -8,6 +8,7 @@ import { FlowerInfo } from "@/components/catalog/flower-info";
 import { Price } from "@/components/catalog/price";
 import { ProductDeliveryFacts } from "@/components/catalog/product-delivery-facts";
 import { ProductGallery } from "@/components/catalog/product-gallery";
+import { PRODUCT_MORPH_TYPES } from "@/lib/catalog/product-morph";
 import { ProductReviews } from "@/components/reviews/product-reviews";
 import { RatingSummary } from "@/components/reviews/rating-summary";
 import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
@@ -102,7 +103,7 @@ export default async function ProductPage({ params }: PageProps) {
       <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-20 sm:px-6 sm:pt-10 sm:pb-28">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
-            <ProductGallery images={product.images} />
+            <ProductGallery images={product.images} productSlug={product.slug} />
           </div>
 
           {/* The details stay beside the photos while they scroll by on wide screens. */}
@@ -112,6 +113,8 @@ export default async function ProductPage({ params }: PageProps) {
               <Link
                 href={`/shop/${product.category.slug}`}
                 data-slot="product-category-link"
+                // The photo morphs back into its card when the card is on that page.
+                transitionTypes={PRODUCT_MORPH_TYPES}
                 className="group/back label-text inline-flex min-h-11 w-fit items-center gap-2 text-primary transition-colors duration-150 hover:text-foreground"
               >
                 <ArrowLeftIcon

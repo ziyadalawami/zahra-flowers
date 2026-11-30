@@ -146,7 +146,9 @@ test.describe("shop page (US1)", () => {
     const page = await context.newPage();
     await page.goto("/en/shop");
     const photo = page.locator(CARD).first().locator(HOVER_PHOTO);
-    await expect(photo).toHaveCSS("transition-property", "none");
+    // The site-wide reduced-motion rule keeps colour and opacity in every property list, so the
+    // card photo turns its transition off with a zero duration (globals.css).
+    await expect(photo).toHaveCSS("transition-duration", "0s");
     await context.close();
   });
 

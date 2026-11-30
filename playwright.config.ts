@@ -29,6 +29,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: "on-first-retry",
+    // Entrances and transitions are skipped, so they neither slow tests nor make them flaky. A test
+    // about motion itself opens its own context with `reducedMotion: "no-preference"`.
+    reducedMotion: "reduce",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: CATALOG_MUTATING },

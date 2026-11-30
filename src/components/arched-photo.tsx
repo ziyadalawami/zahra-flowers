@@ -42,7 +42,7 @@ export function ArchedPhoto({ src, alt, sizes, className }: ArchedPhotoProps) {
             preload
             sizes={sizes}
             placeholder={"blur"}
-            className="hero-photo-enter object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+            className="hero-photo-enter object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0"
           />
         </div>
         <span aria-hidden="true" className="absolute inset-x-[-1.25rem] -bottom-4 h-2 rounded-full bg-border" />

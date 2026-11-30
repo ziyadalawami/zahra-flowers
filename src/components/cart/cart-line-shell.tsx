@@ -179,7 +179,7 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
                       <LoaderCircleIcon
                         aria-hidden="true"
                         strokeWidth={1.25}
-                        className="animate-spin motion-reduce:animate-none"
+                        className="animate-spin"
                       />
                     ) : null}
                     {t("line.fitToStock", { available: availability.available })}
@@ -201,7 +201,7 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
               className="-me-2"
             >
               {removePending ? (
-                <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="animate-spin motion-reduce:animate-none" />
+                <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="animate-spin" />
               ) : (
                 <Trash2Icon aria-hidden="true" strokeWidth={1.25} />
               )}

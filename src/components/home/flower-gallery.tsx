@@ -116,7 +116,7 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none",
+                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0",
                 photo.focus,
               )}
             />

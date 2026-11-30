@@ -10,7 +10,7 @@ export async function OrdersEmpty() {
   return (
     <section
       data-slot="orders-empty"
-      className="mx-auto flex max-w-md flex-col items-center gap-4 py-8 text-center"
+      className="empty-enter mx-auto flex max-w-md flex-col items-center gap-4 py-8 text-center"
     >
       <PackageIcon aria-hidden="true" strokeWidth={1.25} className="size-10 text-primary" />
       <h2 className="font-display text-2xl text-foreground">{t("title")}</h2>

@@ -84,7 +84,7 @@ export function MoveToCartForm({ productSlug, productName, available }: ItemProp
         data-slot="wishlist-move-button"
       >
         {isPending ? (
-          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin motion-reduce:animate-none" />
+          <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />
         ) : null}
         {!available ? tCatalog("outOfStock") : isPending ? t("moving") : t("move")}
       </Button>
