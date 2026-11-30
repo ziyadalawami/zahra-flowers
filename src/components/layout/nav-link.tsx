@@ -13,9 +13,9 @@ type NavLinkProps = {
   className?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   /**
-   * `caps`: the small label style (footer). `display`: the header's links in the heading font,
-   * like the shop's category line (brand round 2026-11-27), with no underline. `plain`: the caller
-   * sets the type.
+   * `caps`: the small label style. `display`: the header's and footer's links in the heading font,
+   * like the shop's category line (brand round 2026-11-27; underlined like it since 2026-11-30).
+   * `plain`: the caller sets the type.
    */
   tone?: "caps" | "display" | "plain";
 };
@@ -24,9 +24,13 @@ const BASE_CLASSES =
   // The underline draws in from the reading start on hover and stays under the current page.
   "relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary aria-[current=page]:text-primary after:absolute after:inset-x-3 after:bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-primary/60 after:transition-transform after:duration-200 hover:after:scale-x-100 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
 
-/** The header's links: light heading type in the muted ink, the current page rose and heavier. */
+/**
+ * The header's and footer's links: light heading type in the muted ink, the current page rose with
+ * a fine rose line under it; hover draws a faint line in. Callers give `px-2`, which the line's
+ * inset matches.
+ */
 const DISPLAY_CLASSES =
-  "font-display text-base font-light text-muted-foreground xl:text-[1.05rem] hover:text-foreground after:hidden aria-[current=page]:font-medium aria-[current=page]:text-primary";
+  "font-display text-base font-light text-muted-foreground xl:text-[1.05rem] hover:text-foreground aria-[current=page]:text-primary after:inset-x-2 after:absolute after:bottom-1.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-[scale,opacity] after:duration-200 after:ease-out hover:after:scale-x-100 hover:not-aria-[current=page]:after:opacity-35 aria-[current=page]:after:scale-x-100 rtl:after:origin-right";
 
 export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();

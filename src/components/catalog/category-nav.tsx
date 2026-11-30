@@ -22,7 +22,8 @@ type CategoryNavProps = {
    */
   preserveQuery?: string;
   /**
-   * `editorial`: the shop and occasion pages, a line of larger heading type split by slashes.
+   * `editorial`: the shop and occasion pages, a line of larger heading type with air between
+   * the links and the current one underlined.
    * `quiet`: My account and the admin panel, plain labels with the current one on a rose shape,
    * like every other selected state on the site.
    */
@@ -31,11 +32,13 @@ type CategoryNavProps = {
   listId?: string;
 };
 
-// Brand round 2026-11-27 (options J and E). In both looks the current link differs by shape as
-// well as colour (FR-005): heavier type in the editorial line, a filled shape in the quiet one.
+// Brand round 2026-11-27 (options J and E), editorial line restyled 2026-11-30 ("underline"). In
+// both looks the current link differs by shape as well as colour (FR-005): a fine rose line under
+// it in the editorial row (hover draws a faint one in from the reading start), a filled shape in
+// the quiet one.
 const LINK_CLASSES = {
   editorial:
-    "relative inline-flex min-h-11 items-center whitespace-nowrap font-display text-[1.15rem] font-light text-muted-foreground transition-colors duration-150 hover:text-foreground sm:text-[1.4rem] aria-[current=page]:font-medium aria-[current=page]:text-primary",
+    "relative inline-flex min-h-11 items-center whitespace-nowrap font-display text-[1.15rem] font-light text-muted-foreground transition-colors duration-150 hover:text-foreground sm:text-[1.4rem] aria-[current=page]:text-primary after:inset-x-0 after:absolute after:bottom-1.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-[scale,opacity] after:duration-200 after:ease-out hover:after:scale-x-100 hover:not-aria-[current=page]:after:opacity-35 aria-[current=page]:after:scale-x-100 rtl:after:origin-right",
   quiet:
     "label-text relative inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-foreground/75 transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:hover:bg-primary aria-[current=page]:hover:text-primary-foreground",
 } as const;
@@ -62,7 +65,7 @@ export function CategoryNav({
   const linkClasses = LINK_CLASSES[look];
   return (
     <nav aria-label={label} className="relative flex items-center">
-      <ul id={listId} data-look={look} className={cn("category-tabs flex min-w-0 flex-1", look === "quiet" && "gap-1")}>
+      <ul id={listId} data-look={look} className={cn("category-tabs flex min-w-0 flex-1", look === "quiet" ? "gap-1" : "gap-x-6 sm:gap-x-7")}>
         {allLabel ? (
           <li>
             <Link

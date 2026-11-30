@@ -1438,46 +1438,6 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
   background: linear-gradient(to right, var(--color-background), transparent);
 }
 
-/* The header's links (main-nav.tsx): the same slash as the category line, a little smaller. */
-.slash-list > li {
-  display: inline-flex;
-  align-items: center;
-}
-.slash-list > li + li::before {
-  content: "/";
-  margin-inline: 0.125rem;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 300;
-  color: var(--color-border);
-}
-
-/* The footer's links wrap on phones, so the slashes appear only once they sit on one row. */
-@media (width < 64rem) {
-  .slash-list-wide > li + li::before {
-    content: none;
-  }
-}
-
-/* The editorial line (shop and occasions): a slash between links, in the border colour. */
-.category-tabs[data-look="editorial"] > li {
-  display: inline-flex;
-  align-items: center;
-}
-.category-tabs[data-look="editorial"] > li + li::before {
-  content: "/";
-  margin-inline: 0.75rem;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 300;
-  color: var(--color-border);
-}
-@media (width >= 40rem) {
-  .category-tabs[data-look="editorial"] > li + li::before {
-    font-size: 1.4rem;
-  }
-}
-
 /*
  * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has

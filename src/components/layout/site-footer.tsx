@@ -13,7 +13,7 @@ import { NavLink } from "./nav-link";
  * hours in one quiet line under it, face the main links across one row; under a
  * fine hairline sits the copyright line, and the name, set large in a rose that fades into the
  * blush, sinks a little past the foot of the page. Brand round 2026-11-27: the links match the
- * header (heading font, slashes, current page rose). Final design 2026-11-30: the name is the page's
+ * header (heading font, current page rose and underlined). Final design 2026-11-30: the name is the page's
  * own word alone ("Zahra" or "زهرة"), not the twin pair.
  */
 export async function SiteFooter() {
@@ -54,7 +54,7 @@ export async function SiteFooter() {
             </address>
           </div>
           <nav aria-label={t("footer.footerNavigation")}>
-            <ul className="slash-list slash-list-wide flex flex-wrap justify-center gap-x-3 lg:-me-2 lg:flex-nowrap lg:gap-x-0">
+            <ul className="flex flex-wrap justify-center gap-x-3 lg:-me-2 lg:flex-nowrap lg:gap-x-1">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} tone="display" className="px-2">
