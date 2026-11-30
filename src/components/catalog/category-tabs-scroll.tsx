@@ -17,12 +17,17 @@ const EDGE_TOLERANCE_PX = 2;
 const LINKS_PER_STEP = 2;
 
 /**
- * Each arrow is a bare chevron on the page colour (brand round 2026-11-27, board option 2): no
- * circle or border, so it reads as part of the thin editorial line. A short fade beside it keeps
- * a cut-off word from ending abruptly. 44 px tall for touch.
+ * Each arrow is a chevron in a small hairline circle on the page colour (2026-11-30, "hairline
+ * circle"); the ring turns rose on hover and the chevron dips on press (`press-icon`). The button
+ * itself is 44 px square for touch; the circle inside it is 36 px. A short fade beside it keeps a
+ * cut-off word from ending abruptly.
  */
 const ARROW_CLASSES =
-  "absolute inset-y-0 z-10 my-auto grid h-11 w-9 place-items-center bg-background text-primary transition-colors duration-150 hover:text-foreground before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.375rem] [&_svg]:rtl:-scale-x-100";
+  "press-icon group absolute inset-y-0 z-10 my-auto grid size-11 cursor-pointer place-items-center bg-background text-primary before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.125rem] [&_svg]:rtl:-scale-x-100";
+
+/** The visible circle inside each arrow. */
+const RING_CLASSES =
+  "grid size-9 place-items-center rounded-full inset-ring inset-ring-border transition-[box-shadow] duration-150 group-hover:inset-ring-primary";
 
 /**
  * The arrows of a category tab row that is wider than its box (brand round 2026-11-27; it
@@ -119,7 +124,9 @@ export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: Categor
         onClick={() => step(-1)}
         className={`${ARROW_CLASSES} tabs-arrow-back start-0 before:start-full`}
       >
-        <ChevronLeftIcon aria-hidden="true" strokeWidth={1.25} />
+        <span className={RING_CLASSES}>
+          <ChevronLeftIcon aria-hidden="true" strokeWidth={1.25} />
+        </span>
       </button>
       <button
         type="button"
@@ -129,7 +136,9 @@ export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: Categor
         onClick={() => step(1)}
         className={`${ARROW_CLASSES} tabs-arrow-on end-0 before:end-full`}
       >
-        <ChevronRightIcon aria-hidden="true" strokeWidth={1.25} />
+        <span className={RING_CLASSES}>
+          <ChevronRightIcon aria-hidden="true" strokeWidth={1.25} />
+        </span>
       </button>
     </>
   );
