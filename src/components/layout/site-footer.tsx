@@ -1,7 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BloomMark, SprigMark } from "@/components/brand/botanical-marks";
-import { getDirection } from "@/i18n/locale-config";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import { env } from "@/lib/env";
 import { formatSlotTime, formatYear } from "@/lib/locale-format";
 import { NAV_ITEMS } from "@/lib/nav-items";
@@ -15,14 +13,12 @@ import { NavLink } from "./nav-link";
  * hours in one quiet line under it, face the main links across one row; under a
  * fine hairline sits the copyright line, and the name, set large in a rose that fades into the
  * blush, sinks a little past the foot of the page. Brand round 2026-11-27: the links match the
- * header (heading font, slashes, current page rose), and the name is the twin pair like the logo,
- * the page's own word first and the other script lighter after it.
+ * header (heading font, slashes, current page rose). Final design 2026-11-30: the name is the page's
+ * own word alone ("Zahra" or "زهرة"), not the twin pair.
  */
 export async function SiteFooter() {
   const t = await getTranslations();
   const format = await getFormatter();
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "common" });
   // Locale-aware year in store time, Western digits (specs/019-admin-customers-formatting R8).
   const year = formatYear(format, new Date(), env.STORE_TIME_ZONE);
   const hours = t("contact.hoursValue", {
@@ -76,21 +72,15 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      {/* The twin name set large: the last thing on every page, fading into the blush as it sinks
-          past the foot. Decorative; the logo and the copyright line name the store. */}
+      {/* The name set large, in the page's own language only: the last thing on every page, fading
+          into the blush as it sinks past the foot. Decorative; the logo and the copyright line name
+          the store. */}
       <p
         aria-hidden="true"
         className="-mb-[0.2em] mt-6 px-[0.12em] text-center font-display text-[18.5vw] leading-[1.25] tracking-[-0.03em] whitespace-nowrap select-none lg:text-[13.5rem] [&:lang(ar)]:tracking-normal"
       >
         <span className="bg-gradient-to-b from-primary/35 via-primary/15 to-primary/0 bg-clip-text text-transparent">
           {t("common.logoWord")}
-        </span>{" "}
-        <span
-          lang={twinLocale}
-          dir={getDirection(twinLocale)}
-          className="bg-gradient-to-b from-primary/20 via-primary/8 to-primary/0 bg-clip-text font-light text-transparent"
-        >
-          {tTwin("logoWord")}
         </span>
       </p>
     </footer>
