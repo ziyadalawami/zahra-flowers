@@ -28,14 +28,14 @@ export function OccasionTile({ occasion, countLabel, sizes }: OccasionTileProps)
       data-slot="occasion-tile"
       className="group relative flex h-full flex-col gap-3 rounded-xl"
     >
-      <span className="relative block aspect-[4/5] overflow-hidden rounded-xl bg-muted">
+      <span className="relative block isolate aspect-[4/5] overflow-hidden rounded-xl bg-muted">
         <Image
           src={OCCASION_PHOTOS[occasion.slug]}
           alt={""}
           fill
           sizes={sizes}
           placeholder={"blur"}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:duration-0"
+          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform"
         />
       </span>
       <span className="flex flex-col gap-1.5">

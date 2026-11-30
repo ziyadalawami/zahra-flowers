@@ -66,8 +66,8 @@ export async function AboutJourney() {
             key={id}
             className={
               index % 2 === 1
-                ? "group relative aspect-[4/5] translate-y-12 overflow-hidden rounded-md bg-muted sm:translate-y-20"
-                : "group relative aspect-[4/5] overflow-hidden rounded-md bg-muted"
+                ? "group relative isolate aspect-[4/5] translate-y-12 overflow-hidden rounded-md bg-muted sm:translate-y-20"
+                : "group relative isolate aspect-[4/5] overflow-hidden rounded-md bg-muted"
             }
           >
             <Image
@@ -76,7 +76,7 @@ export async function AboutJourney() {
               fill
               sizes="(min-width: 1024px) 22rem, 50vw"
               placeholder={"blur"}
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0"
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform"
             />
           </li>
         ))}

@@ -105,7 +105,7 @@ export async function FlowerGallery() {
           <li
             key={photo.id}
             className={cn(
-              "group relative overflow-hidden rounded-md bg-muted",
+              "group relative isolate overflow-hidden rounded-md bg-muted",
               photo.tile,
             )}
           >
@@ -116,7 +116,9 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0",
+                // Stays on its own layer where a mouse can hover, so the photo doesn't nudge sideways
+                // as the zoom-out finishes (the same fix is on every hover-zoom photo).
+                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform",
                 photo.focus,
               )}
             />
