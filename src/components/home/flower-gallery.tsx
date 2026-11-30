@@ -78,7 +78,8 @@ const PHOTOS: readonly GalleryPhoto[] = [
  * a mosaic of real-life photos from around the flower market and the studio, so the page opens
  * with the place before the products. Every photo has the same soft corners as the hero frame,
  * and the heading and its line of text share one row, so the mosaic sits close under them. The photos are real (sources in src/assets/images/CREDITS.md) and
- * show no people (constitution VII). Each one drifts a little closer on hover.
+ * show no people (constitution VII). They stay still on hover: they aren't links, and a zoom read as
+ * the photo sliding (design-motion 2026-11-30).
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
@@ -105,7 +106,7 @@ export async function FlowerGallery() {
           <li
             key={photo.id}
             className={cn(
-              "group relative overflow-hidden rounded-md bg-muted",
+              "relative overflow-hidden rounded-md bg-muted",
               photo.tile,
             )}
           >
@@ -116,7 +117,7 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0",
+                "object-cover",
                 photo.focus,
               )}
             />
