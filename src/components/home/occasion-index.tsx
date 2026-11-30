@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 type OccasionIndexProps = { children: ReactNode; className?: string };
 
@@ -10,45 +10,9 @@ type OccasionIndexProps = { children: ReactNode; className?: string };
  * frame shows the occasion under the pointer and keeps it when the pointer leaves. The markup is
  * rendered on the server with the first occasion marked, so without JavaScript the frame simply
  * shows the first photo. The state lives in data attributes, so nothing re-renders.
- *
- * Moving the pointer anywhere over the section pans the photo a little the opposite way
- * (`--window-x`, `--window-y`, at most 14 px by 10 px), as when you move your head in front of a
- * window. Pointers that can't hover and reduced motion leave the photo still.
  */
 export function OccasionIndex({ children, className }: OccasionIndexProps) {
   const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
-    let frame = 0;
-    let x = 0;
-    let y = 0;
-    const apply = () => {
-      frame = 0;
-      root.style.setProperty("--window-x", `${(x * -14).toFixed(1)}px`);
-      root.style.setProperty("--window-y", `${(y * -10).toFixed(1)}px`);
-    };
-    const move = (event: PointerEvent) => {
-      const box = root.getBoundingClientRect();
-      x = ((event.clientX - box.left) / box.width - 0.5) * 2;
-      y = ((event.clientY - box.top) / box.height - 0.5) * 2;
-      if (!frame) frame = requestAnimationFrame(apply);
-    };
-    const leave = () => {
-      x = 0;
-      y = 0;
-      if (!frame) frame = requestAnimationFrame(apply);
-    };
-    root.addEventListener("pointermove", move);
-    root.addEventListener("pointerleave", leave);
-    return () => {
-      cancelAnimationFrame(frame);
-      root.removeEventListener("pointermove", move);
-      root.removeEventListener("pointerleave", leave);
-    };
-  }, []);
 
   function show(target: EventTarget) {
     const root = ref.current;
