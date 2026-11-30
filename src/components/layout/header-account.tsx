@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { UserIcon } from "@/components/icons/user-icon";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useMenuPrefetch } from "./menu-prefetch";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useSession } from "@/lib/auth/auth-client";
 import { isAdminUser } from "@/lib/auth/public-session";
@@ -26,6 +27,7 @@ type HeaderAccountProps = {
  */
 export function HeaderAccount({ variant }: HeaderAccountProps) {
   const t = useTranslations("nav");
+  const prefetch = useMenuPrefetch();
   const locale = useLocale();
   const pathname = usePathname();
   const { data, isPending, refetch } = useSession();
@@ -54,7 +56,7 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
       ? "/login"
       : { pathname: "/login", query: { next: `/${locale}${pathname === "/" ? "" : pathname}` } };
     return (
-      <Link href={href} className={CONTROL_CLASSES}>
+      <Link href={href} prefetch={prefetch} className={CONTROL_CLASSES}>
         <UserIcon className="size-6 shrink-0" />
         <span>{t("login")}</span>
       </Link>
@@ -74,6 +76,7 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
  */
 function AccountPanel({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
   const t = useTranslations("accountMenu");
+  const prefetch = useMenuPrefetch();
   const tErrors = useTranslations("auth.errors");
   const { status, logOut } = useLogOut();
 
@@ -85,6 +88,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
         {email}
       </span>
       <Link
+        prefetch={prefetch}
         href="/account"
         className="relative mt-2 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
       >
@@ -92,6 +96,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
         <PendingLinkIndicator />
       </Link>
       <Link
+        prefetch={prefetch}
         href="/orders"
         className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
       >
@@ -99,6 +104,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
         <PendingLinkIndicator />
       </Link>
       <Link
+        prefetch={prefetch}
         href="/wishlist"
         className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
       >
@@ -106,6 +112,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
         <PendingLinkIndicator />
       </Link>
       <Link
+        prefetch={prefetch}
         href="/reviews"
         className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
       >
@@ -114,6 +121,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
       </Link>
       {isAdmin ? (
         <Link
+          prefetch={prefetch}
           href="/admin"
           className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
         >

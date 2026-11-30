@@ -8,6 +8,7 @@ import { getOtherLocale } from "@/i18n/locale-config";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
+import { useMenuPrefetch } from "./menu-prefetch";
 
 type LanguageSwitchProps = { className?: string };
 
@@ -46,6 +47,7 @@ function SwitchLink({
   const locale = useLocale();
   const pathname = usePathname();
   const t = useTranslations("languageSwitch");
+  const prefetch = useMenuPrefetch();
   const otherLocale = getOtherLocale(locale);
   const [isSwitching, setIsSwitching] = useState(false);
   const thumbLocale = isSwitching ? otherLocale : locale;
@@ -53,6 +55,7 @@ function SwitchLink({
 
   return (
     <Link
+      prefetch={prefetch}
       href={query ? { pathname, query } : pathname}
       locale={otherLocale}
       lang={otherLocale}
