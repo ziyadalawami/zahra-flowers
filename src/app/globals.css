@@ -556,8 +556,10 @@
 /*
  * On touch screens there is no hover, so each drawing plays its movement once as it rises in
  * (design-motion 2026-11-30, "Once"): the flowers sway a couple of times and come to rest, the
- * leaves flutter, the scissors snip, the tag and the wreath swing. `--after` is the moment the
- * step's rise settles. With reduced motion the drawings stay still.
+ * scissors snip, the tag and the wreath swing. `--after` is the moment the step's rise settles.
+ * The leaves stay still here: SVG parts are redrawn by the main thread every frame, and the leaf
+ * sprigs cost the most, enough to drop frames on phones. With reduced motion the drawings stay
+ * still.
  */
 @keyframes steps-settle-sway {
   0% {
@@ -574,20 +576,6 @@
   }
   87% {
     rotate: 0.3deg;
-  }
-  100% {
-    rotate: 0deg;
-  }
-}
-@keyframes steps-settle-flutter {
-  0% {
-    rotate: 0deg;
-  }
-  30% {
-    rotate: 5deg;
-  }
-  62% {
-    rotate: -1.5deg;
   }
   100% {
     rotate: 0deg;
@@ -614,9 +602,6 @@
     }
     .steps-stage[data-stage="shown"] .steps-drawing [data-part="sway"] {
       animation: steps-settle-sway 2.6s ease-in-out calc(var(--after) + var(--i) * 0.12s) both;
-    }
-    .steps-stage[data-stage="shown"] .steps-drawing [data-part="leaf"] {
-      animation: steps-settle-flutter 1.8s ease-in-out calc(var(--after) + var(--i) * 0.1s) both;
     }
     .steps-stage[data-stage="shown"] .steps-drawing [data-part="nod"] {
       animation: steps-settle-nod 2s ease-in-out calc(var(--after) + var(--i) * 0.12s) both;
@@ -1562,20 +1547,18 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
  * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
  * its name in the brand colour and its arrow filled; its photo fades into the arched window while
- * settling from a slight zoom. Hovering any row slides its words a little toward the arrow.
+ * settling from a slight zoom. Hovering any row slides its words a little toward the arrow. The
+ * photo no longer follows the pointer (design-motion 2026-11-30): it read as slipping out of place.
  */
 .occasion-index-photo {
   opacity: 0;
   scale: 1.16;
-  translate: var(--window-x, 0px) var(--window-y, 0px);
   transition:
     opacity 600ms ease-out,
-    scale 1400ms cubic-bezier(0.16, 1, 0.3, 1),
-    translate 700ms var(--ease-out);
+    scale 1400ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .occasion-index-photo[data-current] {
   opacity: 1;
-  /* Large enough that the pan never shows an edge. */
   scale: 1.08;
 }
 .occasion-window-reveal {
