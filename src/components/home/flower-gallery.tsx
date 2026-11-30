@@ -105,7 +105,7 @@ export async function FlowerGallery() {
           <li
             key={photo.id}
             className={cn(
-              "group relative isolate overflow-hidden rounded-md bg-muted",
+              "group relative overflow-hidden rounded-md bg-muted",
               photo.tile,
             )}
           >
@@ -116,9 +116,7 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                // Kept on its own layer where a mouse can hover, so the zoom never flashes a thin line at
-                // the tile's edge as it starts or ends (design-motion 2026-11-30).
-                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform",
+                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0",
                 photo.focus,
               )}
             />

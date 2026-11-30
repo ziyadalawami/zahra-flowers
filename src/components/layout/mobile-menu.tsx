@@ -6,15 +6,12 @@ import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
 import { usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
-import { MenuPrefetchContext } from "./menu-prefetch";
 import { NavLink } from "./nav-link";
 
 const PANEL_ID = "mobile-menu-panel";
 const DESKTOP_QUERY = "(min-width: 1024px)";
 /** How long the panel takes to slide out (globals.css, "Phone menu"). */
 const CLOSE_MS = 200;
-/** How long the panel takes to slide in (globals.css, "Phone menu"). */
-const OPEN_MS = 300;
 
 type MobileMenuProps = {
   /** Extra controls shown in the panel (language switch, login link). */
@@ -37,8 +34,6 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
   // Shown while open and while sliding out.
   const [isShown, setIsShown] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
-  // Open and done sliding in: only then may the links prefetch (menu-prefetch.tsx).
-  const [isSettled, setIsSettled] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -48,14 +43,6 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     setIsOpen(false);
   }
   if (isOpen && !isShown) setIsShown(true);
-  if (!isOpen && isSettled) setIsSettled(false);
-
-  // Let the links prefetch once the panel has slid in.
-  useEffect(() => {
-    if (!isOpen) return;
-    const timer = window.setTimeout(() => setIsSettled(true), OPEN_MS);
-    return () => window.clearTimeout(timer);
-  }, [isOpen]);
 
   // Hide the panel once it has slid out (at once when closed from the keyboard).
   useEffect(() => {
@@ -143,22 +130,20 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         data-slot="mobile-menu-panel"
         className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
-        <MenuPrefetchContext value={isSettled ? undefined : false}>
-          <nav aria-label={t("mainNavigation")}>
-            <ul className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <NavLink href={item.href} onClick={close} tone="plain" className="w-full font-display text-2xl">
-                    {t(item.labelKey)}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="mt-4 flex flex-col gap-1 border-t border-border pt-4" onClick={close}>
-            {children}
-          </div>
-        </MenuPrefetchContext>
+        <nav aria-label={t("mainNavigation")}>
+          <ul className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => (
+              <li key={item.href}>
+                <NavLink href={item.href} onClick={close} tone="plain" className="w-full font-display text-2xl">
+                  {t(item.labelKey)}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="mt-4 flex flex-col gap-1 border-t border-border pt-4" onClick={close}>
+          {children}
+        </div>
       </div>
     </div>
   );

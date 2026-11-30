@@ -33,8 +33,7 @@ const STEPS: readonly { id: StepId; Illustration: () => React.JSX.Element }[] =
  * step after another: a fine outline traces round its arch, the drawing rises into the window,
  * the numbered medallion opens and the thread to the next step draws on. Hovering a step lifts
  * its drawing and sets its flowers swaying and its scissors, tag or wreath moving (`StepsHover`);
- * leaving, they settle back to rest. On touch screens each drawing plays that movement once as it
- * rises in (globals.css). Without JavaScript or with reduced motion, all of it is simply
+ * leaving, they settle back to rest. Without JavaScript or with reduced motion, all of it is simply
  * there.
  */
 export async function StudioSteps() {

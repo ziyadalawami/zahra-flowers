@@ -4,7 +4,6 @@ import type { MouseEventHandler, ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { isNavItemActive, type NavHref } from "@/lib/nav-items";
-import { useMenuPrefetch } from "./menu-prefetch";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 
 type NavLinkProps = {
@@ -31,12 +30,10 @@ const DISPLAY_CLASSES =
 export function NavLink({ href, children, className, onClick, tone = "caps" }: NavLinkProps) {
   const pathname = usePathname();
   const isActive = isNavItemActive(href, pathname);
-  const prefetch = useMenuPrefetch();
 
   return (
     <Link
       href={href}
-      prefetch={prefetch}
       aria-current={isActive ? "page" : undefined}
       className={cn(BASE_CLASSES, tone === "caps" && "label-text", tone === "display" && DISPLAY_CLASSES, className)}
       onClick={onClick}
