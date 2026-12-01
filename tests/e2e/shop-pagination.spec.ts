@@ -81,7 +81,12 @@ test("page 2 continues the list, starts at the results and is not indexed (US2-1
   await expect(page.locator('[data-slot="result-count"]')).toHaveText(`Showing 25–${allSlugs.length} of ${allSlugs.length}`);
   await expect(page.locator("#results")).toBeInViewport();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex, ?follow/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en\/shop$/);
+  // Page 1 names /en/shop as canonical too, and after an in-site move to page 2 Next can keep its
+  // identical head tags beside the new ones (crawlers always load the page fresh). Each one must
+  // point at the shop.
+  const canonical = page.locator('link[rel="canonical"]');
+  await expect(canonical.first()).toHaveAttribute("href", /\/en\/shop$/);
+  await expect(page.locator('link[rel="canonical"]:not([href$="/en/shop"])')).toHaveCount(0);
   await expectNoSeriousA11yIssues(page);
 });
 

@@ -8,11 +8,13 @@ import { ListingSummary } from "@/components/catalog/listing-summary";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
 import { OccasionHeader } from "@/components/occasions/occasion-header";
+import { OCCASION_PHOTO_ALT_KEYS, OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { Button } from "@/components/ui/button";
 import { getOtherLocale } from "@/i18n/locale-config";
 import { Link, redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion } from "@/lib/catalog/localize";
+import { isOccasionSlug } from "@/lib/catalog/occasions";
 import { getShopOccasions } from "@/lib/catalog/queries";
 import { parseListingPage } from "@/lib/catalog/pagination";
 import { listingRedirectQuery, loadListing } from "@/lib/catalog/shop-page";
@@ -63,6 +65,15 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     title: occasion.name,
     description: t("pageDescription", { occasion: occasion.name }),
     href,
+    // Link previews show the occasion's own studio photo.
+    ...(isOccasionSlug(occasion.slug)
+      ? {
+          image: {
+            path: OCCASION_PHOTOS[occasion.slug].src,
+            alt: t(`photoAlt.${OCCASION_PHOTO_ALT_KEYS[occasion.slug]}`),
+          },
+        }
+      : {}),
     ...(indexable ? {} : { noIndexFollow: true, canonical: { locale, href } }),
   });
 }

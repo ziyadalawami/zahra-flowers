@@ -45,8 +45,9 @@ The storefront and admin redesign (2026-11, branch `site-redesign`, merged) has 
 - **Page pattern** (see any `src/app/[locale]/*/page.tsx`):
   1. `resolveLocale(params)` (`src/i18n/resolve-locale.ts`) checks the locale and calls `setRequestLocale`.
   2. `getTranslations({ locale, namespace })` reads the text.
-  3. `generateMetadata` uses `buildPageMetadata` (`src/lib/page-metadata.ts`), which adds hreflang links (the layout adds none).
+  3. `generateMetadata` uses `buildPageMetadata` (`src/lib/page-metadata.ts`), which adds hreflang links with `x-default` (the layout adds none). Indexable pages also get a canonical address and link-preview tags: the page's own photo (products, occasions) or the store's preview image (`src/lib/share-image.ts`, one per language). `noIndex` pages get neither.
   4. Pages that belong in the navigation go in `NAV_ITEMS` (`src/lib/nav-items.ts`).
+- **Search engines.** `src/app/sitemap.ts` lists every indexable page in both languages (refreshed hourly) and `src/app/robots.ts` closes the private sections; their rules are in `src/lib/seo/sitemap-rules.ts`. Vercel previews are closed to crawlers. `favicon.ico`, `apple-icon.png` and `icon.svg` are in `src/app/`.
 - **Static vs dynamic.** Catalog pages (`/shop`, `/shop/{category}`, `/products/{slug}`, `/occasions`) are prerendered from the database with `revalidate = 300`, so **`npm run build` needs the database running and migrated**. Shop and occasion pages with query strings are dynamic, and their reads go through `unstable_cache` (tag `catalog`). Account-specific data reaches static pages from the browser: the header session (`useSession`), the cart count (`GET /api/cart`), saved hearts (`GET /api/wishlist`) and the review prompt (`GET /api/reviews/status`). Cart, checkout, orders, account, wishlist, reviews and admin pages are dynamic and `noindex`.
 - **No `loading.tsx`** on catalog, cart, checkout, order, account or admin routes. Streamed content never appears without JavaScript, and unknown slugs would return status 200 (004 research R15). Links into dynamic pages show `PendingLinkIndicator` instead. Only the `(auth)` group has a `loading.tsx`.
 - **Forms and Server Actions.** Every form posts to a Server Action next to its page and works without JavaScript. Pass the action straight to `useActionState` and send `locale` as a hidden field (see `src/components/cart/add-to-cart-form.tsx`). **Don't `.bind()` Server Actions in client components**: on a no-JavaScript post, React's server renderer suspends forever and pins a CPU core. `no-bound-actions.test.ts` rejects it. Two-step actions (delete, status change, cancel) post `intent=review`, then `intent=confirm`. Stale writes are refused through `version` columns or an expected status.
@@ -130,6 +131,7 @@ npm run db:seed                  # add missing categories/occasions, and sample 
 # Store admin and assets
 npm run admin:grant -- you@example.com   # make a verified account an admin (admin:revoke undoes it)
 npm run email:logo               # redraw public/email/logo-mark.png (only when BloomMark changes)
+npm run share:images             # redraw the link-preview images and favicon.ico/apple-icon.png (logo, hero photo or store line changes)
 npm run photos:prepare           # crop design/photos-raw/ into site photos (-- --check lists missing ones)
 
 # Develop and check

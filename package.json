@@ -16,6 +16,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "email:logo": "tsx scripts/render-email-logo.ts",
+    "share:images": "tsx scripts/render-share-images.ts",
     "admin:grant": "tsx scripts/admin-role.ts grant",
     "admin:revoke": "tsx scripts/admin-role.ts revoke",
     "photos:prepare": "tsx scripts/prepare-photos.ts",
