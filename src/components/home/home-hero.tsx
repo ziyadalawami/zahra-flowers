@@ -1,10 +1,13 @@
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import { useTranslations } from "next-intl";
 import { TwinWord } from "@/components/brand/twin-word";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { HOME_HERO } from "@/lib/home-hero";
+
+/** Where the phone crop is used: narrow screens in portrait, taller than 4:5. */
+const PHONE_MEDIA = "(max-width: 767px) and (max-aspect-ratio: 4/5)";
 
 /**
  * Home hero, brand round 2026-11-27 (board option "H1, market"; specs/003-design-system FR-011 as
@@ -16,6 +19,31 @@ import { HOME_HERO } from "@/lib/home-hero";
  */
 export function HomeHero({ twin }: { twin: { text: string; locale: AppLocale } }) {
   const t = useTranslations("home.hero");
+  // Art direction (mobile-perf 2026-11-30): a portrait phone gets the photo's centre, which is all
+  // its frame shows (object-cover, centred), at half the pixels. Either photo can be the page's
+  // largest, so both load early with high priority instead of a preload (next/image docs).
+  const common = {
+    alt: t("alt"),
+    fill: true,
+    // An image mode, not placeholder text (the lint rule only means the latter).
+    placeholder: "blur",
+    loading: "eager",
+    fetchPriority: "high",
+  } as const;
+  const { props: phone } = getImageProps({
+    ...common,
+    src: HOME_HERO.phoneImage,
+    // The crop is 8:9 and the frame about twice as tall as it is wide, so the crop shows at about
+    // 1.8 times the screen's width.
+    sizes: "180vw",
+  });
+  const { props: wide } = getImageProps({
+    ...common,
+    src: HOME_HERO.image,
+    // Below 768px (a landscape phone, a small tablet) the frame is still taller than the photo's
+    // shape, so object-cover shows a middle slice: ask for a source wide enough for it to stay sharp.
+    sizes: "(max-width: 767px) 360vw, 100vw",
+  });
 
   return (
     <section
@@ -23,18 +51,10 @@ export function HomeHero({ twin }: { twin: { text: string; locale: AppLocale } }
       aria-labelledby="hero-heading"
       className="relative isolate h-[calc(100svh-4rem)] max-h-[60rem] min-h-[34rem] overflow-hidden bg-foreground"
     >
-      <Image
-        src={HOME_HERO.image}
-        alt={t("alt")}
-        fill
-        // Below 768px the frame is taller than the photo is wide, so object-cover shows only a
-        // middle slice: ask for a source wide enough for that slice to stay sharp.
-        sizes="(max-width: 767px) 360vw, 100vw"
-        // An image mode, not placeholder text (the lint rule only means the latter).
-        placeholder={"blur"}
-        preload
-        className="hero-photo-enter object-cover"
-      />
+      <picture>
+        <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
+        <img {...wide} alt={wide.alt} className="hero-photo-enter object-cover" />
+      </picture>
       <div aria-hidden="true" className="hero-shade hero-shade-top absolute inset-0" />
 
       {/* The twin word spans the top of the photo, centred, the hero's main shape. */}

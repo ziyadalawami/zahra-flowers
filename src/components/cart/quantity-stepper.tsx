@@ -3,7 +3,7 @@
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type KeyboardEvent } from "react";
-import { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, quantitySchema } from "@/lib/cart/cart-rules";
+import { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, parseQuantity } from "@/lib/cart/cart-limits";
 import { cn } from "@/lib/utils";
 
 type QuantityStepperProps = {
@@ -51,8 +51,7 @@ export function QuantityStepper({
   const t = useTranslations("cart.quantity");
   const [value, setValue] = useState(String(defaultValue));
 
-  const parsed = quantitySchema.safeParse(value);
-  const current = parsed.success ? parsed.data : defaultValue;
+  const current = parseQuantity(value) ?? defaultValue;
   const canDecrease = !disabled && current > 1;
   const canIncrease = !disabled && current < MAX_QUANTITY_PER_PRODUCT;
 

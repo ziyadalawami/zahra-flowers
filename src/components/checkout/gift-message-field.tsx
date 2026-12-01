@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { countCodePoints, GIFT_MESSAGE_MAX } from "@/lib/checkout/checkout-schema";
+import { countCodePoints, GIFT_MESSAGE_MAX } from "@/lib/checkout/field-limits";
 import { cn } from "@/lib/utils";
 import { FieldError, type FieldState } from "./field-parts";
 

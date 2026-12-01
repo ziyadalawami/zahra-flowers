@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { CheckoutFormError } from "@/lib/checkout/action-state";
-import { MAX_ORDERS_PER_DAY, MAX_OPEN_ORDERS } from "@/lib/checkout/order-rules";
+import { MAX_ORDERS_PER_DAY, MAX_OPEN_ORDERS } from "@/lib/checkout/order-limits";
 
 /** What a checkout field needs to render its value, error and description. */
 export type FieldState = {

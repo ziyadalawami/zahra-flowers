@@ -380,6 +380,13 @@
 .hero-enter > :nth-child(4) {
   animation-delay: 0.36s;
 }
+/* The opening gate (src/lib/entrance-gate.ts, mobile-perf 2026-11-30): on a fresh load the words
+   wait at their first frame for the fonts, and the photo's settle for the photo, so neither plays
+   while the page is still arriving. Only the start moves. */
+html[data-wait-fonts] .hero-enter > *,
+html[data-wait-photo] .hero-photo-enter {
+  animation-play-state: paused;
+}
 /* With reduced motion the photo stays still and the words only fade in. */
 @media (prefers-reduced-motion: reduce) {
   .hero-photo-enter {

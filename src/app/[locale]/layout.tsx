@@ -4,11 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { Alexandria, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { ProductPhotoWarmup } from "@/components/catalog/product-photo-warmup";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { getDirection } from "@/i18n/locale-config";
 import { COLOR_TOKENS } from "@/lib/design-tokens";
+import { ENTRANCE_GATE_SCRIPT } from "@/lib/entrance-gate";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { routing } from "@/i18n/routing";
 import { env } from "@/lib/env";
@@ -25,11 +27,15 @@ const latinFont = IBM_Plex_Sans({
   display: "swap",
 });
 
+// Not preloaded (mobile-perf 2026-11-30): a preload can't follow the locale, so every English
+// page paid for all four Arabic weights (136 KB). Its unicode-range still fetches it as soon as
+// Arabic text is on the page, and the size-adjusted fallback keeps that swap from moving the text.
 const arabicFont = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
   weight: ["300", "400", "500", "600"],
   variable: "--font-arabic",
   display: "swap",
+  preload: false,
 });
 
 // Headings, the logo, the hero and the twin words, in both scripts.
@@ -83,7 +89,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       lang={locale}
       dir={getDirection(locale)}
       className={`${latinFont.variable} ${arabicFont.variable} ${displayFont.variable}`}
+      // The opening gate below adds and removes two data attributes on <html> before hydration.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Holds the page openings until their fonts and photo are ready (entrance-gate.ts). It must
+            run before the first paint, so it is inline and blocking; it is a few hundred bytes. */}
+        <script dangerouslySetInnerHTML={{ __html: ENTRANCE_GATE_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
         <a
           href="#main-content"
@@ -102,6 +115,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 {children}
               </main>
               <SiteFooter />
+              <ProductPhotoWarmup />
             </WishlistProvider>
           </CartProvider>
         </NextIntlClientProvider>

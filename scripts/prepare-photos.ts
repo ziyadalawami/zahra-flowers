@@ -165,6 +165,23 @@ async function prepare(source: string, target: Target): Promise<void> {
     .toFile(out);
 }
 
+/**
+ * The phone hero (mobile-perf 2026-11-30): the centre 1280 x 1440 of the prepared 2560 x 1440 hero,
+ * the part a portrait phone screen shows anyway (home-hero.tsx crops it with object-cover). Cut from
+ * the prepared file, not the original, so both always frame the same moment; half the pixels of
+ * the full photo, so phones fetch about half the bytes.
+ */
+async function preparePhoneHero(name: string): Promise<void> {
+  const wide = path.join(ROOT, `src/assets/images/hero/${name}.jpg`);
+  const meta = await sharp(wide).metadata();
+  const width = Math.round(((meta.height ?? 1440) * 8) / 9);
+  const left = Math.round(((meta.width ?? 2560) - width) / 2);
+  await sharp(wide)
+    .extract({ left, top: 0, width, height: meta.height ?? 1440 })
+    .jpeg({ quality: 82, mozjpeg: true })
+    .toFile(path.join(ROOT, `src/assets/images/hero/${name}-phone.jpg`));
+}
+
 async function main(): Promise<void> {
   const checkOnly = process.argv.includes("--check");
   // `--only=<group>` leaves the other groups alone, so an original that sits in the folder but
@@ -182,6 +199,10 @@ async function main(): Promise<void> {
     if (!checkOnly) {
       await prepare(source, target);
       console.log(`  ✓ ${target.group}/${target.raw} -> ${target.out}`);
+      if (target.group === "hero") {
+        await preparePhoneHero(target.raw);
+        console.log(`  ✓ ${target.group}/${target.raw} -> its phone crop`);
+      }
     }
     done += 1;
   }

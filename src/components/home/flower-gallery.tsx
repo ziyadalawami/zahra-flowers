@@ -24,9 +24,12 @@ type GalleryPhoto = {
 };
 
 // Every tile crops its photo (object-cover), the tall ones deeply, so each asks for a source
-// wider than the tile itself to stay sharp once cropped.
+// wider than the tile itself to stay sharp once cropped. Below 1024px the wide tiles are wider in
+// shape than their photos (about 2:1 against 3:2), so the photo fits the tile's width and only its
+// top and bottom are cropped: the screen's width is enough (150vw fetched 1920 px photos on
+// phones, mobile-perf 2026-11-30).
 const SMALL = "(min-width: 1024px) 34rem, 100vw";
-const WIDE = "(min-width: 1024px) 50rem, 150vw";
+const WIDE = "(min-width: 1024px) 50rem, 100vw";
 
 /*
  * The mosaic, four columns by two rows from `lg` up:

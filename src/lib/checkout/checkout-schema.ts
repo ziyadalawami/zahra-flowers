@@ -12,12 +12,24 @@ import { parseSlotParam } from "./delivery-slots";
  * so an emoji or an Arabic letter counts once on the server and in the browser.
  */
 
-export const RECIPIENT_NAME_MAX = 100;
-export const ADDRESS_STREET_MAX = 200;
-export const ADDRESS_AREA_MAX = 100;
-export const ADDRESS_CITY_MAX = 100;
-export const ADDRESS_NOTES_MAX = 300;
-export const GIFT_MESSAGE_MAX = 250;
+export {
+  ADDRESS_AREA_MAX,
+  ADDRESS_CITY_MAX,
+  ADDRESS_NOTES_MAX,
+  ADDRESS_STREET_MAX,
+  countCodePoints,
+  GIFT_MESSAGE_MAX,
+  RECIPIENT_NAME_MAX,
+} from "./field-limits";
+import {
+  ADDRESS_AREA_MAX,
+  ADDRESS_CITY_MAX,
+  ADDRESS_NOTES_MAX,
+  ADDRESS_STREET_MAX,
+  countCodePoints,
+  GIFT_MESSAGE_MAX,
+  RECIPIENT_NAME_MAX,
+} from "./field-limits";
 
 export const CHECKOUT_FIELDS = [
   "recipientName",
@@ -54,10 +66,6 @@ const PHONE = /^\+?\d{7,15}$/;
 // Spaces, dashes (ASCII and Unicode) and the invisible direction marks copy-paste can add.
 const PHONE_SEPARATORS = /[\s\-‐-―‎‏؜‪-‮⁦-⁩]/g;
 
-/** The number of Unicode code points: what the gift-message counter shows. */
-export function countCodePoints(text: string): number {
-  return [...text].length;
-}
 
 /** The stored form of a phone number, or null when it is not 7–15 digits with an optional "+". */
 export function normalizePhone(raw: string): string | null {

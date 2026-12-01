@@ -14,7 +14,7 @@ import {
   ADDRESS_NOTES_MAX,
   ADDRESS_STREET_MAX,
   RECIPIENT_NAME_MAX,
-} from "@/lib/checkout/checkout-schema";
+} from "@/lib/checkout/field-limits";
 import { AccountFormError, AccountSubmitButton } from "./account-form-parts";
 
 const MAX_LENGTH: Partial<Record<SavedAddressField, number>> = {

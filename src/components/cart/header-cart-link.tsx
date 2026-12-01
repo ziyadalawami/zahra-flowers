@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CartIcon } from "@/components/icons/cart-icon";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
-import { formatBadgeCount } from "@/lib/cart/cart-rules";
+import { formatBadgeCount } from "@/lib/cart/badge-count";
 import { formatCount } from "@/lib/locale-format";
 import { useCart } from "./cart-provider";
 
