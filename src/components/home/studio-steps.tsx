@@ -84,9 +84,15 @@ export async function StudioSteps() {
                           className="steps-arch-line"
                         />
                       </svg>
-                      <div className="absolute inset-1.5 overflow-hidden rounded-t-full rounded-b-xl bg-background sm:inset-0 shadow-soft transition-shadow duration-500 group-hover:shadow-[0_18px_40px_-18px_rgb(90_40_48/0.35)]">
+                      {/* The deeper hover shadow sits on its own layer that fades in, so the shadow
+                          is never repainted frame by frame (animation review 2026-12-01). */}
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-1.5 rounded-t-full rounded-b-xl opacity-0 shadow-[0_18px_40px_-18px_rgb(90_40_48/0.35)] transition-opacity duration-500 group-hover:opacity-100 sm:inset-0"
+                      />
+                      <div className="absolute inset-1.5 overflow-hidden rounded-t-full rounded-b-xl bg-background sm:inset-0 shadow-soft">
                         <div className="steps-drawing absolute inset-x-[2%] top-[6%] bottom-[2%]">
-                          <div className="size-full transition-transform duration-500 ease-out group-hover:-translate-y-2 motion-reduce:duration-0">
+                          <div className="size-full transition-transform duration-500 ease-(--ease-photo) group-hover:-translate-y-2 motion-reduce:duration-0">
                             <Illustration />
                           </div>
                         </div>

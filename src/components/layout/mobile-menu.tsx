@@ -152,7 +152,8 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         data-state={isOpen ? "open" : "closed"}
         onClick={close}
         data-slot="mobile-menu-shade"
-        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
+        // No blur: fading a blurred layer re-blurs the page every frame (animation review 2026-12-01).
+        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30"
       />
 
       <div

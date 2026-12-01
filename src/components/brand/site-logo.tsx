@@ -37,7 +37,7 @@ export async function SiteLogo({ variant, className }: SiteLogoProps) {
       <span className="sr-only">{t("storeName")}</span>
       <BloomMark
         className={cn(
-          "shrink-0 text-primary transition-transform duration-700 ease-out motion-reduce:duration-0",
+          "shrink-0 text-primary transition-transform duration-700 ease-(--ease-photo) motion-reduce:duration-0",
           stacked ? "size-10" : "size-6 group-hover:rotate-[72deg] sm:size-7",
         )}
       />

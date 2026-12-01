@@ -35,7 +35,7 @@ export function OccasionTile({ occasion, countLabel, sizes }: OccasionTileProps)
           fill
           sizes={sizes}
           placeholder={"blur"}
-          className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform"
+          className="object-cover transition-transform duration-700 ease-(--ease-photo) group-hover:scale-[1.03] group-focus-visible:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform"
         />
       </span>
       <span className="flex flex-col gap-1.5">
