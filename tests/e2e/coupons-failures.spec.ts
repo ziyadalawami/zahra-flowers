@@ -38,8 +38,11 @@ async function otherCustomer(page: Page): Promise<string> {
 async function changeQuantity(page: Page, slot: "quantity-decrease" | "quantity-increase", expected: number) {
   await page.goto("/en/cart");
   await waitForHydration(page);
+  // The cart shows the new number at once and saves it once the taps stop: wait for the save.
+  const saved = page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/cart"));
   await page.locator(`[data-slot="${slot}"]`).first().click();
   await expect(page.locator('[data-slot="quantity-input"]').first()).toHaveValue(String(expected));
+  await saved;
   await page.goto("/en/checkout/review");
 }
 

@@ -44,7 +44,8 @@ const BUTTON_CLASSES =
  * On the cart page with JavaScript, + and - change the number at once and the quantity is saved
  * once the taps stop (`SETTLE_MS`), so three quick taps add three; each tap used to wait for the
  * server and the taps in between were lost (behaviour review 2026-12-01). The server still checks
- * the limits and stock, and the line shows its answer. Without JavaScript each press submits.
+ * the limits and stock, and the line shows its answer. A tap anywhere else sends a waiting save at
+ * once, so leaving the cart never loses it. Without JavaScript each press submits.
  */
 export function QuantityStepper({
   defaultValue,
@@ -59,7 +60,25 @@ export function QuantityStepper({
   const t = useTranslations("cart.quantity");
   const [value, setValue] = useState(String(defaultValue));
   const settleTimer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
+  // The save waiting for the taps to stop, so a tap anywhere else can send it at once.
+  const pendingSave = useRef<(() => void) | null>(null);
+  const stepperRef = useRef<HTMLDivElement>(null);
+
+  // A tap on anything outside the stepper (a link, Checkout, another line) sends a waiting save
+  // first. Next runs a page change after a save already under way, so the new quantity is saved
+  // before the next page reads the cart.
+  useEffect(() => {
+    function sendNow(event: Event) {
+      if (!pendingSave.current) return;
+      if (event.target instanceof Node && stepperRef.current?.contains(event.target)) return;
+      pendingSave.current();
+    }
+    document.addEventListener("click", sendNow, { capture: true });
+    return () => {
+      document.removeEventListener("click", sendNow, { capture: true });
+      window.clearTimeout(settleTimer.current);
+    };
+  }, []);
 
   const current = parseQuantity(value) ?? defaultValue;
   const canDecrease = !disabled && current > 1;
@@ -76,9 +95,13 @@ export function QuantityStepper({
     const next = Math.min(MAX_QUANTITY_PER_PRODUCT, Math.max(1, current + delta));
     setValue(String(next));
     window.clearTimeout(settleTimer.current);
-    settleTimer.current = window.setTimeout(() => {
+    const save = () => {
+      window.clearTimeout(settleTimer.current);
+      pendingSave.current = null;
       if (next !== defaultValue) form?.requestSubmit();
-    }, SETTLE_MS);
+    };
+    pendingSave.current = save;
+    settleTimer.current = window.setTimeout(save, SETTLE_MS);
   }
 
   function submitTyped(input: HTMLInputElement) {
@@ -94,7 +117,7 @@ export function QuantityStepper({
   }
 
   return (
-    <div data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
+    <div ref={stepperRef} data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
       {showLabel ? (
         <label htmlFor={inputId} className="label-text text-muted-foreground">
           {t("visibleLabel")}
