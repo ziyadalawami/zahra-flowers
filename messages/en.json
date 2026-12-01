@@ -38,7 +38,8 @@
     "madeWith": "Arranged by hand, every morning."
   },
   "home": {
-    "description": "Fresh flowers and bouquets for every occasion.",
+    "description": "Hand-tied bouquets, plants and gift boxes from the Zahra flower studio, delivered fresh on the day you choose.",
+    "metaTitle": "Fresh flowers delivered on your date",
     "hero": {
       "heading": "Bouquets tied by hand, <em>delivered on your day</em>",
       "body": "Seasonal stems chosen each morning and arranged in our studio.",
@@ -100,10 +101,10 @@
   },
   "shop": {
     "title": "Shop",
-    "description": "Browse our flowers and bouquets.",
+    "description": "Shop bouquets, single flowers, plants and gift boxes from Zahra Flowers, delivered fresh in the morning, afternoon or evening of the day you choose.",
     "categoriesLabel": "Product categories",
     "allProducts": "All",
-    "categoryDescription": "{category} from Zahra Flowers, fresh and ready to send.",
+    "categoryDescription": "{category} from the Zahra flower studio, chosen by hand and delivered fresh on the day you choose.",
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products",
@@ -115,7 +116,7 @@
     "heading": "Flowers for <em>every reason</em>",
     "description": "Flowers and plants for new homes, graduations, new babies and every other good reason.",
     "intro": "Whatever the reason, there is a flower for it. Choose an occasion to see what suits it.",
-    "pageDescription": "Flowers for {occasion} from Zahra Flowers, fresh and ready to send.",
+    "pageDescription": "{occasion}: flowers and plants from Zahra Flowers, delivered fresh on the day you choose.",
     "empty": "Nothing is available for this occasion yet. Please check back soon.",
     "backToShop": "Browse the shop",
     "listLabel": "All occasions",

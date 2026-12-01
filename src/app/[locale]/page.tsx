@@ -24,7 +24,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // The layout's title template only applies to child segments, and this page shares
   // the layout's segment, so the template is applied here explicitly (FR-007).
   return buildPageMetadata({
-    title: { absolute: t("metadata.titleTemplate").replace("%s", t("nav.home")) },
+    // A descriptive line rather than "Home", so search results say what the store is (SEO round
+    // 2026-12-02).
+    title: { absolute: t("metadata.titleTemplate").replace("%s", t("home.metaTitle")) },
     description: t("home.description"),
     href: "/",
   });
