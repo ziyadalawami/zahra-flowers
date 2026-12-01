@@ -111,9 +111,14 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* The sticky header (h-16) never covers what Tab or an anchor link scrolls to (UX audit
-       2026-11-30, WCAG 2.4.11): the header's height plus a little room. */
-    scroll-padding-top: 5rem;
+  }
+  /* The sticky header (h-16) never covers what Tab or an anchor link scrolls to (UX audit
+     2026-11-30, WCAG 2.4.11): the header's height plus a little room. A margin on the page's
+     content, not padding on the whole page: with page padding the browser also "uncovered" the
+     header's own links and buttons when they took focus, and jumped up the page (behaviour review
+     2026-12-01). */
+  :where(main, footer) * {
+    scroll-margin-top: 5rem;
   }
 
   body {
@@ -1330,6 +1335,10 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
  */
 [data-slot="mobile-menu-shade"] {
   transition: opacity 250ms ease;
+}
+/* The page behind the open menu doesn't scroll (mobile-menu.tsx). */
+html[data-menu-open] {
+  overflow: hidden;
 }
 [data-slot="mobile-menu-shade"][data-state="closed"] {
   opacity: 0;

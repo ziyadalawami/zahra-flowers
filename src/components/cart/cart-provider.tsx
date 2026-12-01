@@ -151,6 +151,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     refetch();
   }, [userId, sessionPending, refetch]);
 
+  // Opening the phone menu closes the notice at once: it would cover the menu's lower links, and
+  // the header count still shows the change (behaviour review 2026-12-01).
+  useEffect(() => {
+    function handleClick(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest('[data-slot="mobile-menu-button"]')) setNotice(null);
+    }
+    document.addEventListener("click", handleClick, { capture: true });
+    return () => document.removeEventListener("click", handleClick, { capture: true });
+  }, []);
+
   useEffect(() => {
     function handlePageShow(event: PageTransitionEvent) {
       if (event.persisted) refetch();

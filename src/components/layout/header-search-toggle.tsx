@@ -20,7 +20,7 @@ const FOCUS_TRIES = 20;
 function focusField(tries = FOCUS_TRIES) {
   const field = document.getElementById(INPUT_ID);
   if (!field || !field.closest("details")?.open) return;
-  field.focus();
+  field.focus({ preventScroll: true });
   if (document.activeElement !== field && tries > 1) requestAnimationFrame(() => focusField(tries - 1));
 }
 
@@ -90,7 +90,7 @@ export function HeaderSearchToggle({ className }: { className?: string }) {
   function handleKeyDown(event: KeyboardEvent<HTMLDetailsElement>) {
     if (event.key !== "Escape" || !detailsRef.current?.open) return;
     closeAtOnce();
-    detailsRef.current.querySelector("summary")?.focus();
+    detailsRef.current.querySelector("summary")?.focus({ preventScroll: true });
   }
 
   // Closing from a pointer: roll the row up first, then close the details.

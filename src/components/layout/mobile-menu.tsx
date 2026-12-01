@@ -65,10 +65,18 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     return () => window.clearTimeout(timer);
   }, [isOpen, isShown]);
 
+  // While open the page behind stays put, like the filter sheet (behaviour review 2026-12-01).
+  useEffect(() => {
+    if (!isOpen) return;
+    const root = document.documentElement;
+    root.setAttribute("data-menu-open", "");
+    return () => root.removeAttribute("data-menu-open");
+  }, [isOpen]);
+
   // Move focus into the panel when it opens.
   useEffect(() => {
     if (isOpen) {
-      panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+      panelRef.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
     }
   }, [isOpen]);
 
@@ -80,7 +88,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       if (event.key === "Escape") {
         buttonRef.current?.setAttribute("data-instant", "");
         setIsOpen(false);
-        buttonRef.current?.focus();
+        buttonRef.current?.focus({ preventScroll: true });
       }
     }
     const desktop = window.matchMedia(DESKTOP_QUERY);

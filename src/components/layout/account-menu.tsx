@@ -59,7 +59,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
   }, [isOpen, isShown]);
 
   useEffect(() => {
-    if (isOpen) firstItemRef.current?.focus();
+    if (isOpen) firstItemRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
       if (event.key === "Escape") {
         buttonRef.current?.setAttribute("data-instant", "");
         setIsOpen(false);
-        buttonRef.current?.focus();
+        buttonRef.current?.focus({ preventScroll: true });
       }
     }
     document.addEventListener("pointerdown", handlePointerDown);
@@ -95,7 +95,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    items[next].focus();
+    items[next].focus({ preventScroll: true });
   }
 
   function handleButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
