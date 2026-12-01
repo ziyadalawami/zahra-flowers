@@ -3,7 +3,8 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { PRODUCT_MORPH_SHARE, productMorphName } from "@/lib/catalog/product-morph";
+import { PRODUCT_MORPH_SHARE, PRODUCT_PHOTO_SIZES, productMorphName } from "@/lib/catalog/product-morph";
+import { pressedPhotoFor } from "@/lib/catalog/pressed-photo";
 import {
   ViewTransition,
   useEffect,
@@ -25,7 +26,7 @@ type ProductGalleryProps = {
 const subscribeNothing = () => () => {};
 
 const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden rounded-md bg-muted";
-const PHOTO_SIZES = "(min-width: 1024px) 42rem, 100vw";
+const PHOTO_SIZES = PRODUCT_PHOTO_SIZES;
 const NAV_BUTTON =
   "press-icon absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 backdrop-blur-sm text-foreground shadow-sm transition-[opacity,color] duration-150 hover:text-primary disabled:pointer-events-none disabled:opacity-0";
 
@@ -59,6 +60,13 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
   // Announce only after the visitor changes the photo, not on first render.
   const [announce, setAnnounce] = useState(false);
   const total = images.length;
+  // Opened from a card: the card's photo, already loaded, sits under the first photo until the
+  // larger one arrives, so the morph never lands on an empty frame (pressed-photo.ts). Same 4:5
+  // box and centred cover as the card, so the two line up exactly.
+  const underneath = pressedPhotoFor(productSlug);
+  const firstPhotoStyle = underneath
+    ? { backgroundImage: `url("${underneath}")`, backgroundSize: "cover", backgroundPosition: "center" }
+    : undefined;
 
   useEffect(() => {
     const strip = stripRef.current;
@@ -105,7 +113,7 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
     return (
       <div role="group" aria-label={t("label")} data-slot="product-gallery" className="flex flex-col gap-3">
         <MorphTarget slug={productSlug}>
-          <figure id="photo-1" className={PHOTO_BOX}>
+          <figure id="photo-1" className={PHOTO_BOX} style={firstPhotoStyle}>
             <Image
               src={only.path}
               alt={only.alt}
@@ -135,7 +143,7 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
         >
           {images.map((image, index) => {
             const photo = (
-              <div className={PHOTO_BOX}>
+              <div className={PHOTO_BOX} style={index === 0 ? firstPhotoStyle : undefined}>
                 <Image
                   src={image.path}
                   alt={image.alt}

@@ -11,9 +11,10 @@ type OccasionIndexProps = { children: ReactNode; className?: string };
  * rendered on the server with the first occasion marked, so without JavaScript the frame simply
  * shows the first photo. The state lives in data attributes, so nothing re-renders.
  *
- * Moving the pointer anywhere over the section pans the photo a little the opposite way
- * (`--window-x`, `--window-y`, at most 14 px by 10 px), as when you move your head in front of a
- * window. Pointers that can't hover and reduced motion leave the photo still.
+ * Moving the pointer anywhere over the section pans the photo a little the opposite way (at most
+ * 14 px by 10 px), as when you move your head in front of a window. The pan is set on the photos
+ * themselves, not as a variable on the section, so each move restyles only them (animation review
+ * 2026-12-01). Pointers that can't hover and reduced motion leave the photo still.
  */
 export function OccasionIndex({ children, className }: OccasionIndexProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -22,13 +23,14 @@ export function OccasionIndex({ children, className }: OccasionIndexProps) {
     const root = ref.current;
     if (!root) return;
     if (!window.matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const photos = root.querySelectorAll<HTMLElement>("[data-occasion-photo]");
     let frame = 0;
     let x = 0;
     let y = 0;
     const apply = () => {
       frame = 0;
-      root.style.setProperty("--window-x", `${(x * -14).toFixed(1)}px`);
-      root.style.setProperty("--window-y", `${(y * -10).toFixed(1)}px`);
+      const pan = `${(x * -14).toFixed(1)}px ${(y * -10).toFixed(1)}px`;
+      for (const photo of photos) photo.style.translate = pan;
     };
     const move = (event: PointerEvent) => {
       const box = root.getBoundingClientRect();

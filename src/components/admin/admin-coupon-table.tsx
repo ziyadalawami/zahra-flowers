@@ -62,7 +62,8 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
   const uses = (row: AdminCouponRow) => (
     <Link
       href={{ pathname: "/admin/orders", query: { coupon: row.code } }}
-      aria-label={t("usesLink", { code: row.code, uses: row.uses, limit: row.usageLimit })}
+      // The name starts with the visible "3 of 50", so voice control can use what is shown (WCAG 2.5.3).
+      aria-label={t("usesLink", { code: row.code, uses: formatCount(format, row.uses), limit: formatCount(format, row.usageLimit) })}
       data-slot="coupon-uses"
       className="relative inline-flex min-h-11 items-center font-medium text-primary tabular-nums underline-offset-4 hover:underline"
     >

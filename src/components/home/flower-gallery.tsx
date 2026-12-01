@@ -24,9 +24,12 @@ type GalleryPhoto = {
 };
 
 // Every tile crops its photo (object-cover), the tall ones deeply, so each asks for a source
-// wider than the tile itself to stay sharp once cropped.
+// wider than the tile itself to stay sharp once cropped. Below 1024px the wide tiles are wider in
+// shape than their photos (about 2:1 against 3:2), so the photo fits the tile's width and only its
+// top and bottom are cropped: the screen's width is enough (150vw fetched 1920 px photos on
+// phones, mobile-perf 2026-11-30).
 const SMALL = "(min-width: 1024px) 34rem, 100vw";
-const WIDE = "(min-width: 1024px) 50rem, 150vw";
+const WIDE = "(min-width: 1024px) 50rem, 100vw";
 
 /*
  * The mosaic, four columns by two rows from `lg` up:
@@ -105,7 +108,7 @@ export async function FlowerGallery() {
           <li
             key={photo.id}
             className={cn(
-              "group relative overflow-hidden rounded-md bg-muted",
+              "group relative isolate overflow-hidden rounded-md bg-muted",
               photo.tile,
             )}
           >
@@ -116,7 +119,9 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                "object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:duration-0",
+                // Stays on its own layer where a mouse can hover, so the photo doesn't nudge sideways
+                // as the zoom-out finishes (the same fix is on every hover-zoom photo).
+                "object-cover transition-transform duration-700 ease-(--ease-photo) group-hover:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform",
                 photo.focus,
               )}
             />

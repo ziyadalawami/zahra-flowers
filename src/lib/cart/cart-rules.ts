@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { toLatinDigits } from "@/lib/catalog/price-input";
+import { MAX_QUANTITY_PER_PRODUCT, quantityFromText } from "./cart-limits";
+
+// The header badge and the quantity limits live in zod-free files, because the header and the
+// product cards ship on every page (mobile-perf 2026-11-30). Re-exported here so the cart rules
+// stay in one place.
+export { BADGE_MAX, formatBadgeCount } from "./badge-count";
+export { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, parseQuantity } from "./cart-limits";
 
 /**
  * The cart's rules as plain functions (specs/006-shopping-cart research R5, constitution IV):
@@ -7,25 +13,13 @@ import { toLatinDigits } from "@/lib/catalog/price-input";
  * Prisma imports, so the server, the client and the unit tests all share one definition.
  */
 
-/** Most of one product a cart can hold (FR-015). Kept in step with the migration's CHECK. */
-export const MAX_QUANTITY_PER_PRODUCT = 10;
 /** Most different products a cart can hold (FR-016). */
 export const MAX_CART_LINES = 50;
 /** A guest cart is kept this long after its last change (FR-023). */
 export const GUEST_CART_MAX_AGE_DAYS = 30;
 /** New guest carts one connection may start per hour (research R4). */
 export const MAX_NEW_GUEST_CARTS_PER_HOUR = 30;
-/** Above this the header badge shows "99+" (FR-021). */
-export const BADGE_MAX = 99;
-/** The quantity field takes at most two digits (1–10). */
-export const QUANTITY_INPUT_MAX_LENGTH = 2;
 
-const QUANTITY_TEXT = /^\d{1,3}$/;
-
-function quantityFromText(text: string): number {
-  const latin = toLatinDigits(text.trim());
-  return QUANTITY_TEXT.test(latin) ? Number.parseInt(latin, 10) : Number.NaN;
-}
 
 /**
  * A quantity from a form or a number: a whole number from 1 to 10. Latin, Arabic-Indic (٠–٩)
@@ -80,17 +74,6 @@ export function cartTotalMinor(lines: readonly { unitPriceMinor: number; quantit
 /** The number of items: 3 of one bouquet counts as 3 (clarified 2026-11-16). */
 export function totalQuantity(lines: readonly { quantity: number }[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
-}
-
-/**
- * The header badge text (FR-021): nothing for an empty cart, the count up to 99, then "99+".
- * `formatNumber` formats for the page's language.
- */
-export function formatBadgeCount(total: number, formatNumber: (value: number) => string): string | null {
-  if (total <= 0) {
-    return null;
-  }
-  return total > BADGE_MAX ? `${formatNumber(BADGE_MAX)}+` : formatNumber(total);
 }
 
 /** One cart line as the merge sees it. */

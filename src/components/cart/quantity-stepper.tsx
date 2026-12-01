@@ -2,8 +2,8 @@
 
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type KeyboardEvent } from "react";
-import { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, quantitySchema } from "@/lib/cart/cart-rules";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, parseQuantity } from "@/lib/cart/cart-limits";
 import { cn } from "@/lib/utils";
 
 type QuantityStepperProps = {
@@ -23,6 +23,9 @@ type QuantityStepperProps = {
   className?: string;
 };
 
+/** Cart page: how long after the last tap on + or - the quantity is saved (behaviour review 2026-12-01). */
+const SETTLE_MS = 400;
+
 const BUTTON_CLASSES =
   "press-icon inline-flex size-11 shrink-0 items-center justify-center text-foreground transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground disabled:pointer-events-none disabled:opacity-40";
 
@@ -37,6 +40,12 @@ const BUTTON_CLASSES =
  * Field names: on the product page the field is `quantity`. On the cart page the buttons carry
  * `quantity` and the field is `quantityInput`, so the button that was pressed always wins; a hidden
  * first submit button makes Enter in the field submit the typed value, not "decrease".
+ *
+ * On the cart page with JavaScript, + and - change the number at once and the quantity is saved
+ * once the taps stop (`SETTLE_MS`), so three quick taps add three; each tap used to wait for the
+ * server and the taps in between were lost (behaviour review 2026-12-01). The server still checks
+ * the limits and stock, and the line shows its answer. A tap anywhere else sends a waiting save at
+ * once, so leaving the cart never loses it. Without JavaScript each press submits.
  */
 export function QuantityStepper({
   defaultValue,
@@ -50,14 +59,49 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   const t = useTranslations("cart.quantity");
   const [value, setValue] = useState(String(defaultValue));
+  const settleTimer = useRef<number | undefined>(undefined);
+  // The save waiting for the taps to stop, so a tap anywhere else can send it at once.
+  const pendingSave = useRef<(() => void) | null>(null);
+  const stepperRef = useRef<HTMLDivElement>(null);
 
-  const parsed = quantitySchema.safeParse(value);
-  const current = parsed.success ? parsed.data : defaultValue;
+  // A tap on anything outside the stepper (a link, Checkout, another line) sends a waiting save
+  // first. Next runs a page change after a save already under way, so the new quantity is saved
+  // before the next page reads the cart.
+  useEffect(() => {
+    function sendNow(event: Event) {
+      if (!pendingSave.current) return;
+      if (event.target instanceof Node && stepperRef.current?.contains(event.target)) return;
+      pendingSave.current();
+    }
+    document.addEventListener("click", sendNow, { capture: true });
+    return () => {
+      document.removeEventListener("click", sendNow, { capture: true });
+      window.clearTimeout(settleTimer.current);
+    };
+  }, []);
+
+  const current = parseQuantity(value) ?? defaultValue;
   const canDecrease = !disabled && current > 1;
   const canIncrease = !disabled && current < MAX_QUANTITY_PER_PRODUCT;
 
   function step(delta: number) {
     setValue(String(Math.min(MAX_QUANTITY_PER_PRODUCT, Math.max(1, current + delta))));
+  }
+
+  // Cart page: change the number now, save once the taps stop. The saved value is the field's.
+  function stepAndSave(delta: number, event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    const form = event.currentTarget.form;
+    const next = Math.min(MAX_QUANTITY_PER_PRODUCT, Math.max(1, current + delta));
+    setValue(String(next));
+    window.clearTimeout(settleTimer.current);
+    const save = () => {
+      window.clearTimeout(settleTimer.current);
+      pendingSave.current = null;
+      if (next !== defaultValue) form?.requestSubmit();
+    };
+    pendingSave.current = save;
+    settleTimer.current = window.setTimeout(save, SETTLE_MS);
   }
 
   function submitTyped(input: HTMLInputElement) {
@@ -73,7 +117,7 @@ export function QuantityStepper({
   }
 
   return (
-    <div data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
+    <div ref={stepperRef} data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
       {showLabel ? (
         <label htmlFor={inputId} className="label-text text-muted-foreground">
           {t("visibleLabel")}
@@ -88,7 +132,7 @@ export function QuantityStepper({
           type={submitOnChange ? "submit" : "button"}
           name={submitOnChange ? "quantity" : undefined}
           value={submitOnChange ? String(current - 1) : undefined}
-          onClick={submitOnChange ? undefined : () => step(-1)}
+          onClick={submitOnChange ? (event) => stepAndSave(-1, event) : () => step(-1)}
           disabled={!canDecrease}
           aria-label={t("decrease", { name: productName })}
           data-slot="quantity-decrease"
@@ -117,7 +161,7 @@ export function QuantityStepper({
           type={submitOnChange ? "submit" : "button"}
           name={submitOnChange ? "quantity" : undefined}
           value={submitOnChange ? String(current + 1) : undefined}
-          onClick={submitOnChange ? undefined : () => step(1)}
+          onClick={submitOnChange ? (event) => stepAndSave(1, event) : () => step(1)}
           disabled={!canIncrease}
           aria-label={t("increase", { name: productName })}
           data-slot="quantity-increase"

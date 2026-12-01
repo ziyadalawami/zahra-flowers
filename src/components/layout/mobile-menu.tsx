@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
 import { usePathname } from "@/i18n/navigation";
@@ -65,10 +65,18 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     return () => window.clearTimeout(timer);
   }, [isOpen, isShown]);
 
+  // While open the page behind stays put, like the filter sheet (behaviour review 2026-12-01).
+  useEffect(() => {
+    if (!isOpen) return;
+    const root = document.documentElement;
+    root.setAttribute("data-menu-open", "");
+    return () => root.removeAttribute("data-menu-open");
+  }, [isOpen]);
+
   // Move focus into the panel when it opens.
   useEffect(() => {
     if (isOpen) {
-      panelRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+      panelRef.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
     }
   }, [isOpen]);
 
@@ -80,7 +88,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       if (event.key === "Escape") {
         buttonRef.current?.setAttribute("data-instant", "");
         setIsOpen(false);
-        buttonRef.current?.focus();
+        buttonRef.current?.focus({ preventScroll: true });
       }
     }
     const desktop = window.matchMedia(DESKTOP_QUERY);
@@ -88,10 +96,21 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       if (event.matches) setIsOpen(false);
     }
 
+    // Opening the phone search row hands the space under the header to it: the menu goes at once
+    // (header-search-toggle.tsx closes itself the same way when the menu opens).
+    function handleClick(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest('[data-slot="search-toggle"] > summary')) {
+        buttonRef.current?.setAttribute("data-instant", "");
+        setIsOpen(false);
+      }
+    }
+
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("click", handleClick, { capture: true });
     desktop.addEventListener("change", handleViewportChange);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("click", handleClick, { capture: true });
       desktop.removeEventListener("change", handleViewportChange);
     };
   }, [isOpen]);
@@ -100,8 +119,19 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     setIsOpen(false);
   }
 
+  // Tab past the last item (or Shift+Tab before the button) closes the menu at once, like the
+  // account menu, so focus never moves to the page behind the shade (UX audit 2026-11-30).
+  // A click on a blank part of the panel moves focus nowhere (`relatedTarget` is null) and keeps
+  // it open; the shade has its own click.
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    const next = event.relatedTarget;
+    if (!isOpen || !(next instanceof Node) || event.currentTarget.contains(next)) return;
+    buttonRef.current?.setAttribute("data-instant", "");
+    setIsOpen(false);
+  }
+
   return (
-    <div className={className}>
+    <div className={className} onBlur={handleBlur}>
       <button
         ref={buttonRef}
         type="button"
@@ -130,7 +160,8 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         data-state={isOpen ? "open" : "closed"}
         onClick={close}
         data-slot="mobile-menu-shade"
-        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30 backdrop-blur-[2px]"
+        // No blur: fading a blurred layer re-blurs the page every frame (animation review 2026-12-01).
+        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30"
       />
 
       <div

@@ -1,10 +1,11 @@
-import { useTranslations } from "next-intl";
+import Form from "next/form";
+import { useLocale, useTranslations } from "next-intl";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import { CUSTOMER_SORTS, type CustomerSort } from "@/lib/admin/customer-rules";
 import { cn } from "@/lib/utils";
+import { SubmitButton } from "./submit-button";
 
 type CustomerListFiltersProps = {
   /** The typed search text, shown back in the field (also when refused). */
@@ -21,16 +22,21 @@ const SORT_LINK_CLASSES =
 
 /**
  * Search by name or email and the three sort orders (specs/019-admin-customers-formatting FR-008–
- * FR-010, contracts/ui-customers.md): a plain GET form and links, so both work without JavaScript
- * and stay in the address. Changing the search or the sort returns to page 1.
+ * FR-010, contracts/ui-customers.md): a GET form and links, so both work without JavaScript
+ * and stay in the address. With JavaScript `next/form` loads the list in place and the button
+ * shows "Searching…" (UX audit 2026-11-30). Changing the search or the sort returns to page 1.
  */
 export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: CustomerListFiltersProps) {
   const t = useTranslations("admin.customers");
+  const tCommon = useTranslations("admin.common");
+  const locale = useLocale();
   const sortQuery = sort === "joined" ? {} : { sort };
 
   return (
     <div data-slot="customer-list-filters" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6">
-      <form method="get" role="search" className="flex flex-col gap-2">
+      {/* Its own name, so screen readers can tell it from the header's search (UX audit
+          2026-11-30, axe "landmark-unique"). */}
+      <Form action={getPathname({ locale, href: "/admin/customers" })} role="search" aria-label={t("search.region")} className="flex flex-col gap-2">
         <label htmlFor="customer-search" className="text-sm font-medium text-foreground">
           {t("search.label")}
         </label>
@@ -48,7 +54,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
             className="sm:max-w-md"
           />
           {sort === "joined" ? null : <input type="hidden" name="sort" value={sort} />}
-          <Button type="submit">{t("search.submit")}</Button>
+          <SubmitButton pendingLabel={tCommon("searching")}>{t("search.submit")}</SubmitButton>
           {rawQ ? (
             <Link
               href={{ pathname: "/admin/customers", query: sortQuery }}
@@ -64,7 +70,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
             {t("errors.queryTooLong", { max: maxLength })}
           </p>
         ) : null}
-      </form>
+      </Form>
 
       <nav aria-label={t("sort.label")}>
         <ul className="flex flex-wrap gap-2">

@@ -55,7 +55,7 @@ export async function ContactHelp() {
         <div className="border-t border-foreground/15 lg:col-span-7">
           {QUESTIONS.map((id) => (
             <details key={id} className="soft-details group border-b border-foreground/15">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-start outline-none focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-6 py-6 text-start focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                 <h3 className="text-2xl leading-tight text-foreground transition-colors duration-200 group-hover:text-primary sm:text-[1.75rem] [&:lang(ar)]:text-2xl">
                   {t(`items.${id}.question`)}
                 </h3>

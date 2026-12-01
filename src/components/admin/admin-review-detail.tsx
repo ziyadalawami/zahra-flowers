@@ -49,7 +49,7 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
     <div className="flex flex-col gap-8">
       <Link
         href="/admin/reviews"
-        className="relative w-fit text-sm text-primary underline underline-offset-4 hover:text-foreground"
+        className="relative inline-flex min-h-11 w-fit items-center text-sm text-primary underline underline-offset-4 hover:text-foreground"
       >
         {t("detail.back")}
         <PendingLinkIndicator />

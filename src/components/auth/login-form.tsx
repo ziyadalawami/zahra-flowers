@@ -8,7 +8,7 @@ import { loginAction } from "@/app/[locale]/(auth)/login/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/auth-client";
-import { PASSWORD_MAX_LENGTH } from "@/lib/auth/schemas";
+import { PASSWORD_MAX_LENGTH } from "@/lib/auth/field-limits";
 import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES } from "./auth-panel";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";

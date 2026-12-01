@@ -124,6 +124,46 @@ test.describe("search (US2)", () => {
     expect(await cardSlugs(page)).toHaveLength(3);
   });
 
+  test("the phone search row closes when its results arrive, on a new page, and on Escape", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    const toggle = page.locator('[data-slot="search-toggle"]');
+    const field = page.locator("#header-search-panel");
+    await page.goto("/en/shop");
+    await toggle.locator("summary").click();
+    await field.fill("tulip");
+    await field.press("Enter");
+    await expect(page).toHaveURL(/\/en\/shop\?q=tulip$/);
+    await expect(toggle).not.toHaveAttribute("open");
+
+    await toggle.locator("summary").click();
+    await expect(field).toBeFocused();
+    await page.locator('[data-slot="product-card-link"]').first().click();
+    await expect(page).toHaveURL(/\/en\/products\//);
+    await expect(toggle).not.toHaveAttribute("open");
+
+    await toggle.locator("summary").click();
+    await expect(field).toBeFocused();
+    await field.press("Escape");
+    await expect(toggle).not.toHaveAttribute("open");
+    await expect(toggle.locator("summary")).toBeFocused();
+  });
+
+  test("the phone search row and the phone menu close each other", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    const toggle = page.locator('[data-slot="search-toggle"]');
+    const menuButton = page.locator('[data-slot="mobile-menu-button"]');
+    await page.goto("/en/shop");
+    await toggle.locator("summary").click();
+    await expect(page.locator("#header-search-panel")).toBeFocused();
+    await menuButton.click();
+    await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).not.toHaveAttribute("open");
+
+    await toggle.locator("summary").click();
+    await expect(toggle).toHaveAttribute("open");
+    await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+  });
+
   for (const path of ["/en/shop?q=tulip", "/ar/shop?q=" + encodeURIComponent("توليب")]) {
     test(`${decodeURIComponent(path)} has no serious accessibility issues`, async ({ page }) => {
       await page.goto(path);

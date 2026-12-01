@@ -285,6 +285,28 @@ test.describe("the cart page (US2)", () => {
     expect(await page.evaluate(() => (window as unknown as { marker?: boolean }).marker)).toBe(true);
   });
 
+  test("quick taps on + all count, and leaving at once still saves (behaviour review 2026-12-01)", async ({ page }) => {
+    await addFromProductPage(page, "sunset-tulips", 1);
+    await page.goto("/en/cart");
+    await waitForHydration(page);
+    const tulips = line(page, "sunset-tulips");
+    const increase = tulips.getByRole("button", { name: "Increase quantity of Sunset Tulips" });
+    const field = tulips.getByLabel("Quantity of Sunset Tulips", { exact: true });
+
+    // Three quick taps: the number follows at once, and one save stores all three.
+    await increase.click();
+    await increase.click();
+    await increase.click();
+    await expect(field).toHaveValue("4");
+    await expect(tulips.locator('[data-slot="cart-line-total"]')).toHaveText(formatPrice(priceOf("sunset-tulips") * 4));
+
+    // A tap, then straight away a link out of the cart: the waiting save goes first.
+    await increase.click();
+    await tulips.locator('[data-slot="cart-line-name"]').click();
+    await expect(page).toHaveURL(/\/en\/products\/sunset-tulips$/);
+    expect(await cartCount(page)).toBe(5);
+  });
+
   for (const value of ["0", "11", "abc", "2.5"]) {
     test(`a typed quantity of "${value}" is refused and nothing changes`, async ({ page }) => {
       await addFromProductPage(page, "sunset-tulips", 3);

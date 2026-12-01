@@ -31,7 +31,7 @@ export type DeliverySettingsFormSlot = {
 
 const TIME_OPTIONS = Array.from({ length: SLOT_TIME_MAX / SLOT_TIME_STEP + 1 }, (_, index) => index * SLOT_TIME_STEP);
 const SELECT_CLASS =
-  "min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground tabular-nums focus-visible:border-primary focus-visible:outline-none aria-invalid:border-destructive";
+  "min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground tabular-nums focus-visible:border-primary aria-invalid:border-destructive";
 
 /**
  * The delivery settings (specs/012-delivery-slots-fee FR-016–FR-020, contracts/ui-delivery.md

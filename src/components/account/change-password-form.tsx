@@ -7,7 +7,7 @@ import { PasswordField } from "@/components/auth/password-field";
 import { Link } from "@/i18n/navigation";
 import { INITIAL_ACCOUNT_ACTION_STATE, type AccountActionState } from "@/lib/account/action-state";
 import { useSession } from "@/lib/auth/auth-client";
-import { PASSWORD_MAX_LENGTH } from "@/lib/auth/schemas";
+import { PASSWORD_MAX_LENGTH } from "@/lib/auth/field-limits";
 import { retryAfterMinutes } from "@/lib/auth/throttle";
 import { AccountFormError, AccountStatus, AccountSubmitButton } from "./account-form-parts";
 

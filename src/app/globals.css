@@ -38,6 +38,9 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Slow photo and decoration motion (hover zooms, the logo's turn): one gentle, strong ease-out
+     so every photo moves the same way (animation review 2026-12-01). */
+  --ease-photo: cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 /*
@@ -108,6 +111,14 @@
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+  }
+  /* The sticky header (h-16) never covers what Tab or an anchor link scrolls to (UX audit
+     2026-11-30, WCAG 2.4.11): the header's height plus a little room. A margin on the page's
+     content, not padding on the whole page: with page padding the browser also "uncovered" the
+     header's own links and buttons when they took focus, and jumped up the page (behaviour review
+     2026-12-01). */
+  :where(main, footer) * {
+    scroll-margin-top: 5rem;
   }
 
   body {
@@ -232,14 +243,23 @@
 
 /*
  * Indeterminate progress for pending navigations (specs/005-shop-discovery research R6, R18).
- * It moves along the logical inline axis, so it runs right to left in Arabic.
+ * The bar is a third of its track and slides across it with `translate` (its own width, so -100%
+ * to 300% crosses the track), which stays on the GPU while the page is busy loading; a margin
+ * redid the layout every frame (animation review 2026-12-01). `--inline-flow` turns it round in
+ * Arabic, so it runs right to left.
  */
+:root {
+  --inline-flow: 1;
+}
+[dir="rtl"] {
+  --inline-flow: -1;
+}
 @keyframes shop-progress {
   from {
-    margin-inline-start: -35%;
+    translate: calc(-100% * var(--inline-flow)) 0;
   }
   to {
-    margin-inline-start: 100%;
+    translate: calc(300% * var(--inline-flow)) 0;
   }
 }
 
@@ -268,6 +288,20 @@
 @keyframes sheet-fade-out {
   to {
     opacity: 0;
+  }
+}
+/* The photo viewer (dialog.tsx) grows a little as it fades in, from the centre since it is not
+   anchored to its button, and shrinks back quicker (animation review 2026-12-01). */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
   }
 }
 
@@ -376,6 +410,13 @@
 }
 .hero-enter > :nth-child(4) {
   animation-delay: 0.36s;
+}
+/* The opening gate (src/lib/entrance-gate.ts, mobile-perf 2026-11-30): on a fresh load the words
+   wait at their first frame for the fonts, and the photo's settle for the photo, so neither plays
+   while the page is still arriving. Only the start moves. */
+html[data-wait-fonts] .hero-enter > *,
+html[data-wait-photo] .hero-photo-enter {
+  animation-play-state: paused;
 }
 /* With reduced motion the photo stays still and the words only fade in. */
 @media (prefers-reduced-motion: reduce) {
@@ -1295,6 +1336,10 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 [data-slot="mobile-menu-shade"] {
   transition: opacity 250ms ease;
 }
+/* The page behind the open menu doesn't scroll (mobile-menu.tsx). */
+html[data-menu-open] {
+  overflow: hidden;
+}
 [data-slot="mobile-menu-shade"][data-state="closed"] {
   opacity: 0;
   pointer-events: none;
@@ -1351,7 +1396,7 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
  * photo simply appears (specs/004-product-catalog: without animation, so not even a fade).
  */
 [data-slot="product-card-main-photo"] {
-  transition: transform 700ms cubic-bezier(0.33, 1, 0.68, 1);
+  transition: transform 700ms var(--ease-photo);
 }
 [data-slot="product-card-hover-photo"] {
   opacity: 0;
@@ -1360,7 +1405,7 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
   transition:
     opacity 450ms ease-out,
     clip-path 650ms cubic-bezier(0.65, 0, 0.35, 1),
-    transform 800ms cubic-bezier(0.33, 1, 0.68, 1);
+    transform 800ms var(--ease-photo);
 }
 /* Keyboard focus always opens it; the pointer only where it can truly hover, so a tap on a phone
    doesn't flash it just before the page changes (animate skill, design-motion 2026-11-29). */
@@ -1438,46 +1483,6 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
   background: linear-gradient(to right, var(--color-background), transparent);
 }
 
-/* The header's links (main-nav.tsx): the same slash as the category line, a little smaller. */
-.slash-list > li {
-  display: inline-flex;
-  align-items: center;
-}
-.slash-list > li + li::before {
-  content: "/";
-  margin-inline: 0.125rem;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 300;
-  color: var(--color-border);
-}
-
-/* The footer's links wrap on phones, so the slashes appear only once they sit on one row. */
-@media (width < 64rem) {
-  .slash-list-wide > li + li::before {
-    content: none;
-  }
-}
-
-/* The editorial line (shop and occasions): a slash between links, in the border colour. */
-.category-tabs[data-look="editorial"] > li {
-  display: inline-flex;
-  align-items: center;
-}
-.category-tabs[data-look="editorial"] > li + li::before {
-  content: "/";
-  margin-inline: 0.75rem;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 300;
-  color: var(--color-border);
-}
-@media (width >= 40rem) {
-  .category-tabs[data-look="editorial"] > li + li::before {
-    font-size: 1.4rem;
-  }
-}
-
 /*
  * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
@@ -1487,7 +1492,6 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 .occasion-index-photo {
   opacity: 0;
   scale: 1.16;
-  translate: var(--window-x, 0px) var(--window-y, 0px);
   transition:
     opacity 600ms ease-out,
     scale 1400ms cubic-bezier(0.16, 1, 0.3, 1),

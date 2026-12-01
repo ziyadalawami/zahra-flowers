@@ -1,21 +1,28 @@
-import { getTranslations } from "next-intl/server";
+import Form from "next/form";
+import { getLocale, getTranslations } from "next-intl/server";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
+import { getPathname, Link } from "@/i18n/navigation";
 import { COUPON_LIST_STATUSES, type CouponListQuery } from "@/lib/coupons/coupon-schemas";
+import { SubmitButton } from "./submit-button";
 
 const SELECT_CLASSES =
   "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary sm:w-auto";
 
-/** Status and code search for the coupon list: a plain GET form, so it works without JavaScript. */
+/**
+ * Status and code search for the coupon list: a GET form, so it works without JavaScript. With
+ * JavaScript `next/form` loads the list in place and the button shows "Searching…" (UX audit
+ * 2026-11-30).
+ */
 export async function CouponListFilters({ query }: { query: CouponListQuery }) {
   const t = await getTranslations("admin.coupons");
+  const tCommon = await getTranslations("admin.common");
+  const locale = await getLocale();
   const filtered = Boolean(query.status || query.q);
   return (
     <div className="flex flex-col gap-2">
-      <form
-        method="get"
+      <Form
+        action={getPathname({ locale, href: "/admin/coupons" })}
         aria-label={t("filters.label")}
         data-slot="coupon-list-filters"
         className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-end sm:p-6"
@@ -49,8 +56,8 @@ export async function CouponListFilters({ query }: { query: CouponListQuery }) {
             ))}
           </select>
         </div>
-        <Button type="submit">{t("filters.apply")}</Button>
-      </form>
+        <SubmitButton pendingLabel={tCommon("searching")}>{t("filters.apply")}</SubmitButton>
+      </Form>
       {filtered ? (
         <Link
           href="/admin/coupons"

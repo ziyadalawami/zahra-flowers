@@ -24,9 +24,8 @@ import {
   ADDRESS_STREET_MAX,
   GIFT_MESSAGE_MAX,
   RECIPIENT_NAME_MAX,
-  type CheckoutErrorKey,
-  type CheckoutField,
-} from "@/lib/checkout/checkout-schema";
+} from "@/lib/checkout/field-limits";
+import type { CheckoutErrorKey, CheckoutField } from "@/lib/checkout/checkout-schema";
 import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
 
 const MAX_LENGTH: Partial<Record<CheckoutField, number>> = {
