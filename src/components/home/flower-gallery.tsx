@@ -27,8 +27,10 @@ type GalleryPhoto = {
 // wider than the tile itself to stay sharp once cropped. Below 1024px the wide tiles are wider in
 // shape than their photos (about 2:1 against 3:2), so the photo fits the tile's width and only its
 // top and bottom are cropped: the screen's width is enough (150vw fetched 1920 px photos on
-// phones, mobile-perf 2026-11-30).
-const SMALL = "(min-width: 1024px) 34rem, 100vw";
+// phones, mobile-perf 2026-11-30). The small tiles are half the width of a phone's screen and
+// cover-crop a 3:2 (or tall 2:3) photo to their height, which needs about two-thirds of the
+// screen's width (SEO and performance round 2026-12-02).
+const SMALL = "(min-width: 1024px) 34rem, 65vw";
 const WIDE = "(min-width: 1024px) 50rem, 100vw";
 
 /*
