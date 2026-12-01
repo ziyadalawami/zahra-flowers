@@ -13,6 +13,8 @@ type SearchBoxProps = {
   variant: "inline" | "panel";
   /** Id of the input, unique per variant. */
   inputId: string;
+  /** Called once a search has finished loading its results (the phone row closes then). */
+  onSearched?: () => void;
   className?: string;
 };
 
@@ -44,12 +46,22 @@ function QuerySync({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> 
  * pending spinner while the shop renders (R18). A new search always covers all categories and
  * starts without filters (FR-011).
  */
-export function SearchBox({ variant, inputId, className }: SearchBoxProps) {
+export function SearchBox({ variant, inputId, onSearched, className }: SearchBoxProps) {
   const t = useTranslations("search");
   const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const searching = useRef(false);
+
+  // The search's results are on screen: the spinner stops, and the caller hears about it.
+  useEffect(() => {
+    if (isPending) searching.current = true;
+    else if (searching.current) {
+      searching.current = false;
+      onSearched?.();
+    }
+  }, [isPending, onSearched]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

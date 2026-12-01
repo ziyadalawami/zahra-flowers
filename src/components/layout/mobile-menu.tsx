@@ -88,10 +88,21 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       if (event.matches) setIsOpen(false);
     }
 
+    // Opening the phone search row hands the space under the header to it: the menu goes at once
+    // (header-search-toggle.tsx closes itself the same way when the menu opens).
+    function handleClick(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest('[data-slot="search-toggle"] > summary')) {
+        buttonRef.current?.setAttribute("data-instant", "");
+        setIsOpen(false);
+      }
+    }
+
     document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("click", handleClick, { capture: true });
     desktop.addEventListener("change", handleViewportChange);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("click", handleClick, { capture: true });
       desktop.removeEventListener("change", handleViewportChange);
     };
   }, [isOpen]);
