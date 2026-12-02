@@ -48,8 +48,9 @@ const PORTRAIT_HERO = { width: 1152, height: 1440 }; // 4:5, the phone hero from
 /** The home hero (2026-12-02): a Gemini studio photo, saved by the owner as `hero.jpg`. */
 const HERO = ["florist-studio"];
 const HERO_ALIASES = ["hero"];
-/** The real-life photo gallery under the hero; each tile crops its photo with CSS. */
-const GALLERY = ["wrapped-on-linen", "rose-basket", "chalkboard", "workbench", "market-stall"];
+/** The photo gallery under the hero (Gemini, 2026-12-02; the owner saves them as `1`–`5`);
+ * each tile crops its photo with CSS. */
+const GALLERY = ["bicycle", "window-box", "kitchen", "window-seat", "picnic"];
 const OCCASIONS = [
   "wedding",
   "new-home",
@@ -86,8 +87,9 @@ const TARGETS: Target[] = [
     out: `src/assets/images/hero/${name}.jpg`,
     ...WIDE,
   })),
-  ...GALLERY.map((name) => ({
+  ...GALLERY.map((name, index) => ({
     raw: name,
+    aliases: [String(index + 1)],
     group: "gallery" as const,
     out: `src/assets/images/gallery/${name}.jpg`,
     width: 1600,
@@ -166,6 +168,8 @@ async function prepare(source: string, target: Target): Promise<void> {
   await image
     .resize(width, height, {
       fit: target.fit ?? "cover",
+      // A whole photo (`inside`) is never enlarged either.
+      withoutEnlargement: target.fit === "inside",
       // Product photos show the whole bouquet centred on the backdrop (photo brief), so they are
       // trimmed evenly; an "interesting area" crop could cut off its paper or stems.
       position: target.group === "products" ? "centre" : sharp.strategy.attention,

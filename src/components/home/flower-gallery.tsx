@@ -1,16 +1,15 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
 import { getTwinLocale } from "@/i18n/twin-translations";
-import chalkboard from "@/assets/images/gallery/chalkboard.jpg";
-import marketStall from "@/assets/images/gallery/market-stall.jpg";
-import roseBasket from "@/assets/images/gallery/rose-basket.jpg";
-import workbench from "@/assets/images/gallery/workbench.jpg";
-import wrappedOnLinen from "@/assets/images/gallery/wrapped-on-linen.jpg";
+import bicycle from "@/assets/images/gallery/bicycle.jpg";
+import kitchen from "@/assets/images/gallery/kitchen.jpg";
+import picnic from "@/assets/images/gallery/picnic.jpg";
+import windowBox from "@/assets/images/gallery/window-box.jpg";
+import windowSeat from "@/assets/images/gallery/window-seat.jpg";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 
-type GalleryPhotoId =
-  "wrappedOnLinen" | "roseBasket" | "chalkboard" | "workbench" | "marketStall";
+type GalleryPhotoId = "bicycle" | "windowBox" | "kitchen" | "windowSeat" | "picnic";
 
 type GalleryPhoto = {
   /** Also the message key: `home.gallery.photos.<id>`. */
@@ -42,48 +41,49 @@ const WIDE = "(min-width: 1024px) 50rem, 100vw";
  */
 const PHOTOS: readonly GalleryPhoto[] = [
   {
-    id: "wrappedOnLinen",
-    image: wrappedOnLinen,
+    id: "bicycle",
+    image: bicycle,
     tile: "row-span-2",
-    focus: "object-[50%_60%]",
+    focus: "object-[62%_62%]",
     sizes: SMALL,
   },
   {
-    id: "roseBasket",
-    image: roseBasket,
+    id: "windowBox",
+    image: windowBox,
     tile: "",
-    focus: "object-[45%_40%]",
+    focus: "object-[50%_45%]",
     sizes: SMALL,
   },
   {
-    id: "chalkboard",
-    image: chalkboard,
+    id: "kitchen",
+    image: kitchen,
     tile: "",
-    focus: "object-[38%_50%]",
+    focus: "object-[45%_60%]",
     sizes: SMALL,
   },
   {
-    id: "workbench",
-    image: workbench,
+    id: "windowSeat",
+    image: windowSeat,
     tile: "order-first col-span-2 lg:order-none lg:col-start-2 lg:row-start-2",
-    focus: "object-center",
+    focus: "object-[55%_45%]",
     sizes: WIDE,
   },
   {
-    id: "marketStall",
-    image: marketStall,
+    id: "picnic",
+    image: picnic,
     tile: "col-span-2 lg:col-span-1 lg:col-start-4 lg:row-span-2 lg:row-start-1",
-    focus: "object-[30%_50%]",
+    focus: "object-[50%_55%]",
     sizes: WIDE,
   },
 ];
 
 /**
- * The first thing under the hero (design polish 2026-11-19; redesign 2026-11-25): a heading and
- * a mosaic of real-life photos from around the flower market and the studio, so the page opens
- * with the place before the products. Every photo has the same soft corners as the hero frame,
- * and the heading and its line of text share one row, so the mosaic sits close under them. The photos are real (sources in src/assets/images/CREDITS.md) and
- * show no people (constitution VII). Each one drifts a little closer on hover.
+ * The first thing under the hero (design polish 2026-11-19; redesign 2026-11-25; new photos
+ * 2026-12-02): a heading and a mosaic of warm everyday scenes with flowers, on colourful streets
+ * and at home, so the page opens with the moments the flowers are for before the products. Every
+ * photo has soft corners, and the heading and its line of text share one row, so the mosaic sits
+ * close under them. Sources are in src/assets/images/CREDITS.md; the photos show no people
+ * (constitution VII). Each one drifts a little closer on hover.
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
@@ -109,10 +109,7 @@ export async function FlowerGallery() {
         {PHOTOS.map((photo) => (
           <li
             key={photo.id}
-            className={cn(
-              "group relative isolate overflow-hidden rounded-md bg-muted",
-              photo.tile,
-            )}
+            className={cn("group relative isolate overflow-hidden rounded-md bg-muted", photo.tile)}
           >
             <Image
               src={photo.image}
