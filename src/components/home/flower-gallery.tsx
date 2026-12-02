@@ -44,7 +44,7 @@ const PHOTOS: readonly GalleryPhoto[] = [
     id: "bicycle",
     image: bicycle,
     tile: "row-span-2",
-    focus: "object-[62%_62%]",
+    focus: "object-[85%_62%]",
     sizes: SMALL,
   },
   {
@@ -72,7 +72,7 @@ const PHOTOS: readonly GalleryPhoto[] = [
     id: "picnic",
     image: picnic,
     tile: "col-span-2 lg:col-span-1 lg:col-start-4 lg:row-span-2 lg:row-start-1",
-    focus: "object-[50%_55%]",
+    focus: "object-[35%_55%]",
     sizes: WIDE,
   },
 ];
