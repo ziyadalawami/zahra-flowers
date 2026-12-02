@@ -6,28 +6,25 @@ details, and there are no religious themes. Each was checked by eye before it wa
 
 ## Hero, gallery, occasion, About and Contact photos (`hero/`, `gallery/`, `occasions/`, `about/`, `contact/`)
 
-Real-life photos (design polish 2026-11-19), cropped and resized by `npm run photos:prepare`
+Real-life stock photos (design polish 2026-11-19) and photos generated with Google Gemini by the
+store owner (since 2026-11-20), cropped and resized by `npm run photos:prepare`
 (originals in `design/photos-raw/`, brief: `design/photo-brief.md`). Each shows flowers or a
 still life only, with no people, hands or faces, and no readable brand names.
 
 | File | Source |
 |------|--------|
-| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name) |
-| `hero/studio-morning-phone.jpg` | The centre of `hero/studio-morning.jpg` (same photo and licence), cut for portrait phones |
+| `hero/florist-studio.jpg`, `hero/florist-studio-phone.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02: a florist studio with a tinted window, wide and phone versions (home hero) |
+| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name). Used only for the link-preview images below since 2026-12-02 |
 | `public/images/og/zahra-{en,ar}.jpg` | Part of `hero/studio-morning.jpg` (same photo and licence, clear of the printed name) beside the logo, drawn by `npm run share:images` for link previews |
-| `gallery/market-stall.jpg` | Mother's Day flower sale (Unsplash), Erol Ahmed, CC0 1.0, https://commons.wikimedia.org/wiki/File:Mother%27s_Day_flower_sale_(Unsplash).jpg |
-| `gallery/rose-basket.jpg` | Roman Kraft 2016 (Unsplash), Roman Kraft, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roman_Kraft_2016_(Unsplash).jpg |
-| `gallery/chalkboard.jpg` | Fresh flowers at the florist's (Unsplash), Ksenia Makagonova, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fresh_flowers_at_the_florist%27s_(Unsplash).jpg |
-| `gallery/workbench.jpg` | Table at the florist's (Unsplash), rawpixel.com, CC0 1.0, https://commons.wikimedia.org/wiki/File:Table_at_the_florist%27s_(Unsplash).jpg |
-| `gallery/wrapped-on-linen.jpg` | Pink carnation bouquets (Unsplash), Lizzie, CC0 1.0, https://commons.wikimedia.org/wiki/File:Pink_carnation_bouquets_(Unsplash).jpg |
-| `occasions/wedding.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/new-home.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/graduation.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/new-baby.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/get-well-soon.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `gallery/bicycle.jpg`, `gallery/window-box.jpg`, `gallery/kitchen.jpg`, `gallery/window-seat.jpg`, `gallery/picnic.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02: flowers in everyday life, on colourful streets and at home (home gallery) |
+| `occasions/wedding.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/new-home.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/graduation.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/new-baby.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/get-well-soon.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `about/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
 | `about/journey-source.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
 | `about/journey-arrange.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |

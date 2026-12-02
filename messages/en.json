@@ -32,7 +32,7 @@
     }
   },
   "footer": {
-    "tagline": "Hand-tied flowers, delivered with care.",
+    "tagline": "Hand-tied flowers, <em>delivered with care.</em>",
     "copyright": "© {year} Zahra Flowers. All rights reserved.",
     "footerNavigation": "Footer navigation",
     "madeWith": "Arranged by hand, every morning."
@@ -44,19 +44,19 @@
       "heading": "Bouquets tied by hand, <em>delivered on your day</em>",
       "body": "Seasonal stems chosen each morning and arranged in our studio.",
       "cta": "Shop bouquets",
-      "alt": "A sunlit flower studio with buckets of fresh stems and finished bouquets on a linen-covered workbench"
+      "alt": "A dim florist studio with vases of roses and ranunculus on a long wooden bench, dried flowers hanging above and light through a tinted window"
     },
     "gallery": {
-      "title": "Inside <em>the studio</em>",
-      "twin": "Studio",
+      "title": "Made for <em>your moments</em>",
+      "twin": "Moments",
       "photos": {
-        "wrappedOnLinen": "A bouquet of peach and cream flowers wrapped in paper, resting on white linen",
-        "roseBasket": "Pink spray roses tucked into a white metal basket on a wooden floor",
-        "chalkboard": "A chalkboard sign reading “Fresh cut flowers” beside wrapped tulips",
-        "workbench": "A florist’s workbench seen from above, with lavender, paper rolls, twine and scissors",
-        "marketStall": "Buckets of orange and magenta chrysanthemums at a flower stall"
+        "bicycle": "A wrapped bouquet of peach roses in the wicker basket of a mint bicycle by a yellow wall",
+        "windowBox": "A window box of red geraniums, white daisies and ivy on a pink wall",
+        "kitchen": "A just-delivered bouquet of peach roses and ranunculus in kraft paper on a kitchen worktop beside an empty glass vase",
+        "windowSeat": "A jug of peach, pink and yellow garden roses on the sill of a sunny window seat with linen cushions, a cup of tea and a book",
+        "picnic": "A bouquet of yellow and peach roses with daisies on a green gingham picnic blanket beside a wicker basket"
       },
-      "body": "From the market buckets to our workbench: a glimpse of where every Zahra bouquet begins."
+      "body": "Seasonal bouquets for the everyday and the days worth remembering."
     },
     "featured": {
       "title": "Our picks <em>this week</em>",
@@ -122,14 +122,14 @@
     "listLabel": "All occasions",
     "productCount": "{count, plural, =0 {Coming soon} one {{count, number, latn} product} other {{count, number, latn} products}}",
     "photoAlt": {
-      "wedding": "A round bridal bouquet of white roses and peonies with a long ivory ribbon, lying on a white linen tablecloth",
-      "newHome": "Blue and white hydrangeas in a white ceramic jug on an oak shelf against a sage green wall, a brass key beside it",
-      "graduation": "A bouquet of sunflowers and yellow roses lying on a wooden desk beside a rolled diploma tied with a ribbon",
-      "newBaby": "A small posy of pale pink roses and white sweet peas in a little vase on a white dresser, tiny knitted booties beside it",
-      "getWellSoon": "Yellow tulips in a glass jar on a sunny white windowsill beside a cup of tea",
-      "thankYou": "A bouquet of coral peonies wrapped in pale pink paper, lying on white marble beside a blank folded card",
-      "sympathy": "A few white lilies in a simple grey stone vase against a calm grey wall",
-      "justBecause": "A small bunch of poppies, cornflowers and daisies in a glass bottle on a wooden table against a terracotta wall"
+      "wedding": "A round bouquet of white garden roses and ranunculus with a long silk ribbon on a linen-covered table beside a small ring box",
+      "newHome": "Blue and cream hydrangeas in a ceramic jug on a wooden hallway table, new house keys beside it and a sunny doorway behind",
+      "graduation": "Sunflowers and yellow and pink roses in a glass vase on a desk beside a rolled diploma and a graduation cap",
+      "newBaby": "Soft pink and white roses in a low vase on a nursery dresser beside knitted baby booties",
+      "getWellSoon": "Yellow tulips in a glass jar on a sunny bedside table with a cup of tea and a soft blanket",
+      "thankYou": "A wrapped bouquet of peach and coral roses with eucalyptus on a kitchen table beside a blank folded card",
+      "sympathy": "White lilies and white roses in a simple vase on a quiet side table by a window",
+      "justBecause": "A loose bunch of peach, pink and yellow garden flowers in a pitcher on a sunny windowsill, a few petals fallen beside it"
     }
   },
   "search": {

@@ -352,7 +352,7 @@
 }
 
 /*
- * Home hero (redesign 2026-11-25; one photo since the brand round, 2026-11-27). The shade rises
+ * Home hero (redesign 2026-11-25; one shorter photo since 2026-12-02). The shade rises
  * from the foot so the words read on the photo, and a lighter one falls from the top under the
  * twin word. On load the first photo settles from a slight zoom and the words rise in one after
  * another, once; nothing is hidden before it runs, and reduced motion ends it at once.
@@ -360,10 +360,9 @@
 .hero-shade {
   background: linear-gradient(
     to top,
-    rgb(30 18 20 / 0.62) 0%,
-    rgb(30 18 20 / 0.36) 40%,
-    rgb(30 18 20 / 0.08) 70%,
-    transparent 100%
+    rgb(30 18 20 / 0.75) 0%,
+    rgb(30 18 20 / 0.3) 40%,
+    transparent 65%
   );
 }
 /* On a phone the words fill most of the frame's height, so the shade is deeper and reaches higher. */
@@ -383,7 +382,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(30 18 20 / 0.3), transparent 45%);
+  background: linear-gradient(to bottom, rgb(30 18 20 / 0.45), transparent 30%);
 }
 @keyframes hero-photo-settle {
   from {

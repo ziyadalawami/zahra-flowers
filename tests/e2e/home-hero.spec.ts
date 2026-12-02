@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// specs/003-design-system US1, FR-011–FR-017 as amended by the brand round 2026-11-27: the home
-// hero is one photo with the twin word across its top; nothing changes slides.
+// specs/003-design-system US1, FR-011–FR-017 as amended by the brand round 2026-11-27 and the hero
+// redesign 2026-12-02: the home hero is one photo with the twin word across its top;
+// nothing changes slides.
 
 const TEXT = {
   en: {
@@ -59,7 +60,7 @@ test.describe("home hero (US1)", () => {
     await page.goto("/en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT.en.heading);
     await expect(page.getByRole("main").getByRole("link", { name: TEXT.en.shop })).toBeVisible();
-    await expect(page.getByRole("img", { name: /sunlit flower studio/ })).toBeInViewport();
+    await expect(page.getByRole("img", { name: /dim florist studio/ })).toBeInViewport();
     await context.close();
   });
 

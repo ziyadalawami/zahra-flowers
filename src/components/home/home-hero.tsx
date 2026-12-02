@@ -10,12 +10,13 @@ import { HOME_HERO } from "@/lib/home-hero";
 const PHONE_MEDIA = "(max-width: 767px) and (max-aspect-ratio: 4/5)";
 
 /**
- * Home hero, brand round 2026-11-27 (board option "H1, market"; specs/003-design-system FR-011 as
- * amended): one photo edge to edge under the header, nothing moving but the entrance. It needs no
- * JavaScript. The store's name in the other script (`twin`, read on
- * the server from the other locale) runs huge and faint across the top of the photo, like a
- * magazine cover; the heading, line and button sit at the foot on the reading-start side and rise
- * in once on load. A light shade at the top and a deeper one at the foot keep both readable.
+ * Home hero (hero redesign 2026-12-02, board option A; specs/003-design-system FR-011 as amended):
+ * one photo edge to edge under the header, nothing moving but the entrance. It needs no
+ * JavaScript. It stops short of the screen's foot (about four fifths of it) so the page below
+ * shows. The store's name in the other script (`twin`, read on the server from
+ * the other locale) runs huge and faint across the top of the photo; the heading, line and button
+ * sit at the foot on the reading-start side and rise in once on load. A shade at the top and a
+ * deeper one at the foot keep both readable.
  */
 export function HomeHero({ twin }: { twin: { text: string; locale: AppLocale } }) {
   const t = useTranslations("home.hero");
@@ -33,9 +34,9 @@ export function HomeHero({ twin }: { twin: { text: string; locale: AppLocale } }
   const { props: phone } = getImageProps({
     ...common,
     src: HOME_HERO.phoneImage,
-    // The crop is 8:9 and the frame about twice as tall as it is wide, so the crop shows at about
-    // 1.8 times the screen's width.
-    sizes: "180vw",
+    // The phone photo is 4:5 and the frame nearly twice as tall as it is wide, so the photo shows
+    // at about 1.5 times the screen's width.
+    sizes: "150vw",
   });
   const { props: wide } = getImageProps({
     ...common,
@@ -49,7 +50,7 @@ export function HomeHero({ twin }: { twin: { text: string; locale: AppLocale } }
     <section
       data-slot="home-hero"
       aria-labelledby="hero-heading"
-      className="relative isolate h-[calc(100svh-4rem)] max-h-[60rem] min-h-[34rem] overflow-hidden bg-foreground"
+      className="relative isolate h-[calc(100svh-15rem)] max-h-[56rem] min-h-[30rem] overflow-hidden bg-foreground sm:h-[calc(100svh-11rem)]"
     >
       <picture>
         <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
@@ -61,14 +62,15 @@ export function HomeHero({ twin }: { twin: { text: string; locale: AppLocale } }
       <TwinWord
         text={twin.text}
         locale={twin.locale}
-        className="absolute inset-x-0 top-[6vw] text-center text-[34vw] whitespace-nowrap text-white/30 sm:top-[1vw] sm:text-[min(22vw,24rem)] [&:lang(ar)]:top-[2vw] [&:lang(ar)]:text-[46vw] sm:[&:lang(ar)]:-top-[1vw] sm:[&:lang(ar)]:text-[min(29vw,32rem)]"
+        className="absolute inset-x-0 top-[6vw] text-center text-[34vw] whitespace-nowrap text-white/15 sm:top-[0.5rem] sm:text-[min(16vw,15rem)] [&:lang(ar)]:top-[2vw] [&:lang(ar)]:text-[46vw] sm:[&:lang(ar)]:-top-[1.5rem] sm:[&:lang(ar)]:text-[min(21vw,19rem)]"
       />
 
-      <div className="absolute inset-x-0 bottom-0 px-6 pb-14 sm:px-12 sm:pb-16 lg:px-16 lg:pb-20">
+      {/* The words line up with the logo and the page content (max-w-6xl). */}
+      <div className="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-6 pb-12 sm:pb-16 lg:pb-20">
         <div className="hero-enter flex max-w-2xl flex-col items-start text-start text-white">
           <h1
             id="hero-heading"
-            className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl [&_em]:font-normal [&_em]:text-[color-mix(in_srgb,var(--color-primary)_38%,white)] [&:lang(ar)_em]:font-medium lg:text-[4.75rem] [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.35] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-7xl"
+            className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl [&_em]:font-normal [&_em]:text-[color-mix(in_srgb,var(--color-primary)_38%,white)] [&:lang(ar)_em]:font-medium lg:text-[4.25rem] [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.35] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-[4.25rem]"
           >
             {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
           </h1>
