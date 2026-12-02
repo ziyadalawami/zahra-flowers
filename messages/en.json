@@ -32,7 +32,7 @@
     }
   },
   "footer": {
-    "tagline": "Hand-tied flowers, delivered with care.",
+    "tagline": "Hand-tied flowers, <em>delivered with care.</em>",
     "copyright": "© {year} Zahra Flowers. All rights reserved.",
     "footerNavigation": "Footer navigation",
     "madeWith": "Arranged by hand, every morning."
