@@ -18,5 +18,7 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   // `npm run db:seed` loads the categories and sample products (004 research R10).
   migrations: { path: "prisma/migrations", seed: "tsx prisma/seed.ts" },
-  datasource: { url: process.env.DATABASE_URL ?? "" },
+  // Migrations need a direct connection: a hosted database's pooled address (Neon's
+  // DATABASE_URL on Vercel) can't hold Prisma's migration lock, so use the unpooled one when set.
+  datasource: { url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL ?? "" },
 });
