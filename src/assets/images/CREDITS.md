@@ -17,14 +17,14 @@ still life only, with no people, hands or faces, and no readable brand names.
 | `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name). Used only for the link-preview images below since 2026-12-02 |
 | `public/images/og/zahra-{en,ar}.jpg` | Part of `hero/studio-morning.jpg` (same photo and licence, clear of the printed name) beside the logo, drawn by `npm run share:images` for link previews |
 | `gallery/bicycle.jpg`, `gallery/window-box.jpg`, `gallery/kitchen.jpg`, `gallery/window-seat.jpg`, `gallery/picnic.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02: flowers in everyday life, on colourful streets and at home (home gallery) |
-| `occasions/wedding.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/new-home.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/graduation.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/new-baby.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/get-well-soon.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
-| `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-20, from the occasion prompts in `design/photo-brief.md` |
+| `occasions/wedding.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/new-home.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/graduation.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/new-baby.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/get-well-soon.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
+| `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `about/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
 | `about/journey-source.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
 | `about/journey-arrange.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
