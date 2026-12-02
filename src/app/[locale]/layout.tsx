@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { getMessages, getTranslations } from "next-intl/server";
 import { Alexandria, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
@@ -8,6 +8,7 @@ import { ProductPhotoWarmup } from "@/components/catalog/product-photo-warmup";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
+import { CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages";
 import { getDirection } from "@/i18n/locale-config";
 import { COLOR_TOKENS } from "@/lib/design-tokens";
 import { ENTRANCE_GATE_SCRIPT } from "@/lib/entrance-gate";
@@ -83,6 +84,8 @@ export async function generateMetadata({
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "common" });
+  // Only the text client components use goes to the browser (client-messages.ts).
+  const clientMessages = pickMessages(await getMessages({ locale }), CLIENT_NAMESPACES);
 
   return (
     <html
@@ -104,7 +107,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>
           {/* Cart count and notices (specs/006-shopping-cart research R2): read in the browser,
               so the layout never reads cookies and pages stay static. */}
           <CartProvider>
