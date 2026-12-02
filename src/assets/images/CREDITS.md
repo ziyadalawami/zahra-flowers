@@ -12,8 +12,8 @@ still life only, with no people, hands or faces, and no readable brand names.
 
 | File | Source |
 |------|--------|
-| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name) |
-| `hero/studio-morning-phone.jpg` | The centre of `hero/studio-morning.jpg` (same photo and licence), cut for portrait phones |
+| `hero/florist-studio.jpg`, `hero/florist-studio-phone.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02: a florist studio with a tinted window, wide and phone versions (home hero) |
+| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name). Used only for the link-preview images below since 2026-12-02 |
 | `public/images/og/zahra-{en,ar}.jpg` | Part of `hero/studio-morning.jpg` (same photo and licence, clear of the printed name) beside the logo, drawn by `npm run share:images` for link previews |
 | `gallery/market-stall.jpg` | Mother's Day flower sale (Unsplash), Erol Ahmed, CC0 1.0, https://commons.wikimedia.org/wiki/File:Mother%27s_Day_flower_sale_(Unsplash).jpg |
 | `gallery/rose-basket.jpg` | Roman Kraft 2016 (Unsplash), Roman Kraft, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roman_Kraft_2016_(Unsplash).jpg |
