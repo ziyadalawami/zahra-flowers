@@ -15,8 +15,9 @@ import { SHARE_IMAGE, shareImagePath } from "../src/lib/share-image";
  * `npm run share:images` when the logo, the hero photo or the store's line changes, and commit
  * the output.
  *
- * - `public/images/og/zahra-{locale}.jpg` (1200 x 630): part of the hero photo on the reading-end
- *   side, the stacked logo and the store's line on the other, with that language's name first.
+ * - `public/images/og/zahra-{locale}.jpg` (1200 x 630): the whole hero photo, darkened toward the
+ *   foot like the home hero (2026-12-02, option B), with the logo and the store's line in white at
+ *   the bottom on the reading-start side, that language's name first.
  *   Chromium draws it with the brand fonts (Alexandria, IBM Plex Sans/Arabic from Google Fonts),
  *   so Arabic is shaped as on the site.
  * - `src/app/apple-icon.png` (180 x 180) and `src/app/favicon.ico` (16, 32, 48): the site icon
@@ -33,7 +34,7 @@ function token(name: string): string {
   return found.hex;
 }
 
-type Messages = { common: { logoWord: string; logoSub: string }; metadata: { defaultDescription: string } };
+type Messages = { common: { logoWord: string }; metadata: { defaultDescription: string } };
 
 async function messages(locale: AppLocale): Promise<Messages> {
   return JSON.parse(await readFile(join(ROOT, "messages", `${locale}.json`), "utf8")) as Messages;
@@ -51,26 +52,24 @@ async function shareImageHtml(locale: AppLocale, photo: string): Promise<string>
   <link rel="stylesheet" href="${FONTS}">
   <style>
     html, body { margin: 0; }
-    #card { width: ${SHARE_IMAGE.width}px; height: ${SHARE_IMAGE.height}px; display: flex; background: ${token("background")}; color: ${token("foreground")}; }
-    #text { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 0 48px; text-align: center; }
-    #mark { width: 64px; height: 64px; color: ${token("primary")}; }
+    #card { position: relative; overflow: hidden; width: ${SHARE_IMAGE.width}px; height: ${SHARE_IMAGE.height}px; background: ${token("foreground")} url(${photo}) center / cover no-repeat; color: #fff; }
+    #shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(30 18 20 / 0.8), rgb(30 18 20 / 0.3) 45%, transparent 70%); }
+    #text { position: absolute; inset-inline: 64px; bottom: 56px; }
+    #logo { display: flex; align-items: center; gap: 18px; }
+    #mark { width: 52px; height: 52px; color: #fff; }
     #mark svg { width: 100%; height: 100%; display: block; }
-    #name { margin-top: 28px; display: flex; align-items: baseline; gap: 22px; font-family: Alexandria; line-height: 1; font-size: 84px; }
+    #name { display: flex; align-items: baseline; gap: 19px; font-family: Alexandria; line-height: 1; font-size: 76px; }
     #name .own { font-weight: 400; letter-spacing: -0.02em; }
-    #name .twin { font-weight: 300; letter-spacing: -0.02em; color: ${token("primary")}; }
+    #name .twin { font-weight: 300; letter-spacing: -0.02em; color: ${token("secondary")}; }
     #name :lang(ar) { letter-spacing: 0; }
-    #sub { margin-top: 22px; font: 400 22px "IBM Plex Sans"; color: ${token("primary")}; }
-    #line { margin-top: 40px; max-width: 440px; text-wrap: balance; font: 400 26px/1.5 "IBM Plex Sans"; color: ${token("muted-foreground")}; }
-    :lang(ar) #sub, :lang(ar) #line, #sub:lang(ar), #line:lang(ar) { font-family: "IBM Plex Sans Arabic"; }
-    #photo { width: 560px; height: 100%; background: url(${photo}) center / cover no-repeat; }
+    #line { margin-top: 20px; max-width: 900px; text-wrap: balance; font: 400 26px/1.45 "IBM Plex Sans"; color: rgb(255 255 255 / 0.88); }
+    :lang(ar) #line { font-family: "IBM Plex Sans Arabic"; }
   </style></head><body><div id="card">
+    <div id="shade"></div>
     <div id="text">
-      <div id="mark">${mark}</div>
-      <div id="name"><span class="own">${escapeHtml(own.common.logoWord)}</span><span class="twin" lang="${twin}" dir="${getDirection(twin)}">${escapeHtml(other.common.logoWord)}</span></div>
-      <div id="sub">${escapeHtml(own.common.logoSub)}</div>
+      <div id="logo"><div id="mark">${mark}</div><div id="name"><span class="own">${escapeHtml(own.common.logoWord)}</span><span class="twin" lang="${twin}" dir="${getDirection(twin)}">${escapeHtml(other.common.logoWord)}</span></div></div>
       <div id="line">${escapeHtml(own.metadata.defaultDescription)}</div>
     </div>
-    <div id="photo"></div>
   </div></body></html>`;
 }
 
@@ -99,12 +98,9 @@ function icoFromPngs(pngs: { size: number; data: Buffer }[]): Buffer {
 }
 
 async function main(): Promise<void> {
-  const photo = await sharp(join(ROOT, "src/assets/images/hero/studio-morning.jpg"))
-    // The right-hand middle of the stall: hydrangeas, tulips and roses, clear of the wrapping's
-    // printed label and the price boards.
-    .extract({ left: 1100, top: 0, width: 1100, height: 1238 })
-    .resize({ width: 1120, height: 1260, fit: "cover" })
-    .jpeg({ quality: 85 })
+  const photo = await sharp(join(ROOT, "src/assets/images/hero/florist-studio.jpg"))
+    .resize({ width: SHARE_IMAGE.width, height: SHARE_IMAGE.height, fit: "cover" })
+    .jpeg({ quality: 88 })
     .toBuffer();
   const photoUrl = `data:image/jpeg;base64,${photo.toString("base64")}`;
 

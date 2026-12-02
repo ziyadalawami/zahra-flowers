@@ -6,16 +6,14 @@ details, and there are no religious themes. Each was checked by eye before it wa
 
 ## Hero, gallery, occasion, About and Contact photos (`hero/`, `gallery/`, `occasions/`, `about/`, `contact/`)
 
-Real-life stock photos (design polish 2026-11-19) and photos generated with Google Gemini by the
-store owner (since 2026-11-20), cropped and resized by `npm run photos:prepare`
+Photos generated with Google Gemini by the store owner (since 2026-11-20), cropped and resized by `npm run photos:prepare`
 (originals in `design/photos-raw/`, brief: `design/photo-brief.md`). Each shows flowers or a
 still life only, with no people, hands or faces, and no readable brand names.
 
 | File | Source |
 |------|--------|
 | `hero/florist-studio.jpg`, `hero/florist-studio-phone.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02: a florist studio with a tinted window, wide and phone versions (home hero) |
-| `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name). Used only for the link-preview images below since 2026-12-02 |
-| `public/images/og/zahra-{en,ar}.jpg` | Part of `hero/studio-morning.jpg` (same photo and licence, clear of the printed name) beside the logo, drawn by `npm run share:images` for link previews |
+| `public/images/og/zahra-{en,ar}.jpg` | The hero photo `hero/florist-studio.jpg` (same source) with the logo and the store's line, drawn by `npm run share:images` for link previews (2026-12-02) |
 | `gallery/bicycle.jpg`, `gallery/window-box.jpg`, `gallery/kitchen.jpg`, `gallery/window-seat.jpg`, `gallery/picnic.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02: flowers in everyday life, on colourful streets and at home (home gallery) |
 | `occasions/wedding.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `occasions/new-home.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
