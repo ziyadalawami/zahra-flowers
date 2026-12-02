@@ -14,6 +14,7 @@ still life only, with no people, hands or faces, and no readable brand names.
 |------|--------|
 | `hero/studio-morning.jpg` | Flower market buckets, Alisa Anton, CC0 1.0, https://commons.wikimedia.org/wiki/File:Flower_market_buckets_(Unsplash).jpg (its wrapping paper shows a wholesaler's printed name) |
 | `hero/studio-morning-phone.jpg` | The centre of `hero/studio-morning.jpg` (same photo and licence), cut for portrait phones |
+| `public/images/og/zahra-{en,ar}.jpg` | Part of `hero/studio-morning.jpg` (same photo and licence, clear of the printed name) beside the logo, drawn by `npm run share:images` for link previews |
 | `gallery/market-stall.jpg` | Mother's Day flower sale (Unsplash), Erol Ahmed, CC0 1.0, https://commons.wikimedia.org/wiki/File:Mother%27s_Day_flower_sale_(Unsplash).jpg |
 | `gallery/rose-basket.jpg` | Roman Kraft 2016 (Unsplash), Roman Kraft, CC0 1.0, https://commons.wikimedia.org/wiki/File:Roman_Kraft_2016_(Unsplash).jpg |
 | `gallery/chalkboard.jpg` | Fresh flowers at the florist's (Unsplash), Ksenia Makagonova, CC0 1.0, https://commons.wikimedia.org/wiki/File:Fresh_flowers_at_the_florist%27s_(Unsplash).jpg |

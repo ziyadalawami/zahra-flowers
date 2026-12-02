@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { getPathname } from "@/i18n/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 import { routing, type AppLocale } from "@/i18n/routing";
+import { languageAlternates, localizedPath } from "@/lib/seo/language-alternates";
+import { SHARE_IMAGE, shareImagePath } from "@/lib/share-image";
 
 type PageMetadataInput = {
   title: Metadata["title"];
@@ -14,22 +16,36 @@ type PageMetadataInput = {
    * searched shop views (specs/005-shop-discovery FR-029, research R11).
    */
   noIndexFollow?: boolean;
-  /** The page search engines should treat as the real one (`href` without the locale prefix). */
+  /**
+   * The page search engines should treat as the real one (`href` without the locale prefix).
+   * Without it an indexable page names itself.
+   */
   canonical?: { locale: AppLocale; href: string };
   /** Send no referrer, so a token in the URL never leaks to other sites (002 research R7). */
   noReferrer?: boolean;
   /**
    * Photo for link previews (004 research R17). `path` is a site path such as
-   * `/images/products/peony-1.jpg`; the layout's `metadataBase` makes it absolute.
+   * `/images/products/peony-1.jpg`; the layout's `metadataBase` makes it absolute. Without it the
+   * page shares the store's own preview image (`share-image.ts`).
    */
   image?: { path: string; alt: string };
 };
 
+/** Open Graph locale names (language_TERRITORY); `ar_AR` is the generic Arabic one. */
+const OG_LOCALES = { en: "en_US", ar: "ar_AR" } as const satisfies Record<AppLocale, string>;
+
+async function currentLocale(): Promise<AppLocale> {
+  const locale = await getLocale();
+  return locale === "ar" ? "ar" : "en";
+}
+
 /**
  * Metadata for a real (200) page: translated title/description plus hreflang
- * alternates pointing at the equivalent page in each locale (contracts/routes.md).
+ * alternates pointing at the equivalent page in each locale (contracts/routes.md). Indexable
+ * pages also get a canonical address and link-preview tags (SEO round 2026-12-02); pages kept out
+ * of search get neither.
  */
-export function buildPageMetadata({
+export async function buildPageMetadata({
   title,
   description,
   href,
@@ -38,25 +54,43 @@ export function buildPageMetadata({
   canonical,
   noReferrer = false,
   image,
-}: PageMetadataInput): Metadata {
-  const languages = Object.fromEntries(
-    routing.locales.map((locale) => [locale, getPathname({ locale, href })]),
-  );
-  return {
+}: PageMetadataInput): Promise<Metadata> {
+  const base: Metadata = {
     title,
     description,
-    alternates: {
-      languages,
-      ...(canonical ? { canonical: getPathname(canonical) } : {}),
-    },
-    ...(noIndex ? { robots: { index: false, follow: false } } : {}),
-    ...(noIndexFollow && !noIndex ? { robots: { index: false, follow: true } } : {}),
     ...(noReferrer ? { referrer: "no-referrer" } : {}),
-    ...(image
-      ? {
-          openGraph: { images: [{ url: image.path, alt: image.alt }] },
-          twitter: { card: "summary_large_image" as const },
-        }
-      : {}),
+  };
+  if (noIndex) {
+    return {
+      ...base,
+      alternates: { languages: languageAlternates(href) },
+      robots: { index: false, follow: false },
+    };
+  }
+
+  const locale = await currentLocale();
+  const self = localizedPath(locale, href);
+  const t = await getTranslations({ locale });
+  return {
+    ...base,
+    alternates: {
+      languages: languageAlternates(href),
+      canonical: canonical ? localizedPath(canonical.locale, canonical.href) : self,
+    },
+    ...(noIndexFollow ? { robots: { index: false, follow: true } } : {}),
+    // Next fills og:title/description and the twitter tags from the page's own.
+    openGraph: {
+      type: "website",
+      url: self,
+      siteName: t("common.storeName"),
+      locale: OG_LOCALES[locale],
+      alternateLocale: routing.locales.filter((other) => other !== locale).map((other) => OG_LOCALES[other]),
+      images: [
+        image
+          ? { url: image.path, alt: image.alt }
+          : { url: shareImagePath(locale), alt: t("metadata.shareImageAlt"), ...SHARE_IMAGE },
+      ],
+    },
+    twitter: { card: "summary_large_image" },
   };
 }

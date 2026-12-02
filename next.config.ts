@@ -21,6 +21,11 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    // AVIF first (about a fifth to a third smaller than WebP for our photos), WebP for browsers
+    // without it (SEO and performance round 2026-12-02).
+    formats: ["image/avif", "image/webp"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
