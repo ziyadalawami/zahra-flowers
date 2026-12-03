@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import { BloomMark } from "../src/components/brand/botanical-marks";
+import { BLOOM_VIEW_BOX } from "../src/lib/brand/bloom-geometry";
 import { getDirection, getOtherLocale } from "../src/i18n/locale-config";
 import { routing, type AppLocale } from "../src/i18n/routing";
 import { COLOR_TOKENS } from "../src/lib/design-tokens";
@@ -20,8 +21,10 @@ import { SHARE_IMAGE, shareImagePath } from "../src/lib/share-image";
  *   the bottom on the reading-start side, that language's name first.
  *   Chromium draws it with the brand fonts (Alexandria, IBM Plex Sans/Arabic from Google Fonts),
  *   so Arabic is shaped as on the site.
+ * - `src/app/icon.svg`: the open bloom mark in the primary colour on a cream rounded square
+ *   (logo round 2026-12-03).
  * - `src/app/apple-icon.png` (180 x 180) and `src/app/favicon.ico` (16, 32, 48): the site icon
- *   (`src/app/icon.svg`) for iPhones and for clients that only ask for `/favicon.ico`.
+ *   for iPhones and for clients that only ask for `/favicon.ico`.
  */
 
 const ROOT = process.cwd();
@@ -73,6 +76,21 @@ async function shareImageHtml(locale: AppLocale, photo: string): Promise<string>
   </div></body></html>`;
 }
 
+/** The site icon: the open mark, a little inset, on a cream square with soft corners. */
+function iconSvg(): string {
+  const [x, y, size] = BLOOM_VIEW_BOX.split(" ").map(Number);
+  const frame = size * 1.12;
+  const fx = x - (frame - size) / 2;
+  const fy = y - (frame - size) / 2;
+  const mark = renderToStaticMarkup(createElement(BloomMark, {})).replace(
+    "<svg ",
+    `<svg x="${x}" y="${y}" width="${size}" height="${size}" color="${token("primary")}" `,
+  );
+  const f = (value: number) => value.toFixed(2);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(fx)} ${f(fy)} ${f(frame)} ${f(frame)}"><rect x="${f(fx)}" y="${f(fy)}" width="${f(frame)}" height="${f(frame)}" rx="${f(frame * 0.27)}" fill="${token("background")}"/>${mark}</svg>
+`;
+}
+
 /** An .ico holding PNG images (supported by every current browser). */
 function icoFromPngs(pngs: { size: number; data: Buffer }[]): Buffer {
   const header = Buffer.alloc(6);
@@ -119,6 +137,9 @@ async function main(): Promise<void> {
   } finally {
     await browser.close();
   }
+
+  await writeFile(join(ROOT, "src/app/icon.svg"), iconSvg());
+  console.info("Wrote src/app/icon.svg");
 
   // iPhones draw their own rounded corners and fill transparency with black, so the apple icon is
   // the mark on a full cream square.

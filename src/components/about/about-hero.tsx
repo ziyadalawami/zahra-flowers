@@ -8,6 +8,7 @@ import intro from "@/assets/images/about/intro.jpg";
  * The About page's opening (redesign 2026-11-25): the studio table, full-bleed straight under the
  * header like the home hero, with the page's one heading and its line of text rising in once on
  * load over a soft shade (the home hero's `hero-photo-enter`, `hero-shade` and `hero-enter`).
+ * The same height as the home hero (2026-12-03), so both photo openings read as one family.
  */
 export async function AboutHero() {
   const t = await getTranslations("about");
@@ -17,7 +18,7 @@ export async function AboutHero() {
     <section
       data-slot="about-hero"
       aria-labelledby="about-title"
-      className="relative isolate h-[calc(88svh-4rem)] max-h-[52rem] min-h-[32rem] overflow-hidden bg-foreground"
+      className="relative isolate h-[calc(100svh-15rem)] max-h-[56rem] min-h-[30rem] overflow-hidden bg-foreground sm:h-[calc(100svh-11rem)]"
     >
       <Image
         src={intro}

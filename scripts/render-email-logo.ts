@@ -9,7 +9,8 @@ import { EMAIL_LOGO_PATH, EMAIL_LOGO_SIZE } from "../src/lib/email/email-theme";
 
 /**
  * Draws the flower mark the emails show above the store name (specs/014-order-emails research
- * R6; brand round 2026-11-28): the site's `BloomMark` petal line in the primary color on the header band's blush background, at twice
+ * R6; brand round 2026-11-28; new flower 2026-12-03): the site's open `BloomMark` in the primary
+ * color on the header band's blush background, at twice
  * its display size, saved to `public/email/logo-mark.png`. Dev only: run `npm run email:logo` when
  * the mark changes and commit the PNG. The mark has no text, so one image serves both languages.
  */
