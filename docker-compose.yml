@@ -1,3 +1,6 @@
+# Keeps the database volume name when the project folder is renamed.
+name: flower-store
+
 # Local and e2e PostgreSQL (research R13). Start with: docker compose up -d db
 services:
   db:
