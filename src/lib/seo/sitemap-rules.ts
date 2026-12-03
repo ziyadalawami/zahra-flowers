@@ -8,7 +8,7 @@ import { languageAlternates } from "./language-alternates";
  */
 
 /** Public pages that are the same in every catalog. */
-export const STATIC_SITEMAP_PATHS = ["/", "/shop", "/occasions", "/about", "/contact"] as const;
+export const STATIC_SITEMAP_PATHS = ["/", "/shop", "/occasions", "/about", "/contact", "/privacy"] as const;
 
 export type SitemapCatalog = {
   categories: readonly { slug: string; updatedAt: Date }[];
