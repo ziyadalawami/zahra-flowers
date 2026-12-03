@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 import { cn } from "@/lib/utils";
+import { AnimatedBloomMark } from "./animated-bloom-mark";
 import { BloomMark } from "./botanical-marks";
 
 type SiteLogoProps = {
@@ -10,11 +11,12 @@ type SiteLogoProps = {
 };
 
 /**
- * The Zahra logo (brand round 2026-11-27, "twin script"): the petal line, a five-petal flower
- * drawn as one unbroken stroke, beside the name in both scripts, set in Alexandria. The page's
- * own language comes first ("Zahra زهرة" in English, "زهرة Zahra" in Arabic), and the twin is
- * lighter. The stacked version adds the small "Flowers" line under the name. The drawn parts are
- * hidden from assistive tech, which reads the full store name instead.
+ * The Zahra logo (brand round 2026-11-27, "twin script"; new flower 2026-12-03): the bloom mark, a
+ * five-petal flower seen from the side and a little above, beside the name in both scripts, set
+ * in Alexandria. The page's own language comes first ("Zahra زهرة" in English, "زهرة Zahra" in
+ * Arabic), and the twin is lighter. In the header the flower is a bud that opens on hover. The
+ * stacked version adds the small "Flowers" line under the name. The drawn parts are hidden from
+ * assistive tech, which reads the full store name instead.
  */
 export async function SiteLogo({ variant, className }: SiteLogoProps) {
   const locale = await getLocale();
@@ -35,12 +37,11 @@ export async function SiteLogo({ variant, className }: SiteLogoProps) {
       )}
     >
       <span className="sr-only">{t("storeName")}</span>
-      <BloomMark
-        className={cn(
-          "shrink-0 text-primary transition-transform duration-700 ease-(--ease-photo) motion-reduce:duration-0",
-          stacked ? "size-10" : "size-6 group-hover:rotate-[72deg] sm:size-7",
-        )}
-      />
+      {stacked ? (
+        <BloomMark className="size-10 shrink-0 text-primary" />
+      ) : (
+        <AnimatedBloomMark className="size-6 shrink-0 text-primary sm:size-7" />
+      )}
       <span aria-hidden="true" className="flex flex-col items-center leading-none">
         <span
           className={cn(
