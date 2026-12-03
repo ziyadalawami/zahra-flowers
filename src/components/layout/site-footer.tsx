@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BloomMark } from "@/components/brand/botanical-marks";
+import { Link } from "@/i18n/navigation";
 import { env } from "@/lib/env";
 import { formatSlotTime, formatYear } from "@/lib/locale-format";
 import { NAV_ITEMS } from "@/lib/nav-items";
@@ -60,6 +61,13 @@ export async function SiteFooter() {
           <p className="break-words">{t("footer.copyright", { year })}</p>
           <span aria-hidden="true" className="hidden size-1 rounded-full bg-primary/40 sm:block" />
           <p>{t("footer.madeWith")}</p>
+          <span aria-hidden="true" className="hidden size-1 rounded-full bg-primary/40 sm:block" />
+          <Link
+            href="/privacy"
+            className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 hover:text-primary hover:underline sm:min-h-0"
+          >
+            {t("footer.privacy")}
+          </Link>
         </div>
       </div>
 

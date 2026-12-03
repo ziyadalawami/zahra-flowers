@@ -35,7 +35,8 @@
     "tagline": "Hand-tied flowers, <em>delivered with care.</em>",
     "copyright": "© {year} Zahra Flowers. All rights reserved.",
     "footerNavigation": "Footer navigation",
-    "madeWith": "Arranged by hand, every morning."
+    "madeWith": "Arranged by hand, every morning.",
+    "privacy": "Privacy"
   },
   "home": {
     "description": "Hand-tied bouquets, plants and gift boxes from the Zahra flower studio, delivered fresh on the day you choose.",
@@ -339,6 +340,43 @@
           "question": "Can I add a message?",
           "answer": "Yes. Write a gift message at checkout and it travels with the flowers. The recipient can be someone other than you."
         }
+      }
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "description": "What the Zahra flower store collects when you shop or make an account, why it needs it, and who helps look after it.",
+    "heading": "Your details, <em>handled with care</em>",
+    "body": "What we collect when you shop with us, why we need it, and who helps us look after it.",
+    "updated": "Last updated {date}",
+    "sections": {
+      "demo": {
+        "title": "A demonstration store",
+        "body": "Zahra is a demonstration store. Card payments run in Stripe's test mode, so no money is taken, and no flowers are delivered. Please don't enter details you would rather keep private."
+      },
+      "collect": {
+        "title": "What we collect",
+        "body": "When you make an account: your name, your email address and a password, which we store only in a scrambled form that can't be read back. If you add them in My account: your phone number and saved delivery addresses. When you order: the recipient's name, phone and address, the delivery date and time, and any gift message. If you write a review: its text, rating and photos. We also keep your cart and wishlist."
+      },
+      "use": {
+        "title": "How we use it",
+        "body": "Only to run the store: to log you in, deliver orders, send emails about your account and orders, and show your order history. We don't sell your details, show ads, or use analytics or tracking tools."
+      },
+      "share": {
+        "title": "Who helps us",
+        "body": "Vercel hosts the site and Neon hosts its database. Resend sends our emails. Stripe takes card payments: you type your card details on Stripe's own page, so they never reach us. Each of them sees only what it needs to do its part."
+      },
+      "google": {
+        "title": "Logging in with Google",
+        "body": "If you log in with Google, Google tells us your name, your email address and that the address is verified. We keep no Google access keys and see nothing else in your Google account."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We use only the cookies the store needs: one keeps you logged in, one keeps a guest's cart, one remembers the language you chose, and a short-lived one finishes a Google login. None of them track you."
+      },
+      "keep": {
+        "title": "Keeping and removing your details",
+        "body": "We keep your details while your account exists. You can change your name, phone, addresses and password in My account at any time. To have your account and its details removed, email the studio at the address on the Contact page."
       }
     }
   },
