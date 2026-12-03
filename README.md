@@ -44,9 +44,8 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 - **Or log in with Google** to make an account of your own.
 - **Paying by card:** use Stripe's test card `4242 4242 4242 4242`, any future date and any CVC.
   Cash on delivery works too.
-- The demo account is shared, so please leave its password as it is.
-- Sign-up by email works, but the demo can only send its emails to the owner's address, so the
-  verification email won't reach you. Use the demo account or Google instead.
+- Email sign-up can't send its verification email on the demo, so use the shared demo account
+  (please leave its password as it is) or Google.
 - The admin panel is private; it is shown in the [screenshots](#the-studio-admin) below.
 
 ## Screenshots
@@ -78,49 +77,36 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 
 **Shopping**
 
-- Four categories and eight occasions, each occasion with its own page and photograph
-- Search by name, filters for occasion, colour and price, sorting and pages
-- Product pages with a swipeable photo gallery, notes on each flower's scent, meaning, care and
-  lifespan, and live stock (sold out when none is left)
-- A wishlist with hearts on every product
-- Reviews with ratings and photos, shown once the studio approves them
+- Categories and eight occasions, search by name, filters for occasion, colour and price, and sorting
+- Product pages with a swipeable gallery, notes on each flower's scent, meaning and care, and live stock
+- A wishlist, and reviews with ratings and photos once the studio approves them
 
 **Ordering**
 
-- A cart for guests and for accounts, merged when a guest logs in
-- Delivery on a chosen date in a Morning, Afternoon or Evening slot, each with a limited capacity
-- Gift messages, coupon codes and one clear delivery fee
-- Card payment through Stripe Checkout, or cash on delivery; unpaid card orders expire and release their stock
-- An order timeline from placed to preparing, out for delivery and delivered, and cancellation
-  while an order is still pending
-- Branded confirmation and status emails, sent in the language the order was placed in
+- A cart for guests and accounts, merged when a guest logs in
+- Delivery on a chosen day in a Morning, Afternoon or Evening slot, each with a limited capacity
+- Gift messages, coupons, and card payment through Stripe or cash on delivery
+- An order timeline from placed to delivered, and branded emails in the customer's language
 
 **Accounts**
 
-- Email sign-up with verification, password reset and login limits
-- Log in with Google, linked to an existing account by email
-- "My account": name, phone, saved delivery addresses and password
+- Email sign-up with verification and password reset, or Google login
+- Saved delivery addresses and details in "My account"
 
 **The studio admin**
 
-- A dashboard with a period picker: sales, paid orders, average order value, orders per day, top
-  products, orders by status and stock alerts
-- Orders with filters and a two-step status change; products with photos, stock and prices
-- Delivery slots and fee, coupons, review approval, a customer list, and category and occasion text
+- A sales dashboard: revenue, orders per day, top products, orders by status and stock alerts
+- Orders, products and photos, stock, delivery slots, coupons, review approval and customers
 
 **Two languages, done properly**
 
-- Every word in English and Arabic, with no fallback from one to the other
-- A full right-to-left layout in Arabic, built with logical CSS so nothing is mirrored by hand
-- One set of number, date and price rules for both languages
-- The chosen language is remembered; the browser's language never overrides it
+- Every word in English and Arabic, and a full right-to-left layout built with logical CSS
+- One set of number, date and price rules for both, and the chosen language is remembered
 
 **Care in the details**
 
-- Accessible: keyboard use throughout, labelled controls, and automated axe checks in the tests
-- Search-friendly: a sitemap in both languages, `hreflang` links and link-preview images
-- Secure by default: server-side admin and ownership checks, rate limits, secure cookies and
-  browser security headers
+- Accessible, search-friendly in both languages, and secure by default (server-side checks, rate
+  limits, secure cookies)
 - Calm motion that respects "reduce motion", and a logo flower that opens when you point at it
 
 ## Tech stack
@@ -194,25 +180,10 @@ Open [localhost:3000](http://localhost:3000). Locally, nothing outside your comp
 | `npm run test` | Unit tests |
 | `npm run test:e2e` | End-to-end tests against a production build (first run `npx playwright install chromium`) |
 
-## Project structure
-
-```text
-messages/          every word of the site, in en.json and ar.json
-prisma/            database schema, migrations and the sample catalogue
-src/app/[locale]/  pages, each with its Server Actions beside it
-src/components/    the interface, one folder per feature
-src/lib/           business rules, data stores and helpers, one folder per feature
-specs/             a specification, plan and contracts for each feature
-tests/             unit tests (Vitest) and end-to-end tests (Playwright)
-```
-
 ## Deployment
 
-The live demo runs on Vercel with a Neon PostgreSQL database, Resend for email and Stripe in test
-mode. Each deploy applies the database migrations before building, and a daily job cancels card
-orders that were never paid. Every secret lives in Vercel's settings, never in the code; the app
-checks all of its settings when it starts and refuses unsafe ones, such as live Stripe keys or plain
-`http`.
+The live demo runs on Vercel and Neon, with Resend for email and Stripe in test mode. Every secret
+lives in Vercel's settings, and each deploy applies the database migrations before it builds.
 
 ## Credits
 
@@ -221,8 +192,3 @@ checks all of its settings when it starts and refuses unsafe ones, such as live 
 - Fonts: [Alexandria](https://fonts.google.com/specimen/Alexandria) and
   [IBM Plex Sans / Sans Arabic](https://www.ibm.com/plex/), under the SIL Open Font License
 - Icons: [Lucide](https://lucide.dev)
-
-<div align="center">
-<br>
-<sub>Made with care by <a href="https://github.com/ziyadalawami">Ziyad Ahmed</a></sub>
-</div>
