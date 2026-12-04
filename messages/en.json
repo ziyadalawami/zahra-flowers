@@ -51,11 +51,11 @@
       "title": "Made for <em>your moments</em>",
       "twin": "Moments",
       "photos": {
-        "bicycle": "A wrapped bunch of pink and peach tulips in the wicker basket of a mint bicycle by a yellow wall",
-        "windowBox": "A window box of red geraniums, white daisies and ivy on a pink wall",
-        "kitchen": "A just-delivered bouquet of blush and cream peonies with sweet peas in kraft paper on a kitchen worktop beside a glass vase",
-        "windowSeat": "A jug of peach, pink and yellow garden roses on a sunny window sill beside a cup of tea, a book and linen cushions",
-        "picnic": "A hand-picked bunch of white cosmos, chamomile, yellow billy buttons and soft grasses on a green gingham picnic blanket"
+        "bicycle": "A wrapped bunch of pink and peach tulips in the wicker basket of a mint bicycle on a cobbled lane",
+        "gardenBench": "A wicker basket of freshly cut lilac and white stock on a wooden garden bench, a few loose stems beside it",
+        "kitchen": "A just-delivered bouquet of blush peonies and sweet peas in kraft paper on a sage kitchen worktop beside a glass jug of water",
+        "windowSeat": "A jug of peach, pink and yellow garden roses on a sunny marble window sill beside an open book and a cup of tea",
+        "picnic": "A hand-picked bunch of pink cosmos, chamomile and yellow billy buttons on a green gingham picnic blanket beside a straw hat"
       },
       "body": "Seasonal bouquets for the everyday and the days worth remembering."
     },
@@ -250,7 +250,7 @@
     "twin": "Our story",
     "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
     "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
-    "heroAlt": "A florist's wooden table with cream ranunculus, deep plum anemones and scissors, buckets of hydrangeas and roses behind",
+    "heroAlt": "Peach garden roses, butter-yellow ranunculus and eucalyptus laid along a wooden table, with a spool of ribbon and scissors",
     "journey": {
       "title": "From the market <em>to their door</em>",
       "twin": "How it works",
@@ -258,22 +258,22 @@
         "source": {
           "title": "Chosen at the market",
           "body": "Each morning we pick stems for their colour, their scent and the season.",
-          "alt": "Galvanised buckets of blush peonies, white roses and eucalyptus on a studio floor"
+          "alt": "A wooden crate of fresh peach, blush and butter-yellow ranunculus on a sunlit floor"
         },
         "arrange": {
           "title": "Tied by hand",
           "body": "Every bouquet is arranged and tied by hand in our studio.",
-          "alt": "Two hands tying the stems of a rose and anemone bouquet with twine, cut leaves and scissors on the table"
+          "alt": "Two hands tying the stems of a peach and yellow rose bouquet with twine, petals and leaves on the table"
         },
         "card": {
           "title": "A card for your words",
           "body": "Add a gift message at checkout and we write it on a card that travels with the flowers.",
-          "alt": "A bouquet of blush roses and plum anemones in a glass vase beside a blank folded card"
+          "alt": "A bouquet of peach and yellow roses in a glass vase beside a blank folded card"
         },
         "deliver": {
           "title": "At their door on your day",
           "body": "Pick a morning, afternoon or evening slot. Same-day orders are open until two hours before a slot starts.",
-          "alt": "A wrapped bouquet tied with a plum ribbon, resting in an open delivery box on a jute rug"
+          "alt": "A bouquet wrapped in cream paper, tied with a peach ribbon and an envelope, in an open delivery box on a jute rug"
         }
       }
     },
@@ -308,7 +308,7 @@
     "districtValue": "Garden Quarter",
     "hoursLabel": "Studio hours",
     "hoursValue": "Every day, {open} to {close}",
-    "photoAlt": "A posy of blush roses, cream ranunculus and plum anemones on linen by a window, beside blank cards, kraft envelopes and a fountain pen",
+    "photoAlt": "A posy of coral, blush and peach sweet peas tied with a cream ribbon, lying beside a sealed envelope on a sage linen tablecloth",
     "help": {
       "title": "Quick <em>answers</em>",
       "twin": "Answers",
