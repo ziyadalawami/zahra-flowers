@@ -8,7 +8,8 @@ details, and there are no religious themes. Each was checked by eye before it wa
 
 Photos generated with Google Gemini by the store owner (since 2026-11-20), cropped and resized by `npm run photos:prepare`
 (originals in `design/photos-raw/`, brief: `design/photo-brief.md`). Each shows flowers or a
-still life only, with no people, hands or faces, and no readable brand names.
+still life only, with no people or faces, and no readable brand names. The one exception is
+`about/journey-arrange.jpg`: a florist's hands and sleeves from above, with no face.
 
 | File | Source |
 |------|--------|
@@ -23,11 +24,7 @@ still life only, with no people, hands or faces, and no readable brand names.
 | `occasions/thank-you.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
-| `about/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
-| `about/journey-source.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
-| `about/journey-arrange.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
-| `about/journey-fresh.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
-| `about/journey-deliver.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
+| `about/intro.jpg`, `about/journey-source.jpg`, `about/journey-arrange.jpg`, `about/journey-fresh.jpg`, `about/journey-deliver.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-04 (replacing the 2026-11-25 set): one peach and butter-yellow bouquet from the table to the door, in golden side light (About page) |
 | `contact/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
 
 When a photo is replaced, replace its row with the new source (for AI-generated images: the

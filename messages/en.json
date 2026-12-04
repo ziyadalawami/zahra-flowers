@@ -250,7 +250,7 @@
     "twin": "Our story",
     "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
     "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
-    "heroAlt": "A florist's wooden table with cream ranunculus, deep plum anemones and scissors, buckets of hydrangeas and roses behind",
+    "heroAlt": "Peach garden roses, butter-yellow ranunculus and eucalyptus laid along a wooden table, with a spool of ribbon and scissors",
     "journey": {
       "title": "From the market <em>to their door</em>",
       "twin": "How it works",
@@ -258,22 +258,22 @@
         "source": {
           "title": "Chosen at the market",
           "body": "Each morning we pick stems for their colour, their scent and the season.",
-          "alt": "Galvanised buckets of blush peonies, white roses and eucalyptus on a studio floor"
+          "alt": "A wooden crate of fresh peach, blush and butter-yellow ranunculus on a sunlit floor"
         },
         "arrange": {
           "title": "Tied by hand",
           "body": "Every bouquet is arranged and tied by hand in our studio.",
-          "alt": "Two hands tying the stems of a rose and anemone bouquet with twine, cut leaves and scissors on the table"
+          "alt": "Two hands tying the stems of a peach and yellow rose bouquet with twine, petals and leaves on the table"
         },
         "card": {
           "title": "A card for your words",
           "body": "Add a gift message at checkout and we write it on a card that travels with the flowers.",
-          "alt": "A bouquet of blush roses and plum anemones in a glass vase beside a blank folded card"
+          "alt": "A bouquet of peach and yellow roses in a glass vase beside a blank folded card"
         },
         "deliver": {
           "title": "At their door on your day",
           "body": "Pick a morning, afternoon or evening slot. Same-day orders are open until two hours before a slot starts.",
-          "alt": "A wrapped bouquet tied with a plum ribbon, resting in an open delivery box on a jute rug"
+          "alt": "A bouquet wrapped in cream paper, tied with a peach ribbon and an envelope, in an open delivery box on a jute rug"
         }
       }
     },
