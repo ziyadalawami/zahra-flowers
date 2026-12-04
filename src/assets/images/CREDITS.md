@@ -25,7 +25,7 @@ still life only, with no people or faces, and no readable brand names. The one e
 | `occasions/sympathy.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `occasions/just-because.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-02 (warm home still lifes, replacing the 2026-11-20 set), from the prompts in `design/photo-brief.md` |
 | `about/intro.jpg`, `about/journey-source.jpg`, `about/journey-arrange.jpg`, `about/journey-fresh.jpg`, `about/journey-deliver.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-04 (replacing the 2026-11-25 set): one peach and butter-yellow bouquet from the table to the door, in golden side light (About page) |
-| `contact/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-11-25 |
+| `contact/intro.jpg` | Generated with Google Gemini (image generation) by the store owner, 2026-12-04 (replacing the 2026-11-25 photo): a posy of sweet peas beside a sealed envelope on sage linen, in golden side light (Contact page) |
 
 When a photo is replaced, replace its row with the new source (for AI-generated images: the
 tool and the date).
