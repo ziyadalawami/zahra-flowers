@@ -48,9 +48,9 @@ const PORTRAIT_HERO = { width: 1152, height: 1440 }; // 4:5, the phone hero from
 /** The home hero (2026-12-02): a Gemini studio photo, saved by the owner as `hero.jpg`. */
 const HERO = ["florist-studio"];
 const HERO_ALIASES = ["hero"];
-/** The photo gallery under the hero (Gemini, 2026-12-02; the owner saves them as `1`–`5`);
+/** The photo gallery under the hero (Gemini, 2026-12-02, redone 2026-12-04; the owner saves them as `1`–`5`);
  * each tile crops its photo with CSS. */
-const GALLERY = ["bicycle", "window-box", "kitchen", "window-seat", "picnic"];
+const GALLERY = ["bicycle", "garden-bench", "kitchen", "window-seat", "picnic"];
 const OCCASIONS = [
   "wedding",
   "new-home",

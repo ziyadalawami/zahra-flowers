@@ -2,14 +2,14 @@ import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
 import { getTwinLocale } from "@/i18n/twin-translations";
 import bicycle from "@/assets/images/gallery/bicycle.jpg";
+import gardenBench from "@/assets/images/gallery/garden-bench.jpg";
 import kitchen from "@/assets/images/gallery/kitchen.jpg";
 import picnic from "@/assets/images/gallery/picnic.jpg";
-import windowBox from "@/assets/images/gallery/window-box.jpg";
 import windowSeat from "@/assets/images/gallery/window-seat.jpg";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 
-type GalleryPhotoId = "bicycle" | "windowBox" | "kitchen" | "windowSeat" | "picnic";
+type GalleryPhotoId = "bicycle" | "gardenBench" | "kitchen" | "windowSeat" | "picnic";
 
 type GalleryPhoto = {
   /** Also the message key: `home.gallery.photos.<id>`. */
@@ -48,8 +48,8 @@ const PHOTOS: readonly GalleryPhoto[] = [
     sizes: SMALL,
   },
   {
-    id: "windowBox",
-    image: windowBox,
+    id: "gardenBench",
+    image: gardenBench,
     tile: "",
     focus: "object-[50%_45%]",
     sizes: SMALL,
@@ -79,7 +79,7 @@ const PHOTOS: readonly GalleryPhoto[] = [
 
 /**
  * The first thing under the hero (design polish 2026-11-19; redesign 2026-11-25; new photos
- * 2026-12-02): a heading and a mosaic of warm everyday scenes with flowers, on colourful streets
+ * 2026-12-02, golden light 2026-12-04): a heading and a mosaic of warm everyday scenes with flowers, on colourful streets
  * and at home, so the page opens with the moments the flowers are for before the products. Every
  * photo has soft corners, and the heading and its line of text share one row, so the mosaic sits
  * close under them. Sources are in src/assets/images/CREDITS.md; the photos show no people
