@@ -36,7 +36,7 @@ export async function AboutDelivery() {
               <th scope="col" className="label-text pb-3 text-start font-normal text-accent-foreground">
                 {t("columns.slot")}
               </th>
-              <th scope="col" className="label-text pb-3 pe-6 text-end font-normal text-accent-foreground sm:pe-10">
+              <th scope="col" className="label-text pb-3 pe-4 text-end font-normal text-accent-foreground sm:pe-10">
                 {t("columns.arrives")}
               </th>
               <th scope="col" className="label-text pb-3 text-end font-normal text-accent-foreground">
@@ -49,11 +49,11 @@ export async function AboutDelivery() {
               <tr key={slot.key} className="border-b border-foreground/15">
                 <th
                   scope="row"
-                  className="py-5 pe-3 text-start font-display text-xl font-light text-foreground sm:text-2xl"
+                  className="py-5 pe-3 text-start font-display text-lg font-light text-foreground sm:text-2xl"
                 >
                   {tDelivery(`slots.${slotParam(slot.key)}`)}
                 </th>
-                <td className="py-5 pe-6 text-end text-sm whitespace-nowrap text-accent-foreground tabular-nums sm:pe-10 sm:text-base">
+                <td className="py-5 pe-4 text-end text-sm whitespace-nowrap text-accent-foreground tabular-nums sm:pe-10 sm:text-base">
                   {tDelivery("timeRange", formatSlotRange(format, slot.startMinute, slot.endMinute))}
                 </td>
                 <td className="py-5 text-end text-sm whitespace-nowrap text-primary tabular-nums sm:text-base">
