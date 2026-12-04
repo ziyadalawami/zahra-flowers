@@ -277,20 +277,15 @@
         }
       }
     },
-    "numbers": {
-      "eyebrow": "التوصيل بالأرقام",
-      "slots": {
-        "value": "{count, number, latn}",
-        "body": "صباحًا أو ظهرًا أو مساءً، والاختيار لك."
+    "delivery": {
+      "title": "مواعيد <em>التوصيل</em>",
+      "caption": "مواعيد التوصيل ووقت وصول كل منها وآخر وقت لطلبه لليوم نفسه",
+      "columns": {
+        "slot": "الموعد",
+        "arrives": "الوصول",
+        "orderBy": "آخر طلب لليوم"
       },
-      "ahead": {
-        "value": "{count, number, latn}",
-        "body": "اختر أي تاريخ توصيل حتى شهرين من اليوم."
-      },
-      "sameDay": {
-        "value": "{count, number, latn} س",
-        "body": "اطلب لليوم نفسه حتى ساعتين قبل موعد التوصيل الذي تريده."
-      }
+      "ahead": "احجز أي يوم حتى {days, plural, zero {اليوم} one {يوم واحد} two {يومين} few {{days, number, latn} أيام} many {{days, number, latn} يومًا} other {{days, number, latn} يوم}} مقدمًا، أي حتى {date}."
     },
     "close": {
       "title": "اختر أزهارًا <em>لمن تحب</em>",
