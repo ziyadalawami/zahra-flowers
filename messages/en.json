@@ -277,20 +277,15 @@
         }
       }
     },
-    "numbers": {
-      "eyebrow": "Delivery, in numbers",
-      "slots": {
-        "value": "{count, number, latn}",
-        "body": "Morning, afternoon or evening. You choose."
+    "delivery": {
+      "title": "Delivery <em>times</em>",
+      "caption": "Delivery times, when each arrives, and the last time to order it for today",
+      "columns": {
+        "slot": "Time",
+        "arrives": "Arrives",
+        "orderBy": "Order today by"
       },
-      "ahead": {
-        "value": "{count, number, latn}",
-        "body": "Pick any delivery date up to two months from today."
-      },
-      "sameDay": {
-        "value": "{count, number, latn}h",
-        "body": "Order for today until two hours before the delivery time you want."
-      }
+      "ahead": "Book any day up to {days, number, latn} days ahead, until {date}."
     },
     "close": {
       "title": "Find flowers <em>for someone</em>",

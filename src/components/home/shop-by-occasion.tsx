@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { getTwinLocale } from "@/i18n/twin-translations";
+import { ArchWindow } from "@/components/arch-window";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { Button } from "@/components/ui/button";
@@ -50,43 +51,21 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
       />
       <OccasionIndex className="mt-12 grid items-center gap-10 sm:mt-16 lg:grid-cols-12 lg:gap-16">
         {/* The arched window, like the florist's windows of the steps section further down. */}
-        <div aria-hidden="true" className="relative hidden lg:col-span-5 lg:block">
-          <div className="relative mx-3 aspect-[4/5]">
-            <svg
-              focusable="false"
-              viewBox="0 0 100 125"
-              preserveAspectRatio="none"
-              className="absolute -inset-3 size-[calc(100%+1.5rem)] overflow-visible text-primary/35"
-            >
-              <path
-                d="M1 124V50A49 49 0 0 1 99 50V124"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1}
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-            <div className="absolute inset-0 overflow-hidden rounded-t-full rounded-b-sm bg-muted">
-              {shown.map((occasion, index) => (
-                <Image
-                  key={occasion.slug}
-                  src={OCCASION_PHOTOS[occasion.slug]}
-                  alt={""}
-                  fill
-                  sizes="(min-width: 1024px) 28rem, 1px"
-                  placeholder={"blur"}
-                  data-occasion-photo={index}
-                  data-current={index === 0 ? "" : undefined}
-                  className="occasion-index-photo object-cover"
-                />
-              ))}
-              {/* The window's reveal: a soft shade round the opening, so the photo sits behind it. */}
-              <span className="occasion-window-reveal pointer-events-none absolute inset-0 rounded-t-full rounded-b-sm" />
-            </div>
-            {/* The sill. */}
-            <span className="absolute inset-x-[-1.25rem] -bottom-4 h-2 rounded-full bg-border" />
-          </div>
-        </div>
+        <ArchWindow decorative className="hidden lg:col-span-5 lg:block">
+          {shown.map((occasion, index) => (
+            <Image
+              key={occasion.slug}
+              src={OCCASION_PHOTOS[occasion.slug]}
+              alt={""}
+              fill
+              sizes="(min-width: 1024px) 28rem, 1px"
+              placeholder={"blur"}
+              data-occasion-photo={index}
+              data-current={index === 0 ? "" : undefined}
+              className="occasion-index-photo object-cover"
+            />
+          ))}
+        </ArchWindow>
 
         <ul className="border-t border-border lg:col-span-7">
           {shown.map((occasion, index) => (

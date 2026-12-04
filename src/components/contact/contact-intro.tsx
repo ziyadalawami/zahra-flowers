@@ -1,10 +1,11 @@
+import Image from "next/image";
 import { MailIcon, PhoneIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { TWIN_HEADING_SIZE_CLASSES, TWIN_OVERLAP_CLASSES, TwinWord } from "@/components/brand/twin-word";
 import { getTwinLocale } from "@/i18n/twin-translations";
 import contactPhoto from "@/assets/images/contact/intro.jpg";
 import { PAGE_TITLE_CLASSES } from "@/components/page-intro";
-import { ArchedPhoto } from "@/components/arched-photo";
+import { ArchWindow } from "@/components/arch-window";
 import { Button } from "@/components/ui/button";
 import { formatSlotTime } from "@/lib/locale-format";
 import { STORE_CONTACT } from "@/lib/store-contact";
@@ -87,12 +88,17 @@ export async function ContactIntro() {
         </div>
       </div>
 
-      <ArchedPhoto
-        src={contactPhoto}
-        alt={t("photoAlt")}
-        sizes="(min-width: 1024px) 28rem, 24rem"
-        className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none"
-      />
+      <ArchWindow className="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
+        <Image
+          src={contactPhoto}
+          alt={t("photoAlt")}
+          fill
+          preload
+          sizes="(min-width: 1024px) 28rem, 24rem"
+          placeholder={"blur"}
+          className="hero-photo-enter object-cover"
+        />
+      </ArchWindow>
     </section>
   );
 }
