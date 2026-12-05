@@ -573,14 +573,17 @@ html[data-wait-photo] .hero-photo-enter {
   transform-origin: 0 0;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Positive, staggered delays: every part starts from rest (0deg) and the breeze reaches them one
+     after another. A negative delay started each loop mid-swing, so the parts jumped on hover
+     (2026-12-05). The 0.15s lead also leaves room for StepsHover's catch-up on a quick return. */
   [data-hover] .steps-drawing [data-part="sway"] {
-    animation: steps-breeze calc(2.6s + var(--i) * 0.35s) ease-in-out calc(var(--i) * -0.7s) infinite;
+    animation: steps-breeze calc(2.6s + var(--i) * 0.35s) ease-in-out calc(0.15s + var(--i) * 0.12s) infinite;
   }
   [data-hover] .steps-drawing [data-part="leaf"] {
-    animation: steps-flutter calc(2.2s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.5s) infinite;
+    animation: steps-flutter calc(2.2s + var(--i) * 0.3s) ease-in-out calc(0.15s + var(--i) * 0.12s) infinite;
   }
   [data-hover] .steps-drawing [data-part="nod"] {
-    animation: steps-nod calc(2.4s + var(--i) * 0.3s) ease-in-out calc(var(--i) * -0.6s) infinite;
+    animation: steps-nod calc(2.4s + var(--i) * 0.3s) ease-in-out calc(0.15s + var(--i) * 0.12s) infinite;
   }
   [data-hover] .steps-drawing [data-part="snip-a"] {
     animation: steps-snip-a 0.9s ease-in-out 0.15s both;
@@ -589,7 +592,7 @@ html[data-wait-photo] .hero-photo-enter {
     animation: steps-snip-b 0.9s ease-in-out 0.15s both;
   }
   [data-hover] .steps-drawing [data-part="swing"] {
-    animation: steps-swing 1.6s ease-out 0.1s both;
+    animation: steps-swing 1.6s ease-out 0.15s both;
   }
 }
 
