@@ -121,7 +121,7 @@ returns.
 - [X] T027 [P] `CLAUDE.md`: add `| 023 offline-forms | offline form guard, connection message, connection error page, offline notice |` to the spec table, and under Architecture → Forms and Server Actions a line: "While offline, `OfflineSubmitGuard` holds every submit; each form renders `FormConnectionMessage` (the coverage test enforces it)."
 - [X] T028 Run `npm run typecheck`, `npm run lint`, and the unit tests `connection-rules`, `form-connection-message`, `messages-parity`, `no-physical-direction-classes`, `no-bound-actions`, `no-direct-formatting`, `admin-entries`
 - [X] T029 Run the related E2E specs with `--no-deps`: `offline-forms`, `cart`, `checkout`, `wishlist`, `account-profile`, `login`, `admin-products`, `reviews`, and every `*-no-js.spec.ts` (no-JS forms must be unchanged)
-- [ ] T030 Walk through quickstart.md "By hand" in `/en` and `/ar`, then ask the user to check in Zen before committing
+- [X] T030 Walk through quickstart.md "By hand" in `/en` and `/ar`, then ask the user to check in Zen before committing
 
 ---
 
