@@ -26,7 +26,7 @@ export async function AdminCatalogList({ kind, rows }: AdminCatalogListProps) {
           key={row.id}
           data-slot="admin-catalog-row"
           data-slug={row.slug}
-          className="flex items-center gap-4 rounded-lg border border-border bg-card p-4"
+          className="flex items-center gap-4 panel p-4"
         >
           {kind === "occasions" && isOccasionSlug(row.slug) ? (
             <div aria-hidden="true" className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-sm bg-muted">

@@ -20,7 +20,7 @@ export async function CheckoutAddressNotice({ notice }: { notice: Notice }) {
       <AlertDescription className="flex flex-col gap-1 text-foreground">
         <span>{notice === "notSaved" ? t("notSaved", { max: SAVED_ADDRESS_LIMIT }) : t(notice)}</span>
         {notice === "notSaved" ? (
-          <Link href="/account#addresses" className="relative font-medium text-primary underline-offset-4 hover:underline">
+          <Link href="/account#addresses" className="text-link">
             {t("manageLink")}
             <PendingLinkIndicator />
           </Link>

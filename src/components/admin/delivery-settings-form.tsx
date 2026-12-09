@@ -136,7 +136,7 @@ export function DeliverySettingsForm({
               key={slot.key}
               data-slot="delivery-slot-settings"
               data-key={slot.key}
-              className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6"
+              className="flex flex-col gap-4 panel p-4 sm:p-6"
             >
               <legend className="sr-only">{tSlots(slotParam(slot.key))}</legend>
               <h2 aria-hidden="true" className="font-display text-2xl text-foreground">
@@ -191,7 +191,7 @@ export function DeliverySettingsForm({
         })}
       </div>
 
-      <div className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4 sm:p-6">
+      <div className="flex flex-col gap-2 panel p-4 sm:p-6">
         <label htmlFor={inputId("fee")} className="text-sm font-medium text-foreground">
           {t("fee")}
         </label>

@@ -28,7 +28,7 @@ export async function AdminCustomerDetail({ customer, orders }: AdminCustomerDet
   return (
     <div data-slot="admin-customer-detail" className="flex flex-col gap-6">
       <div className="grid gap-6 md:grid-cols-2">
-        <section aria-labelledby="customer-details" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:p-6">
+        <section aria-labelledby="customer-details" className="flex flex-col gap-3 panel p-4 sm:p-6">
           <h2 id="customer-details" className="text-xl text-foreground">
             {t("details")}
           </h2>
@@ -64,7 +64,7 @@ export async function AdminCustomerDetail({ customer, orders }: AdminCustomerDet
           </dl>
         </section>
 
-        <section aria-labelledby="customer-summary" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:p-6">
+        <section aria-labelledby="customer-summary" className="flex flex-col gap-3 panel p-4 sm:p-6">
           <h2 id="customer-summary" className="text-xl text-foreground">
             {t("summary")}
           </h2>

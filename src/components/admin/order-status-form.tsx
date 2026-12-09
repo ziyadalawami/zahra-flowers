@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { useConfirmFocus } from "./use-confirm-focus";
 import { changeOrderStatusAction, type OrderStatusActionData } from "@/app/[locale]/admin/orders/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -53,13 +54,7 @@ function OrderStatusFormSteps({
     changeOrderStatusAction,
     INITIAL_ADMIN_ACTION_STATE,
   );
-  const confirmHeadingRef = useRef<HTMLHeadingElement>(null);
-  const noticeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (state.status === "confirm") confirmHeadingRef.current?.focus();
-    else if (state.status !== "idle") noticeRef.current?.focus();
-  }, [state]);
+  const { confirmHeadingRef, noticeRef } = useConfirmFocus(state);
 
   const statusName = (value: OrderStatusValue) => t(`status.${orderStatusKey(value)}`);
   const chosen = state.data?.newStatus;
@@ -205,7 +200,7 @@ function OrderStatusFormSteps({
       <form
         action={formAction}
         data-slot="order-status-form"
-        className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6"
+        className="flex flex-col gap-4 panel p-4 sm:p-6"
       >
         {hidden}
         <fieldset className="flex flex-col gap-3" aria-describedby={error ? "order-status-error" : undefined}>

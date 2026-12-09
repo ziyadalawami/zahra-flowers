@@ -139,7 +139,7 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
         <AccountSubmitButton label={t("addressForm.submit")} pendingLabel={t("addressForm.submitting")} />
         <Link
           href="/account#addresses"
-          className="inline-flex min-h-11 items-center justify-center px-3 font-medium text-primary underline-offset-4 hover:underline"
+          className="text-link justify-center px-3"
         >
           {t("addressForm.cancel")}
         </Link>

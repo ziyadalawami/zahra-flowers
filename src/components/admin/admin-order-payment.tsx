@@ -57,7 +57,7 @@ export async function AdminOrderPayment({
     <section
       aria-labelledby="admin-order-payment"
       data-slot="admin-order-payment-panel"
-      className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6"
+      className="flex flex-col gap-4 panel p-4 sm:p-6"
     >
       <h2 id="admin-order-payment" className="font-display text-2xl text-foreground">
         {t("title")}

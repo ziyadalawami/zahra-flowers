@@ -162,7 +162,7 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
         </div>
 
         <details data-slot="dashboard-chart-numbers" className="group/numbers">
-          <summary className="relative inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-medium text-primary underline-offset-4 hover:underline [&::-webkit-details-marker]:hidden">
+          <summary className="text-link cursor-pointer list-none gap-1.5 [&::-webkit-details-marker]:hidden">
             {t("showNumbers")}
             <ChevronDownIcon
               aria-hidden="true"

@@ -68,7 +68,7 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
       action={formAction}
       noValidate
       data-slot="catalog-text-form"
-      className="flex flex-col gap-5 rounded-lg border border-border bg-card p-4 sm:p-6"
+      className="flex flex-col gap-5 panel p-4 sm:p-6"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name={kind === "category" ? "categoryId" : "occasionId"} value={id} />

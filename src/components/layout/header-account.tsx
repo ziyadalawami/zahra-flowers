@@ -90,7 +90,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
       <Link
         prefetch={prefetch}
         href="/account"
-        className="relative mt-2 inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link mt-2"
       >
         {t("account")}
         <PendingLinkIndicator />
@@ -98,7 +98,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
       <Link
         prefetch={prefetch}
         href="/orders"
-        className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("orders")}
         <PendingLinkIndicator />
@@ -106,7 +106,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
       <Link
         prefetch={prefetch}
         href="/wishlist"
-        className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("wishlist")}
         <PendingLinkIndicator />
@@ -114,7 +114,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
       <Link
         prefetch={prefetch}
         href="/reviews"
-        className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("reviews")}
         <PendingLinkIndicator />
@@ -123,7 +123,7 @@ function AccountPanel({ name, email, isAdmin }: { name: string; email: string; i
         <Link
           prefetch={prefetch}
           href="/admin"
-          className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+          className="text-link"
         >
           {t("admin")}
           <PendingLinkIndicator />

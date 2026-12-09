@@ -38,7 +38,7 @@ export async function DashboardPeriodPicker({ period, error, typed, today }: Per
   return (
     <div
       data-slot="dashboard-period-picker"
-      className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6 xl:flex-row xl:items-end xl:justify-between"
+      className="flex flex-col gap-4 panel p-4 sm:p-6 xl:flex-row xl:items-end xl:justify-between"
     >
       <nav aria-label={t("groupLabel")}>
         <ul className="flex flex-wrap gap-2">

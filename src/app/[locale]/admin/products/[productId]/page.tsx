@@ -53,14 +53,14 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
       <div className="flex flex-wrap gap-x-6">
         <Link
           href="/admin/products"
-          className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+          className="text-link"
         >
           {t("backToList")}
           <PendingLinkIndicator />
         </Link>
         <Link
           href={`/products/${product.slug}`}
-          className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+          className="text-link"
         >
           {t("viewInShop")}
           <PendingLinkIndicator />

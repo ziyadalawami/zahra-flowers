@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRefetchOnReturn } from "@/components/layout/use-refetch-on-return";
 import { useCart } from "@/components/cart/cart-provider";
 import { useSession } from "@/lib/auth/auth-client";
 import { WISHLIST_NOTICE_PARAM } from "@/lib/wishlist/wishlist-rules";
@@ -79,20 +80,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     refetch();
   }, [userId, sessionPending, refetch]);
 
-  useEffect(() => {
-    function handlePageShow(event: PageTransitionEvent) {
-      if (event.persisted) refetch();
-    }
-    function handleVisibility() {
-      if (document.visibilityState === "visible") refetch();
-    }
-    window.addEventListener("pageshow", handlePageShow);
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => {
-      window.removeEventListener("pageshow", handlePageShow);
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }, [refetch]);
+  useRefetchOnReturn(refetch);
 
   // The notice a login redirect may carry (research R5): shown once, then removed from the URL.
   useEffect(() => {

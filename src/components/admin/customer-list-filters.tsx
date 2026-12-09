@@ -33,7 +33,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
   const sortQuery = sort === "joined" ? {} : { sort };
 
   return (
-    <div data-slot="customer-list-filters" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6">
+    <div data-slot="customer-list-filters" className="flex flex-col gap-4 panel p-4 sm:p-6">
       {/* Its own name, so screen readers can tell it from the header's search (UX audit
           2026-11-30, axe "landmark-unique"). */}
       <Form action={getPathname({ locale, href: "/admin/customers" })} role="search" aria-label={t("search.region")} className="flex flex-col gap-2">
@@ -58,7 +58,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
           {rawQ ? (
             <Link
               href={{ pathname: "/admin/customers", query: sortQuery }}
-              className="relative inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline"
+              className="text-link text-sm"
             >
               {t("search.clear")}
               <PendingLinkIndicator />

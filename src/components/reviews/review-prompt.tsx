@@ -11,7 +11,7 @@ import { ReviewStatusBadge } from "./review-status-badge";
 
 type Loaded = { userId: string; answer: ReviewStatusAnswer | "failed" };
 
-const LINK = "relative w-fit font-medium text-primary underline underline-offset-4 hover:text-foreground";
+const LINK = "text-link-inline w-fit";
 
 function isAnswer(value: unknown): value is ReviewStatusAnswer {
   if (typeof value !== "object" || value === null || !("state" in value)) return false;

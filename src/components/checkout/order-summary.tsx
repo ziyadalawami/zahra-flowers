@@ -140,7 +140,7 @@ export async function OrderSummary({
       ) : null}
 
       <p>
-        <Link href="/checkout" className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/checkout" className="text-link">
           {t("editDetails")}
           <PendingLinkIndicator />
         </Link>

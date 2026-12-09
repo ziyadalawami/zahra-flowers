@@ -102,7 +102,7 @@ export async function OrderPayment({
           <span>{t("confirming")}</span>
           <Link
             href={{ pathname: `/orders/${orderNumber}`, query: { payment: "returned" } }}
-            className="relative font-medium text-primary underline-offset-4 hover:underline"
+            className="text-link"
           >
             {t("checkAgain")}
             <PendingLinkIndicator />

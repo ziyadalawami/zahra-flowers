@@ -22,7 +22,7 @@ export async function WishlistPageNotice({ notice, productName }: { notice: Noti
       <AlertDescription>
         {text}{" "}
         {notice === "moved" ? (
-          <Link href="/cart" className="font-medium text-primary underline underline-offset-4">
+          <Link href="/cart" className="text-link-inline">
             {t("status.viewCart")}
           </Link>
         ) : null}

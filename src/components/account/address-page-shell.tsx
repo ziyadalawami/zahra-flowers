@@ -18,7 +18,7 @@ export async function AddressPageShell({
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
       <Link
         href="/account#addresses"
-        className="relative inline-flex min-h-11 items-center gap-2 self-start font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link gap-2 self-start"
       >
         <ArrowLeftIcon strokeWidth={1.25} className="size-5 rtl:-scale-x-100" aria-hidden="true" />
         {t("back")}

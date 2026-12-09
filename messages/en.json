@@ -866,6 +866,11 @@
     "statesHeading": "States",
     "sampleButton": "Shop flowers",
     "iconButton": "Next",
+    "textLinks": {
+      "heading": "Text links",
+      "action": "Back to the shop",
+      "sentence": "Added to your cart. <link>View cart</link>"
+    },
     "fieldStates": {
       "default": "Default",
       "focused": "Focused",

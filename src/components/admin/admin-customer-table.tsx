@@ -25,10 +25,10 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
 
   if (rows.length === 0) {
     return (
-      <div role="status" data-slot="admin-customer-empty" className="flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-6 text-muted-foreground">
+      <div role="status" data-slot="admin-customer-empty" className="flex flex-col items-start gap-3 panel p-6 text-muted-foreground">
         <p>{query ? t.rich("noMatch", { query, term: (chunks) => <bdi>{chunks}</bdi> }) : t("empty")}</p>
         {query ? (
-          <Link href={clearHref} className="relative inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline">
+          <Link href={clearHref} className="text-link">
             {t("search.clear")}
             <PendingLinkIndicator />
           </Link>
@@ -46,7 +46,7 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
   const nameLink = (item: (typeof items)[number]) => (
     <Link
       href={`/admin/customers/${item.id}`}
-      className="relative inline-flex min-h-11 items-center font-medium break-words text-primary underline-offset-4 hover:underline"
+      className="text-link break-words"
     >
       <bdi>{item.name}</bdi>
       <PendingLinkIndicator />
@@ -62,7 +62,7 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
             key={item.id}
             data-slot="admin-customer-row"
             data-customer-email={item.email}
-            className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
+            className="flex flex-col gap-2 panel p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               {nameLink(item)}
@@ -87,7 +87,7 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
       </ul>
 
       {/* Wider screens: a table. */}
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-card sm:block">
+      <div className="hidden overflow-x-auto panel sm:block">
         <table className="w-full text-start text-sm">
           <caption className="sr-only">{t("columns.caption")}</caption>
           <thead className="border-b border-border text-muted-foreground">

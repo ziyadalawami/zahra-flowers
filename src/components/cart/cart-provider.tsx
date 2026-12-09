@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRefetchOnReturn } from "@/components/layout/use-refetch-on-return";
 import {
   Toast,
   ToastAction,
@@ -161,20 +162,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("click", handleClick, { capture: true });
   }, []);
 
-  useEffect(() => {
-    function handlePageShow(event: PageTransitionEvent) {
-      if (event.persisted) refetch();
-    }
-    function handleVisibility() {
-      if (document.visibilityState === "visible") refetch();
-    }
-    window.addEventListener("pageshow", handlePageShow);
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () => {
-      window.removeEventListener("pageshow", handlePageShow);
-      document.removeEventListener("visibilitychange", handleVisibility);
-    };
-  }, [refetch]);
+  useRefetchOnReturn(refetch);
 
   const value = useMemo(
     () => ({ totalQuantity, setTotalQuantity, showNotice }),

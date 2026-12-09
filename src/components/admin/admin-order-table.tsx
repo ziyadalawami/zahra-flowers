@@ -30,7 +30,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
 
   if (rows.length === 0) {
     return (
-      <p role="status" className="rounded-lg border border-border bg-card p-6 text-muted-foreground">
+      <p role="status" className="panel p-6 text-muted-foreground">
         {filtered ? t("emptyFiltered") : t("empty")}
       </p>
     );
@@ -61,7 +61,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
   const numberLink = (item: (typeof items)[number]) => (
     <Link
       href={`/admin/orders/${item.orderNumber}`}
-      className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      className="text-link"
     >
       <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
         {item.displayNumber}
@@ -79,7 +79,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
             key={item.id}
             data-slot="admin-order-row"
             data-order-number={item.orderNumber}
-            className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
+            className="flex flex-col gap-2 panel p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               {numberLink(item)}
@@ -110,7 +110,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
       </ul>
 
       {/* Wide screens: a table. */}
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-card md:block">
+      <div className="hidden overflow-x-auto panel md:block">
         <table className="w-full text-start text-sm">
           <caption className="sr-only">{t("listLabel")}</caption>
           <thead className="border-b border-border text-muted-foreground">

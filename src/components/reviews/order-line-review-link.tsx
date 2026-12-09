@@ -26,7 +26,7 @@ export async function OrderLineReviewLink({
       aria-label={
         statusText ? t("yoursFor", { product: productName, status: statusText }) : t("writeFor", { product: productName })
       }
-      className="relative inline-flex min-h-11 w-fit items-center text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground"
+      className="text-link-inline inline-flex min-h-11 w-fit items-center text-sm"
     >
       {statusText ? t("yours", { status: statusText }) : t("write")}
       <PendingLinkIndicator />

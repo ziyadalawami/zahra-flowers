@@ -1,10 +1,9 @@
-import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { Price } from "@/components/catalog/price";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
+import { DeliveryAddress, OrderLines } from "@/components/orders/order-lines";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
 import { formatDate, formatDateTime, formatDeliveryDate } from "@/lib/locale-format";
@@ -35,7 +34,7 @@ type AdminOrderDetailProps = {
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:p-6">
+    <section aria-labelledby={id} className="flex flex-col gap-3 panel p-4 sm:p-6">
       <h2 id={id} className="font-display text-2xl text-foreground">
         {title}
       </h2>
@@ -53,7 +52,6 @@ function Section({ id, title, children }: { id: string; title: string; children:
 export async function AdminOrderDetail({ orderId, order, attempts, customer, history }: AdminOrderDetailProps) {
   const t = await getTranslations("admin.orders");
   const tOrder = await getTranslations("orders.confirmation");
-  const tLine = await getTranslations("orders.line");
   const format = await getFormatter();
   const statusName = (status: OrderStatusValue) => t(`status.${orderStatusKey(status)}`);
 
@@ -87,25 +85,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section id="admin-order-products" title={tOrder("products")}>
-          <ul className="flex flex-col divide-y divide-border">
-            {order.lines.map((line, index) => (
-              <li key={index} data-slot="order-line" className="flex items-center gap-4 py-3">
-                {line.mainImage ? (
-                  <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-sm bg-muted">
-                    <Image src={line.mainImage.path} alt={line.mainImage.alt} fill sizes="56px" className="object-cover" />
-                  </div>
-                ) : null}
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="font-medium break-words text-foreground">{line.name}</span>
-                  <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                    <span>{tLine("quantity", { count: line.quantity })}</span>
-                    <Price amountMinor={line.unitPriceMinor} currency={order.currency} />
-                  </span>
-                </div>
-                <Price amountMinor={line.lineTotalMinor} currency={order.currency} className="text-foreground" />
-              </li>
-            ))}
-          </ul>
+          <OrderLines order={order} />
           <DeliveryCharges totals={order} discount={order.discount} currency={order.currency} totalSlot="order-total" />
         </Section>
 
@@ -119,22 +99,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
             currency={order.currency}
           />
           <Section id="admin-order-deliver-to" title={tOrder("deliverTo")}>
-            <address className="flex flex-col gap-1 not-italic text-foreground">
-              <span className="font-medium">
-                <bdi>{order.recipientName}</bdi>
-              </span>
-              <span className="tabular-nums">
-                <bdi dir="ltr">{order.recipientPhone}</bdi>
-              </span>
-              <span><bdi>{order.address.street}</bdi></span>
-              <span><bdi>{order.address.area}</bdi></span>
-              <span><bdi>{order.address.city}</bdi></span>
-              {order.address.notes ? (
-                <span className="whitespace-pre-line text-muted-foreground">
-                  <bdi>{order.address.notes}</bdi>
-                </span>
-              ) : null}
-            </address>
+            <DeliveryAddress order={order} />
           </Section>
 
           <Section id="admin-order-gift" title={tOrder("giftMessage")}>
@@ -155,7 +120,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
                 <Link
                   href={`/admin/customers/${customer.id}`}
                   aria-label={t("detail.viewCustomer", { name: customer.name })}
-                  className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                  className="text-link"
                 >
                   <bdi>{customer.name}</bdi>
                   <PendingLinkIndicator />

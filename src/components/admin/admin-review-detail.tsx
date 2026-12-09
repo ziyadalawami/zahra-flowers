@@ -49,7 +49,7 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
     <div className="flex flex-col gap-8">
       <Link
         href="/admin/reviews"
-        className="relative inline-flex min-h-11 w-fit items-center text-sm text-primary underline underline-offset-4 hover:text-foreground"
+        className="text-link text-sm"
       >
         {t("detail.back")}
         <PendingLinkIndicator />
@@ -62,15 +62,15 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
         </Alert>
       ) : null}
 
-      <dl className="grid gap-x-6 gap-y-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-[auto_1fr] sm:p-6">
+      <dl className="grid gap-x-6 gap-y-4 panel p-4 sm:grid-cols-[auto_1fr] sm:p-6">
         <dt className="text-sm text-muted-foreground">{t("detail.product")}</dt>
         <dd className="flex flex-wrap gap-x-4 gap-y-1 text-foreground">
           <span className="font-medium">{product.name}</span>
-          <Link href={`/products/${product.slug}`} className="relative text-primary underline underline-offset-4">
+          <Link href={`/products/${product.slug}`} className="text-link-inline">
             {t("detail.viewInStore")}
             <PendingLinkIndicator />
           </Link>
-          <Link href={`/admin/products/${product.id}`} className="relative text-primary underline underline-offset-4">
+          <Link href={`/admin/products/${product.id}`} className="text-link-inline">
             {t("detail.editProduct")}
             <PendingLinkIndicator />
           </Link>

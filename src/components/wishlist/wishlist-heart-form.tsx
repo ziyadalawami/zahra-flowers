@@ -170,7 +170,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
             ? t(`errors.${state.error}`)
             : t(state.saved ? "status.saved" : "status.removed", { name: state.productName ?? productName })}{" "}
           {state.status === "success" && state.saved ? (
-            <Link href="/wishlist" className="font-medium text-primary underline underline-offset-4">
+            <Link href="/wishlist" className="text-link-inline">
               {t("status.viewWishlist")}
             </Link>
           ) : null}
