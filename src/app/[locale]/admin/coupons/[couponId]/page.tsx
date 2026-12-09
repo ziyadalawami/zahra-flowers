@@ -62,7 +62,7 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
       <AdminPageHeader title={t("editTitle", { code: coupon.code })} description={t("editDescription")} />
       {notice ? <AdminNotice tone="success">{t(`notice.${notice}`)}</AdminNotice> : null}
       <div className="flex flex-col gap-8">
-        <section className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6">
+        <section className="flex flex-col gap-4 panel p-4 sm:p-6">
           <div className="flex flex-wrap items-center gap-3">
             <CouponStatusBadge status={coupon.status} />
             <Link

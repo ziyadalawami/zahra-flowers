@@ -25,7 +25,7 @@ export async function CouponListFilters({ query }: { query: CouponListQuery }) {
         action={getPathname({ locale, href: "/admin/coupons" })}
         aria-label={t("filters.label")}
         data-slot="coupon-list-filters"
-        className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-end sm:p-6"
+        className="flex flex-col gap-4 panel p-4 sm:flex-row sm:items-end sm:p-6"
       >
         <div className="flex flex-1 flex-col gap-2">
           <label htmlFor="coupon-search" className="text-sm font-medium text-foreground">

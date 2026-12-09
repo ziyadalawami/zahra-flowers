@@ -380,6 +380,17 @@
   }
 }
 
+/*
+ * A panel (cleanup 2026-12-09): the bordered card surface the admin pages are built from (forms,
+ * filters, order sections, stacked rows on phones, table frames), with soft corners. Padding and
+ * layout stay with each use. The shop's raised `Card` (ui/card.tsx) is separate.
+ */
+@utility panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {

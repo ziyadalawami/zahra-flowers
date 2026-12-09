@@ -34,7 +34,7 @@ type AdminOrderDetailProps = {
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 sm:p-6">
+    <section aria-labelledby={id} className="flex flex-col gap-3 panel p-4 sm:p-6">
       <h2 id={id} className="font-display text-2xl text-foreground">
         {title}
       </h2>

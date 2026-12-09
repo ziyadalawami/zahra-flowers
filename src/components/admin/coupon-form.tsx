@@ -117,7 +117,7 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
         </AdminNotice>
       ) : null}
 
-      <div className="flex flex-col gap-6 rounded-lg border border-border bg-card p-4 sm:p-6">
+      <div className="flex flex-col gap-6 panel p-4 sm:p-6">
         {locked ? (
           <p data-slot="coupon-locked" className="text-sm text-muted-foreground">
             {t("form.lockedWhenUsed")}

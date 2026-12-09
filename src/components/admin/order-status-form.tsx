@@ -205,7 +205,7 @@ function OrderStatusFormSteps({
       <form
         action={formAction}
         data-slot="order-status-form"
-        className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6"
+        className="flex flex-col gap-4 panel p-4 sm:p-6"
       >
         {hidden}
         <fieldset className="flex flex-col gap-3" aria-describedby={error ? "order-status-error" : undefined}>

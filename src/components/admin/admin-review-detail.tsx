@@ -62,7 +62,7 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
         </Alert>
       ) : null}
 
-      <dl className="grid gap-x-6 gap-y-4 rounded-lg border border-border bg-card p-4 sm:grid-cols-[auto_1fr] sm:p-6">
+      <dl className="grid gap-x-6 gap-y-4 panel p-4 sm:grid-cols-[auto_1fr] sm:p-6">
         <dt className="text-sm text-muted-foreground">{t("detail.product")}</dt>
         <dd className="flex flex-wrap gap-x-4 gap-y-1 text-foreground">
           <span className="font-medium">{product.name}</span>

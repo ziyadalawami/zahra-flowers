@@ -235,7 +235,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
           const errorAr = altErrors[`${index}.altAr`] ?? null;
           const tag = label(index);
           return (
-            <li key={item.key} data-slot="photo-card" className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3">
+            <li key={item.key} data-slot="photo-card" className="flex flex-col gap-3 panel p-3">
               {item.imageId ? (
                 <input type="hidden" name={`photos[${index}].imageId`} value={item.imageId} />
               ) : (

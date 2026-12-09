@@ -22,7 +22,7 @@ export async function DeliveryBookingsTable({ days, slots }: { days: DeliveryBoo
       role="region"
       aria-labelledby={CAPTION_ID}
       tabIndex={0}
-      className="overflow-x-auto rounded-lg border border-border bg-card"
+      className="overflow-x-auto panel"
     >
       <table data-slot="delivery-bookings" className="w-full min-w-[32rem] text-start text-sm">
         <caption id={CAPTION_ID} className="p-4 text-start font-display text-2xl text-foreground sm:px-6">{t("caption")}</caption>

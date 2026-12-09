@@ -46,7 +46,7 @@ export function ModerationForm({ reviewId, version, status, photos }: Moderation
       key={`${state.nonce ?? "initial"}-${version}`}
       action={formAction}
       data-slot="moderation-form"
-      className="flex flex-col gap-6 rounded-lg border border-border bg-card p-4 sm:p-6"
+      className="flex flex-col gap-6 panel p-4 sm:p-6"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="reviewId" value={reviewId} />

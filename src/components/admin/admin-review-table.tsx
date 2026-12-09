@@ -47,7 +47,7 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
 
   if (rows.length === 0) {
     return (
-      <p role="status" className="rounded-lg border border-border bg-card p-6 text-muted-foreground">
+      <p role="status" className="panel p-6 text-muted-foreground">
         {t(`empty.${tab}`)}
       </p>
     );
@@ -82,7 +82,7 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
             key={item.id}
             data-slot="admin-review-row"
             data-review-id={item.id}
-            className="flex flex-col gap-2 rounded-lg border border-border bg-card p-4"
+            className="flex flex-col gap-2 panel p-4"
           >
             {openLink(item)}
             <StarRating stars={item.rating} average={item.rating} size="sm" />
@@ -98,7 +98,7 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-card md:block">
+      <div className="hidden overflow-x-auto panel md:block">
         <table className="w-full text-start text-sm">
           <caption className="sr-only">{t("title")}</caption>
           <thead className="border-b border-border text-muted-foreground">

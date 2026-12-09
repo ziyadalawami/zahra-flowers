@@ -41,7 +41,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
   return (
     <Form
       action={getPathname({ locale, href: "/admin/orders" })}
-      data-slot="order-list-filters" className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:p-6">
+      data-slot="order-list-filters" className="flex flex-col gap-4 panel p-4 sm:p-6">
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium text-foreground">{t("status.legend")}</legend>
         <div className="flex flex-wrap gap-2">

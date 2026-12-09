@@ -80,7 +80,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
       <form
         method="get"
         data-slot="product-list-filters"
-        className="flex flex-col gap-4 rounded-lg border border-border bg-card p-4 sm:flex-row sm:items-end sm:p-6"
+        className="flex flex-col gap-4 panel p-4 sm:flex-row sm:items-end sm:p-6"
       >
         <div className="flex flex-1 flex-col gap-2">
           <label htmlFor="product-search" className="text-sm font-medium text-foreground">
@@ -130,7 +130,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-lg border border-border bg-card p-6 text-muted-foreground">
+        <p role="status" className="panel p-6 text-muted-foreground">
           {filtered ? t("emptyFiltered") : t("empty")}
         </p>
       ) : (
@@ -141,7 +141,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
                 key={row.id}
                 data-slot="admin-product-row"
                 data-product-slug={row.slug}
-                className="flex items-center gap-4 rounded-lg border border-border bg-card p-4"
+                className="flex items-center gap-4 panel p-4"
               >
                 {thumbnail(row)}
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -162,7 +162,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
               </li>
             ))}
           </ul>
-          <div className="hidden overflow-x-auto rounded-lg border border-border bg-card md:block">
+          <div className="hidden overflow-x-auto panel md:block">
             <table className="w-full text-start text-sm">
               <caption className="sr-only">{t("listLabel")}</caption>
               <thead className="border-b border-border text-muted-foreground">

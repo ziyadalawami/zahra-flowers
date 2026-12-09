@@ -41,7 +41,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
 
   if (rows.length === 0) {
     return (
-      <p role="status" className="rounded-lg border border-border bg-card p-6 text-muted-foreground">
+      <p role="status" className="panel p-6 text-muted-foreground">
         {filtered ? t("emptyFiltered") : t("empty")}
       </p>
     );
@@ -90,7 +90,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
             key={row.id}
             data-slot="admin-coupon-row"
             data-code={row.code}
-            className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4"
+            className="flex flex-col gap-3 panel p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               {code(row)}
@@ -115,7 +115,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-card md:block">
+      <div className="hidden overflow-x-auto panel md:block">
         <table className="w-full text-start text-sm">
           <caption className="sr-only">{t("listLabel")}</caption>
           <thead className="border-b border-border text-muted-foreground">
