@@ -71,10 +71,15 @@
 
 ## R6. Where the message shows (FR-004)
 
+> **Revised 2026-12-09 after the user's review:** the per-form message below pushed the page down and
+> stayed after the connection returned. It was replaced by one amber toast for every form
+> (contracts/ui.md §2), which needs nothing in the forms and closes on `online`. The text below is
+> the first decision, kept for the record.
+
 - **Decision**: a small client component, `FormConnectionMessage`, placed in each form next to its
   button. It finds its form with `closest("form")`, shows the translated offline message when the guard
   dispatches `zahra:offline-submit` on that form, and hides it on the form's next real submit (FR-007).
-  It is a polite live region (`role="status"`), so screen readers read it (FR-010).
+  A visually hidden `aria-live="polite"` region reads it (FR-010); no `status` role, since one per form would leave pages with many status regions.
 - **Coverage**: a guard unit test, like `no-bound-actions.test.ts`, checks that every `src/**/*.tsx` file
   with a `<form` renders `FormConnectionMessage` (style-guide samples excepted), so new forms can't miss
   it (SC-001).
@@ -92,10 +97,11 @@
 
 ## R8. The offline notice (User Story 3, FR-009)
 
-- **Decision**: `OfflineNotice`, a client component in `src/app/[locale]/layout.tsx` above the header.
+- **Decision**: `OfflineNotice`, a client component at the top of the sticky header (first placed above
+  the header, but then it scrolled away; moved after the user's review).
   It reads `navigator.onLine` with `useSyncExternalStore` and the `online`/`offline` events (server
   snapshot: online, so nothing renders on the server or for no-JS visitors). In the page flow (not
-  floating), so it covers nothing; `role="status"` announces it once.
+  floating), so it covers nothing; a hidden `aria-live="polite"` region announces it once.
 - **Design**: the alert colours and `label-text` scale already on `/style-guide`; a short fade and rise
   in and out under the animate skill's rules, with reduced motion keeping only the fade (CLAUDE.md
   design system). Shown on `/style-guide` in both languages.

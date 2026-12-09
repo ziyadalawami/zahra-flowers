@@ -30,7 +30,7 @@ signal is common.
 
 A shopper fills in a form (for example the checkout details: recipient, phone, address, gift message)
 and presses the button while their phone has no connection. The page stays exactly as it was, with
-everything they typed and chose, and a short message next to the button tells them they are offline
+everything they typed and chose, and a short message tells them they are offline
 and to try again once they are connected. When the connection is back, one more press sends the form.
 
 **Why this priority**: This is the harm found today: one press without signal throws the page away,
@@ -142,9 +142,11 @@ back on and check the notice disappears without reloading the page.
   message (FR-004, FR-005); the form's values may then need entering again (plan research R3).
 - **FR-003**: The form's button MUST leave its pending state and be usable again; nothing may keep
   spinning.
-- **FR-004**: When the device is known to be offline, a translated message MUST appear next to the
-  form's button, saying so and asking to try again once connected. When the request may have reached
-  the store, the page MUST say the result couldn't be confirmed, instead of the general error message.
+- **FR-004**: When the device is known to be offline, a translated message MUST appear without moving
+  the page (a toast in the corner where the cart's notices appear, in a look distinct from them),
+  saying nothing was sent and asking to press again once connected; it MUST close by itself when the
+  connection returns. When the request may have reached the store, the page MUST say the result
+  couldn't be confirmed, instead of the general error message.
 - **FR-005**: For placing an order, starting a card payment and cancelling an order, the unconfirmed
   message MUST point to where the result can be checked ("My orders" or the order's own page).
 - **FR-006**: Sending the same order or payment again after a lost answer MUST NOT create a second order

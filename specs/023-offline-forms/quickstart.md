@@ -13,17 +13,17 @@
 ```bash
 npm run typecheck
 npm run lint
-npx vitest run tests/unit/connection-rules.test.ts tests/unit/form-connection-message.test.ts tests/unit/messages-parity.test.ts
+npx vitest run tests/unit/connection-rules.test.ts tests/unit/messages-parity.test.ts
 npx playwright test tests/e2e/offline-forms.spec.ts --no-deps
 ```
 
 Expected: all pass. The E2E spec covers:
 
 1. **Offline add to cart (US1)**: product page, `setOffline(true)`, press Add to cart → product page
-   still there, message by the button, cart count unchanged; back online, press again → added, message
-   gone.
+   still there, the amber offline toast, cart count unchanged; a second press doesn't stack; back
+   online, the toast closes by itself, press again → added.
 2. **Offline checkout details (US1)**: fill every field, go offline, continue → all values kept,
-   message shown; online → review step.
+   toast shown; online → review step.
 3. **Admin product edit (US1)**: same for Save.
 4. **Arabic (US1)**: the message in Arabic, inside the form, read as a status.
 5. **Lost answer on Place order (US2)**: the route lets the order through, drops the answer → "We

@@ -16,6 +16,7 @@ export const CLIENT_NAMESPACES = [
   "catalog",
   "checkout",
   "common",
+  "connection",
   "delivery",
   "errorPage",
   "filters",

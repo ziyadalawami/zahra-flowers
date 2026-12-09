@@ -17,7 +17,7 @@ const SECTIONS = [
 export async function AccountSectionNav({ passwordSet = true }: { passwordSet?: boolean }) {
   const t = await getTranslations("account");
   return (
-    <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-24">
+    <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-[calc(6rem+var(--offline-notice-height,0px))]">
       <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-card">
         {SECTIONS.map(({ id, icon: Icon }) => (
           <li key={id}>

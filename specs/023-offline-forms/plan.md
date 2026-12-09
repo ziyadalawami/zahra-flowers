@@ -9,7 +9,8 @@
 A form sent while the phone has no connection currently throws the whole page away for the general
 error page (reproduced with Add to cart). One `submit` listener on `window` holds every form while the
 device reports it is offline, so nothing is sent and the page with every typed value stays; a small
-`FormConnectionMessage` in each form says why (User Story 1). When the connection drops after a form
+one amber `OfflineSubmitToast` says why and closes when the connection returns (User Story 1;
+first built as a message in each form, changed after review). When the connection drops after a form
 was sent, the error page recognises a connection failure and says the result couldn't be confirmed,
 pointing to My orders (User Story 2); the existing checkout key and payment session rules already make
 a repeated Place order or payment safe, and new E2E tests prove it. A slim `OfflineNotice` above the
@@ -47,7 +48,7 @@ one error page, one notice, 5 message keys
 |-----------|-------|--------|
 | I. Bilingual | All 5 new strings in `en.json` and `ar.json` (parity test); message and notice use logical classes; checked in `/ar` | Pass |
 | II. Type safety & server validation | No new input reaches the server; pure rules typed, `unknown` narrowed in `isConnectionError` | Pass |
-| III. Mobile-first, clear UX | The point of the feature: translated, actionable message instead of a lost page; keyboard and screen reader (`role="status"`); no-JS forms keep working | Pass |
+| III. Mobile-first, clear UX | The point of the feature: translated, actionable message instead of a lost page; keyboard and screen reader (hidden `aria-live` regions); no-JS forms keep working | Pass |
 | IV. Tested commerce logic | `shouldHoldSubmit` and `isConnectionError` unit-tested; no double order or charge proven by E2E with a dropped answer (SC-004) | Pass |
 | V. Build only what is specified | Spec 023; no offline browsing, caching, queuing or installable app | Pass |
 | VI. Secure by default | No new endpoint, cookie or secret; logs add only `kind: "connection"` | Pass |
@@ -82,10 +83,10 @@ src/
 │   └── error.tsx                          # connection failure branch (R3)
 ├── components/connection/                 # new folder
 │   ├── offline-submit-guard.tsx           # window capture listener (R2)
-│   ├── form-connection-message.tsx        # message by each form's button (R6)
+│   ├── offline-submit-toast.tsx           # one amber toast for every form (R6, revised)
 │   ├── offline-notice.tsx                 # slim notice while offline (R8)
 │   └── use-online.ts                      # useSyncExternalStore on navigator.onLine
-├── components/**/*.tsx                    # 39 forms gain <FormConnectionMessage />
+├── components/ui/toast.tsx                # `warning` variant
 ├── components/style-guide/                # notice and message samples
 ├── app/[locale]/style-guide/page.tsx
 ├── lib/connection/connection-rules.ts     # shouldHoldSubmit, isConnectionError (pure)
@@ -95,7 +96,6 @@ messages/en.json, messages/ar.json         # connection.*, errorPage.connection*
 
 tests/
 ├── unit/connection-rules.test.ts
-├── unit/form-connection-message.test.ts   # every <form> file renders the message
 └── e2e/offline-forms.spec.ts              # US1–US3 (setOffline, dropped answers)
 ```
 

@@ -504,7 +504,16 @@
     "title": "Something went wrong",
     "body": "We couldn't load this page. Please try again.",
     "retry": "Try again",
-    "backHome": "Back to home"
+    "backHome": "Back to home",
+    "connectionTitle": "We couldn't reach the store",
+    "connectionBody": "The connection dropped, so we can't confirm whether your last action went through. Check your connection, then look at My orders before trying again.",
+    "myOrders": "My orders"
+  },
+  "connection": {
+    "toastTitle": "You're offline",
+    "toastBody": "Nothing was sent. Press again once you're connected.",
+    "toastClose": "Close",
+    "notice": "You're offline. Forms won't send until you're connected again."
   },
   "auth": {
     "loading": "Loading…",
@@ -771,6 +780,7 @@
       "buttons": "Buttons",
       "fields": "Form fields",
       "alerts": "Alerts",
+      "connection": "Connection",
       "cards": "Cards",
       "productCard": "Product card",
       "listing": "Sorting, pages and gallery",
@@ -866,6 +876,10 @@
     "statesHeading": "States",
     "sampleButton": "Shop flowers",
     "iconButton": "Next",
+    "connectionSamples": {
+      "toast": "Toast when a form isn't sent offline",
+      "notice": "Offline notice"
+    },
     "textLinks": {
       "heading": "Text links",
       "action": "Back to the shop",

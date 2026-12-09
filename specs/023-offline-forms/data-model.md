@@ -10,7 +10,7 @@ feature only reads the browser's connection state and changes what a person sees
 | State | Where | Values | Changes when |
 |-------|-------|--------|--------------|
 | Connection | `navigator.onLine`, read through `useSyncExternalStore` | online / offline; the server and no-JS render count as online | the browser fires `online` or `offline` |
-| A form's offline message | `FormConnectionMessage`, local React state | hidden / shown | shown on `zahra:offline-submit` for its form; hidden on that form's next real submit |
+| The offline toast | `OfflineSubmitToast`, local React state | closed / open | opens on `zahra:offline-submit` from any form; closes when the connection returns or on close |
 | The offline notice | `OfflineNotice` | hidden / shown | follows Connection |
 
 ## Pure rules (unit-tested, `src/lib/connection/connection-rules.ts`)
