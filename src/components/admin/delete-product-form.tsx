@@ -2,7 +2,8 @@
 
 import { Trash2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { useConfirmFocus } from "./use-confirm-focus";
 import { deleteProductAction, type ProductActionData } from "@/app/[locale]/admin/products/actions";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -32,13 +33,7 @@ function DeleteProductSteps({ productId, onCancel }: DeleteProductFormProps & { 
     deleteProductAction,
     INITIAL_ADMIN_ACTION_STATE,
   );
-  const confirmHeadingRef = useRef<HTMLHeadingElement>(null);
-  const noticeRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (state.status === "confirm") confirmHeadingRef.current?.focus();
-    else if (state.status !== "idle") noticeRef.current?.focus();
-  }, [state]);
+  const { confirmHeadingRef, noticeRef } = useConfirmFocus(state);
 
   const hidden = (
     <>
