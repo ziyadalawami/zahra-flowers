@@ -58,10 +58,9 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
           {t("backToList")}
           <PendingLinkIndicator />
         </Link>
-        <Link
-          href={`/products/${product.slug}`}
-          className="text-link"
-        >
+        {/* Not loaded ahead: a prefetch that renders the shop page while this admin publishes a change
+           can store the old page after the change clears the cache (fix 2026-12-09). */}
+        <Link href={`/products/${product.slug}`} prefetch={false} className="text-link">
           {t("viewInShop")}
           <PendingLinkIndicator />
         </Link>

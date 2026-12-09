@@ -66,7 +66,9 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
         <dt className="text-sm text-muted-foreground">{t("detail.product")}</dt>
         <dd className="flex flex-wrap gap-x-4 gap-y-1 text-foreground">
           <span className="font-medium">{product.name}</span>
-          <Link href={`/products/${product.slug}`} className="text-link-inline">
+          {/* Not loaded ahead: a prefetch that renders the shop page while this admin publishes
+              can store the old page after publishing clears the cache (fix 2026-12-09). */}
+          <Link href={`/products/${product.slug}`} prefetch={false} className="text-link-inline">
             {t("detail.viewInStore")}
             <PendingLinkIndicator />
           </Link>
