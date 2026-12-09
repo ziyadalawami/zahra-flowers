@@ -151,7 +151,7 @@ npx playwright install chromium                     # one-time e2e setup
 - **Seeding** is create-only (008 research R15). It never overwrites rows, so admin edits survive. Deployments don't seed: after the first production deploy, run `npm run db:seed` once against the production database. To reset a development catalog, run `DELETE FROM products;` in psql and seed again.
 - **Which tests to run when:**
   - After each change: `npm run typecheck`, `npm run lint`, and only the unit tests related to the change (`npx vitest run tests/unit/<name>.test.ts`). For UI changes include the guard tests: `no-physical-direction-classes`, `no-direct-formatting`, `no-bound-actions`, `messages-parity` (when messages change), `theme-contrast` (when colors change), `admin-entries` (when admin pages or actions change).
-  - Early check of an important flow: when a change touches the cart, checkout, payments, orders, stock, auth or admin actions, also run just those E2E specs, for example `npx playwright test tests/e2e/cart.spec.ts tests/e2e/checkout.spec.ts --no-deps`. Design-only changes skip this.
+  - Before each commit: the E2E specs that cover what you changed, for any kind of change (design changes included), with `--no-deps`, for example `npx playwright test tests/e2e/cart.spec.ts tests/e2e/checkout.spec.ts --no-deps`.
   - Before merging to main: the full suite, `npm run test:e2e`, plus all unit tests (`npm run test`). Not after every change; the full suite takes 40+ minutes.
   - E2E tests run with reduced motion (`reducedMotion: "reduce"` in `playwright.config.ts`), so animations don't slow them down or make them flaky. A test about motion itself opens its own context with `reducedMotion: "no-preference"`.
 - **E2E tests** reuse any server already on port 3000. That server must run with `EMAIL_TRANSPORT=file`, `PAYMENT_PROVIDER=fake`, `GOOGLE_LOGIN=fake`, and the secrets from `tests/e2e/helpers/payment-secrets.ts`. Stop it when you're done. Global setup clears `.outbox/` and resets delivery settings. Specs that change products or delivery settings run in the serial `catalog-mutating` project after the others. Each test uses fresh accounts and its own `X-Forwarded-For` IP.
@@ -197,7 +197,7 @@ Workflow: Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, 
 - Give every async action or view a loading state (pending buttons, `PendingLinkIndicator`). Make every error the user can see translated and actionable. Make interactive elements keyboard-accessible, with translated labels.
 - Design for small screens first, and review every page in both English and Arabic.
 - Keep business rules in pure `src/lib/` functions with unit tests.
-- After each change, run typecheck, lint and the related unit tests. Before merging to main, run the full unit and E2E suites. All of them must pass (see **Which tests to run when** under Commands).
+- After each change, run typecheck, lint and the related unit tests. Before each commit, run the E2E specs that cover what you changed. Before merging to main, run the full unit and E2E suites. All of them must pass (see **Which tests to run when** under Commands).
 - Add a Constitution Check to every plan.
 
 ## Don't
