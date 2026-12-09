@@ -61,7 +61,7 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
   const numberLink = (item: (typeof items)[number]) => (
     <Link
       href={`/admin/orders/${item.orderNumber}`}
-      className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      className="text-link"
     >
       <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
         {item.displayNumber}

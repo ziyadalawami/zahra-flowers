@@ -261,6 +261,23 @@ export default async function StyleGuidePage({ params }: PageProps) {
             </Button>
           </div>
         </div>
+        <div>
+          <StyleGuideSubheading>{t("textLinks.heading")}</StyleGuideSubheading>
+          <div className="flex flex-col gap-2">
+            <Link href="/shop" className="text-link">
+              {t("textLinks.action")}
+            </Link>
+            <p className="text-foreground">
+              {t.rich("textLinks.sentence", {
+                link: (chunks) => (
+                  <Link href="/cart" className="text-link-inline">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
+          </div>
+        </div>
       </StyleGuideSection>
 
       <StyleGuideSection id="fields" title={t("sections.fields")}>

@@ -28,7 +28,7 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
       <div role="status" data-slot="admin-customer-empty" className="flex flex-col items-start gap-3 rounded-lg border border-border bg-card p-6 text-muted-foreground">
         <p>{query ? t.rich("noMatch", { query, term: (chunks) => <bdi>{chunks}</bdi> }) : t("empty")}</p>
         {query ? (
-          <Link href={clearHref} className="relative inline-flex min-h-11 items-center text-primary underline-offset-4 hover:underline">
+          <Link href={clearHref} className="text-link">
             {t("search.clear")}
             <PendingLinkIndicator />
           </Link>
@@ -46,7 +46,7 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
   const nameLink = (item: (typeof items)[number]) => (
     <Link
       href={`/admin/customers/${item.id}`}
-      className="relative inline-flex min-h-11 items-center font-medium break-words text-primary underline-offset-4 hover:underline"
+      className="text-link break-words"
     >
       <bdi>{item.name}</bdi>
       <PendingLinkIndicator />

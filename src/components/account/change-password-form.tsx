@@ -89,7 +89,7 @@ export function ChangePasswordForm() {
         <AccountSubmitButton label={t("password.submit")} pendingLabel={t("password.submitting")} />
         <Link
           href="/forgot-password"
-          className="inline-flex min-h-11 items-center justify-center px-3 font-medium text-primary underline-offset-4 hover:underline"
+          className="text-link justify-center px-3"
         >
           {t("password.forgotLink")}
         </Link>

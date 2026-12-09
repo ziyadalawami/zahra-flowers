@@ -61,7 +61,7 @@ export async function CouponListFilters({ query }: { query: CouponListQuery }) {
       {filtered ? (
         <Link
           href="/admin/coupons"
-          className="relative inline-flex min-h-11 items-center self-start text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="text-link self-start text-sm"
         >
           {t("filters.clear")}
           <PendingLinkIndicator />

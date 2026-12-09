@@ -113,7 +113,7 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
                   name: state.productName ?? productName,
                 })}{" "}
           {state.status === "success" ? (
-            <Link href="/cart" className="font-medium text-primary underline underline-offset-4">
+            <Link href="/cart" className="text-link-inline">
               {t("toast.viewCart")}
             </Link>
           ) : null}

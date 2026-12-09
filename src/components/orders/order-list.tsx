@@ -65,7 +65,7 @@ export async function OrderList({ orders }: { orders: OrderListItem[] }) {
                 <Link
                   href={`/orders/${order.orderNumber}`}
                   data-slot="order-pay-now"
-                  className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                  className="text-link"
                 >
                   {tPayment("payNow")}
                   <PendingLinkIndicator />

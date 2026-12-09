@@ -52,7 +52,7 @@ export default async function WriteReviewPage({ params }: PageProps) {
   const productLink = (
     <Link
       href={`/products/${product.slug}`}
-      className="relative w-fit text-primary underline underline-offset-4 hover:text-foreground"
+      className="text-link-inline w-fit"
     >
       {t("form.backToProduct", { product: product.name })}
       <PendingLinkIndicator />

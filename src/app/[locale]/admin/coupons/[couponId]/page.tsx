@@ -54,7 +54,7 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
     <>
       <Link
         href="/admin/coupons"
-        className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("back")}
         <PendingLinkIndicator />
@@ -68,7 +68,7 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
             <Link
               href={{ pathname: "/admin/orders", query: { coupon: coupon.code } }}
               data-slot="coupon-uses"
-              className="relative inline-flex min-h-11 items-center font-medium text-primary tabular-nums underline-offset-4 hover:underline"
+              className="text-link tabular-nums"
             >
               {t("form.usesSoFar", { uses: formatCount(format, coupon.uses), limit: formatCount(format, coupon.usageLimit) })}
               <PendingLinkIndicator />

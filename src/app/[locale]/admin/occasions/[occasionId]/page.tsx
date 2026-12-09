@@ -37,7 +37,7 @@ export default async function AdminOccasionPage({ params }: PageProps) {
     <>
       <Link
         href="/admin/occasions"
-        className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("backToList")}
         <PendingLinkIndicator />

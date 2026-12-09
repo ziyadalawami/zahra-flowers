@@ -98,7 +98,7 @@ export function CouponForm({ checkoutKey, currency, applied, removable = null, n
               {errorText}
             </p>
             {error === "belowMinimum" ? (
-              <Link href="/shop" data-slot="coupon-keep-shopping" className="relative text-sm font-medium text-primary underline-offset-4 hover:underline">
+              <Link href="/shop" data-slot="coupon-keep-shopping" className="text-link text-sm">
                 {t("keepShopping")}
                 <PendingLinkIndicator />
               </Link>

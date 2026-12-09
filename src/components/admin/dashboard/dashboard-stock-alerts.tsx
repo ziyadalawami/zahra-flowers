@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { StockAlerts } from "@/lib/admin/dashboard-store";
 
 const TOTAL_LINK_CLASSES =
-  "relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline";
+  "text-link";
 
 /**
  * Stock that needs attention right now, whatever the period (specs/022-admin-dashboard FR-016,

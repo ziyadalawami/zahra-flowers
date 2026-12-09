@@ -120,7 +120,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
                 <Link
                   href={`/admin/customers/${customer.id}`}
                   aria-label={t("detail.viewCustomer", { name: customer.name })}
-                  className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+                  className="text-link"
                 >
                   <bdi>{customer.name}</bdi>
                   <PendingLinkIndicator />

@@ -344,6 +344,42 @@
  * decoration only; with reduced motion the page is complete and still.
  */
 
+/*
+ * Text links (cleanup 2026-12-09, which brought twelve spellings back to two). `text-link` is a
+ * link on its own or beside buttons ("View all orders", "Back to products"): rose, medium weight,
+ * underlined on hover, 44 px tall to tap. `text-link-inline` is a link inside a sentence ("Added
+ * to your cart. View cart"): always underlined, as links in text must be, and darker on hover.
+ * Both are `relative`, so a `PendingLinkIndicator` inside sits under the text.
+ */
+@utility text-link {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  font-weight: 500;
+  color: var(--color-primary);
+  text-underline-offset: 4px;
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-line: underline;
+    }
+  }
+}
+@utility text-link-inline {
+  position: relative;
+  font-weight: 500;
+  color: var(--color-primary);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+  transition: color 150ms ease;
+  @media (hover: hover) {
+    &:hover {
+      color: var(--color-foreground);
+    }
+  }
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {

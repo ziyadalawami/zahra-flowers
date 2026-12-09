@@ -67,7 +67,7 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
     <Link
       href={`/admin/reviews/${item.id}`}
       aria-label={t("open", { product: item.productName })}
-      className="relative inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline"
+      className="text-link"
     >
       {item.productName}
       <PendingLinkIndicator />

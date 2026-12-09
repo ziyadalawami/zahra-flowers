@@ -58,7 +58,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
           {rawQ ? (
             <Link
               href={{ pathname: "/admin/customers", query: sortQuery }}
-              className="relative inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline"
+              className="text-link text-sm"
             >
               {t("search.clear")}
               <PendingLinkIndicator />

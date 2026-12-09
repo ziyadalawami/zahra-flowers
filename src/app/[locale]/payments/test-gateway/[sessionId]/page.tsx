@@ -70,7 +70,7 @@ export default async function FakeGatewayPage({ params }: PageProps) {
       ) : (
         <div data-slot="test-gateway-ended" className="flex flex-col gap-3">
           <p className="text-foreground">{t("ended")}</p>
-          <Link href={`/orders/${orderNumber}`} className="relative font-medium text-primary underline-offset-4 hover:underline">
+          <Link href={`/orders/${orderNumber}`} className="text-link">
             {t("backToOrder")}
             <PendingLinkIndicator />
           </Link>

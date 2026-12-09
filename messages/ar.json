@@ -866,6 +866,11 @@
     "statesHeading": "الحالات",
     "sampleButton": "تسوّق الزهور",
     "iconButton": "التالي",
+    "textLinks": {
+      "heading": "روابط نصية",
+      "action": "العودة إلى المتجر",
+      "sentence": "أُضيفت إلى سلتك. <link>عرض السلة</link>"
+    },
     "fieldStates": {
       "default": "عادي",
       "focused": "عند التركيز",

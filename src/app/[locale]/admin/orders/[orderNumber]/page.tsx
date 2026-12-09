@@ -47,7 +47,7 @@ export default async function AdminOrderPage({ params }: PageProps) {
     <>
       <Link
         href="/admin/orders"
-        className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("detail.backToList")}
         <PendingLinkIndicator />

@@ -65,7 +65,7 @@ export default async function AdminCustomerPage({ params, searchParams }: PagePr
     <>
       <Link
         href="/admin/customers"
-        className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("back")}
         <PendingLinkIndicator />

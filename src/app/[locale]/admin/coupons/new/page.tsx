@@ -29,7 +29,7 @@ export default async function AdminNewCouponPage({ params }: PageProps) {
     <>
       <Link
         href="/admin/coupons"
-        className="relative inline-flex min-h-11 w-fit items-center font-medium text-primary underline-offset-4 hover:underline"
+        className="text-link"
       >
         {t("back")}
         <PendingLinkIndicator />
