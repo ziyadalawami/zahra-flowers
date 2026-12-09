@@ -352,6 +352,42 @@
 }
 
 /*
+ * Hover-zoom photos (Firefox fixes 2026-12-09), so every photo that zooms on hover gets the same
+ * fixes from one place. `photo-steady` is what such a photo needs:
+ * - It is never the scroll anchor. Firefox (Zen) otherwise scrolls the page to follow the zoom,
+ *   and at some widths the page moved up and down under the pointer.
+ * - Where a mouse can hover, it stays on its own layer (Chrome otherwise nudges it sideways as the
+ *   zoom-out ends) and carries a 0.02° tilt nobody can see, which stops Firefox snapping a slow
+ *   zoom to whole pixels (a slight shake).
+ * `photo-zoom` is the site's photo zoom on top of that: 3% closer over 700 ms while its `group`
+ * is hovered or has keyboard focus, and at once with reduced motion. The product card's bloom has
+ * its own zoom below and uses `photo-steady`. tests/e2e/photo-zoom.spec.ts checks that
+ * every such photo carries them.
+ */
+@utility photo-steady {
+  overflow-anchor: none;
+  @media (pointer: fine) {
+    will-change: transform;
+    rotate: 0.02deg;
+  }
+}
+@utility photo-zoom {
+  @apply photo-steady;
+  transition: scale 700ms var(--ease-photo);
+  &:where(.group:focus-visible *) {
+    scale: 1.03;
+  }
+  @media (hover: hover) {
+    &:where(.group:hover *) {
+      scale: 1.03;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
+}
+
+/*
  * Home hero (redesign 2026-11-25; one shorter photo since 2026-12-02). The shade rises
  * from the foot so the words read on the photo, and a lighter one falls from the top under the
  * twin word. On load the first photo settles from a slight zoom and the words rise in one after

@@ -52,7 +52,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
           loading={eager ? "eager" : "lazy"}
           fetchPriority={eager ? "high" : undefined}
           data-slot="product-card-main-photo"
-          className="object-cover"
+          className="object-cover photo-steady"
         />
         {product.hoverImage ? (
           <Image
@@ -65,7 +65,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
             sizes={CARD_SIZES}
             loading="lazy"
             // Its motion (a slow bloom from the centre) lives in globals.css.
-            className="hidden object-cover [@media(hover:hover)]:block"
+            className="hidden object-cover photo-steady [@media(hover:hover)]:block"
           />
         ) : null}
         {/* specs/011-product-inventory FR-007: the label stays visible; the link text says it too. */}
