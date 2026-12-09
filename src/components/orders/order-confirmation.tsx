@@ -1,6 +1,4 @@
-import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Price } from "@/components/catalog/price";
 import { formatStorePrice } from "@/lib/money";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
@@ -14,6 +12,7 @@ import type { OrderView } from "@/lib/checkout/localize-order";
 import { canCustomerCancel, orderStatusKey, type OrderTimeline as OrderTimelineView } from "@/lib/checkout/order-status";
 import { CancelOrderForm } from "./cancel-order-form";
 import { DeliverySlotText } from "./delivery-slot-text";
+import { DeliveryAddress, OrderLines } from "./order-lines";
 import { OrderPayment } from "./order-payment";
 import { OrderStatusBadge } from "./order-status-badge";
 import { OrderTimeline } from "./order-timeline";
@@ -52,7 +51,6 @@ export async function OrderConfirmation({
   const tNotice = await getTranslations("orders.notice");
   const tStatus = await getTranslations("orders.status");
   const tDelivery = await getTranslations("delivery");
-  const tLine = await getTranslations("orders.line");
   const tPaymentNotice = await getTranslations("orders.payment.notice");
   const format = await getFormatter();
   const total = formatStorePrice(format, order.totalMinor, order.currency);
@@ -164,32 +162,18 @@ export async function OrderConfirmation({
         <h2 id="order-products" className="font-display text-2xl text-foreground">
           {t("products")}
         </h2>
-        <ul className="flex flex-col divide-y divide-border">
-          {order.lines.map((line, index) => (
-            <li key={index} data-slot="order-line" className="flex items-center gap-4 py-3">
-              {line.mainImage ? (
-                <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-sm bg-muted">
-                  <Image src={line.mainImage.path} alt={line.mainImage.alt} fill sizes="56px" className="object-cover" />
-                </div>
-              ) : null}
-              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="font-medium text-foreground">{line.name}</span>
-                <span className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-                  <span>{tLine("quantity", { count: line.quantity })}</span>
-                  <Price amountMinor={line.unitPriceMinor} currency={order.currency} />
-                </span>
-                {reviewStatuses && line.product ? (
-                  <OrderLineReviewLink
-                    productSlug={line.product.slug}
-                    productName={line.name}
-                    status={reviewStatuses.get(line.product.id) ?? null}
-                  />
-                ) : null}
-              </div>
-              <Price amountMinor={line.lineTotalMinor} currency={order.currency} className="text-foreground" />
-            </li>
-          ))}
-        </ul>
+        <OrderLines
+          order={order}
+          lineExtra={(line) =>
+            reviewStatuses && line.product ? (
+              <OrderLineReviewLink
+                productSlug={line.product.slug}
+                productName={line.name}
+                status={reviewStatuses.get(line.product.id) ?? null}
+              />
+            ) : null
+          }
+        />
         {/* The stored amounts, never recalculated (012 FR-013, FR-015). */}
         <DeliveryCharges totals={order} discount={order.discount} currency={order.currency} totalSlot="order-total" />
       </section>
@@ -198,22 +182,7 @@ export async function OrderConfirmation({
         <h2 id="order-deliver-to" className="font-display text-2xl text-foreground">
           {t("deliverTo")}
         </h2>
-        <address className="flex flex-col gap-1 not-italic text-foreground">
-          <span className="font-medium">
-            <bdi>{order.recipientName}</bdi>
-          </span>
-          <span className="tabular-nums">
-            <bdi dir="ltr">{order.recipientPhone}</bdi>
-          </span>
-          <span><bdi>{order.address.street}</bdi></span>
-          <span><bdi>{order.address.area}</bdi></span>
-          <span><bdi>{order.address.city}</bdi></span>
-          {order.address.notes ? (
-            <span className="whitespace-pre-line text-muted-foreground">
-              <bdi>{order.address.notes}</bdi>
-            </span>
-          ) : null}
-        </address>
+        <DeliveryAddress order={order} />
       </section>
 
       <section aria-labelledby="order-gift" className="flex flex-col gap-2">
