@@ -2,6 +2,8 @@ import { ChevronRightIcon, InfoIcon, CircleAlertIcon, CircleCheckIcon } from "lu
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { OfflineNotice } from "@/components/connection/offline-notice";
+import { OfflineSubmitToast } from "@/components/connection/offline-submit-toast";
 import { Spinner } from "@/components/auth/spinner";
 import { FlowerInfo } from "@/components/catalog/flower-info";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
@@ -31,6 +33,7 @@ import { DialogSample } from "@/components/style-guide/dialog-sample";
 import { GoogleLoginSample } from "@/components/style-guide/google-login-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { StockBadge } from "@/components/catalog/stock-badge";
+import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -334,6 +337,21 @@ export default async function StyleGuidePage({ params }: PageProps) {
             <AlertTitle>{t("alertSamples.successTitle")}</AlertTitle>
             <AlertDescription>{t("alertSamples.successBody")}</AlertDescription>
           </Alert>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="connection" title={t("sections.connection")}>
+        <div className="flex max-w-md flex-col gap-3">
+          <StyleGuideSubheading>{t("connectionSamples.toast")}</StyleGuideSubheading>
+          {/* Its own provider and an in-page viewport, so the sample sits here instead of the corner. */}
+          <ToastProvider>
+            <OfflineSubmitToast preview />
+            <ToastViewport data-slot="offline-toast-sample" className="static inset-auto max-h-none sm:w-96" />
+          </ToastProvider>
+        </div>
+        <div className="flex flex-col gap-3">
+          <StyleGuideSubheading>{t("connectionSamples.notice")}</StyleGuideSubheading>
+          <OfflineNotice preview />
         </div>
       </StyleGuideSection>
 

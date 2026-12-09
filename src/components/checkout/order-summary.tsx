@@ -163,7 +163,7 @@ export async function OrderSummary({
         {recap}
         {children}
       </div>
-      <div className="order-first w-full rounded-md border border-border bg-card p-6 lg:sticky lg:top-24 lg:order-none lg:w-96">
+      <div className="order-first w-full rounded-md border border-border bg-card p-6 lg:sticky lg:top-[calc(6rem+var(--offline-notice-height,0px))] lg:order-none lg:w-96">
         {products}
       </div>
     </div>

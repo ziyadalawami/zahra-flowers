@@ -4,6 +4,8 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { Alexandria, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/cart-provider";
+import { OfflineSubmitGuard } from "@/components/connection/offline-submit-guard";
+import { OfflineSubmitToast } from "@/components/connection/offline-submit-toast";
 import { ProductPhotoWarmup } from "@/components/catalog/product-photo-warmup";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -108,6 +110,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider messages={clientMessages}>
+          {/* Holds every form while offline, so the page and its values stay (specs/023-offline-forms). */}
+          <OfflineSubmitGuard />
           {/* Cart count and notices (specs/006-shopping-cart research R2): read in the browser,
               so the layout never reads cookies and pages stay static. */}
           <CartProvider>
@@ -118,6 +122,8 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
                 {children}
               </main>
               <SiteFooter />
+              {/* Why a form didn't send while offline, in the cart's toast corner (specs/023-offline-forms). */}
+              <OfflineSubmitToast />
               <ProductPhotoWarmup />
             </WishlistProvider>
           </CartProvider>

@@ -27,7 +27,7 @@ export async function CartSummary({
     <section
       data-slot="cart-summary"
       aria-labelledby="cart-summary-title"
-      className="flex flex-col gap-4 rounded-md border border-border bg-card p-6 lg:sticky lg:top-24"
+      className="flex flex-col gap-4 rounded-md border border-border bg-card p-6 lg:sticky lg:top-[calc(6rem+var(--offline-notice-height,0px))]"
     >
       <h2 id="cart-summary-title" className="font-display text-2xl text-foreground">
         {t("title")}

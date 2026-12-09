@@ -118,7 +118,8 @@
      header's own links and buttons when they took focus, and jumped up the page (behaviour review
      2026-12-01). */
   :where(main, footer) * {
-    scroll-margin-top: 5rem;
+    /* Plus the offline notice while it shows in the header (specs/023-offline-forms). */
+    scroll-margin-top: calc(5rem + var(--offline-notice-height, 0px));
   }
 
   body {
@@ -302,6 +303,73 @@
   to {
     opacity: 0;
     scale: 0.96;
+  }
+}
+
+/*
+ * Offline notice (specs/023-offline-forms US3; the animate skill's collapse recipe). It sits in the
+ * page flow above the header, so the space it needs opens and closes with it instead of the page
+ * jumping: the grid row grows from 0fr to 1fr (no height to measure) while the bar slides down
+ * from behind the top edge in step, so page and bar move as one; it leaves the same way. 200 ms
+ * with the strong ease-out, a rare state change. `visibility` (which every browser can delay,
+ * unlike `display`) hides it once closed. With reduced motion the global rule above drops the row
+ * and slide, so the space changes at once and only the fade remains.
+ */
+.offline-notice {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+.offline-notice[data-state="open"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 200ms var(--ease-out),
+    visibility 0s;
+}
+.offline-notice-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.offline-notice-bar {
+  opacity: 0;
+  translate: 0 -100%;
+  transition:
+    opacity 200ms var(--ease-out),
+    translate 200ms var(--ease-out);
+}
+.offline-notice[data-state="open"] .offline-notice-bar {
+  opacity: 1;
+  translate: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The global rule keeps only colour and opacity; keep the visibility delay too, so the fade
+     still plays on the way out. */
+  .offline-notice {
+    transition-property: visibility !important;
+  }
+}
+
+/*
+ * The offline toast's icon circle (specs/023-offline-forms). Pressing again while it shows makes
+ * the circle glow once in amber, so the press visibly lands without stacking a second toast. Only
+ * a shadow changes, never a position, so it stays with reduced motion.
+ */
+.offline-toast-chip {
+  background-color: color-mix(in srgb, var(--warning) 14%, var(--card));
+}
+.offline-toast-chip[data-nudge] {
+  animation: offline-chip-glow 600ms var(--ease-out);
+}
+@keyframes offline-chip-glow {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 45%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--warning) 0%, transparent);
   }
 }
 
@@ -758,8 +826,8 @@ html[data-wait-photo] .hero-photo-enter {
     }
     .note-stage {
       position: sticky;
-      top: 4rem;
-      height: calc(100svh - 4rem);
+      top: calc(4rem + var(--offline-notice-height, 0px));
+      height: calc(100svh - 4rem - var(--offline-notice-height, 0px));
     }
     .note-envelope,
     .note-seal,

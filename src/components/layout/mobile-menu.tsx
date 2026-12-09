@@ -161,7 +161,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         onClick={close}
         data-slot="mobile-menu-shade"
         // No blur: fading a blurred layer re-blurs the page every frame (animation review 2026-12-01).
-        className="fixed inset-x-0 top-16 bottom-0 z-30 bg-foreground/30"
+        className="fixed inset-x-0 top-[calc(4rem+var(--offline-notice-height,0px))] bottom-0 z-30 bg-foreground/30"
       />
 
       <div
@@ -172,7 +172,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         // Closed but still sliding out: out of reach for keyboard and screen readers.
         inert={!isOpen}
         data-slot="mobile-menu-panel"
-        className="fixed end-0 top-16 bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
+        className="fixed end-0 top-[calc(4rem+var(--offline-notice-height,0px))] bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
         <MenuPrefetchContext value={isSettled ? undefined : false}>
           <nav aria-label={t("mainNavigation")}>

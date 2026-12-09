@@ -40,6 +40,10 @@ const toastVariants = cva(
         default: "border-border bg-card text-card-foreground",
         destructive:
           "border-destructive/30 bg-[color-mix(in_srgb,var(--destructive)_6%,var(--card))] text-destructive",
+        // Something to be careful about rather than a failure, such as a send held while offline
+        // (specs/023-offline-forms): the theme's amber, so it never reads as the rose error.
+        warning:
+          "border-[color-mix(in_srgb,var(--warning)_32%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,var(--card))] text-foreground",
       },
     },
     defaultVariants: { variant: "default" },
