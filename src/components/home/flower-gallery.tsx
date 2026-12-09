@@ -118,9 +118,8 @@ export async function FlowerGallery() {
               sizes={photo.sizes}
               placeholder={"blur"}
               className={cn(
-                // Stays on its own layer where a mouse can hover, so the photo doesn't nudge sideways
-                // as the zoom-out finishes (the same fix is on every hover-zoom photo).
-                "object-cover transition-transform duration-700 ease-(--ease-photo) group-hover:scale-[1.03] motion-reduce:duration-0 pointer-fine:will-change-transform",
+                // The site's photo zoom, with its browser fixes (globals.css).
+                "object-cover photo-zoom",
                 photo.focus,
               )}
             />
